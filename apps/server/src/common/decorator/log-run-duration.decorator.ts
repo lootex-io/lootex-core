@@ -1,5 +1,7 @@
 import { Logger } from '@nestjs/common';
 
+const fallbackLogger = new Logger('logRunDuration');
+
 /**
  * log執行時間
  * @param operation
@@ -17,11 +19,7 @@ export function logRunDuration(logger?: Logger) {
       const msg = `${propertyKey} - ${JSON.stringify(
         args,
       )} logRunDuration : ${timespan} s`;
-      if (logger) {
-        logger.debug(msg);
-      } else {
-        console.log(msg);
-      }
+      (logger ?? fallbackLogger).debug(msg);
       return result;
     };
     return descriptor;

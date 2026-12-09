@@ -1,0 +1,121 @@
+# T3 — GET is read-only (W4)
+
+## RED 1: runtime guard, unit (Nest + Sequelize with fake pg connection + ioredis-shaped client)
+$ READ_ONLY_GUARD=off pnpm --filter @lootex-core/server test -- read-only-guard   # off = baseline: no runtime guard
+    ✕ runs in throw mode under NODE_ENV=test (2 ms)
+    ✓ reads and cache population pass (10 ms)
+    ✕ refuses findOrCreate in a @ReadOnly GET (4 ms)
+    ✕ fails the request even when the handler swallows the refusal (1 ms)
+    ✕ sees a write hidden in a WITH ... SELECT (1 ms)
+    ✕ refuses a Redis write that is not cache population (1 ms)
+    ✕ catches a write of background work started by the request (106 ms)
+    ✕ allows a @Refreshes GET its declared table, up to maxRows (4 ms)
+    ✕ refuses a @Refreshes GET a table it did not declare (2 ms)
+    ✕ treats a @Refreshes without a declaration as read-only (1 ms)
+    ✓ allows a @Refreshes GET its declared Redis keys (1 ms)
+    ✓ finds the ioredis copies of bull and the cache store (27 ms)
+    ✓ reads: SELECT * FROM asset WHERE id = 1
+    ✓ reads: SELECT 'INSERT INTO x' AS s (1 ms)
+    ✓ reads: WITH a AS (SELECT 1) SELECT * FROM a
+    ✓ reads: SELECT * FROM seaport_order FOR UPDATE
+    ✓ reads: SELECT * FROM t FOR NO KEY UPDATE
+    ✓ reads: START TRANSACTION;
+    ✓ reads: SET LOCAL statement_timeout = 1000
+    ✓ reads: COMMIT;
+    ✓ reads: -- UPDATE x SET a=1
+    ✓ writes: INSERT INTO "collections" ("id") VALUES (1) (1 ms)
+    ✓ writes: UPDATE "asset_extra" SET "x"=1 WHERE "id"=2
+    ✓ writes: DELETE FROM seaport_order WHERE id = 1
+    ✓ writes: INSERT INTO t (a) VALUES (1) ON CONFLICT (a) DO UPDATE SET a = 2
+    ✓ writes: WITH x AS (DELETE FROM s RETURNING *) SELECT * FROM x
+    ✓ writes: REFRESH MATERIALIZED VIEW CONCURRENTLY mv_x
+    ✓ writes: SELECT nextval('s')
+    ✓ writes: CREATE OR REPLACE FUNCTION pg_temp.testfunc() RETURNS SETOF x AS $func$ BEGIN INSERT INTO "t" VALUES (1); END $func$ LANGUAGE plpgsql;
+    ✓ writes: TRUNCATE TABLE x
+    ✓ writes: SELECT 1; DELETE FROM y
+    ✓ reads (1 ms)
+    ✓ writes, with keys and TTL
+    Expected: "throw"
+    Received: "off"
+    - Expected  - 1
+    + Received  + 3
+Tests:       9 failed, 24 passed, 33 total
+
+## RED 2: static checker, baseline version on the T3 fixtures
+$ jest test-support/zzold   # baseline checker (scratchpad/baseline/.../handler-writes.ts) against test-support/fixtures/handler-writes.fixture.ts
+  ✕ old: free function + findOrCreate in the background (1 ms)
+  ✕ old: destroy below a write-capable call (1 ms)
+  ✕ old: inherited method + .save() on a local instance
+  ✕ old: @CacheOrQueue queue add
+  ✕ old: @UseInterceptors
+    Expected pattern: /findOrCreate/
+    Received string:  ""
+    Expected pattern: /destroy/
+    Received string:  "FixtureController.refreshThatDestroys -> dao.syncSomething"
+    Expected pattern: /save/
+    Received string:  ""
+    Expected pattern: /add/
+    Received string:  ""
+    Expected pattern: /del/
+    Received string:  ""
+Tests:       5 failed, 5 total
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- read-only-guard test-support/handler-writes
+PASS src/test-support/handler-writes.spec.ts
+    ✓ follows a free function started in the background to findOrCreate (71 ms)
+    ✓ keeps going below a write-capable call (3 ms)
+    ✓ follows inherited methods and .save() on a local instance (5 ms)
+    ✓ cache population is not a write (8 ms)
+    ✓ follows method decorators: @CacheOrQueue adds a queue job (3 ms)
+    ✓ follows @UseInterceptors (1 ms)
+PASS src/common/read-only/read-only-guard.spec.ts
+    ✓ runs in throw mode under NODE_ENV=test
+    ✓ reads and cache population pass (16 ms)
+    ✓ refuses findOrCreate in a @ReadOnly GET (5 ms)
+    ✓ fails the request even when the handler swallows the refusal (1 ms)
+    ✓ sees a write hidden in a WITH ... SELECT (1 ms)
+    ✓ refuses a Redis write that is not cache population (1 ms)
+    ✓ catches a write of background work started by the request (103 ms)
+    ✓ allows a @Refreshes GET its declared table, up to maxRows (3 ms)
+    ✓ refuses a @Refreshes GET a table it did not declare (1 ms)
+    ✓ treats a @Refreshes without a declaration as read-only (1 ms)
+    ✓ allows a @Refreshes GET its declared Redis keys
+    ✓ finds the ioredis copies of bull and the cache store (33 ms)
+    ✓ reads: SELECT * FROM asset WHERE id = 1 (1 ms)
+    ✓ reads: SELECT 'INSERT INTO x' AS s
+    ✓ reads: WITH a AS (SELECT 1) SELECT * FROM a
+    ✓ reads: SELECT * FROM seaport_order FOR UPDATE
+    ✓ reads: SELECT * FROM t FOR NO KEY UPDATE
+    ✓ reads: START TRANSACTION;
+    ✓ reads: SET LOCAL statement_timeout = 1000
+    ✓ reads: COMMIT;
+    ✓ reads: -- UPDATE x SET a=1
+    ✓ writes: INSERT INTO "collections" ("id") VALUES (1)
+    ✓ writes: UPDATE "asset_extra" SET "x"=1 WHERE "id"=2
+    ✓ writes: DELETE FROM seaport_order WHERE id = 1
+    ✓ writes: INSERT INTO t (a) VALUES (1) ON CONFLICT (a) DO UPDATE SET a = 2 (1 ms)
+    ✓ writes: WITH x AS (DELETE FROM s RETURNING *) SELECT * FROM x
+    ✓ writes: REFRESH MATERIALIZED VIEW CONCURRENTLY mv_x
+    ✓ writes: SELECT nextval('s')
+    ✓ writes: CREATE OR REPLACE FUNCTION pg_temp.testfunc() RETURNS SETOF x AS $func$ BEGIN INSERT INTO "t" VALUES (1); END $func$ LANGUAGE plpgsql;
+    ✓ writes: TRUNCATE TABLE x
+    ✓ writes: SELECT 1; DELETE FROM y
+    ✓ reads
+    ✓ writes, with keys and TTL (1 ms)
+Tests:       39 passed, 39 total
+
+$ e2e/run.sh db-test -- read-only-guard   (01:01, e2e Postgres up)
+PASS src/common/read-only/read-only-guard.dbtest.ts
+    ✓ reads pass under a @ReadOnly policy (5 ms)
+    ✓ findOrCreate of a missing collection is refused and creates nothing (20 ms)
+    ✓ a raw UPDATE is refused before it runs (3 ms)
+    ✓ a @Refreshes policy writes its declared table, nothing else (3 ms)
+    ✓ log mode lets the write run and records it (1 ms)
+Tests:       5 passed, 5 total
+(a re-run at ~01:20 got ECONNREFUSED 127.0.0.1:15432: the e2e stack was down then; not a test result)
+
+## GREEN of the e2e run with READ_ONLY_GUARD=throw: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+READ_ONLY_GUARD=throw was set for backend-api during the whole e2e + browser run (docker-compose.e2e.yml); all 127 e2e and 4 browser flows passed under it.

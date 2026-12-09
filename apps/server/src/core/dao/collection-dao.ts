@@ -6,7 +6,6 @@ import {
   Collection,
   Contract,
   SeaportOrder,
-  SeaportOrderAsset,
   Wallet,
 } from '@/model/entities';
 import { ChainId } from '@/common/utils/types';
@@ -18,11 +17,20 @@ import { CONTRACT_ADDRESS_UNKNOWN } from '@/common/utils';
 import { LibsDao } from '@/core/dao/libs-dao';
 import { Cacheable } from '@/common/decorator/cacheable.decorator';
 import { RpcEnd } from '@/core/third-party-api/rpc/interfaces';
-import { ethers } from 'ethers';
 import { Category } from '@/api/v3/order/order.interface';
 import { ProviderTokens } from '@/model/providers';
 import { Sequelize } from 'sequelize-typescript';
-import { Op, QueryTypes } from 'sequelize';
+import { QueryTypes } from 'sequelize';
+import { ZERO_ADDRESS } from '@/common/utils/constants';
+import { ActiveChainConfig } from '@/common/utils/chain.config';
+import { currencyContractAddresses } from '@/configuration/marketplace-contracts';
+import { OFFER_NET_PER_UNIT_SQL } from '@/core/order-shape/net-price';
+import { addressIsSql } from './castable';
+import { OFFERABLE_SO_SQL } from './offerable-order';
+import { collectionFloorSql, floorReplacements } from './floor-price';
+
+/** an order item's token is `:contractAddress` (core/dao/castable.ts, review 6 X8) */
+const TOKEN_IS_CONTRACT_SQL = addressIsSql('soa.token', ':contractAddress');
 
 @Injectable()
 export class CollectionDao {
@@ -48,23 +56,7 @@ export class CollectionDao {
     private readonly configService: ConfigurationService,
     private readonly cacheService: CacheService,
     private readonly libsDao: LibsDao,
-  ) {
-    // setTimeout(async () => {
-    //   const c = await this.findOrCreateCollection({
-    //     chainShortName: 'eth',
-    //     contractAddress: '0x3fe1a4c1481c8351e91b64d5c398b159de07cbc5',
-    //   });
-    //   console.log('test: ', JSON.stringify(c));
-    // }, 5000);
-    // this.updateCollectionTotalByAssets(
-    //   ['f1335fa4-146b-467f-b769-c8bd5cb6e9af'],
-    //   Category.OFFER,
-    // );
-    // this.getCollectionOrderStatistic(
-    //   '0x217ec1ac929a17481446a76ff9b95b9a64f298cf',
-    //   8453 + '',
-    // ).then((res) => console.log('res ', res));
-  }
+  ) {}
 
   @Cacheable({ seconds: 5 * 60 })
   async findCacheCollection(chainId: ChainId, contractAddress: string) {
@@ -137,6 +129,10 @@ export class CollectionDao {
           ownerAddress: contractOwnerAddress,
           chainId,
           creatorFee: 0.5,
+          // product default (f), review 4: a new collection is not verified
+          // until an operator says so (the DB default since W4's migration)
+          isVerified: false,
+          verifiedCollection: false,
         },
       });
 
@@ -195,9 +191,25 @@ export class CollectionDao {
         ).shift();
       }
 
-      if (contractInfo.contractType == ContractType.UNKNOWN) {
-        throw new Error(`contract: ${contractAddress} is not ERC721/ERC1155`);
+      // Review 3: what the row records as the token standard is what the
+      // contract declares through ERC-165 (as for collection offers, second
+      // review S18), never the `balanceOf(address)` probe or a third-party
+      // answer: an ERC-20 has balanceOf(address) too and was recorded as an
+      // ERC-721, so an item "offer" on it could be stored and shown.
+      const declared = await this.gatewayService.nativeNftInterfaceOf(
+        chainId,
+        contractAddress,
+      );
+      if (!declared) {
+        throw new Error(
+          `contract: ${contractAddress} does not declare ERC721/ERC1155 (ERC-165)`,
+        );
       }
+      contractInfo = {
+        ...contractInfo,
+        contractType:
+          declared === 'ERC721' ? ContractType.ERC721 : ContractType.ERC1155,
+      };
 
       const blockchain = await this.blockchainRepository.findOne({
         where: {
@@ -232,24 +244,76 @@ export class CollectionDao {
     }
   }
 
-  @Cacheable({ seconds: 3600 })
-  async getContractOwner(
+  /**
+   * The contract's `owner()` on the chain now, lower-cased, never cached.
+   * What an authorisation check reads (T10: the cached one let a former
+   * owner keep edit rights for an hour). CONTRACT_ADDRESS_UNKNOWN when the
+   * contract has no owner().
+   */
+  async readContractOwner(
     chainId: ChainId,
     contractAddress: string,
     option?: { rpcEnd: RpcEnd },
-  ) {
+  ): Promise<string> {
     option = { rpcEnd: RpcEnd.default, ...option };
 
+    // review 8, Z4: uncached all the way down (RpcService.getContractOwner
+    // was @Cacheable 300 s); guard: decision-reads-uncached.review8.spec.ts
     const cOwner = (
       await this.gatewayService.getContractOwnerOnChain(
         chainId,
         [contractAddress],
         option.rpcEnd,
       )
-    ).shift();
-    const ownerAddress =
-      cOwner.ownerAddress?.toLowerCase() || CONTRACT_ADDRESS_UNKNOWN;
-    return ownerAddress;
+    )?.[0];
+    return cOwner?.ownerAddress?.toLowerCase() || CONTRACT_ADDRESS_UNKNOWN;
+  }
+
+  /**
+   * readContractOwner, cached for an hour: for DISPLAY only (the stored
+   * owner_address), never for a permission; a permission reads
+   * readContractOwner / isAccountContractOwner (guard:
+   * core/order-state/decision-reads-uncached.review8.spec.ts)
+   */
+  @Cacheable({ seconds: 3600 })
+  async getContractOwner(
+    chainId: ChainId,
+    contractAddress: string,
+    option?: { rpcEnd: RpcEnd },
+  ) {
+    return this.readContractOwner(chainId, contractAddress, option);
+  }
+
+  /**
+   * Is one of the account's wallets the contract's `owner()` on the configured
+   * chain right now? The one ownership check for collection edits (R10) and
+   * collection metadata syncs (second review S14); the `owner_address` stored
+   * when the row was created is never trusted, it goes stale on a transfer.
+   */
+  async isAccountContractOwner(
+    accountId: string,
+    contractAddress: string,
+  ): Promise<boolean> {
+    // review 6, X23: a wallet row a migration quarantined (the same address
+    // as another account's wallet in another spelling, 202612080043) proves
+    // nothing: only the kept row is the address's account (Wallet's default
+    // scope leaves it out, review 9 S2)
+    const wallets = await this.walletRepository.findAll({
+      attributes: ['address'],
+      where: { accountId },
+    });
+    if (wallets.length === 0) return false;
+    // uncached: a permission is decided on the chain's answer of now (T10)
+    const chainOwner = (
+      await this.readContractOwner(
+        `${ActiveChainConfig.id}` as ChainId,
+        contractAddress,
+      )
+    ).toLowerCase();
+    if (chainOwner === CONTRACT_ADDRESS_UNKNOWN.toLowerCase()) return false;
+    return wallets.some(
+      (wallet) => `${wallet.address}`.toLowerCase() === chainOwner,
+    );
   }
 
   async getContractOwnerAccountId(
@@ -257,7 +321,7 @@ export class CollectionDao {
   ): Promise<string | null> {
     const defaultWallet = await this.walletRepository.findOne({
       where: {
-        address: '0x0000000000000000000000000000000000000000',
+        address: ZERO_ADDRESS,
       },
     });
 
@@ -287,24 +351,15 @@ export class CollectionDao {
     seconds: 10,
   })
   async getCollectionOrderStatistic(contractAddress: string, chainId: string) {
-    const seaportOrder = await this.seaportOrderRepository.findAll({
-      attributes: ['price', 'category', 'perPrice'],
-      where: {
-        chainId,
-      },
-      include: [
-        {
-          attributes: ['token'],
-          model: SeaportOrderAsset,
-          where: {
-            token: ethers.utils.getAddress(contractAddress.toLowerCase()),
-            isFillable: true,
-          },
-        },
-      ],
-    });
+    // U13: two counts in the database (it loaded every fillable order of the
+    // collection), the token compared in its canonical lowercase form (a
+    // checksummed `token =` missed rows stored lowercase)
+    const { offers, listings } = await this.offerableOrderCounts(
+      contractAddress,
+      chainId,
+    );
 
-    if (seaportOrder.length === 0) {
+    if (offers === 0 && listings === 0) {
       return {
         floorPrice: 0,
         bestOffer: 0,
@@ -315,17 +370,6 @@ export class CollectionDao {
       };
     }
 
-    seaportOrder.sort((a, b) => {
-      return a.perPrice - b.perPrice;
-    });
-
-    const offer = seaportOrder.filter(
-      (order) => order.category === Category.OFFER,
-    );
-    const listing = seaportOrder.filter(
-      (order) => order.category !== Category.OFFER,
-    );
-
     const collection = await this.collectionRepository.findOne({
       attributes: ['id', 'slug', 'totalOffer', 'totalListing'],
       where: {
@@ -334,14 +378,127 @@ export class CollectionDao {
       },
     });
     return {
-      floorPrice: listing[0]?.perPrice || 0,
-      bestOffer: offer[offer.length - 1]?.perPrice || 0,
-      currentOffer: offer.length,
-      currentListing: listing.length,
-      totalOffer: collection.totalOffer,
-      totalListing: collection.totalListing,
+      // THE floor (core/dao/floor-price.ts), not the cheapest of any currency
+      floorPrice: listings
+        ? await this.floorPerPrice(contractAddress, chainId)
+        : 0,
+      bestOffer: offers
+        ? await this.bestOfferPerPrice(contractAddress, chainId)
+        : 0,
+      currentOffer: offers,
+      currentListing: listings,
+      totalOffer: collection?.totalOffer ?? 0,
+      totalListing: collection?.totalListing ?? 0,
       totalVolume: 0,
     };
+  }
+
+  /**
+   * Addresses that can never receive a collection's creator fee
+   * (orchestrator default, review 4, not yet confirmed by the product
+   * owner): the configured Seaport contract(s), every currency contract of
+   * the configured chain (review 5, decision 49; the native currency's zero
+   * address is not a contract) and the collection's own contract. Lowercase.
+   */
+  async forbiddenFeeRecipients(collectionContract: string): Promise<Set<string>> {
+    // review 5, decision 49 (orchestrator default, NOT yet confirmed by the
+    // product owner): every currency contract of the chain, not only the
+    // wrapped native token
+    const currencies = await currencyContractAddresses(this.sequelizeInstance);
+    return new Set(
+      [
+        ...ActiveChainConfig.contracts.seaport,
+        ...currencies,
+        collectionContract,
+      ]
+        .filter((a): a is string => typeof a === 'string' && a.length > 0)
+        .map((a) => a.toLowerCase()),
+    );
+  }
+
+  /**
+   * The number of offerable (core/dao/offerable-order.ts) offers and
+   * listings that name the collection's contract — one aggregate statement,
+   * whatever the number of orders. The token is compared as stored bytes
+   * with the lower-case address (core/dao/castable.ts addressIsSql: stored
+   * addresses are canonical, migration 202612080043; never raises on a
+   * quarantined row that is not UTF-8, review 6 X8).
+   */
+  async offerableOrderCounts(
+    contractAddress: string,
+    chainId: string | number,
+  ): Promise<{ offers: number; listings: number }> {
+    const [row] = (await this.sequelizeInstance.query(
+      `SELECT count(*) FILTER (WHERE so.category = 'offer') AS offers,
+              count(*) FILTER (WHERE so.category <> 'offer') AS listings
+         FROM seaport_order so
+        WHERE so.chain_id = :chainId
+          AND ${OFFERABLE_SO_SQL}
+          AND EXISTS (
+            SELECT 1 FROM seaport_order_asset soa
+             WHERE soa.seaport_order_id = so.id
+               AND ${TOKEN_IS_CONTRACT_SQL}
+          )`,
+      {
+        replacements: {
+          chainId: Number(chainId),
+          contractAddress: String(contractAddress).toLowerCase(),
+        },
+        type: QueryTypes.SELECT,
+      },
+    )) as { offers: string | number; listings: string | number }[];
+    return {
+      offers: Number(row?.offers ?? 0),
+      listings: Number(row?.listings ?? 0),
+    };
+  }
+
+  /** The collection floor (core/dao/floor-price.ts): its per-unit price, 0 when none. */
+  async floorPerPrice(contractAddress: string, chainId: string): Promise<number> {
+    const [floor] = (await this.sequelizeInstance.query(collectionFloorSql(), {
+      replacements: {
+        ...floorReplacements(),
+        chainId: Number(chainId),
+        contractAddress: contractAddress.toLowerCase(),
+      },
+      type: QueryTypes.SELECT,
+    })) as { perPrice: number | string | null }[];
+    return Number(floor?.perPrice ?? 0) || 0;
+  }
+
+  /**
+   * The per-unit price of the collection's best open offer (item or
+   * collection offer: both are category 'offer'), ranked by
+   * what it nets the seller (OFFER_NET_PER_UNIT_SQL, review 2 S4 / review 3
+   * T18), not by the gross price: an offer whose own fee items eat its price
+   * is not the best offer. 0 when there is none.
+   */
+  async bestOfferPerPrice(
+    contractAddress: string,
+    chainId: string,
+  ): Promise<number> {
+    const [best] = (await this.sequelizeInstance.query(
+      `SELECT so.per_price AS "perPrice"
+         FROM seaport_order so
+        WHERE so.chain_id = :chainId
+          AND so.category = 'offer'
+          AND ${OFFERABLE_SO_SQL}
+          AND EXISTS (
+            SELECT 1 FROM seaport_order_asset soa
+             WHERE soa.seaport_order_id = so.id
+               AND ${TOKEN_IS_CONTRACT_SQL}
+          )
+        ORDER BY ${BEST_OFFER_ORDER}
+        LIMIT 1`,
+      {
+        replacements: {
+          chainId: Number(chainId),
+          contractAddress: contractAddress.toLowerCase(),
+        },
+        type: QueryTypes.SELECT,
+      },
+    )) as { perPrice: number | string | null }[];
+    return Number(best?.perPrice ?? 0) || 0;
   }
 
   async updateCollectionTotalByAssets(
@@ -349,6 +506,9 @@ export class CollectionDao {
     category: Category,
     add = 1,
   ) {
+    // `in ()` is a syntax error: an order naming no stored asset (e.g. a
+    // collection offer) changes no collection total
+    if (!Array.isArray(assetIds) || assetIds.length === 0) return;
     const collectionByAssetSql = `
       select c.id, c.total_listing, c.total_offer, c.chain_id, c.contract_address from collections c inner join asset_extra ae on c.id = ae.collection_id
       where ae.asset_id in (:assetIds) GROUP BY c.id;
@@ -364,60 +524,40 @@ export class CollectionDao {
       type: QueryTypes.SELECT,
     });
     for (const collection of collections) {
-      console.log('collection ', collection);
-      if (category !== Category.OFFER) {
-        // listing
-        let totalListing = collection.total_listing;
-        if (totalListing == 0) {
-          totalListing = await this.seaportOrderRepository.count({
-            where: {
+      const isListing = category !== Category.OFFER;
+      let total = isListing ? collection.total_listing : collection.total_offer;
+      if (total == 0) {
+        // every order ever stored that names the contract (no state
+        // filter: an all-time total), the token compared lowercase (U13)
+        const [row] = (await this.sequelizeInstance.query(
+          `SELECT count(*) AS n
+             FROM seaport_order so
+            WHERE so.chain_id = :chainId
+              AND ${isListing ? "so.category <> 'offer'" : "so.category = 'offer'"}
+              AND NOT so.legacy_quarantined
+              AND EXISTS (
+                SELECT 1 FROM seaport_order_asset soa
+                 WHERE soa.seaport_order_id = so.id
+                   AND ${TOKEN_IS_CONTRACT_SQL}
+              )`,
+          {
+            replacements: {
               chainId: collection.chain_id,
-              category: { [Op.not]: Category.OFFER },
+              contractAddress: collection.contract_address.toLowerCase(),
             },
-            include: [
-              {
-                attributes: ['token'],
-                model: SeaportOrderAsset,
-                where: {
-                  token: ethers.utils.getAddress(
-                    collection.contract_address.toLowerCase(),
-                  ),
-                },
-              },
-            ],
-          });
-        }
-        await this.collectionRepository.update(
-          { totalListing: totalListing + add },
-          { where: { id: collection.id } },
-        );
-      } else {
-        // offer
-        let totalOffer = collection.total_offer;
-        if (totalOffer == 0) {
-          totalOffer = await this.seaportOrderRepository.count({
-            where: {
-              chainId: collection.chain_id,
-              category: Category.OFFER,
-            },
-            include: [
-              {
-                attributes: ['token'],
-                model: SeaportOrderAsset,
-                where: {
-                  token: ethers.utils.getAddress(
-                    collection.contract_address.toLowerCase(),
-                  ),
-                },
-              },
-            ],
-          });
-        }
-        await this.collectionRepository.update(
-          { totalOffer: totalOffer + add },
-          { where: { id: collection.id } },
-        );
+            type: QueryTypes.SELECT,
+          },
+        )) as { n: string | number }[];
+        total = Number(row?.n ?? 0);
       }
+      await this.collectionRepository.update(
+        isListing ? { totalListing: total + add } : { totalOffer: total + add },
+        { where: { id: collection.id } },
+      );
     }
   }
 }
+
+// best offer first: by what one unit nets the seller (T18), then the
+// oldest; the same key as asset-extra-dao's BEST_OFFER_ORDER
+const BEST_OFFER_ORDER = `${OFFER_NET_PER_UNIT_SQL} DESC NULLS LAST, so.end_time ASC, so.created_at ASC, so.id ASC`;

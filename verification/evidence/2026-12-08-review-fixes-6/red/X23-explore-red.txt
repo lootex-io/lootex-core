@@ -1,0 +1,56 @@
+FAIL src/api/v3/explore/explore-best-order-guard.dbtest.ts
+  explore lists sorted by a best order use only offerable orders (X23)
+    ✕ sortBy=bestListPrice: the asset is not ranked by its ended listing (4 ms)
+    ✕ every best-order sort of every explore list runs on PostgreSQL (122 ms)
+
+  ● explore lists sorted by a best order use only offerable orders (X23) › sortBy=bestListPrice: the asset is not ranked by its ended listing
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "5b1fc3cf-16c3-472b-a52f-803103e30a9b"
+    Received array:     ["5b1fc3cf-16c3-472b-a52f-803103e30a9b"]
+
+      84 |     const ranked = queries.find((q) => /inner join seaport_order l_so/.test(q.sql) && !/count\(\*\)/.test(q.sql));
+      85 |     expect(ranked).toBeDefined();
+    > 86 |     expect(ranked!.rows.map((r) => r.id)).not.toContain(asset.assetId);
+         |                                               ^
+      87 |     const rest = queries.filter((q) => /NOT EXISTS \(SELECT 1 FROM seaport_order best_so/.test(q.sql) && !/count\(\*\)/.test(q.sql));
+      88 |     if (rest.length > 0) {
+      89 |       expect(rest.flatMap((q) => q.rows.map((r) => r.id))).toContain(asset.assetId);
+
+      at Object.<anonymous> (api/v3/explore/explore-best-order-guard.dbtest.ts:86:47)
+
+  ● explore lists sorted by a best order use only offerable orders (X23) › every best-order sort of every explore list runs on PostgreSQL
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 10
+
+    - Array []
+    + Array [
+    +   "missing FROM-clause entry for table \"collection_offer_collection\" ::  select ae.asset_id as id from asset_extra ae left join collections c on c.id = ae.collection_id where ae.chain_id = :chainId and ae.block != :blockStatus and c.block != :blockStatus and collection_offer_collection.best_collection_offer_order_id is null order by ae.asset_created_at desc,ae.asset_id ",
+    +   "bestCollectionOfferPrice threw: missing FROM-clause entry for table \"collection_offer_collection\"",
+    +   "missing FROM-clause entry for table \"collection_offer_collection\" ::  select ae.asset_id as id from asset_extra ae left join collections c on c.id = ae.collection_id where ae.chain_id = :chainId and ae.collection_id in (:collectionIds) and ae.block != :blockStatus and c.block != :blockStatus and collection_offer_collection.best_collection_offer_order_id is null order",
+    +   "bestCollectionOfferPrice threw: missing FROM-clause entry for table \"collection_offer_collection\"",
+    +   "missing FROM-clause entry for table \"collection_offer_collection\" ::  select ae.asset_id as id from asset_extra ae left join collections c on c.id = ae.collection_id where ae.chain_id = :chainId and ae.block != :blockStatus and c.block != :blockStatus and collection_offer_collection.best_collection_offer_order_id is null order by ae.asset_created_at desc,ae.asset_id ",
+    +   "-bestCollectionOfferPrice threw: missing FROM-clause entry for table \"collection_offer_collection\"",
+    +   "missing FROM-clause entry for table \"collection_offer_collection\" ::  select ae.asset_id as id from asset_extra ae left join collections c on c.id = ae.collection_id where ae.chain_id = :chainId and ae.collection_id in (:collectionIds) and ae.block != :blockStatus and c.block != :blockStatus and collection_offer_collection.best_collection_offer_order_id is null order",
+    +   "-bestCollectionOfferPrice threw: missing FROM-clause entry for table \"collection_offer_collection\"",
+    + ]
+
+      107 |       }
+      108 |     }
+    > 109 |     expect(failures.splice(0)).toEqual([]);
+          |                                ^
+      110 |   });
+      111 | });
+      112 |
+
+      at Object.<anonymous> (api/v3/explore/explore-best-order-guard.dbtest.ts:109:32)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        4.074 s
+Ran all test suites matching /explore-best-order-guard/i.

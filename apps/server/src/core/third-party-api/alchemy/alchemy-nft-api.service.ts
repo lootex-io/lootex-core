@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { LOG_TYPE, LogService } from '@/core/log/log.service';
 import { HttpService } from '@nestjs/axios';
+import { PROVIDER_REQUEST_TIMEOUT_MS } from '@/core/clients/http-clients';
 import { ConfigurationService } from '@/configuration';
-import { firstValueFrom } from 'rxjs';
 import {
   BaseNftApi,
   Contract,
@@ -11,14 +11,26 @@ import {
   NftsResp,
   OnNFTThirdPageFetched,
   Owner,
-  OwnersResp,
 } from '@/core/third-party-api/gateway/gateway.interface';
 import { jsonToUrlParam } from '@/common/utils/utils.pure';
+import { urlsToHost } from '@/core/exception/redact';
+import {
+  nextPageSize,
+  providerGet,
+  requireChain,
+} from '@/core/third-party-api/gateway/provider-fetch';
+
+/** attempts of one Alchemy request answered 429 (rate limited) */
+export const ALCHEMY_FETCH_ATTEMPTS = 5;
+/** wait between two attempts after a 429 */
+export const ALCHEMY_RETRY_DELAY_MS = 1000;
 
 @Injectable()
 export class AlchemyNftApiService extends BaseNftApi {
   private readonly host: string;
   private readonly apiKey: string;
+  /** wait between two attempts after a 429 (tests set 0) */
+  protected retryDelayMs = ALCHEMY_RETRY_DELAY_MS;
   static DEFAULT_LIMIT = 100; // 最大值
   constructor(
     private readonly httpService: HttpService,
@@ -26,110 +38,42 @@ export class AlchemyNftApiService extends BaseNftApi {
     private readonly logService: LogService,
   ) {
     super({ logger: new Logger(AlchemyNftApiService.name) });
-    this.host = this.configService.get('ALCHEMY_URL');
+    this.host = this.configService.get('ALCHEMY_URL') || 'g.alchemy.com';
     this.apiKey = this.configService.get('ALCHEMY_API_KEY');
-    this.logger.debug(`host ${this.host}, apiKey ${this.apiKey}`);
-
-    // this.getNftsByContract({
-    //   chainId: 1946,
-    //   contractAddress: '0x9baafaf5dfc772ce1514cbd3ed2866778505dece',
-    //   limit: 100,
-    //   nftLimit: 100,
-    //   onPage: (page, nfts) => {
-    //     console.log(
-    //       'nfts ',
-    //       nfts.map((e) => e.tokenId),
-    //     );
-    //   },
-    // }).then((res) =>
-    //   console.log(
-    //     'res.items ',
-    //     res.result.map((e) => JSON.stringify(e)),
-    //   ),
-    // );
-
-    // this.getNftsByOwner({
-    //   chainId: 137,
-    //   ownerAddress: '0xe2c8029957d65242a651177667a7f45b0b83fb92',
-    //   limit: 5,
-    //   onPage: (page, nfts) => {
-    //     console.log(
-    //       'nfts',
-    //       nfts.map((e) => ({
-    //         contract: e.contract.contractAddress,
-    //         tokenId: e.tokenId,
-    //       })),
-    //     );
-    //   },
-    // }).then((res) => {
-    //   console.log(
-    //     'res.items ',
-    //     res.result.map((e) => ({
-    //       contract: e.contract.contractAddress,
-    //       tokenId: e.tokenId,
-    //     })),
-    //   );
-    // });
-    // this.getOwnersByNft({
-    //   contractAddress: '0x39e1fc1f076cbf3202c3b39c6414a7a215a7e3be',
-    //   tokenId: '5',
-    //   chainId: 137,
-    //   limit: 15,
-    // }).then((res) => console.log(res));
   }
 
+  /** Alchemy is optional: usable only with ALCHEMY_API_KEY on a chain it serves. */
+  supports(chainId: number) {
+    return !!this.apiKey && !!this.getAlchemyChainStr(chainId);
+  }
+
+  /**
+   * GET an Alchemy NFT API URL (the key is in its path). Review 4 (W8): only
+   * an HTTP 429 is retried (up to ALCHEMY_FETCH_ATTEMPTS attempts, 1 s
+   * apart); any other failure, and a 429 on the last attempt, is thrown, so
+   * the caller never mistakes a failure for "no NFTs". The URL is logged
+   * without its path (the key).
+   */
   async _fetch(url: string) {
-    this.logger.debug(`url ${url}`);
-    let apiKey = this.apiKey;
-    let retry = 5;
-    while (retry > 0) {
-      const requestConfig = {
-        headers: {},
-      };
-      try {
-        const response = await firstValueFrom(
-          this.httpService.get(url, requestConfig),
-        );
-        if (response.status >= 299 || response.status < 200) {
-          throw new Error(
-            `[${JSON.stringify(
-              response.request,
-              null,
-              4,
-            )}] error, reason: ${JSON.stringify(response.data, null, 4)}`,
-          );
-        } else if (response.status === 429) {
-          this.logger.log('_fetch 429');
-          const apiBackupKey = this.configService.get('ALCHEMY_API_KEY');
-          // if (apiBackupKey == apiKey) {
-          //   return null;
-          // } else {
-          // replace with backup key
-          apiKey = apiBackupKey;
-          retry--;
-          continue;
-          // }
-        } else {
-          return response.data;
-        }
-      } catch (e) {
-        if (e.message.indexOf('429')) {
-          this.logger.log('_fetch 429');
-          const apiBackupKey = this.configService.get('ALCHEMY_API_KEY');
-          // if (apiBackupKey == apiKey) {
-          //   return null;
-          // } else {
-          // replace with backup key
-          apiKey = apiBackupKey;
-          retry--;
-          continue;
-          // }
-        } else {
-          throw e;
-        }
-      }
-    }
+    this.logger.debug(`url ${urlsToHost(url)}`);
+    // review 6, X12: the one request path of the optional providers
+    return providerGet(this.httpService, url, {
+      provider: 'Alchemy',
+      attempts: ALCHEMY_FETCH_ATTEMPTS,
+      // review 8, A1: per-attempt timeout (core/clients)
+      timeoutMs: PROVIDER_REQUEST_TIMEOUT_MS,
+      retryDelayMs: this.retryDelayMs,
+    });
   }
+
+  /** https://<network>.<host>/nft/v3/<key>, or a clear error for a chain Alchemy does not serve */
+  private baseUrl(chainId: number) {
+    const network = requireChain('Alchemy', chainId, this.getAlchemyChainStr(chainId));
+    return `https://${network}.${this.host}/nft/v3/${this.apiKey}`;
+  }
+
+  /** wait between two pages (tests set 0) */
+  protected pageDelayMs = 1000;
 
   async getNftsByContract(params: {
     chainId: number;
@@ -151,34 +95,32 @@ export class AlchemyNftApiService extends BaseNftApi {
       contractAddress,
       chainId,
     });
+    const base = this.baseUrl(chainId);
     let startToken = '';
     const items: Nft[] = [];
     do {
       const query = {
         contractAddress: contractAddress,
         withMetadata: true,
-        limit: limit,
+        limit: nextPageSize(limit, nftLimit, items.length),
         tokenUriTimeoutInMs: 0,
         startToken: startToken,
       };
-      const url = `https://${this.getAlchemyChainStr(chainId)}.g.alchemy.com/nft/v3/${this.apiKey}/getNFTsForContract?${jsonToUrlParam(query)}`;
+      const url = `${base}/getNFTsForContract?${jsonToUrlParam(query)}`;
       const res = await this._fetch(url);
-      if (!res) {
-        return;
-      }
-      if (res.nfts) {
+      if (res?.nfts) {
         const tmp: Nft[] = res.nfts.map((e) => {
           return this._parseNft(e);
         });
         items.push(...tmp);
         try {
-          await onPage(startToken, tmp);
+          await onPage?.(startToken, tmp);
         } catch (e) {
           this.logger.error(`onPage ${cursor} error. ${e}`);
         }
       }
       if (
-        res.pageKey &&
+        res?.pageKey &&
         res.pageKey !== '' &&
         res.nfts &&
         res.nfts.length > 0
@@ -187,11 +129,9 @@ export class AlchemyNftApiService extends BaseNftApi {
       } else {
         break;
       }
-      await new Promise((resolve) => {
-        setTimeout(() => {
-          return resolve(null);
-        }, 1000);
-      });
+      if (this.pageDelayMs) {
+        await new Promise((resolve) => setTimeout(resolve, this.pageDelayMs));
+      }
     } while (items.length < nftLimit);
     const result = {
       total: items.length,
@@ -222,6 +162,7 @@ export class AlchemyNftApiService extends BaseNftApi {
       chainId,
     });
 
+    const base = this.baseUrl(chainId);
     const nfts: Nft[] = [];
     let pageKey: string = cursor;
 
@@ -229,87 +170,35 @@ export class AlchemyNftApiService extends BaseNftApi {
       const query = {
         owner: ownerAddress,
         withMetadata: true,
-        pageSize: limit,
+        pageSize: nextPageSize(limit, nftLimit, nfts.length),
         pageKey: pageKey,
       };
-      const url = `https://${this.getAlchemyChainStr(chainId)}.${this.host}/nft/v3/${this.apiKey}/getNFTsForOwner?${jsonToUrlParam(query)}`;
+      const url = `${base}/getNFTsForOwner?${jsonToUrlParam(query)}`;
       const res = await this._fetch(url);
-      if (!res) {
-        return;
-      }
-      if (res.ownedNfts) {
+      if (res?.ownedNfts) {
         const tmp: Nft[] = res.ownedNfts.map((e) => {
           return this._parseNft(e);
         });
         nfts.push(...tmp);
         try {
-          await onPage(pageKey, tmp);
+          await onPage?.(pageKey, tmp);
         } catch (e) {
           this.logger.error(`onPage ${cursor} error. ${e}`);
         }
       }
-      if (res.pageKey && res.pageKey !== '' && res.totalCount !== 0) {
+      if (res?.pageKey && res.pageKey !== '' && res.totalCount !== 0) {
         pageKey = res.pageKey;
       } else {
         break;
       }
-      await new Promise((resolve) => {
-        setTimeout(() => {
-          return resolve(null);
-        }, 1000);
-      });
+      if (this.pageDelayMs) {
+        await new Promise((resolve) => setTimeout(resolve, this.pageDelayMs));
+      }
     } while (nfts.length < nftLimit);
     return {
       total: nfts.length,
       cursor: '',
       result: nfts,
-    };
-  }
-
-  async getOwnersByNft(params: {
-    chainId: number;
-    contractAddress: string;
-    tokenId: string;
-    limit?: number;
-    cursor?: string;
-  }): Promise<OwnersResp> {
-    const {
-      chainId,
-      contractAddress,
-      tokenId,
-      limit = AlchemyNftApiService.DEFAULT_LIMIT,
-      cursor = '',
-    } = params;
-    this.logService.log(LOG_TYPE.ARCHEMY, 'getOwnersByNft', {
-      contractAddress,
-      chainId,
-    });
-
-    const items: Owner[] = [];
-    const query = {
-      contractAddress: contractAddress,
-      tokenId: tokenId,
-    };
-    const url = `https://${this.getAlchemyChainStr(chainId)}.${this.host}/nft/v3/${this.apiKey}/getOwnersForNFT?${jsonToUrlParam(query)}`;
-    const res = await this._fetch(url);
-    if (res && res.owners) {
-      try {
-        const tmp: Owner[] = res.owners.map((e) => {
-          return { ownerAddress: e };
-        });
-        items.push(...tmp);
-      } catch (e) {
-        return {
-          total: 0,
-          cursor: '',
-          result: [],
-        };
-      }
-    }
-    return {
-      total: items.length,
-      cursor: '',
-      result: items,
     };
   }
 

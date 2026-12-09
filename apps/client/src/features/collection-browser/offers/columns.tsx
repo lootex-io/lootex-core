@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { AcceptOfferButton } from '@/features/accept-offer/accept-offer-button';
 import { formatRelativeTime } from '@/utils/format';
 import type { ColumnDef } from '@tanstack/react-table';
-import type { LootexOrder } from '@/sdk/exports/order';
+import { type LootexOrder, orderUnits } from '@/sdk/exports/order';
 import { useConnection } from 'wagmi';
 
 export const columns: ColumnDef<LootexOrder>[] = [
@@ -24,18 +24,12 @@ export const columns: ColumnDef<LootexOrder>[] = [
     accessorKey: 'quantity',
     header: 'Quantity',
     cell: ({ row }) => {
-      const totalAmount = Number(
-        row.original.seaportOrder?.parameters?.consideration[0].startAmount ??
-          '0',
-      );
-      const availableAmount = Number(
-        row.original.seaportOrder?.parameters?.consideration[0]
-          .availableAmount ?? '0',
-      );
+      // from the checked shape, as BigInt (S2), not consideration[0]
+      const units = orderUnits(row.original);
 
-      if (totalAmount === 0) return '--';
+      if (!units) return '--';
 
-      return `${totalAmount - availableAmount} / ${totalAmount}`;
+      return `${units.quantity - units.available} / ${units.quantity}`;
     },
   },
   {
@@ -91,7 +85,18 @@ export const columns: ColumnDef<LootexOrder>[] = [
         );
       }
 
-      return <AcceptOfferButton orderHash={row.original.hash} size="sm" />;
+      return (
+        <AcceptOfferButton
+          orderHash={row.original.hash}
+          size="sm"
+          // collection offers: the items are picked in the modal (X6)
+          asset={null}
+          shown={{
+            unitPrice: row.original.perPrice,
+            currencySymbol: row.original.priceSymbol,
+          }}
+        />
+      );
     },
   },
 ];

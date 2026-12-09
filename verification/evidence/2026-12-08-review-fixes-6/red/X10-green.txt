@@ -1,0 +1,11 @@
+PASS src/core/log/x10-redact-linear-time.spec.ts
+PASS src/core/log/x10-redaction-properties.spec.ts
+!! log redaction: the secret list could not be loaded (URIError); secret values are NOT redacted until it loads
+PASS src/core/log/redaction-self-test.spec.ts
+PASS src/core/log/x10-redact-shapes-json.spec.ts
+
+Test Suites: 4 passed, 4 total
+Tests:       42 passed, 42 total
+Snapshots:   0 total
+Time:        2.869 s, estimated 3 s
+Ran all test suites matching /x10-redact-shapes|x10-redaction-properties|x10-redact-linear|redaction-self-test/i.

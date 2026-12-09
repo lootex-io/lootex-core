@@ -1,0 +1,220 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/01-listing.test.ts > 2. same, but the client never calls orders/sync > the pollers alone mark the order filled and move the owner
+[scenario 2] without orders/sync: owner updated 1706ms and order marked filled by the Seaport event poller 12102ms after the receipt (12102ms in total)
+
+ ✓ tests/01-listing.test.ts (2 tests) 20295ms
+   ✓ 1. listing for native ETH, bought as a single order > moves the NFT and the ETH and marks the order filled 6128ms
+   ✓ 2. same, but the client never calls orders/sync > the pollers alone mark the order filled and move the owner 14166ms
+ ✓ tests/03-offer.test.ts (1 test) 5271ms
+   ✓ 3. offer in WETH, accepted by the owner > moves the NFT and the WETH and marks the offer filled 5270ms
+stdout | tests/04-cancel.test.ts > 4. listing cancelled on-chain by the seller > is cancelled by the event poller when the client does not sync
+[scenario 4] order cancelled by event poller 8725ms after the receipt
+
+ ✓ tests/04-cancel.test.ts (2 tests) 13500ms
+   ✓ 4. listing cancelled on-chain by the seller > is cancelled in the API and can no longer be bought 2248ms
+   ✓ 4. listing cancelled on-chain by the seller > is cancelled by the event poller when the client does not sync 11251ms
+ ✓ tests/05-cart.test.ts (3 tests) 13896ms
+   ✓ 5. cart: listings of two sellers bought in one transaction > fills both with fulfillAvailableAdvancedOrders 4462ms
+   ✓ 5. cart: listings of two sellers bought in one transaction > still fills the available one when the other was cancelled before the transaction 5278ms
+   ✓ 5. cart: listings of two sellers bought in one transaction > two listings created with one bulk signature are both buyable 4155ms
+ ✓ tests/06-marketplace-fee.test.ts (5 tests) 37865ms
+   ✓ 6. marketplace fee > no fee configured: orders carry no fee item 1755ms
+   ✓ 6. marketplace fee > SERVICE_FEE_RATE=2.5 > a listing pays 2.5% to the fee recipient 2199ms
+   ✓ 6. marketplace fee > SERVICE_FEE_RATE=2.5 > orders that leave the fee out, or pay less, are rejected 4640ms
+   ✓ 6. marketplace fee > SERVICE_FEE_RATE=2.5 > an offer pays 2.5% to the fee recipient 4312ms
+   ✓ 6. marketplace fee > fee switched off again: new orders carry no fee item 1281ms
+stdout | tests/07-creator-fee.test.ts > 7. collection creator fee
+[scenario 7] creator fee change visible on assets after 10ms
+
+stderr | tests/07-creator-fee.test.ts > 7. collection creator fee > only the collection owner can set it
+ApiResponseError: you are not contract owner
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:160:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/tests/07-creator-fee.test.ts:132:5
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5
+    at runTest (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1056:11)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runFiles (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1262:5)
+    at startTests (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1271:3)
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/vitest@2.1.9_@types+node@24.10.2_terser@5.44.1/node_modules/vitest/dist/chunks/runBaseTests.3qpJUEJM.js:126:11 {
+  status: 403,
+  url: 'http://localhost:12999/api/v3/collections/soneium%3A0xfc8e7bda94874f6baa591dd70af0fda1fca201ab'
+}
+
+stdout | tests/07-creator-fee.test.ts > 7. collection creator fee > switched off again: no creator item, and the listing is still buyable
+[scenario 7] creator fee change visible on assets after 8ms
+
+stdout | tests/07-creator-fee.test.ts > 7. collection creator fee
+[scenario 7] creator fee change visible on assets after 10ms
+
+ ✓ tests/07-creator-fee.test.ts (6 tests) 10194ms
+   ✓ 7. collection creator fee > a listing pays the creator 2379ms
+   ✓ 7. collection creator fee > a listing without the creator fee is rejected 843ms
+   ✓ 7. collection creator fee > an offer pays the creator 4678ms
+   ✓ 7. collection creator fee > switched off again: no creator item, and the listing is still buyable 2042ms
+stdout | tests/08-stale-orders.test.ts > 8. stale orders > a listing stops being offered after the seller transfers the NFT away
+[scenario 8] plain transfer: owner updated by the NFT poller after 4119ms, listing withdrawn 4126ms after the transfer
+
+stdout | tests/08-stale-orders.test.ts > 8. stale orders > two listings of one NFT: after one fills, the other is not left active
+[scenario 8] second listing withdrawn 6ms after the first was bought
+
+stdout | tests/08-stale-orders.test.ts > 8. stale orders > an expired listing is not returned as active
+[scenario 8] expired listing marked 4547ms after its end time
+
+ ✓ tests/08-stale-orders.test.ts (4 tests) 30613ms
+   ✓ 8. stale orders > a listing stops being offered after the seller transfers the NFT away 6152ms
+   ✓ 8. stale orders > an offer survives a change of owner and can be accepted by the new one 6672ms
+   ✓ 8. stale orders > two listings of one NFT: after one fills, the other is not left active 2417ms
+   ✓ 8. stale orders > an expired listing is not returned as active 15372ms
+ ✓ tests/09-api-abuse.test.ts (7 tests) 7858ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > a valid order is accepted (control) 1063ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > tampered signature 1872ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > exchangeAddress that is not the configured Seaport 1067ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > token the signer does not own 1035ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > replayed order 2022ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > different chain id 780ms
+stdout | tests/10-erc1155.test.ts > 10. ERC-1155 listing with partial fills > sells 3 of 10, then the remaining 7
+[scenario 10] ERC-1155 mint indexed after 270ms
+
+ ✓ tests/10-erc1155.test.ts (1 test) 4798ms
+   ✓ 10. ERC-1155 listing with partial fills > sells 3 of 10, then the remaining 7 4797ms
+ ✓ tests/11-frontend.test.ts (4 tests) 21944ms
+   ✓ 11. frontend pages that show orders > asset page: 200, listing and offer panels get the right prices 2065ms
+   ✓ 11. frontend pages that show orders > user page: 200, the seller's NFT shows its listing, offers made and received 1931ms
+   ✓ 11. frontend pages that show orders > collection page: 200, the grid shows the listing price 2436ms
+   ✓ 11. X3: SSR route values never reach another API route > collection and asset pages: 404 for every payload, and no API request but their own route 5906ms
+stdout | tests/12-findings.test.ts > 12. findings of the model-checking pass > F4: a cancel whose handler failed once is still applied by the poller
+[scenario 12] F4: cancel applied 329ms after the failed attempt
+
+stdout | tests/12-findings.test.ts > 12. findings of the model-checking pass > F6: an ERC-1155 listing is withdrawn while its maker holds too few units, and returns with them
+[scenario 12] F6: ERC-1155 listing withdrawn after 4141ms
+
+stdout | tests/12-findings.test.ts > 12. findings of the model-checking pass > F9: an event whose handling was cut off by a restart is handled afterwards
+[scenario 12] F9: cancel applied 324ms after the poller restart
+
+ ✓ tests/12-findings.test.ts (11 tests) 118729ms
+   ✓ 12. findings of the model-checking pass > F1: an orders/sync that read the chain before a cancel does not bring the order back 3586ms
+   ✓ 12. findings of the model-checking pass > F1b: orders/sync right after an ERC-1155 partial fill keeps the rest listed 4116ms
+   ✓ 12. findings of the model-checking pass > F2: replaying an old transfer through orders/sync changes neither owner nor listing 6373ms
+   ✓ 12. findings of the model-checking pass > F3: events that only look like Seaport events are ignored 12497ms
+   ✓ 12. findings of the model-checking pass > F4: a cancel whose handler failed once is still applied by the poller 12663ms
+   ✓ 12. findings of the model-checking pass > F4 (NFT poller): a transfer whose sync failed is still applied 14330ms
+   ✓ 12. findings of the model-checking pass > F5: a fill whose first handling stopped after the history row is completed on retry 28147ms
+   ✓ 12. findings of the model-checking pass > F6: an ERC-1155 listing is withdrawn while its maker holds too few units, and returns with them 12810ms
+   ✓ 12. findings of the model-checking pass > F7: opening the asset page keeps a partially filled ERC-1155 listing 5957ms
+   ✓ 12. findings of the model-checking pass > F9: an event whose handling was cut off by a restart is handled afterwards 17640ms
+ ✓ tests/13-decisions.test.ts (5 tests) 44228ms
+   ✓ 13. product decisions > 1 + 4: disable acts on exactly the given orders of the signed-in account, and is final 5829ms
+   ✓ 13. product decisions > 2: a listing does not revive when the NFT returns to its maker 16329ms
+   ✓ 13. product decisions > 3 + 6: a filled order stays filled when its maker cancels it afterwards 15852ms
+   ✓ 13. product decisions > 8: the collection floor is the cheapest listing that can be bought, and follows a sale 4890ms
+   ✓ 13. product decisions > 10: an order that is already cancelled on chain is not accepted 1326ms
+ ✓ tests/14-gaps.test.ts (1 test) 38358ms
+   ✓ 14. offers the bidder can no longer pay > an offer is not shown while its bidder lacks the WETH, and returns with it 38357ms
+stdout | tests/15-operations.test.ts > 15. operations > poison pill: an event that keeps failing is parked, the poller moves on, an operator re-queues it > Seaport poller: a cancel it can not apply is parked; later events are applied; the re-queued cancel is applied
+[scenario 15] cancel parked after 24440ms
+
+ ✓ tests/15-operations.test.ts (3 tests) 115424ms
+   ✓ 15. operations > poison pill: an event that keeps failing is parked, the poller moves on, an operator re-queues it > Seaport poller: a cancel it can not apply is parked; later events are applied; the re-queued cancel is applied 51921ms
+   ✓ 15. operations > poison pill: an event that keeps failing is parked, the poller moves on, an operator re-queues it > NFT poller: a minted token it can not import is parked and applied after a re-queue 24691ms
+   ✓ 15. operations > ERC-721 burn: the NFT poller records the burn and the burned token's listing stops being offered 17125ms
+ ✓ tests/16-order-shape.test.ts (11 tests) 33193ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R1: an offer whose consideration charges the acceptor extra WETH is refused, and the victim keeps its WETH 6387ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R2a: a listing that also takes one of the buyer's NFTs is refused, and the buyer keeps it 6846ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R2b: a WETH listing whose price rises towards its end time is refused, and the buyer keeps its WETH 5004ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R7: a listing paid in two currencies is refused 925ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R6: an itemType sent as a string is refused (nested validation) 920ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > G4/G16: zero-amount offers, future start times, conduit keys and zones are refused 949ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > G5: three offers signed in one go each keep their own amount 4673ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R11: an offer its bidder can not pay is stored unfunded, not offered 2009ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R14: a zero offerer is refused whatever the signature 1427ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > G13: a partial fill of a price that does not divide evenly is exact, and 0 units is refused 1889ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > control: an ordinary listing and offer of the product are still accepted and fulfilled 2161ms
+ ✓ tests/17-auth.test.ts (6 tests) 147ms
+ ✓ tests/18-public-endpoints.test.ts (8 tests) 4517ms
+   ✓ 18. public endpoints: a stranger can not break or flood the server > G1: a malicious trading-board timeRange is a 400 and runs no SQL 714ms
+   ✓ 18. public endpoints: a stranger can not break or flood the server > R20: GET contracts/clean-repeat is gone 704ms
+   ✓ 18. public endpoints: a stranger can not break or flood the server > R8: syncing an unknown transaction hash answers 404 at once 1153ms
+   ✓ 18. public endpoints: a stranger can not break or flood the server > R10: a GET of an unknown collection slug creates no collection, and POST collections is gone 733ms
+   ✓ 18. public endpoints: a stranger can not break or flood the server > R21: a contract import of a contract outside the whitelist is refused 376ms
+ ✓ tests/19-pollers.test.ts (2 tests) 77199ms
+   ✓ 19. pollers > G12: CounterIncremented cancels the orders of the old counter, not one already signed with the new counter 3745ms
+   ✓ 19. pollers > R13: an RPC outage longer than the attempt budget > parks nothing; the cancel is applied once the RPC endpoint is back 51852ms
+ ✓ tests/20-api-surface.test.ts (5 tests) 9521ms
+   ✓ 20. API surface (second review S1, S5, S15, S18, S19) > S15: a bulk with one order the API refuses stores none of them 8433ms
+   ✓ 20. API surface (second review S1, S5, S15, S18, S19) > S18: a collection offer for a contract that is no NFT collection is refused 951ms
+ ✓ tests/20-poller-lag.test.ts (2 tests) 23402ms
+   ✓ 20. poller and a lagging RPC node > S11: blocks served by a node behind them are read again, the cancel in them is applied 21272ms
+   ✓ 20b. X2: an API node behind the order decides nothing > GET orders/sync from a node behind the listing leaves it active 2129ms
+ ✓ tests/21-hostile-input.test.ts (30 tests) 8669ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections 515ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal 747ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections 690ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets 657ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple 436ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test 616ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders 656ms
+stdout | tests/22-order-sync-bounds.test.ts > 22. PUT orders/sync/:chainId/:txHash does bounded work > an airdrop of 100 ERC-1155 mints costs at most 6 chain reads
+[scenario 22] airdrop sync: 2 RPC calls by the API {"eth_getTransactionReceipt":1,"eth_blockNumber":1}
+
+stdout | tests/22-order-sync-bounds.test.ts > 22. PUT orders/sync/:chainId/:txHash does bounded work > a marketplace sale is still applied, and reported with its transfer, in at most 30 chain reads
+[scenario 22] sale sync: 9 RPC calls by the API {"eth_getTransactionReceipt":1,"eth_blockNumber":4,"eth_getBlockByHash":1,"eth_call":3}
+
+ ✓ tests/22-order-sync-bounds.test.ts (2 tests) 20808ms
+   ✓ 22. PUT orders/sync/:chainId/:txHash does bounded work > an airdrop of 100 ERC-1155 mints costs at most 6 chain reads 18839ms
+   ✓ 22. PUT orders/sync/:chainId/:txHash does bounded work > a marketplace sale is still applied, and reported with its transfer, in at most 30 chain reads 1968ms
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 17585ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11282ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 6165ms
+ ✓ tests/24-erc1155-offer-seller.test.ts (1 test) 4130ms
+   ✓ 24. ERC-1155 item offer accepted, payment sent elsewhere > records the seller and the buyer of the sale, and both balances 4129ms
+ ✓ tests/26-fee-recipients.test.ts (4 tests) 39643ms
+   ✓ 26. fee recipients who trade (T6) > the creator-fee recipient makes an offer on its own collection; accepting it pays the seller the whole offer 3648ms
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > the marketplace fee recipient lists: its share stays in its proceeds, the creator fee is paid 3447ms
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > the marketplace fee recipient makes an offer: only the creator fee item 4044ms
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > one address due both fees (marketplace = creator recipient) is paid once, the sum, in one item 3265ms
+ ✓ tests/27-route-matrix.test.ts (45 tests) 34317ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/accounts/list/by-asset (275 probes) 306ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/assets (330 probes) 434ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections (495 probes) 505ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/:slug/all-assets (194 probes) 308ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/personal (880 probes) 996ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets (935 probes) 904ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets/simple (935 probes) 594ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets/test (935 probes) 947ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/collections (990 probes) 954ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders (1760 probes) 1049ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders/account/received-offer (385 probes) 305ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders/history (715 probes) 448ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/auth/web3/sign-in (407 probes) 370ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders (1446 probes) 1282ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders/bulk (1446 probes) 1698ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders/certification (157 probes) 308ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > PUT api/v3/assets/user/holding (282 probes) 327ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > PUT api/v3/orders/best-listing (117 probes) 411ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > PUT api/v3/orders/sync/:chainId/:txHash (361 probes) 17221ms
+stdout | tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance
+[scenario 28] pollers past the sale after 4100ms
+
+ ✓ tests/28-legacy-live-chain.test.ts (9 tests) 202857ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 6450ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1057ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 6423ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8257ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 8979ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 11492ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 115299ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 13919ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9473ms
+ ✓ tests/29-size-bounds.test.ts (4 tests) 335ms
+ ✓ tests/30-client-contract.test.ts (134 tests) 9832ms
+   ✓ 30. client contract: the server accepts every request the client can send > orders.createBulkOrders: sell modal, two NFTs -> 200 524ms
+
+ Test Files  29 passed (29)
+      Tests  324 passed (324)
+   Start at  10:48:16
+   Duration  981.80s (transform 255ms, setup 103ms, collect 9.10s, tests 969.13s, environment 2ms, prepare 661ms)
+

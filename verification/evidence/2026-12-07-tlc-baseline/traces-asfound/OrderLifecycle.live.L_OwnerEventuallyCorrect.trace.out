@@ -1,0 +1,754 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 118 and seed -5204963863770303658 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 2710] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/OrderLifecycle.tla
+Parsing file /tmp/tlc-951626507831849900/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-951626507831849900/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-951626507831849900/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module OrderLifecycle
+Linting of module OrderLifecycle
+Starting... (2026-12-07 09:48:37)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 09:48:37.
+Progress(20) at 2026-12-07 09:48:37: 7,036 states generated, 2,636 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 2636 total distinct states at (2026-12-07 09:48:37)
+Error: Temporal property L_OwnerEventuallyCorrect was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ prog = 0
+/\ everUnf = [o1 |-> FALSE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = <<>>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 1, B |-> 0, C |-> 0, X |-> 0]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> FALSE,
+        fill |-> FALSE,
+        avail |-> 1,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 1,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 1,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 0]
+/\ jobs = <<"idle">>
+/\ best = "none"
+/\ cCounter = {}
+/\ nftProg = 0
+/\ nftSynced = 0
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "A"
+/\ staleWrite = FALSE
+/\ ownerVer = 0
+
+State 2: <CreateOrder("o1") line 250, col 3 to line 258, col 71 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> FALSE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = <<>>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 1, B |-> 0, C |-> 0, X |-> 0]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [canc |-> FALSE, ex |-> TRUE, fill |-> TRUE, avail |-> 1, exp |-> FALSE] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 1,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 1,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 0]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 0
+/\ nftSynced = 0
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "A"
+/\ staleWrite = FALSE
+/\ ownerVer = 0
+
+State 3: <ChainFill("o1",1) line 188, col 3 to line 199, col 71 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = <<[o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"]>>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 0, B |-> 1, C |-> 0, X |-> 0]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [canc |-> FALSE, ex |-> TRUE, fill |-> TRUE, avail |-> 1, exp |-> FALSE] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 1,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 1,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 0
+/\ nftSynced = 0
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "A"
+/\ staleWrite = FALSE
+/\ ownerVer = 0
+
+State 4: <NftNext(FALSE) line 535, col 3 to line 559, col 58 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = <<[o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"]>>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 0, B |-> 1, C |-> 0, X |-> 0]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [canc |-> FALSE, ex |-> TRUE, fill |-> TRUE, avail |-> 1, exp |-> FALSE] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 1,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 1
+/\ nftSynced = 0
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "A"
+/\ staleWrite = FALSE
+/\ ownerVer = 0
+
+State 5: <PollNext line 265, col 3 to line 277, col 82 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = <<[o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"]>>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "o1", st |-> "hist", e |-> 1] ]
+/\ cBal = [A |-> 0, B |-> 1, C |-> 0, X |-> 0]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [canc |-> FALSE, ex |-> TRUE, fill |-> TRUE, avail |-> 1, exp |-> FALSE] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 1,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 1
+/\ nftSynced = 0
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "A"
+/\ staleWrite = FALSE
+/\ ownerVer = 0
+
+State 6: <ChainXfer("B") line 221, col 3 to line 231, col 71 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "o1", st |-> "hist", e |-> 1] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [canc |-> FALSE, ex |-> TRUE, fill |-> TRUE, avail |-> 1, exp |-> FALSE] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 1
+/\ nftSynced = 0
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "A"
+/\ staleWrite = FALSE
+/\ ownerVer = 0
+
+State 7: <NftNext(TRUE) line 535, col 3 to line 559, col 58 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = TRUE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "o1", st |-> "hist", e |-> 1] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 1,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 2
+/\ nftSynced = 2
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "X"
+/\ staleWrite = FALSE
+/\ ownerVer = 2
+
+State 8: <HHist("poller") line 301, col 3 to line 305, col 88 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = TRUE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "o1", st |-> "ins", e |-> 1] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 1,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 2
+/\ nftSynced = 2
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "X"
+/\ staleWrite = FALSE
+/\ ownerVer = 2
+
+State 9: <HIns("poller") line 310, col 3 to line 314, col 37 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = TRUE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "o1", st |-> "own", e |-> 1] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 1,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 1 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 2
+/\ nftSynced = 2
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "X"
+/\ staleWrite = FALSE
+/\ ownerVer = 2
+
+State 10: <HOwn("poller") line 318, col 3 to line 322, col 63 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = TRUE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "o1", st |-> "status", e |-> 1] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 1,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 1 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 2
+/\ nftSynced = 2
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "B"
+/\ staleWrite = TRUE
+/\ ownerVer = 1
+
+State 11: <HStatus("poller") line 329, col 3 to line 344, col 74 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "filled"]
+/\ dirty = TRUE
+/\ evDone = (0 :> FALSE @@ 1 :> TRUE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "o1", st |-> "extra", e |-> 1] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 0,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 1 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 2
+/\ nftSynced = 2
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "B"
+/\ staleWrite = TRUE
+/\ ownerVer = 1
+
+State 12: <HExtra("poller") line 374, col 3 to line 377, col 81 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "filled"]
+/\ dirty = TRUE
+/\ evDone = (0 :> FALSE @@ 1 :> TRUE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "o1", st |-> "save", e |-> 1] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 0,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 1 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 2
+/\ nftSynced = 2
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "B"
+/\ staleWrite = TRUE
+/\ ownerVer = 1
+
+State 13: <JobRead(1) line 497, col 3 to line 502, col 92 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "filled"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> TRUE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "o1", st |-> "save", e |-> 1] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 0,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 1 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"none">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 2
+/\ nftSynced = 2
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "B"
+/\ staleWrite = TRUE
+/\ ownerVer = 1
+
+State 14: <PollSave line 282, col 3 to line 285, col 82 of module OrderLifecycle>
+/\ prog = 1
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "filled"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> TRUE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 0,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 1 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"none">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 2
+/\ nftSynced = 2
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "B"
+/\ staleWrite = TRUE
+/\ ownerVer = 1
+
+State 15: <PollNext line 265, col 3 to line 277, col 82 of module OrderLifecycle>
+/\ prog = 2
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "filled"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> TRUE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 0,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 1 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"none">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 2
+/\ nftSynced = 2
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "B"
+/\ staleWrite = TRUE
+/\ ownerVer = 1
+
+State 16: <JobWrite(1) line 505, col 3 to line 509, col 30 of module OrderLifecycle>
+/\ prog = 2
+/\ everUnf = [o1 |-> TRUE]
+/\ terminal = [o1 |-> "filled"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> TRUE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = << [o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"],
+   [o |-> "none", to |-> "X", t |-> "Xfer", from |-> "B"] >>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 0, B |-> 0, C |-> 0, X |-> 1]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 0,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 1 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 0,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 0,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "none"
+/\ cCounter = {}
+/\ nftProg = 2
+/\ nftSynced = 2
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "B"
+/\ staleWrite = TRUE
+/\ ownerVer = 1
+
+State 17: Stuttering
+Finished checking temporal properties in 00s at 2026-12-07 09:48:38
+7036 states generated, 2636 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 20.
+Finished in 00s at (2026-12-07 09:48:38)

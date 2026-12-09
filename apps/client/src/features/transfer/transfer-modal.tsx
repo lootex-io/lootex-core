@@ -15,16 +15,90 @@ import { useToast } from '@/hooks/use-toast';
 import { apiClient, lootex } from '@/lib/lootex';
 import { defaultChain } from '@/lib/wagmi';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type Asset, batchTransfer } from '@/sdk/exports/asset';
+import {
+  type Asset,
+  BURN_ADDRESS,
+  batchTransfer,
+  isErc1155Asset,
+  transferRecipientError,
+} from '@/sdk/exports/asset';
 import { FlameIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { isAddress } from 'viem';
 import { useConnection } from 'wagmi';
 import { useSelectionStore } from '../collection-browser/selection-store';
+import { useGetErc1155Balance } from '../asset/use-get-erc1155-balance';
 import { useSendTransaction } from '../wallet/use-send-transaction';
-const burnAddress = '0x000000000000000000000000000000000000dEaD';
+import { transferAmounts } from './transfer-amounts';
 
-// ...
+/**
+ * The quantity field of one ERC-1155 item (review 5, orchestrator default
+ * (b), NOT yet confirmed by the product owner): default 1, at most what the
+ * connected wallet holds (read on chain).
+ */
+const TransferQuantity = ({
+  asset,
+  typed,
+  value,
+  onChange,
+  onHeld,
+}: {
+  asset: Asset;
+  /** what is typed, while typing */
+  typed?: string;
+  /** the units that will move; null: what is typed is not a valid quantity (X23) */
+  value: bigint | null;
+  onChange: (typed: string) => void;
+  onHeld: (held: bigint) => void;
+}) => {
+  const { address } = useConnection();
+  const { data: balance } = useGetErc1155Balance({
+    asset,
+    accountAddress: address,
+  });
+  const held = typeof balance === 'bigint' ? balance : undefined;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: onHeld is recreated on every render of the modal; only a new balance is news
+  useEffect(() => {
+    if (held !== undefined) onHeld(held);
+  }, [held]);
+  const id = `transfer-quantity-${asset.assetId}`;
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <label htmlFor={id}>Quantity of #{asset.assetTokenId}</label>
+      <div className="flex items-center gap-2">
+        <Input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={held?.toString()}
+          step={1}
+          className="w-24"
+          value={typed ?? value?.toString() ?? ''}
+          onChange={(event) => onChange(event.target.value)}
+          // a valid number is shown as kept to what is held; an invalid one
+          // stays, with its message below
+          onBlur={() => value !== null && onChange(value.toString())}
+        />
+        {held !== undefined && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onChange(held.toString())}
+          >
+            max {held.toString()}
+          </Button>
+        )}
+      </div>
+      {value === null && (
+        <p role="alert" className="w-full text-xs text-destructive">
+          Enter a whole number of units, 1
+          {held !== undefined ? ` to ${held.toString()}` : ' or more'}.
+        </p>
+      )}
+    </div>
+  );
+};
 
 export const TransferModal = ({
   isOpen,
@@ -39,6 +113,15 @@ export const TransferModal = ({
   const [toAddress, setToAddress] = useState('');
   const [isConfirmedTransfer, setIsConfirmedTransfer] = useState(false);
   const [isConfirmedBurn, setIsConfirmedBurn] = useState(false);
+  // ERC-1155 items: typed quantities and the balances read, by asset id
+  const [quantities, setQuantities] = useState<Record<string, string>>({});
+  const [held, setHeld] = useState<Record<string, bigint>>({});
+  const amounts = useMemo(
+    () => transferAmounts(assets ?? [], quantities, held),
+    [assets, quantities, held],
+  );
+  // X23: an item whose typed quantity is invalid disables Transfer / Burn
+  const invalidAmount = amounts.some((amount) => amount === null);
 
   const selectionStore = useSelectionStore();
   const { address } = useConnection();
@@ -48,9 +131,12 @@ export const TransferModal = ({
   const [step, setStep] = useState<'form' | 'execute' | 'success'>('form');
   const [executeStep, setExecuteStep] = useState(1);
 
-  const isValidAddress = useMemo(() => {
-    return isAddress(toAddress);
-  }, [toAddress]);
+  // B11: not the zero address, not the sender (the SDK refuses them too)
+  const recipientError = useMemo(
+    () => transferRecipientError(toAddress.trim(), address),
+    [toAddress, address],
+  );
+  const isValidAddress = !recipientError;
 
   const prepareBatchTransferMutation = useMutation({
     mutationFn: async () => {
@@ -62,16 +148,24 @@ export const TransferModal = ({
         throw new Error('No assets found');
       }
 
-      if (type === 'transfer' && !isAddress(toAddress)) {
-        throw new Error('Invalid recipient address');
+      if (type === 'transfer' && recipientError) {
+        throw new Error(recipientError);
+      }
+
+      if (invalidAmount) {
+        throw new Error('Enter a whole number of units for every item first');
       }
 
       return await batchTransfer({
         client: lootex,
         chainId: defaultChain.id,
         from: account?.address as `0x${string}`,
-        to: type === 'transfer' ? (toAddress as `0x${string}`) : burnAddress,
+        to:
+          type === 'transfer'
+            ? (toAddress.trim() as `0x${string}`)
+            : BURN_ADDRESS,
         assets: assets,
+        amounts: amounts as bigint[],
       });
     },
     onSuccess: (data) => {
@@ -143,9 +237,9 @@ export const TransferModal = ({
     },
     onSuccess: async (txReceipt) => {
       try {
-        await apiClient.request({
-          method: 'PUT',
-          path: `/v3/orders/sync/${defaultChain.id}/${txReceipt.transactionHash}`,
+        await apiClient.misc.syncTxHash({
+          chainId: defaultChain.id,
+          txHash: txReceipt.transactionHash,
         });
       } catch (error) {
         console.error(error);
@@ -177,6 +271,8 @@ export const TransferModal = ({
       setExecuteStep(1);
       setIsConfirmedTransfer(false);
       setIsConfirmedBurn(false);
+      setQuantities({});
+      setHeld({});
     }
   }, [isOpen]);
 
@@ -199,6 +295,28 @@ export const TransferModal = ({
               }))}
               isOpen={true}
             />
+            {assets?.map((asset, index) =>
+              isErc1155Asset(asset) ? (
+                <TransferQuantity
+                  key={asset.assetId}
+                  asset={asset}
+                  typed={quantities[asset.assetId]}
+                  value={amounts[index] === undefined ? 1n : amounts[index]}
+                  onChange={(typed) =>
+                    setQuantities((previous) => ({
+                      ...previous,
+                      [asset.assetId]: typed,
+                    }))
+                  }
+                  onHeld={(balance) =>
+                    setHeld((previous) => ({
+                      ...previous,
+                      [asset.assetId]: balance,
+                    }))
+                  }
+                />
+              ) : null,
+            )}
 
             <Tabs
               defaultValue={type}
@@ -217,6 +335,9 @@ export const TransferModal = ({
                     value={toAddress}
                     onChange={(e) => setToAddress(e.target.value)}
                   />
+                  {toAddress.trim() !== '' && recipientError && (
+                    <p className="text-xs text-destructive">{recipientError}</p>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -238,6 +359,7 @@ export const TransferModal = ({
                     disabled={
                       !isValidAddress ||
                       !isConfirmedTransfer ||
+                      invalidAmount ||
                       prepareBatchTransferMutation.isPending
                     }
                     isLoading={prepareBatchTransferMutation.isPending}
@@ -275,7 +397,9 @@ export const TransferModal = ({
                     variant="destructive"
                     onClick={() => prepareBatchTransferMutation.mutate()}
                     disabled={
-                      !isConfirmedBurn || prepareBatchTransferMutation.isPending
+                      !isConfirmedBurn ||
+                      invalidAmount ||
+                      prepareBatchTransferMutation.isPending
                     }
                     isLoading={prepareBatchTransferMutation.isPending}
                   >

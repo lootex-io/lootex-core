@@ -1,62 +1,24 @@
 import { isAddressEqual } from 'viem';
-import { getAdvancedOrderNumeratorDenominator } from '../aggregator/helpers/aggregator/get-advanced-orders';
 import { getChain } from '../chains/constants';
 import { ItemType } from '../seaport/types';
 import { NATIVE, WETH9 } from '../token/constants';
 import type { Token } from '../token/types';
 import { CurrencyAmount } from '../utils/currency-amount';
-import { getOrderQuantity } from './helpers';
+import { getFulfillerSummary, getOrderShape } from './shape-check';
 import type { LootexOrder } from './types';
 
 export const summarizeTokensOfOrders = (orders: LootexOrder[]) => {
+  // from each order's checked shape (review 2, S2): the offered amount of an
+  // offer, the fulfiller's payment for the units of a listing
   const tokensOfOrders = orders.map((order) => {
-    const {
-      seaportOrder: {
-        parameters: { consideration, offer },
-      },
-      chainId,
-      unitsToFill,
-    } = order;
-
-    if (offer[0].itemType === ItemType.ERC20) {
-      // Must be an offer
-      // first item is the price
-      return {
-        type: 'ERC20',
-        address: offer[0].token as `0x${string}`,
-        amount: BigInt(offer[0].startAmount),
-        chainId,
-      };
-    }
-
-    const totalSize = BigInt(getOrderQuantity(order) ?? 1n);
-
-    const { numerator, denominator } = getAdvancedOrderNumeratorDenominator(
-      totalSize,
-      unitsToFill,
-    );
-
-    // otherwise it's a listing
-    // suming up all considerations get you the price
-    return consideration.reduce(
-      (acc, consideration) => {
-        const considerationAmount =
-          (BigInt(consideration.startAmount) * numerator) / denominator;
-
-        return {
-          type: acc.type,
-          address: acc.address as `0x${string}`,
-          amount: acc.amount + considerationAmount,
-          chainId: acc.chainId,
-        };
-      },
-      {
-        type: consideration[0].itemType === ItemType.ERC20 ? 'ERC20' : 'NATIVE',
-        address: consideration[0].token as `0x${string}`,
-        amount: 0n,
-        chainId,
-      },
-    );
+    const summary = getFulfillerSummary(order);
+    const shape = getOrderShape(order);
+    return {
+      type: shape.currency.itemType === ItemType.ERC20 ? 'ERC20' : 'NATIVE',
+      address: shape.currency.token as `0x${string}`,
+      amount: summary.kind === 'listing' ? summary.pays : summary.receives,
+      chainId: order.chainId,
+    };
   });
 
   const tokens = Object.values(

@@ -1,0 +1,22 @@
+# GET collections/:slug/all-assets 500 on every request — RED: new DB test against BASELINE collection.service.ts (scratch copy, e2e Postgres)
+    TypeError: Cannot read properties of undefined (reading 'push')
+    ✕ a page of assets with their holders, no error (44 ms)
+    TypeError: Cannot read properties of undefined (reading 'push')
+Tests:       1 failed, 1 total
+
+## GREEN
+$ e2e/run.sh db-test -- collection-all-assets
+    ✓ a page of assets with their holders, no error (30 ms)
+Tests:       1 passed, 1 total
+e2e 21 GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders

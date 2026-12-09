@@ -1,0 +1,11 @@
+# own-W7-counterLag red: core/order-state/counter-lag.review4.spec.ts on the tree before the decideOpenState / revalidate change (ts-jest diagnostics off)
+    ✕ decideOpenState: a higher chain counter cancels, a lower one decides nothing (2 ms)
+    ✕ revalidate: a lagging counter is a transient error and nothing is written (1 ms)
+    Expected: not "cancelled"
+    Received: undefined
+Tests:       2 failed, 2 total
+
+# green, current tree
+    ✓ decideOpenState: a higher chain counter cancels, a lower one decides nothing (1 ms)
+    ✓ revalidate: a lagging counter is a transient error and nothing is written (1 ms)
+Tests:       2 passed, 2 total

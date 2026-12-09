@@ -1,0 +1,334 @@
+FAIL src/core/log/x10-redact-shapes-json.spec.ts
+  X10: class instances are shaped like plain objects
+    ✕ a DTO instance: credential-named fields masked (2 ms)
+    ✕ a Sequelize-like model: its toJSON is walked (2 ms)
+    ✕ an Error with an extra field holding an instance
+    ✕ a Map is walked, a cycle is safe, a throwing getter does not throw (1 ms)
+    ✓ the size of what is shaped is bounded (wide and deep) (3 ms)
+    ✓ through the real logger: an instance in a merging object leaks nothing (2 ms)
+    ✕ the console path (redactForLog) shapes instances too
+  X10: a non-string credential value keeps a JSON line valid
+    ✕ null (7 ms)
+    ✕ true (1 ms)
+    ✕ number
+    ✕ object (1 ms)
+    ✕ array (1 ms)
+    ✕ last key
+    ✕ the same inside a JSON string (escaped one level)
+    ✕ a secret value right after a JSON escape (`\n` + a secret starting with n) keeps the escape intact
+    ✕ a secret ending in a backslash, before an escaped quote (1 ms)
+    ✕ a PEM header without footer stops at the end of its string
+    ✓ plain text keeps the V4 behaviour (to the end of the line)
+    ✕ a credential name after a JSON escape is found (`\npassword=`)
+
+  ● X10: class instances are shaped like plain objects › a DTO instance: credential-named fields masked
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "hunter2-pass"
+    Received string:        "{\"account\":{\"username\":\"alice\",\"password\":\"hunter2-pass\",\"apiKey\":\"k-123456789\"}}"
+
+      60 |   it('a DTO instance: credential-named fields masked', () => {
+      61 |     const out = prepareForLog({ account: new Account('alice', 'hunter2-pass', 'k-123456789') });
+    > 62 |     expect(JSON.stringify(out)).not.toContain('hunter2-pass');
+         |                                     ^
+      63 |     expect(JSON.stringify(out)).not.toContain('k-123456789');
+      64 |     expect(JSON.stringify(out)).toContain('alice');
+      65 |   });
+
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:62:37)
+
+  ● X10: class instances are shaped like plain objects › a Sequelize-like model: its toJSON is walked
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "id": 1,
+        "name": "n",
+    -   "privateKey": "<redacted>",
+    +   "privateKey": "0xdeadbeefcafe0001",
+      }
+
+      67 |   it('a Sequelize-like model: its toJSON is walked', () => {
+      68 |     const out = prepareForLog(new Model({ id: 1, privateKey: '0xdeadbeefcafe0001', name: 'n' }));
+    > 69 |     expect(out).toEqual({ id: 1, privateKey: REDACTED, name: 'n' });
+         |                 ^
+      70 |   });
+      71 |
+      72 |   it('an Error with an extra field holding an instance', () => {
+
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:69:17)
+
+  ● X10: class instances are shaped like plain objects › an Error with an extra field holding an instance
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "pw-zzzz-0001"
+    Received string:        "{\"type\":\"Error\",\"name\":\"Error\",\"message\":\"save failed\",\"stack\":\"Error: save failed\\n    at Object.<anonymous> (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/log/x10-redact-shapes-json.spec.ts:73:33)\\n    at Promise.then.completed (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:298:28)\\n    at new Promise (<anonymous>)\\n    at callAsyncCircusFn (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:231:10)\\n    at _callCircusTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:316:40)\\n    at _runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:252:3)\\n    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:126:9)\\n    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)\\n    at run (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:71:3)\\n    at runAndTransformResultsToJestFormat (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)\\n    at jestAdapter (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)\\n    at runTestInternal (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)\\n    at runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)\",\"row\":{\"username\":\"bob\",\"password\":\"pw-zzzz-0001\",\"apiKey\":\"key-0002-zz\"}}"
+
+      73 |     const error = Object.assign(new Error('save failed'), { row: new Account('bob', 'pw-zzzz-0001', 'key-0002-zz') });
+      74 |     const out = JSON.stringify(prepareForLog(error));
+    > 75 |     expect(out).not.toContain('pw-zzzz-0001');
+         |                     ^
+      76 |     expect(out).not.toContain('key-0002-zz');
+      77 |   });
+      78 |
+
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:75:21)
+
+  ● X10: class instances are shaped like plain objects › a Map is walked, a cycle is safe, a throwing getter does not throw
+
+    no
+
+      84 |       enumerable: true,
+      85 |       get() {
+    > 86 |         throw new Error('no');
+         |               ^
+      87 |       },
+      88 |     });
+      89 |     const out = JSON.stringify(prepareForLog({ map, cyclic, getter }));
+
+      at Object.get [as boom] (core/log/x10-redact-shapes-json.spec.ts:86:15)
+      at shapeValue (core/log/redact.ts:515:49)
+      at shapeValue (core/log/redact.ts:519:11)
+      at prepareForLog (core/log/redact.ts:455:3)
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:89:45)
+
+  ● X10: class instances are shaped like plain objects › the console path (redactForLog) shapes instances too
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "pw-console-123"
+    Received string:        "{\"username\":\"dave\",\"password\":\"pw-console-123\",\"apiKey\":\"k-console-456\"}"
+
+      110 |   it('the console path (redactForLog) shapes instances too', () => {
+      111 |     const out = JSON.stringify(redactForLog(new Account('dave', 'pw-console-123', 'k-console-456')));
+    > 112 |     expect(out).not.toContain('pw-console-123');
+          |                     ^
+      113 |   });
+      114 | });
+      115 |
+
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:112:21)
+
+  ● X10: a non-string credential value keeps a JSON line valid › null
+
+    expect(received).not.toThrow()
+
+    Error name:    "SyntaxError"
+    Error message: "Unexpected token '<', ...\"password\":<redacted>\"... is not valid JSON"
+
+          124 |   ])('%s', (_label: string, input: string, expected: string) => {
+          125 |     const out = redactLine(input);
+        > 126 |     expect(() => JSON.parse(out)).not.toThrow();
+              |                       ^
+          127 |     expect(out).toBe(expected);
+          128 |   });
+          129 |
+
+      at core/log/x10-redact-shapes-json.spec.ts:126:23
+      at Object.<anonymous> (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:320:21)
+      at core/log/x10-redact-shapes-json.spec.ts:126:39
+      at core/log/x10-redact-shapes-json.spec.ts:126:39
+
+  ● X10: a non-string credential value keeps a JSON line valid › true
+
+    expect(received).not.toThrow()
+
+    Error name:    "SyntaxError"
+    Error message: "Unexpected token '<', ...\"{\"secret\":<redacted>\"... is not valid JSON"
+
+          124 |   ])('%s', (_label: string, input: string, expected: string) => {
+          125 |     const out = redactLine(input);
+        > 126 |     expect(() => JSON.parse(out)).not.toThrow();
+              |                       ^
+          127 |     expect(out).toBe(expected);
+          128 |   });
+          129 |
+
+      at core/log/x10-redact-shapes-json.spec.ts:126:23
+      at Object.<anonymous> (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:320:21)
+      at core/log/x10-redact-shapes-json.spec.ts:126:39
+      at core/log/x10-redact-shapes-json.spec.ts:126:39
+
+  ● X10: a non-string credential value keeps a JSON line valid › number
+
+    expect(received).not.toThrow()
+
+    Error name:    "SyntaxError"
+    Error message: "Unexpected token '<', ...\"password\":<redacted>\"... is not valid JSON"
+
+          124 |   ])('%s', (_label: string, input: string, expected: string) => {
+          125 |     const out = redactLine(input);
+        > 126 |     expect(() => JSON.parse(out)).not.toThrow();
+              |                       ^
+          127 |     expect(out).toBe(expected);
+          128 |   });
+          129 |
+
+      at core/log/x10-redact-shapes-json.spec.ts:126:23
+      at Object.<anonymous> (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:320:21)
+      at core/log/x10-redact-shapes-json.spec.ts:126:39
+      at core/log/x10-redact-shapes-json.spec.ts:126:39
+
+  ● X10: a non-string credential value keeps a JSON line valid › object
+
+    expect(received).not.toThrow()
+
+    Error name:    "SyntaxError"
+    Error message: "Unexpected token '<', ...\"ivateKey\":<redacted>\"... is not valid JSON"
+
+          124 |   ])('%s', (_label: string, input: string, expected: string) => {
+          125 |     const out = redactLine(input);
+        > 126 |     expect(() => JSON.parse(out)).not.toThrow();
+              |                       ^
+          127 |     expect(out).toBe(expected);
+          128 |   });
+          129 |
+
+      at core/log/x10-redact-shapes-json.spec.ts:126:23
+      at Object.<anonymous> (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:320:21)
+      at core/log/x10-redact-shapes-json.spec.ts:126:39
+      at core/log/x10-redact-shapes-json.spec.ts:126:39
+
+  ● X10: a non-string credential value keeps a JSON line valid › array
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "{\"mnemonic\":\"<redacted>\",\"msg\":\"x\"}"
+    Received: "{\"mnemonic\":[\"<redacted>\",\"w2\",\"w3\"],\"msg\":\"x\"}"
+
+      125 |     const out = redactLine(input);
+      126 |     expect(() => JSON.parse(out)).not.toThrow();
+    > 127 |     expect(out).toBe(expected);
+          |                 ^
+      128 |   });
+      129 |
+      130 |   it('the same inside a JSON string (escaped one level)', () => {
+
+      at core/log/x10-redact-shapes-json.spec.ts:127:17
+
+  ● X10: a non-string credential value keeps a JSON line valid › last key
+
+    expect(received).not.toThrow()
+
+    Error name:    "SyntaxError"
+    Error message: "Unexpected token '<', ...\"password\":<redacted>\"... is not valid JSON"
+
+          124 |   ])('%s', (_label: string, input: string, expected: string) => {
+          125 |     const out = redactLine(input);
+        > 126 |     expect(() => JSON.parse(out)).not.toThrow();
+              |                       ^
+          127 |     expect(out).toBe(expected);
+          128 |   });
+          129 |
+
+      at core/log/x10-redact-shapes-json.spec.ts:126:23
+      at Object.<anonymous> (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:320:21)
+      at core/log/x10-redact-shapes-json.spec.ts:126:39
+      at core/log/x10-redact-shapes-json.spec.ts:126:39
+
+  ● X10: a non-string credential value keeps a JSON line valid › the same inside a JSON string (escaped one level)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "{\"password\":\"<redacted>\",\"user\":\"u\"}"
+    Received: "{\"password\":<redacted>\"user\":\"u\"}"
+
+      131 |     const line = JSON.stringify({ msg: '{"password":12345678,"user":"u"}' });
+      132 |     const out = redactLine(line);
+    > 133 |     expect(JSON.parse(out).msg).toBe(`{"password":"${REDACTED}","user":"u"}`);
+          |                                 ^
+      134 |   });
+      135 |
+      136 |   it('a secret value right after a JSON escape (`\\n` + a secret starting with n) keeps the escape intact', () => {
+
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:133:33)
+
+  ● X10: a non-string credential value keeps a JSON line valid › a secret value right after a JSON escape (`\n` + a secret starting with n) keeps the escape intact
+
+    expect(received).not.toThrow()
+
+    Error name:    "SyntaxError"
+    Error message: "Bad escaped character in JSON at position 10 (line 1 column 11)"
+
+          137 |     setSecretSourceForTests(() => ['nabcdefgh123']);
+          138 |     const line = JSON.stringify({ msg: 'a\nabcdefgh123 b', other: 'x\\nabcdefgh123' });
+        > 139 |     expect(() => JSON.parse(redactLine(line))).not.toThrow();
+              |                       ^
+          140 |     expect(redactLine(line)).not.toContain('nabcdefgh123');
+          141 |   });
+          142 |
+
+      at core/log/x10-redact-shapes-json.spec.ts:139:23
+      at Object.<anonymous> (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:139:52)
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:139:52)
+
+  ● X10: a non-string credential value keeps a JSON line valid › a secret ending in a backslash, before an escaped quote
+
+    expect(received).not.toThrow()
+
+    Error name:    "SyntaxError"
+    Error message: "Expected ',' or '}' after property value in JSON at position 19 (line 1 column 20)"
+
+          144 |     setSecretSourceForTests(() => ['abcdefg1\\']);
+          145 |     const line = JSON.stringify({ msg: 'abcdefg1"x' });
+        > 146 |     expect(() => JSON.parse(redactLine(line))).not.toThrow();
+              |                       ^
+          147 |   });
+          148 |
+          149 |   it('a PEM header without footer stops at the end of its string', () => {
+
+      at core/log/x10-redact-shapes-json.spec.ts:146:23
+      at Object.<anonymous> (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:146:52)
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:146:52)
+
+  ● X10: a non-string credential value keeps a JSON line valid › a PEM header without footer stops at the end of its string
+
+    SyntaxError: Unterminated string in JSON at position 45 (line 1 column 46)
+        at JSON.parse (<anonymous>)
+
+      150 |     const line = JSON.stringify({ msg: '-----BEGIN PRIVATE KEY-----MIIEabc', next: 'kept' });
+      151 |     const out = redactLine(line);
+    > 152 |     expect(JSON.parse(out).next).toBe('kept');
+          |                 ^
+      153 |     expect(out).not.toContain('MIIEabc');
+      154 |   });
+      155 |
+
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:152:17)
+
+  ● X10: a non-string credential value keeps a JSON line valid › a credential name after a JSON escape is found (`\npassword=`)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "hunter22"
+    Received string:        "{\"msg\":\"line1\\npassword=hunter22\"}"
+
+      160 |   it('a credential name after a JSON escape is found (`\\npassword=`)', () => {
+      161 |     const out = redactLine(JSON.stringify({ msg: 'line1\npassword=hunter22' }));
+    > 162 |     expect(out).not.toContain('hunter22');
+          |                     ^
+      163 |     expect(() => JSON.parse(out)).not.toThrow();
+      164 |   });
+      165 | });
+
+      at Object.<anonymous> (core/log/x10-redact-shapes-json.spec.ts:162:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       16 failed, 3 passed, 19 total
+Snapshots:   0 total
+Time:        2.097 s
+Ran all test suites matching /x10-redact/i.

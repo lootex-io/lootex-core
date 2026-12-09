@@ -4,7 +4,7 @@ import { OrderService } from '@/api/v3/order/order.service';
 import { LibsService } from '@/common/libs/libs.service';
 import { Module } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { HttpModule } from '@nestjs/axios';
+import { HttpClientModule } from '@/core/clients/http-clients';
 
 import { CollectionService } from './collection.service';
 import { CollectionController } from './collection.controller';
@@ -19,6 +19,7 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import { AccountService } from '../account/account.service';
 import { CollectionDataService } from '@/api/v3/collection/proxy/collection-data.service';
 import { CollectionProxyService } from '@/api/v3/collection/proxy/collection-proxy.service';
+import { CollectionConsumer } from '@/api/v3/collection/proxy/collection.consumer';
 import { AuthService } from '../auth/auth.service';
 
 
@@ -26,7 +27,7 @@ import { AuthService } from '../auth/auth.service';
 @Module({
   imports: [
     SequelizeModule.forFeature(entities),
-    HttpModule,
+    HttpClientModule,
   ],
   providers: [
     AssetService,
@@ -42,6 +43,9 @@ import { AuthService } from '../auth/auth.service';
 
     CollectionDataService,
     CollectionProxyService,
+    // refreshes the cached `GET collections/:slug` answer in the background;
+    // without it that answer stays as first computed for a day
+    CollectionConsumer,
     AuthService,
 
     ...providers,

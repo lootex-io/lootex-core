@@ -1,0 +1,29 @@
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "contract-owner-flip" "decision-reads-uncached" "collection.update" "asset.sync-collection"
+
+PASS src/api/v3/collection/collection.update.spec.ts
+PASS src/core/order-state/decision-reads-uncached.review8.spec.ts
+PASS src/core/dao/contract-owner-flip.review8.spec.ts
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+[95m[Nest] 60224  - [39m12/08/2026, 3:12:14 PM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mgetContractOwner - ["SONEIUM",["0x0c0c000000000000000000000000000000000c0c"]] logRunDuration : 0 s[39m
+PASS src/api/v3/asset/asset.sync-collection.spec.ts
+
+Test Suites: 4 passed, 4 total
+Tests:       26 passed, 26 total
+Snapshots:   0 total
+Time:        3.868 s, estimated 5 s
+Ran all test suites matching /contract-owner-flip|decision-reads-uncached|collection.update|asset.sync-collection/i.

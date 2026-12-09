@@ -1,0 +1,36 @@
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "cache-or-queue.z1"
+
+[33m[Nest] 41915  - [39m12/08/2026, 3:00:54 PM [33m   WARN[39m [38;5;3m[CacheOrQueue] [39m[33mrefresh of Q:job not queued: Reached the max retries per request limit (which is 1). Refer to "maxRetriesPerRequest" option for details.[39m
+FAIL src/core/bull-queue/cache/cache-or-queue.z1.spec.ts (33.766 s)
+  Z1: a cached answer never waits for Bull (state Redis down)
+    ✕ as-found Bull options (ioredis defaults): the hit is still served within the bound (30001 ms)
+    ✓ factory Bull options: the hit is served within the bound and the producer client fails a command within BULL_COMMAND_TIMEOUT_MS (1214 ms)
+
+  ● Z1: a cached answer never waits for Bull (state Redis down) › as-found Bull options (ioredis defaults): the hit is still served within the bound
+
+    thrown: "Exceeded timeout of 30000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      55 |
+      56 | describe('Z1: a cached answer never waits for Bull (state Redis down)', () => {
+    > 57 |   it('as-found Bull options (ioredis defaults): the hit is still served within the bound', async () => {
+         |   ^
+      58 |     const port = await closedPort();
+      59 |     // the options core.module.ts passed as found: host / port / password only
+      60 |     const queue = new Bull('z1-asfound', { redis: { host: '127.0.0.1', port } });
+
+      at core/bull-queue/cache/cache-or-queue.z1.spec.ts:57:3
+      at Object.<anonymous> (core/bull-queue/cache/cache-or-queue.z1.spec.ts:56:1)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        33.787 s
+Ran all test suites matching /cache-or-queue.z1/i.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.
+ ELIFECYCLE  Test failed. See above for more details.
+pnpm test -- cache-or-queue.z1 2>&1  5.10s user 0.53s system 3% cpu 2:52.67 total

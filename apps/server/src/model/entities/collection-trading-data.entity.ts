@@ -9,6 +9,7 @@ import {
   CreatedAt,
   UpdatedAt,
 } from 'sequelize-typescript';
+import { ADDRESS_ATTRIBUTES, addressHooks } from './canonical-address';
 
 // create table collection_trading_data
 // (
@@ -30,6 +31,7 @@ import {
   timestamps: true,
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  hooks: addressHooks(ADDRESS_ATTRIBUTES.CollectionTradingData),
 })
 export class CollectionTradingData extends Model {
   @IsUUID('all')

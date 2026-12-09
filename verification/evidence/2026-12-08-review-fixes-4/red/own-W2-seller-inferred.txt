@@ -1,0 +1,28 @@
+=== RED: order.service.ts without the sellerInferred field (temporarily removed) ===
+    ✓ an airdrop of 300 ERC-1155 transfers costs no ownership sync and at most 3 chain reads (25 ms)
+    ✓ at most 16 Seaport events per request, 2 at a time (55 ms)
+    ✓ T11: Seaport events are applied as of the transaction block (3 ms)
+    ✓ reports the NFT transfers of the fills it applied (the client reads the token ids) (2 ms)
+    ✕ TransferSingle: seller in the sale row and in the balance re-read, as of the event block (3 ms)
+    ✓ TransferBatch: the same (1 ms)
+    ✓ a transfer of the same token to someone else, or of another token, is not the sale (1 ms)
+    ✕ never the payment recipient, even when no NFT event can be decoded (1 ms)
+    ✓ ERC-1155 amounts with hex digits a-f
+    ✓ a batch is one transfer per id (1 ms)
+    ✓ an ERC-20 Transfer (same topic0, three topics) is not an NFT transfer; an ERC-721 one is
+    ✓ a log that only carries the topic is ignored
+Tests:       2 failed, 10 passed, 12 total
+=== GREEN ===
+    ✓ an airdrop of 300 ERC-1155 transfers costs no ownership sync and at most 3 chain reads (26 ms)
+    ✓ at most 16 Seaport events per request, 2 at a time (55 ms)
+    ✓ T11: Seaport events are applied as of the transaction block (3 ms)
+    ✓ reports the NFT transfers of the fills it applied (the client reads the token ids) (3 ms)
+    ✓ TransferSingle: seller in the sale row and in the balance re-read, as of the event block (1 ms)
+    ✓ TransferBatch: the same (1 ms)
+    ✓ a transfer of the same token to someone else, or of another token, is not the sale (1 ms)
+    ✓ never the payment recipient, even when no NFT event can be decoded
+    ✓ ERC-1155 amounts with hex digits a-f
+    ✓ a batch is one transfer per id
+    ✓ an ERC-20 Transfer (same topic0, three topics) is not an NFT transfer; an ERC-721 one is
+    ✓ a log that only carries the topic is ignored
+Tests:       12 passed, 12 total

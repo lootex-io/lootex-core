@@ -1,0 +1,1 @@
+own-C1 green: e2e 27 on stack B after rebuild with the empty-list guard: 45 passed (45). Red: WD notes (27: 44/45, POST api/v3/orders, API log 'updateCollectionTotalByAssets failed in the background: syntax error at or near ")"')

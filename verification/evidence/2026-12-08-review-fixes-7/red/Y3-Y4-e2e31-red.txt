@@ -1,0 +1,30 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/31-lagging-backend.test.ts (1 test | 1 failed) 8641ms
+   × 31. load-balanced RPC with a backend one block behind > list, offer, buy, accept and cancel: zero 5xx, every order as the chain says, pollers advance 8227ms
+     → Could not read the chain at the latest block yet (RPC node behind or unavailable); try again
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/31-lagging-backend.test.ts > 31. load-balanced RPC with a backend one block behind > list, offer, buy, accept and cancel: zero 5xx, every order as the chain says, pollers advance
+Error: Could not read the chain at the latest block yet (RPC node behind or unavailable); try again
+ ❯ ../apps/client/src/sdk/api/request.ts:160:15
+    158|         }
+    159| 
+    160|         throw new ApiResponseError({
+       |               ^
+    161|           url,
+    162|           message,
+ ❯ Object.createOrders ../apps/client/src/sdk/marketplace/marketplace.ts:221:29
+ ❯ createOrder helpers/harness.ts:371:18
+ ❯ Module.list helpers/harness.ts:389:21
+ ❯ tests/31-lagging-backend.test.ts:97:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  12:02:10
+   Duration  9.38s (transform 121ms, setup 14ms, collect 558ms, tests 8.64s, environment 0ms, prepare 25ms)
+

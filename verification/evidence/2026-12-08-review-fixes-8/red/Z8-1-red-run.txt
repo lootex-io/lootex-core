@@ -1,0 +1,54 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/27-route-matrix.test.ts (54 tests | 1 failed | 45 skipped) 1627ms
+   × 27b. route x JSON-valued parameter: structured variants from the validator shape (review 8, Z8) > GET api/v3/contracts/:contractAddress/all-assets ?traits (isTraitQuery) (94 structured variants) 287ms
+     → expected { …(4) } to deeply equal { …(4) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/27-route-matrix.test.ts > 27b. route x JSON-valued parameter: structured variants from the validator shape (review 8, Z8) > GET api/v3/contracts/:contractAddress/all-assets ?traits (isTraitQuery) (94 structured variants)
+AssertionError: expected { …(4) } to deeply equal { …(4) }
+
+- Expected
++ Received
+
+  Object {
+-   "apiLog": Array [],
+-   "responses": Array [],
++   "apiLog": Array [
++     "AssetService SequelizeDatabaseError: syntax error at or near \")\"",
++     "HttpError [6ff4486a-cb98-494c-b475-19d70e523e04] GET /api/v3/contracts/0xfc8e7bda94874f6baa591dd70af0fda1fca201ab/all-assets 500: SequelizeDatabaseError: syntax error at or near \")\"",
++     "HttpError [11e1ab1a-c2ad-44f1-a1eb-ec331247eb9d] GET /api/v3/contracts/0xfc8e7bda94874f6baa591dd70af0fda1fca201ab/all-assets 500: SequelizeDatabaseError: syntax error at or near \")\"",
++     "HttpError [dc398d51-ddbb-4fac-9307-d2a4ae90294f] GET /api/v3/contracts/0xfc8e7bda94874f6baa591dd70af0fda1fca201ab/all-assets 500: SequelizeDatabaseError: syntax error at or near \")\"",
++     "HttpError [3d671c74-7325-42a7-8696-bb8699ea865b] GET /api/v3/contracts/0xfc8e7bda94874f6baa591dd70af0fda1fca201ab/all-assets 500: Error: Named replacement \":numberTraitMax0\" has no entry in the replacement map.",
++     "HttpError [a6436ad9-14c6-4399-928e-21e835d4ea29] GET /api/v3/contracts/0xfc8e7bda94874f6baa591dd70af0fda1fca201ab/all-assets 500: Error: Named replacement \":numberTraitMin0\" has no entry in the replacement map.",
++   ],
++   "responses": Array [
++     "500 query traits structured: $: empty object :: {} :: {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"6ff4486a-cb98-494c-b475-19d70e523e04\"}",
++     "500 query traits structured: .stringTraits: empty object :: {\"stringTraits\":{}} :: {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"11e1ab1a-c2ad-44f1-a1eb-ec331247eb9d\"}",
++     "500 query traits structured: .stringTraits.k0: empty array :: {\"stringTraits\":{\"k0\":[]}} :: {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"dc398d51-ddbb-4fac-9307-d2a4ae90294f\"}",
++     "500 query traits structured: .numberTraits.k0: arity 1 :: {\"stringTraits\":{\"k0\":[\"x\"]},\"numberTraits\":{\"k0\":[1]}} :: {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"3d671c74-7325-42a7-8696-bb8699ea865b\"}",
++     "500 query traits structured: .numberTraits.k0: arity 0 :: {\"stringTraits\":{\"k0\":[\"x\"]},\"numberTraits\":{\"k0\":[]}} :: {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"a6436ad9-14c6-4399-928e-21e835d4ea29\"}",
++   ],
+    "route": "GET api/v3/contracts/:contractAddress/all-assets ?traits (isTraitQuery)",
+    "valid": Array [
+      200,
+    ],
+  }
+
+ ❯ tests/27-route-matrix.test.ts:351:106
+    349|       // and prove nothing)
+    350|       const valid = answers.filter((a) => a.label.includes('structured…
+    351|       expect({ route: key, responses: bad(answers), apiLog: logged, va…
+       |                                                                                                          ^
+    352|         route: key,
+    353|         responses: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed | 45 skipped (54)
+   Start at  15:02:38
+   Duration  2.28s (transform 146ms, setup 13ms, collect 475ms, tests 1.63s, environment 0ms, prepare 23ms)
+

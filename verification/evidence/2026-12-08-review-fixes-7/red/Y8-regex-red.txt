@@ -1,0 +1,5 @@
+# Y8 regex: the upgrade-fixture probe's expected-message regex as found: 'fixture|corrupt|syntax error'
+# a run that failed for another reason (break NOT applied: the normal seed file missing / unreadable) still matches:
+FAIL seed fixture seed-legacy.sql failed (see the psql error above) -> ACCEPTED by the old regex (gate would be green)
+psql: error: connection to server at "127.0.0.1", port 25532 failed: fixture database not ready -> ACCEPTED by the old regex (gate would be green)
+ERROR:  syntax error at or near "fixture" (migration 202612080095) -> ACCEPTED by the old regex (gate would be green)

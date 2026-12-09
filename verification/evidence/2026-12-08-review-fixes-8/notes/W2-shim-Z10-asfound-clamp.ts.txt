@@ -1,0 +1,6 @@
+// as found (order-state.service.ts openReadSession, before review 8 Z10), as run for the red output:
+      const now = Date.now();
+      const since = aheadSince.get(chainId)?.since ?? Date.now();
+      aheadSince.set(chainId, { since, last: now });
+      if (Date.now() - since >= OBSERVED_AHEAD_CLAMP_MS) {
+// (the original stored a number: `const since = aheadSince.get(chainId) ?? Date.now(); aheadSince.set(chainId, since);` - same behaviour)

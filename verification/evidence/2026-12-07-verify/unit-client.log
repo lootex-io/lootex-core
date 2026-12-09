@@ -1,0 +1,30 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/client@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+> vitest run
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ✓ src/features/asset/is-owner.test.ts (2 tests) 1ms
+ ✓ src/sdk/utils/currency-amount.test.ts (12 tests) 2ms
+ ✓ src/sdk/utils/fraction.test.ts (25 tests) 3ms
+ ✓ src/features/purchase/quantity.test.ts (7 tests) 4ms
+ ✓ src/architecture.test.ts (6 tests) 38ms
+ ✓ src/sdk/order/helpers.test.ts (3 tests) 3ms
+ ✓ src/sdk/utils/address.test.ts (4 tests) 2ms
+ ✓ src/sdk/marketplace/fulfill-orders.test.ts (9 tests) 7ms
+ ✓ src/sdk/marketplace/checked-transaction.test.ts (9 tests) 8ms
+ ✓ src/sdk/api/request.test.ts (1 test) 1ms
+ ✓ src/sdk/utils/price.test.ts (8 tests) 2ms
+ ✓ src/sdk/marketplace/helpers/seaport/format-order-params.test.ts (2 tests) 3ms
+ ✓ src/sdk/token/token.test.ts (5 tests) 2ms
+ ✓ src/sdk/token/wrap.test.ts (2 tests) 2ms
+
+ Test Files  14 passed (14)
+      Tests  95 passed (95)
+   Start at  21:13:50
+   Duration  580ms (transform 348ms, setup 0ms, collect 1.92s, tests 78ms, environment 1ms, prepare 477ms)
+

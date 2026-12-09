@@ -1,0 +1,8 @@
+# V14 green
+    ✓ finds the list routes (1 ms)
+    ✓ every ParseArrayPipe has the options of the global validation pipe
+    ✓ an undeclared field of a list item is a 400 naming it (2 ms)
+Tests:       3 passed, 3 total
+# the client's real bulk bodies still accepted (e2e 30):
+passed orders.createBulkOrders: sell modal, two NFTs -> 200
+passed orders.verifyListingOrders: one listing -> 200

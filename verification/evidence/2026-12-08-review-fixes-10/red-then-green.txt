@@ -1,0 +1,26 @@
+Review 10: red (as found) then green (fixed), per item.
+
+T1 burned ERC-721 keeps its former owner
+  model  red/T1T3-tlc-asfound-revertBlock.txt      revertBlock  -> O8_NoReadLostToOlder VIOLATED
+         red/T1T3-tlc-asfound-readAtStored.txt     readAtStored -> L_OwnerConverges, L_BurnConverges VIOLATED
+         green: tlc.summary.txt (AssetOwnership.burn*, all HELD)
+  dbtest red/T1-T2-T3-dbtest-asfound.txt  "T1: an ownership sync without the poller head..." x (owner A, block 100)
+                                          "T1 (shallow reorg)..." x (first attempt "applied", owner A @300, de-dup key set)
+         green/T1-T2-T3-dbtest.txt        both pass (owner 0x0 @150; first attempt transient, no key; then 0x0 @310)
+  e2e    red/T1-e2e-38-asfound.txt        38 T1 x: owner row still the seller 60 s after the chain passed the stored block
+         green/T1-T2-e2e-38.txt           38 T1 pass; e2e.log of the full verify; stability/
+
+T2 newer deferral erased by the retry's resolution
+  model  red/T2-tlc-asfound-resolveAtRead.txt  -> S7l_DeferralNotErased, L_DeferralRederived VIOLATED
+         red/T2-tlc-asfound-failGreatest.txt   -> S7l_DeferralNotErased, L_DeferralRederived VIOLATED
+         green: tlc.summary.txt (PollerProgress.deferrace*, all HELD)
+  dbtest red: defer race -> row {"status":"resolved","block":200}; failure race -> {"status":"resolved","block":100}
+         green: both {"status":"retrying","block":200}; next retry at 200 -> resolved
+  e2e    red/T2-e2e-38-asfound.txt        38 T2 x: X stayed active (chain_read_block below the sale), row resolved
+         green/T1-T2-e2e-38.txt           38 T2 pass (X unfunded like the other five, row resolved at the sale block, 0 timeouts)
+
+T3 provider refresh deletes a newer chain-read owner row
+  model  red/T1T3-tlc-asfound-provDeleteGuard.txt -> O9_NoChainRowDeletedByUnknown, L_OwnerConverges, L_BurnConverges VIOLATED
+  dbtest red: in-place rewrite -> owner rows []; lagging provider -> owner rows []
+         green: [B @300] and [A @300]; "unknown-age row still deleted" passes before and after
+  e2e    none (no third-party NFT API on any stack)

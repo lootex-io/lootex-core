@@ -25,7 +25,7 @@ export const useItemsQuery = <
   const query = useInfiniteQuery({
     queryKey,
     queryFn: ({ pageParam = 1 }) =>
-      queryFn({ limit: 10, ...params, page: pageParam }),
+      queryFn({ ...params, page: pageParam }),
     getNextPageParam: (lastPage) => {
       const {
         pagination: { page, totalPage },

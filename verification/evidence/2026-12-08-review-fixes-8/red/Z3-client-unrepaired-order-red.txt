@@ -1,0 +1,116 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ❯ src/sdk/marketplace/z3-unrepaired-order.test.ts (6 tests | 6 failed) 7ms
+   × Z3: an order whose seaportOrder is null (unrepaired legacy order) > strictValidateOrders refuses it per order, with the reason, and still checks the others 3ms
+     → Cannot read properties of null (reading 'parameters')
+   × Z3: an order whose seaportOrder is null (unrepaired legacy order) > validateOrders answers false for it, true for the others, without throwing 1ms
+     → Cannot read properties of null (reading 'parameters')
+   × Z3: an order whose seaportOrder is null (unrepaired legacy order) > the helpers do not dereference it (batchValidateOrders, checkIsOrderFulfillable) 0ms
+     → Cannot read properties of null (reading 'parameters')
+   × Z3: an order whose seaportOrder is null (unrepaired legacy order) > cancelOrders cancels the others, refuses it with an explanation and offers the counter increment 0ms
+     → Cannot read properties of null (reading 'parameters')
+   × Z3: an order whose seaportOrder is null (unrepaired legacy order) > cancelOrders of only such an order: no cancel action, the counter increment offered 0ms
+     → Cannot read properties of null (reading 'parameters')
+   × Z3: an order whose seaportOrder is null (unrepaired legacy order) > buildCancelTransaction refuses it with an explanation, not a TypeError 2ms
+     → expected [Function] to throw error matching /could not be repaired/ but got 'Cannot read properties of null (readi…'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/marketplace/z3-unrepaired-order.test.ts > Z3: an order whose seaportOrder is null (unrepaired legacy order) > strictValidateOrders refuses it per order, with the reason, and still checks the others
+TypeError: Cannot read properties of null (reading 'parameters')
+ ❯ src/sdk/marketplace/helpers/batch-validate-orders.ts:19:40
+     17|   const allOfferItems = orders.reduce(
+     18|     (acc, order) => {
+     19|       const owner = order.seaportOrder.parameters.offerer as `0x${stri…
+       |                                        ^
+     20|       const operator = order.exchangeAddress;
+     21| 
+ ❯ Module.batchValidateOrders src/sdk/marketplace/helpers/batch-validate-orders.ts:17:32
+ ❯ Marketplace.strictValidateOrders src/sdk/marketplace/marketplace.ts:533:45
+ ❯ src/sdk/marketplace/z3-unrepaired-order.test.ts:87:55
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/sdk/marketplace/z3-unrepaired-order.test.ts > Z3: an order whose seaportOrder is null (unrepaired legacy order) > validateOrders answers false for it, true for the others, without throwing
+TypeError: Cannot read properties of null (reading 'parameters')
+ ❯ Module.checkIsOrderFulfillable src/sdk/marketplace/helpers/check-is-order-fulfillable.ts:17:26
+     15|   chainId: number;
+     16| }) => {
+     17|   const offerer = order?.seaportOrder.parameters.offerer as `0x${strin…
+       |                          ^
+     18|   const offerItems = order?.seaportOrder.parameters.offer;
+     19|   const operator = order.exchangeAddress;
+ ❯ src/sdk/marketplace/marketplace.ts:492:9
+ ❯ Marketplace.validateOrders src/sdk/marketplace/marketplace.ts:491:14
+ ❯ src/sdk/marketplace/z3-unrepaired-order.test.ts:100:55
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/sdk/marketplace/z3-unrepaired-order.test.ts > Z3: an order whose seaportOrder is null (unrepaired legacy order) > the helpers do not dereference it (batchValidateOrders, checkIsOrderFulfillable)
+TypeError: Cannot read properties of null (reading 'parameters')
+ ❯ src/sdk/marketplace/helpers/batch-validate-orders.ts:19:40
+     17|   const allOfferItems = orders.reduce(
+     18|     (acc, order) => {
+     19|       const owner = order.seaportOrder.parameters.offerer as `0x${stri…
+       |                                        ^
+     20|       const operator = order.exchangeAddress;
+     21| 
+ ❯ Module.batchValidateOrders src/sdk/marketplace/helpers/batch-validate-orders.ts:17:32
+ ❯ src/sdk/marketplace/z3-unrepaired-order.test.ts:109:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/sdk/marketplace/z3-unrepaired-order.test.ts > Z3: an order whose seaportOrder is null (unrepaired legacy order) > cancelOrders cancels the others, refuses it with an explanation and offers the counter increment
+TypeError: Cannot read properties of null (reading 'parameters')
+ ❯ src/sdk/marketplace/marketplace.ts:448:39
+    446|             functionName: 'getOrderHash',
+    447|             // @ts-ignore order parameters carry string amounts, the A…
+    448|             args: [order.seaportOrder.parameters],
+       |                                       ^
+    449|           });
+    450|           const [, isCancelled] = await publicClient.readContract({
+ ❯ Marketplace.cancelOrders src/sdk/marketplace/marketplace.ts:442:16
+ ❯ src/sdk/marketplace/z3-unrepaired-order.test.ts:116:57
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/sdk/marketplace/z3-unrepaired-order.test.ts > Z3: an order whose seaportOrder is null (unrepaired legacy order) > cancelOrders of only such an order: no cancel action, the counter increment offered
+TypeError: Cannot read properties of null (reading 'parameters')
+ ❯ src/sdk/marketplace/marketplace.ts:448:39
+    446|             functionName: 'getOrderHash',
+    447|             // @ts-ignore order parameters carry string amounts, the A…
+    448|             args: [order.seaportOrder.parameters],
+       |                                       ^
+    449|           });
+    450|           const [, isCancelled] = await publicClient.readContract({
+ ❯ Marketplace.cancelOrders src/sdk/marketplace/marketplace.ts:442:16
+ ❯ src/sdk/marketplace/z3-unrepaired-order.test.ts:130:57
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/sdk/marketplace/z3-unrepaired-order.test.ts > Z3: an order whose seaportOrder is null (unrepaired legacy order) > buildCancelTransaction refuses it with an explanation, not a TypeError
+AssertionError: expected [Function] to throw error matching /could not be repaired/ but got 'Cannot read properties of null (readi…'
+
+- Expected: 
+/could not be repaired/
+
++ Received: 
+"Cannot read properties of null (reading 'parameters')"
+
+ ❯ src/sdk/marketplace/z3-unrepaired-order.test.ts:137:101
+    135| 
+    136|   it('buildCancelTransaction refuses it with an explanation, not a Typ…
+    137|     expect(() => buildCancelTransaction({ orders: [unrepaired], seapor…
+       |                                                                                                     ^
+    138|       /could not be repaired/,
+    139|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  15:05:30
+   Duration  738ms (transform 167ms, setup 0ms, collect 422ms, tests 7ms, environment 0ms, prepare 94ms)
+

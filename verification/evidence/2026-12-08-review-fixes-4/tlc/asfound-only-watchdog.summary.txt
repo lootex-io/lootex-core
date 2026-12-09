@@ -1,0 +1,6 @@
+HELD      JobLock  TypeOK  | 865 states generated, 339 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 19:06:19)
+HELD      JobLock  L1_NoForeignRelease  | 865 states generated, 339 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 19:06:19)
+HELD      JobLock  L2_OverlapOnlyAfterExpiry  | 865 states generated, 339 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 19:06:19)
+HELD      JobLock  L3_KeyHasRunningHolder  | 865 states generated, 339 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 19:06:19)
+HELD      JobLock  L5_NoWriteAfterStop  | 865 states generated, 339 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 19:06:19)
+VIOLATED  JobLock.live  L4_HungRunReleasesLock  (trace: specs/out/asfound-only-watchdog/JobLock.live.L4_HungRunReleasesLock.trace.out)

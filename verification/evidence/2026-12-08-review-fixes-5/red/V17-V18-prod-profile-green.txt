@@ -1,0 +1,63 @@
+PASS production compose refuses to start without PUBLIC_API_BASE_URL (no localhost default)
+PASS production dependency install uses --frozen-lockfile
+PASS API answers GET /api/v3 (version / health) with 200
+PASS frontend home page answers 200
+PASS API runs with NODE_ENV=production
+PASS Swagger is off: /api/doc is 404
+PASS Swagger JSON is off: /api/doc-json is 404
+PASS API read GET /api/v3/orders/platform-fee answers 200
+PASS the API does not use the dev stack's generated secret files
+PASS the API container cannot write to the checkout
+PASS the NFT poller container cannot write to the checkout
+PASS production API refuses the .env.example placeholder secrets (non-zero exit + message)
+PASS production API refuses a short secret
+PASS development API published on 0.0.0.0 refuses placeholder secrets (S10)
+PASS production API refuses SERVICE_FEE_ADDRESS = the zero address with a fee rate (U2)
+PASS production API refuses a SERVICE_FEE_RATE without SERVICE_FEE_ADDRESS (U2)
+PASS production API refuses SERVICE_FEE_ADDRESS = the configured Seaport contract
+PASS production API refuses to start without API_PUBLIC_URL
+PASS the event poller gets API_PUBLIC_URL too (every production server process requires it)
+PASS API_PUBLIC_URL of the API is the public API URL (session cookie SameSite, cookie-site.ts)
+PASS prod-check accepted the generated (hex) secrets of this run
+PASS prod-check refuses a placeholder DB password in upper case (CHANGE-ME-…)
+PASS prod-check refuses a placeholder Redis password in mixed case (Change_Me_…)
+PASS prod-check refuses a REDIS_PASSWORD with a double quote
+PASS prod-check refuses a REDIS_PASSWORD with a newline (config line injection)
+PASS redis refuses a REDIS_PASSWORD with a backslash
+PASS redis refuses a REDIS_PASSWORD with a newline
+PASS production API believes exactly one X-Forwarded-For hop (THROTTLER_TRUST_PROXY=1)
+PASS unknown route: generic 404 with a correlation id, no echo of path or URL
+PASS Postgres is not published on the host
+PASS Redis is not published on the host
+PASS API port is published on 127.0.0.1 only
+PASS frontend port is published on 127.0.0.1 only
+PASS Redis password is not on the redis-server command line
+PASS Redis requires its password
+PASS frontend command execs 'next start'
+PASS frontend command does not run 'next dev'
+PASS frontend command does not build (built once by frontend-build; a restart never rebuilds)
+PASS frontend-build completed
+PASS frontend serves a production build (.next/BUILD_ID)
+PASS home page is not a dev-server page (no HMR / react-refresh)
+PASS frontend runs with NODE_ENV=production
+PASS frontend environment holds no server secret
+PASS built frontend bundle contains none of the server secrets (SSR_FORWARD_SECRET included)
+PASS API and frontend server share SSR_FORWARD_SECRET
+PASS prod-check refuses a short SSR_FORWARD_SECRET
+PASS backend-api runs as a non-root user
+PASS event-poller runs as a non-root user
+PASS event-poller-nft-transfer runs as a non-root user
+PASS frontend runs as a non-root user
+PASS backend-api is running
+PASS backend-api restarts unless stopped
+PASS event-poller is running
+PASS event-poller restarts unless stopped
+PASS event-poller-nft-transfer is running
+PASS event-poller-nft-transfer restarts unless stopped
+PASS frontend is running
+PASS frontend restarts unless stopped
+PASS postgres is running
+PASS postgres restarts unless stopped
+PASS redis is running
+PASS redis restarts unless stopped
+prod-profile: 62 passed, 0 failed

@@ -1,0 +1,90 @@
+# X23 (NFT poller part) red: range-sync.spec.ts new cases against event-poller-nft-transfer.service.ts as found
+FAIL src/microservice/event-poller-nft-transfer/range-sync.spec.ts (10.409 s)
+  whitelist range sync (decision 14)
+    ✓ a token that fails once is imported on the retry and the checkpoint reaches the end (2205 ms)
+    ✓ a token that keeps failing is tried three times, later tokens are imported, the checkpoint stays in front of it (4205 ms)
+    ✓ a restart resumes at the token after the checkpoint (1 ms)
+    ✓ a token that does not exist on chain is skipped, not retried, and does not hold the checkpoint (202 ms)
+    ✓ a batch the RPC endpoint fails to answer is read again, not the end of the range (205 ms)
+    ✓ imports with countFailures: true (202 ms)
+    ✓ an owner row that exists is re-read from chain, not overwritten with the multicall answer (203 ms)
+    ✕ stops writing once its job lock is lost (608 ms)
+    ✕ syncWhitelistRanges hands the run of its job lock to runBatchSync (1 ms)
+
+  ● whitelist range sync (decision 14) › stops writing once its job lock is lost
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+      Array [
+        49,
+    +   99,
+    +   120,
+      ]
+
+      186 |     const rpc = jest.spyOn(service.rpcService, 'get');
+      187 |     await service.runBatchSync(CONTRACT, 0, 120, 'range', run).catch(() => undefined);
+    > 188 |     expect(checkpoints).toEqual([49]);
+          |                         ^
+      189 |     expect(ownerWrites.length).toBe(50);
+      190 |     expect(rpc).toHaveBeenCalledTimes(1);
+      191 |   }, 15_000);
+
+      at Object.<anonymous> (microservice/event-poller-nft-transfer/range-sync.spec.ts:188:25)
+
+  ● whitelist range sync (decision 14) › syncWhitelistRanges hands the run of its job lock to runBatchSync
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /runBatchSync\([^)]*run\)/
+    Received string:  "async syncWhitelistRanges() {
+            this.logger.log('Starting syncWhitelistRanges...');
+            for (const [address, ranges] of this.whitelistRangeConfig) {
+                for (const range of ranges) {
+                    const progressName = this.getRangeProgressName(address, range);
+                    let startFrom = range.start;
+                    try {
+                        const progress = await this.pollerProgressProjectRepository.findOne({
+                            where: { projectName: progressName },
+                        });
+                        if (progress) {
+                            const lastSyncedTokenId = progress.lastPolledBlock;
+                            if (lastSyncedTokenId >= range.end) {
+                                this.logger.log(`Skipping whitelist range for ${address}: ${range.start} to ${range.end} (Fully Synced at ${lastSyncedTokenId})`);
+                                continue;
+                            }
+                            if (lastSyncedTokenId >= range.start) {
+                                startFrom = lastSyncedTokenId + 1;
+                                this.logger.log(`Resuming whitelist range for ${address}: from ${startFrom} (Last synced: ${lastSyncedTokenId}) to ${range.end}`);
+                            }
+                        }
+                        else {
+                            this.logger.log(`Syncing whitelist range for ${address}: ${range.start} to ${range.end}`);
+                        }
+                    }
+                    catch (err) {
+                        this.logger.error(`Can not read range sync progress ${progressName}: ${err.message}`);
+                    }
+                    // one replica per range (job lock, T9); another one skips it
+                    (0, run_exclusive_1.runExclusive)(this.cacheService, `nft-range-sync:${progressName}`, 600, () => this.withSideFailures(() => this.runBatchSync(address, startFrom, range.end, progressName)), this.logger).catch((err) => this.logger.error(`Error syncing range ${address} ${range.start}-${range.end}: ${err.message}`));
+                }
+            }
+        }"
+
+      199 |     const runBatchSync = jest.spyOn(service, 'runBatchSync').mockImplementation(async () => undefined);
+      200 |     const source = service.syncWhitelistRanges.toString();
+    > 201 |     expect(source).toMatch(/runBatchSync\([^)]*run\)/);
+          |                    ^
+      202 |     expect(runBatchSync).not.toHaveBeenCalled();
+      203 |   });
+      204 | });
+
+      at Object.<anonymous> (microservice/event-poller-nft-transfer/range-sync.spec.ts:201:20)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 7 passed, 9 total
+Snapshots:   0 total
+Time:        10.43 s
+Ran all test suites matching /range-sync/i.

@@ -1,0 +1,16 @@
+    ✕ switching it off, the stored address sent back: 200, saved off, the recipient kept (2 ms)
+    ✕ the stored address sent back in another case: 200, saved off, the recipient kept (1 ms)
+    ✕ setting it to 0, the stored address sent back: 200, saved off, the recipient kept
+    ✕ decision 58 already switched it off: the dialog saves the same state
+    ✓ not weakened: turning it on with the refused stored address, or sending a different refused one, is 400 (1 ms)
+    ✕ a saved change purges every cached answer that carries fee settings
+    ✓ deletes every pattern and reports whether the store answered
+    ✓ no cache store configured: nothing to purge, ok
+    ✕ finds the known writers, and each calls the helper (11 ms)
+  ● Z13: a fee whose stored recipient is refused can be switched off with a full form › switching it off, the stored address sent back: 200, saved off, the recipient kept
+  ● Z13: a fee whose stored recipient is refused can be switched off with a full form › the stored address sent back in another case: 200, saved off, the recipient kept
+  ● Z13: a fee whose stored recipient is refused can be switched off with a full form › setting it to 0, the stored address sent back: 200, saved off, the recipient kept
+  ● Z13: a fee whose stored recipient is refused can be switched off with a full form › decision 58 already switched it off: the dialog saves the same state
+  ● Z13: a fee whose stored recipient is refused can be switched off with a full form › a saved change purges every cached answer that carries fee settings
+  ● Z13 guard: every writer of the collection fee columns purges the cached answers › finds the known writers, and each calls the helper
+Tests:       6 failed, 3 passed, 9 total

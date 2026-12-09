@@ -1,0 +1,31 @@
+FAIL src/core/dao/castable.dbtest.ts
+  ● Console
+
+    console.log
+      X8 closed quarantined row, former cancel statement: no error
+
+      at Object.<anonymous> (core/dao/castable.dbtest.ts:319:15)
+
+  ● X8: castable accessors against Postgres › CounterIncremented: a quarantined order whose counter is 'abc' › cancelAllOf cancels the maker's valid orders and leaves the junk row to the start sweep (no error)
+
+    expect(received).toBeNull()
+
+    Received: "invalid input syntax for type numeric: \"abc\""
+
+      328 |       expect(
+      329 |         await errorOf(service.cancelAllOf(offerer, asset.chainId, { newCounter: '1', exchangeAddress: seaport })),
+    > 330 |       ).toBeNull();
+          |         ^
+      331 |       expect(await status(valid)).toBe('cancelled');
+      332 |       expect(await status(junk)).toBe('active');
+      333 |     });
+
+      at Object.<anonymous> (core/dao/castable.dbtest.ts:330:9)
+
+PASS src/core/dao/castable-traits.dbtest.ts
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 28 passed, 29 total
+Snapshots:   0 total
+Time:        3.69 s, estimated 4 s
+Ran all test suites matching /castable/i.

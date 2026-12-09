@@ -1,0 +1,63 @@
+$ e2e/run.sh test tests/23-error-disclosure.test.ts   (e2e stack running the BASELINE server)
+RED:
+   × error answers disclose nothing (T2 / B2) > unknown routes, malformed bodies, validation and session errors 78ms
+   × error answers disclose nothing (T2 / B2) > database errors and our own runtime errors 34ms
+   × error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11124ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
++   "app: unknown route (URL in the query) (GET v3/no-such-route?u=https://x.example/k) -> 404: body discloses a URL: {\"statusCode\":404,\"message\":\"Cannot GET /api/v3/no-such-route?u=https://x.example/k\",\"error\":\"Not Found\"}",
++   "app: unknown route (URL in the query) (GET v3/no-such-route?u=https://x.example/k) -> 404: body discloses an echo of the unknown route: {\"statusCode\":404,\"message\":\"Cannot GET /api/v3/no-such-route?u=https://x.example/k\",\"error\":\"Not Found\"}",
++   "app: unknown route (URL in the query) (GET v3/no-such-route?u=https://x.example/k) -> 404: no X-Correlation-Id header",
++   "app: unknown route outside v3 (POST no/such/route) -> 404: body discloses an echo of the unknown route: {\"statusCode\":404,\"message\":\"Cannot POST /api/no/such/route\",\"error\":\"Not Found\"}",
++   "app: unknown route outside v3 (POST no/such/route) -> 404: no X-Correlation-Id header",
++   "order: malformed JSON body (POST v3/orders) -> 400: no X-Correlation-Id header",
++   "order: validation: unknown sort (GET v3/orders?sortBy=bogus&page=1&limit=10) -> 400: no X-Correlation-Id header",
++   "order: empty bulk (POST v3/orders/bulk) -> 400: no X-Correlation-Id header",
++   "order: operator view without token (GET v3/orders/event-poller/dead-letters) -> 401: no X-Correlation-Id header",
++   "order: sync of a malformed tx hash (PUT v3/orders/sync/1868/0xzz) -> 400: no X-Correlation-Id header",
++   "collection: validation: unknown time range (GET v3/collections/trading-board?timeRange=bogus&page=1&limit=10) -> 400: no X-Correlation-Id header",
++   "collection: edit without session (PUT v3/collections/x) -> 401: no X-Correlation-Id header",
++   "asset: validation: bad contract address (GET v3/assets/soneium/0xzz/1) -> 400: no X-Correlation-Id header",
++   "asset: fetch without session (POST v3/assets/fetch) -> 401: no X-Correlation-Id header",
++   "auth: sign-in with a message that is not EIP-4361 (POST v3/auth/web3/sign-in) -> 401: no X-Correlation-Id header",
++   "auth: me without session (GET v3/auth/accounts/me) -> 401: no X-Correlation-Id header",
++   "explore: daily assets without session (GET v3/explore/assets-by-daily) -> 401: no X-Correlation-Id header",
++   "explore: validation: paging missing (GET v3/explore/collections?keywords=x) -> 400: no X-Correlation-Id header",
++   "account: profile edit without session (PUT v3/accounts/profile) -> 401: no X-Correlation-Id header",
++   "wallet: unknown username (GET v3/wallets/') -> 400: no X-Correlation-Id header",
++   "asset: non-uuid asset id (GET v3/assets/not-a-uuid) -> 400: body discloses SQL: {\"statusCode\":400,\"message\":\"invalid input syntax for type uuid: \\\"not-a-uuid\\\"\"}",
++   "asset: non-uuid asset id (GET v3/assets/not-a-uuid) -> 400: no X-Correlation-Id header",
++   "contract: non-numeric chain in all-assets (GET v3/contracts/0xzz/all-assets) -> 400: body discloses SQL: {\"statusCode\":400,\"message\":\"invalid input syntax for type integer: \\\"0xzz\\\"\"}",
++   "contract: non-numeric chain in all-assets (GET v3/contracts/0xzz/all-assets) -> 400: no X-Correlation-Id header",
++   "explore: simple asset list by collection (GET v3/explore/assets/simple?page=1&limit=2&collectionSlug=x) -> 400: body discloses SQL: {\"statusCode\":400,\"message\":\"syntax error at or near \\\"limit\\\"\"}",
++   "explore: simple asset list by collection (GET v3/explore/assets/simple?page=1&limit=2&collectionSlug=x) -> 400: no X-Correlation-Id header",
++   "collection: floor price of a quote slug (GET v3/collections/order/floor-price?collectionSlug=') -> 400: body discloses a JavaScript runtime error: {\"statusCode\":400,\"message\":\"Cannot read properties of undefined (reading 'toLowerCase')\"}",
++   "collection: floor price of a quote slug (GET v3/collections/order/floor-price?collectionSlug=') -> 400: no X-Correlation-Id header",
++   "account: owners of a malformed asset id (GET v3/accounts/list/by-asset?assetId=zz&page=1&limit=10) -> 400: body discloses a JavaScript runtime error: {\"statusCode\":400,\"message\":\"Cannot destructure property 'accounts' of '(intermediate value)' as it 
++   "account: owners of a malformed asset id (GET v3/accounts/list/by-asset?assetId=zz&page=1&limit=10) -> 400: no X-Correlation-Id header",
++   "trait: traits of an unknown collection (GET v3/traits?collectionSlug=') -> 500: no X-Correlation-Id header",
++   "trait: owned traits without wallet (GET v3/traits/account-owned?collectionSlug=x) -> 500: no X-Correlation-Id header",
++   "order: create an order (POST v3/orders) -> 400: no X-Correlation-Id header",
++   "order: bulk create (POST v3/orders/bulk) -> 400: no X-Correlation-Id header",
++   "order: sync a transaction (PUT v3/orders/sync/1868/0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd) -> 404: no X-Correlation-Id header",
++   "order: poller status (GET v3/orders/event-poller/status) -> 200: body discloses a serialised error: [{\"chainName\":\"soneium\",\"error\":{}}]",
++   "asset: sync an unknown token (POST v3/assets/soneium/0xfc8e7bda94874f6baa591dd70af0fda1fca201ab/999991/sync) -> 404: no X-Correlation-Id header",
++   "collection: owner of a collection (GET v3/collections/x/owner) -> 400: no X-Correlation-Id header",
+      Tests  3 failed (3)
+
+GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 10. ERC-1155 listing with partial fills > sells 3 of 10, then the remaining 7
+   ✓ 12. findings of the model-checking pass > F3: events that only look like Seaport events are ignored
+   ✓ 12. findings of the model-checking pass > F5: a fill whose first handling stopped after the history row is completed on retry
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders
+ ✓ tests/23-error-disclosure.test.ts (3 tests)
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer

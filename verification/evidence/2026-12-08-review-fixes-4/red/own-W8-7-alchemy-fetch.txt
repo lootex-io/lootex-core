@@ -1,0 +1,15 @@
+# RED (alchemy-fetch.spec.ts against the unchanged _fetch)
+    ✕ a non-429 failure is thrown at once, not retried and swallowed (2 ms)
+    ✕ a 429 is retried; still 429 after the last attempt is thrown (1 ms)
+    ✕ never logs the API key
+    Received promise resolved instead of rejected
+    Received promise resolved instead of rejected
+    Expected substring: not "SECRETALCHEMYKEY123"
+    Received string:        "url https://soneium-mainnet.g.alchemy.com/nft/v3/SECRETALCHEMYKEY123/getNFTsForContract?x=1"
+Tests:       3 failed, 3 total
+
+# GREEN
+    ✓ a non-429 failure is thrown at once, not retried and swallowed (5 ms)
+    ✓ a 429 is retried; still 429 after the last attempt is thrown (9 ms)
+    ✓ never logs the API key (1 ms)
+Tests:       3 passed, 3 total

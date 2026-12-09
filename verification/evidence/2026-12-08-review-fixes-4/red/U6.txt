@@ -1,0 +1,15 @@
+U6 — jest metadata-limits.spec (run with ts-jest diagnostics off: model/entities type errors of a concurrent W4 edit block the default config at this moment)
+## RED (baseline core/dao/trait-dao.ts swapped in; the 3rd test covers the new boundedAssetMetadata, which the baseline asset-dao did not have at all)
+    ✕ normalizeTraits keeps at most METADATA_LIMITS.traits attributes, every field cut (104 ms)
+    ✕ updateAssetsTraits writes at most METADATA_LIMITS.traits rows per asset (924 ms)
+    ✓ asset columns: text cut, over-long or non-text URLs dropped, data: art kept (1 ms)
+  ● U6: imported metadata is bounded › normalizeTraits keeps at most METADATA_LIMITS.traits attributes, every field cut
+    Expected: 200
+    Received: 250000
+  ● U6: imported metadata is bounded › updateAssetsTraits writes at most METADATA_LIMITS.traits rows per asset
+Tests:       2 failed, 1 passed, 3 total
+## GREEN
+    ✓ normalizeTraits keeps at most METADATA_LIMITS.traits attributes, every field cut (248 ms)
+    ✓ updateAssetsTraits writes at most METADATA_LIMITS.traits rows per asset (179 ms)
+    ✓ asset columns: text cut, over-long or non-text URLs dropped, data: art kept (1 ms)
+Tests:       3 passed, 3 total

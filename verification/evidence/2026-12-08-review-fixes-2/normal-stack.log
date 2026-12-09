@@ -1,0 +1,19 @@
+# normal stack (project conch) after the last change: docker compose up -d (secrets change: containers recreated), then docker compose up -d --force-recreate backend-build backend-api event-poller event-poller-nft-transfer after the last server edit
+Mon Dec  7 16:24:33 UTC 2026
+backend-api running Up 9 seconds
+event-poller running Up 9 seconds
+event-poller-nft-transfer running Up 9 seconds
+frontend running Up 33 minutes
+postgres running Up 3 hours (healthy)
+redis running Up 33 minutes (healthy)
+migrate-1  | 2026/12/07 14:57:45 goose: successfully migrated database to version: 202612070004
+migrate-1  | 2026/12/07 15:51:01 goose: no migrations to run. current version: 202612070004
+migrate-1  | 2026/12/07 16:24:16 goose: no migrations to run. current version: 202612070004
+GET /api/v3/orders/platform-fee 200
+POST /api/v3/auth/challenge/get 200
+GET / (frontend) 200
+backend-api-1  | [16:24:25.070] INFO (1): OrderShapeSweepService order shape sweep (dry-run): 0 of 0 open order(s) fail the shape check (0.00 %; by rule {}; legacy rows 0)
+backend-api restarts: 0
+event-poller restarts: 0
+event-poller-nft-transfer restarts: 0
+frontend restarts: 0

@@ -11,6 +11,10 @@ import { providers } from '@/model/providers';
 import { AssetExtraService } from '@/api/v3/asset/asset-extra.service';
 import { entities } from '@/model/entities';
 import { SequelizeModule } from '@nestjs/sequelize';
+import {
+  CreatorFeeRecipientStartupCheck,
+  ServiceFeeRecipientBootCheck,
+} from '@/configuration/marketplace-contracts';
 
 
 @Module({
@@ -24,6 +28,12 @@ import { SequelizeModule } from '@nestjs/sequelize';
     TraitService,
     LibsService,
     CollectionService,
+    // review 4 (W8): SERVICE_FEE_ADDRESS is not the wrapped native token
+    // (needs the database, so it runs at API start, not at config load)
+    ServiceFeeRecipientBootCheck,
+    // review 6, decision 58: a stored creator fee recipient the deny-list
+    // refuses switches that collection's fee off and is reported
+    CreatorFeeRecipientStartupCheck,
 
     ...providers,
   ],

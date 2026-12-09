@@ -35,6 +35,7 @@ export default function MyItemsBrowser({ accountAddress }: MyItemsProps) {
   const { activeTab, setActiveTab } = useActiveTab({
     defaultTab: 'items',
     syncWithUrl: true,
+    tabs: ['items', 'offers', 'activity'],
   });
   const { toast } = useToast();
   const { isLg } = useScreenSize();

@@ -1,0 +1,94 @@
+== asfound-only-atomicConsume
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-atomicConsume/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-atomicConsume/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+VIOLATED  AuthChallenge  S10_ChallengeUsedAtMostOnce  (trace: specs/out/asfound-only-atomicConsume/AuthChallenge.S10_ChallengeUsedAtMostOnce.trace.out)
+held: 113
+== asfound-only-bestAtomic
+VIOLATED  OrderLifecycle  S5c_BestListingIsCheapest_Quiescent  (trace: specs/out/asfound-only-bestAtomic/OrderLifecycle.S5c_BestListingIsCheapest_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.transfer  S5c_BestListingIsCheapest_Quiescent  (trace: specs/out/asfound-only-bestAtomic/OrderLifecycle.transfer.S5c_BestListingIsCheapest_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.replay  S5c_BestListingIsCheapest_Quiescent  (trace: specs/out/asfound-only-bestAtomic/OrderLifecycle.replay.S5c_BestListingIsCheapest_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.best  S5c_BestListingIsCheapest_Quiescent  (trace: specs/out/asfound-only-bestAtomic/OrderLifecycle.best.S5c_BestListingIsCheapest_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-bestAtomic/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-bestAtomic/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+held: 110
+== asfound-only-checkEmitter
+VIOLATED  OrderLifecycle.forge  S8_NoPhantomFacts  (trace: specs/out/asfound-only-checkEmitter/OrderLifecycle.forge.S8_NoPhantomFacts.trace.out)
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-checkEmitter/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-checkEmitter/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+held: 113
+== asfound-only-idempotent
+VIOLATED  OrderLifecycle  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-idempotent/OrderLifecycle.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  OrderLifecycle  L1_EventsReflected_Quiescent  (trace: specs/out/asfound-only-idempotent/OrderLifecycle.L1_EventsReflected_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.transfer  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-idempotent/OrderLifecycle.transfer.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  OrderLifecycle.transfer  L1_EventsReflected_Quiescent  (trace: specs/out/asfound-only-idempotent/OrderLifecycle.transfer.L1_EventsReflected_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.replay  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-idempotent/OrderLifecycle.replay.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  OrderLifecycle.erc1155  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-idempotent/OrderLifecycle.erc1155.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  OrderLifecycle.erc1155x  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-idempotent/OrderLifecycle.erc1155x.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-idempotent/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-idempotent/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+held: 107
+== asfound-only-keyAfterHandle
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-keyAfterHandle/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-keyAfterHandle/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+VIOLATED  PollerProgress  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-keyAfterHandle/PollerProgress.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  PollerProgress.live  L_EveryEventApplied  (trace: specs/out/asfound-only-keyAfterHandle/PollerProgress.live.L_EveryEventApplied.trace.out)
+held: 112
+== asfound-only-nftInvalidates
+VIOLATED  OrderLifecycle.erc1155x  S5_BestListingValid_Quiescent  (trace: specs/out/asfound-only-nftInvalidates/OrderLifecycle.erc1155x.S5_BestListingValid_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.erc1155x  S6_NoUnbuyableOffered_Quiescent  (trace: specs/out/asfound-only-nftInvalidates/OrderLifecycle.erc1155x.S6_NoUnbuyableOffered_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-nftInvalidates/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-nftInvalidates/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+held: 112
+== asfound-only-ownerFromChain
+VIOLATED  OrderLifecycle  S3_NoStaleOverwrite  (trace: specs/out/asfound-only-ownerFromChain/OrderLifecycle.S3_NoStaleOverwrite.trace.out)
+VIOLATED  OrderLifecycle  L2_OwnerReflected_Quiescent  (trace: specs/out/asfound-only-ownerFromChain/OrderLifecycle.L2_OwnerReflected_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.transfer  S3_NoStaleOverwrite  (trace: specs/out/asfound-only-ownerFromChain/OrderLifecycle.transfer.S3_NoStaleOverwrite.trace.out)
+VIOLATED  OrderLifecycle.transfer  L2_OwnerReflected_Quiescent  (trace: specs/out/asfound-only-ownerFromChain/OrderLifecycle.transfer.L2_OwnerReflected_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.replay  S3_NoStaleOverwrite  (trace: specs/out/asfound-only-ownerFromChain/OrderLifecycle.replay.S3_NoStaleOverwrite.trace.out)
+VIOLATED  OrderLifecycle.replay  S9_NoFalseDelisting  (trace: specs/out/asfound-only-ownerFromChain/OrderLifecycle.replay.S9_NoFalseDelisting.trace.out)
+VIOLATED  OrderLifecycle.replay  L2_OwnerReflected_Quiescent  (trace: specs/out/asfound-only-ownerFromChain/OrderLifecycle.replay.L2_OwnerReflected_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.live  L_OwnerEventuallyCorrect  (trace: specs/out/asfound-only-ownerFromChain/OrderLifecycle.live.L_OwnerEventuallyCorrect.trace.out)
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-ownerFromChain/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-ownerFromChain/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+held: 106
+== asfound-only-retry
+VIOLATED  OrderLifecycle  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-retry/OrderLifecycle.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  OrderLifecycle  S5_BestListingValid_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.S5_BestListingValid_Quiescent.trace.out)
+VIOLATED  OrderLifecycle  S6_NoUnbuyableOffered_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.S6_NoUnbuyableOffered_Quiescent.trace.out)
+VIOLATED  OrderLifecycle  L1_EventsReflected_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.L1_EventsReflected_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.transfer  L2_OwnerReflected_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.transfer.L2_OwnerReflected_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.transfer  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-retry/OrderLifecycle.transfer.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  OrderLifecycle.transfer  S5_BestListingValid_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.transfer.S5_BestListingValid_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.transfer  S6_NoUnbuyableOffered_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.transfer.S6_NoUnbuyableOffered_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.transfer  L1_EventsReflected_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.transfer.L1_EventsReflected_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.erc1155  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-retry/OrderLifecycle.erc1155.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  OrderLifecycle.erc1155  S5_BestListingValid_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.erc1155.S5_BestListingValid_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.erc1155  S6_NoUnbuyableOffered_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.erc1155.S6_NoUnbuyableOffered_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.erc1155  L1_EventsReflected_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.erc1155.L1_EventsReflected_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.erc1155x  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-retry/OrderLifecycle.erc1155x.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  OrderLifecycle.erc1155x  S5_BestListingValid_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.erc1155x.S5_BestListingValid_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.erc1155x  S6_NoUnbuyableOffered_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.erc1155x.S6_NoUnbuyableOffered_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.erc1155x  L1_EventsReflected_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.erc1155x.L1_EventsReflected_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.live  L_OwnerEventuallyCorrect  (trace: specs/out/asfound-only-retry/OrderLifecycle.live.L_OwnerEventuallyCorrect.trace.out)
+VIOLATED  OrderLifecycle.live  L_EventuallyConsistent  (trace: specs/out/asfound-only-retry/OrderLifecycle.live.L_EventuallyConsistent.trace.out)
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-retry/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-retry/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+VIOLATED  PollerProgress  S7_ProgressOnlyPastApplied  (trace: specs/out/asfound-only-retry/PollerProgress.S7_ProgressOnlyPastApplied.trace.out)
+VIOLATED  PollerProgress.live  L_EveryEventApplied  (trace: specs/out/asfound-only-retry/PollerProgress.live.L_EveryEventApplied.trace.out)
+held: 93
+== asfound-only-statechart
+VIOLATED  OrderLifecycle.product  P1_DisabledStaysDisabled  (trace: specs/out/asfound-only-statechart/OrderLifecycle.product.P1_DisabledStaysDisabled.trace.out)
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-statechart/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-statechart/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+held: 113
+== asfound-only-syncAtomic
+VIOLATED  OrderLifecycle.erc1155  S9_NoFalseDelisting  (trace: specs/out/asfound-only-syncAtomic/OrderLifecycle.erc1155.S9_NoFalseDelisting.trace.out)
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-syncAtomic/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-syncAtomic/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+held: 113
+== asfound-only-view
+VIOLATED  OrderLifecycle.erc1155  S9_NoFalseDelisting  (trace: specs/out/asfound-only-view/OrderLifecycle.erc1155.S9_NoFalseDelisting.trace.out)
+VIOLATED  OrderLifecycle.erc1155x  S9_NoFalseDelisting  (trace: specs/out/asfound-only-view/OrderLifecycle.erc1155x.S9_NoFalseDelisting.trace.out)
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/asfound-only-view/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/asfound-only-view/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+held: 112

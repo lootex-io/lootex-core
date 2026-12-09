@@ -1,0 +1,206 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/12-findings.test.ts (11 tests | 10 failed) 403581ms
+   × 12. findings of the model-checking pass > F1: an orders/sync that read the chain before a cancel does not bring the order back 12162ms
+     → expected { isFillable: false, …(2) } to deeply equal { isFillable: false, …(2) }
+   × 12. findings of the model-checking pass > F1b: orders/sync right after an ERC-1155 partial fill keeps the rest listed 4902ms
+     → expected { isFillable: false, …(2) } to deeply equal { isFillable: true, …(2) }
+   × 12. findings of the model-checking pass > F2: replaying an old transfer through orders/sync changes neither owner nor listing 7353ms
+     → expected '0x14dc79964da2c08b23698b3d3cc7ca32193…' to be '0x70997970c51812dc3a010c7d01b50e0d17d…' // Object.is equality
+   × 12. findings of the model-checking pass > F3: events that only look like Seaport events are ignored 5899ms
+     → expected { isFillable: false, …(2) } to deeply equal { isFillable: true, …(2) }
+   × 12. findings of the model-checking pass > F4: a cancel whose handler failed once is still applied by the poller 69742ms
+     → Timed out after 60000ms waiting for the order to be marked cancelled
+   × 12. findings of the model-checking pass > F4 (NFT poller): a transfer whose sync failed is still applied 77382ms
+     → Timed out after 60000ms waiting for the API to show the new owner
+   × 12. findings of the model-checking pass > F5: a fill whose first handling stopped after the history row is completed on retry 59884ms
+     → Timed out after 45000ms waiting for the sold-out order to stop being offered
+   × 12. findings of the model-checking pass > F6: an ERC-1155 listing is withdrawn while its maker holds too few units, and returns with them 46846ms
+     → Timed out after 45000ms waiting for the listing to stop being offered
+   × 12. findings of the model-checking pass > F7: opening the asset page keeps a partially filled ERC-1155 listing 9751ms
+     → expected { isFillable: false, …(2) } to deeply equal { isFillable: true, …(2) }
+   × 12. findings of the model-checking pass > F9: an event whose handling was cut off by a restart is handled afterwards 109172ms
+     → Timed out after 90000ms waiting for the order to be marked cancelled
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F1: an orders/sync that read the chain before a cancel does not bring the order back
+AssertionError: expected { isFillable: false, …(2) } to deeply equal { isFillable: false, …(2) }
+
+- Expected
++ Received
+
+  Object {
+-   "isCancelled": true,
++   "isCancelled": false,
+    "isExpired": false,
+    "isFillable": false,
+  }
+
+ ❯ tests/12-findings.test.ts:93:34
+     91|     await sync;
+     92|     await sleep(1500);
+     93|     expect(orderRow(order.hash)).toEqual(CANCELLED);
+       |                                  ^
+     94|     expect(await isOfferedByApi(order)).toBe(false);
+     95|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F1b: orders/sync right after an ERC-1155 partial fill keeps the rest listed
+AssertionError: expected { isFillable: false, …(2) } to deeply equal { isFillable: true, …(2) }
+
+- Expected
++ Received
+
+  Object {
+    "isCancelled": false,
+    "isExpired": false,
+-   "isFillable": true,
++   "isFillable": false,
+  }
+
+ ❯ tests/12-findings.test.ts:122:34
+    120|     );
+    121|     await sleep(1500);
+    122|     expect(orderRow(order.hash)).toEqual(ACTIVE);
+       |                                  ^
+    123|     expect(await isOfferedByApi(order)).toBe(true);
+    124|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F2: replaying an old transfer through orders/sync changes neither owner nor listing
+AssertionError: expected '0x14dc79964da2c08b23698b3d3cc7ca32193…' to be '0x70997970c51812dc3a010c7d01b50e0d17d…' // Object.is equality
+
+Expected: "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+Received: "0x14dc79964da2c08b23698b3d3cc7ca32193d9955"
+
+ ❯ tests/12-findings.test.ts:139:39
+    137|     await syncTx(away.transactionHash);
+    138| 
+    139|     expect(await ownerInApi(tokenId)).toBe(lower(addressOf(seller)));
+       |                                       ^
+    140|     expect(orderRow(order.hash)).toEqual(ACTIVE);
+    141|     expect(await isOfferedByApi(order)).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F3: events that only look like Seaport events are ignored
+AssertionError: expected { isFillable: false, …(2) } to deeply equal { isFillable: true, …(2) }
+
+- Expected
++ Received
+
+  Object {
+-   "isCancelled": false,
++   "isCancelled": true,
+    "isExpired": false,
+-   "isFillable": true,
++   "isFillable": false,
+  }
+
+ ❯ tests/12-findings.test.ts:162:34
+    160|     );
+    161|     await syncTx(forgedCancel.transactionHash);
+    162|     expect(orderRow(order.hash)).toEqual(ACTIVE);
+       |                                  ^
+    163| 
+    164|     // OrderFulfilled with an invented price and recipient
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F4: a cancel whose handler failed once is still applied by the poller
+Error: Timed out after 60000ms waiting for the order to be marked cancelled
+ ❯ Module.waitFor helpers/harness.ts:251:9
+    249|     await sleep(intervalMs);
+    250|   }
+    251|   throw new Error(
+       |         ^
+    252|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    253|   );
+ ❯ tests/12-findings.test.ts:239:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F4 (NFT poller): a transfer whose sync failed is still applied
+Error: Timed out after 60000ms waiting for the API to show the new owner
+ ❯ Module.waitFor helpers/harness.ts:251:9
+    249|     await sleep(intervalMs);
+    250|   }
+    251|   throw new Error(
+       |         ^
+    252|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    253|   );
+ ❯ tests/12-findings.test.ts:269:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F5: a fill whose first handling stopped after the history row is completed on retry
+Error: Timed out after 45000ms waiting for the sold-out order to stop being offered
+ ❯ Module.waitFor helpers/harness.ts:251:9
+    249|     await sleep(intervalMs);
+    250|   }
+    251|   throw new Error(
+       |         ^
+    252|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    253|   );
+ ❯ tests/12-findings.test.ts:304:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F6: an ERC-1155 listing is withdrawn while its maker holds too few units, and returns with them
+Error: Timed out after 45000ms waiting for the listing to stop being offered
+ ❯ Module.waitFor helpers/harness.ts:251:9
+    249|     await sleep(intervalMs);
+    250|   }
+    251|   throw new Error(
+       |         ^
+    252|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    253|   );
+ ❯ tests/12-findings.test.ts:327:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F7: opening the asset page keeps a partially filled ERC-1155 listing
+AssertionError: expected { isFillable: false, …(2) } to deeply equal { isFillable: true, …(2) }
+
+- Expected
++ Received
+
+  Object {
+    "isCancelled": false,
+    "isExpired": false,
+-   "isFillable": true,
++   "isFillable": false,
+  }
+
+ ❯ tests/12-findings.test.ts:363:34
+    361|     await viewAsset(tokenId, ERC1155);
+    362|     await sleep(3000); // the page's order check runs after the respon…
+    363|     expect(orderRow(order.hash)).toEqual(ACTIVE);
+       |                                  ^
+    364|     expect(storedBestListing(tokenId, ERC1155)).toBe(order.hash);
+    365|     expect(await isOfferedByApi(order)).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F9: an event whose handling was cut off by a restart is handled afterwards
+Error: Timed out after 90000ms waiting for the order to be marked cancelled
+ ❯ Module.waitFor helpers/harness.ts:251:9
+    249|     await sleep(intervalMs);
+    250|   }
+    251|   throw new Error(
+       |         ^
+    252|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    253|   );
+ ❯ tests/12-findings.test.ts:387:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 1 passed (11)
+   Start at  18:10:47
+   Duration  404.45s (transform 123ms, setup 0ms, collect 649ms, tests 403.58s, environment 0ms, prepare 44ms)
+

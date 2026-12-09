@@ -1,0 +1,54 @@
+(node:64381) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:64461) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[page error] Invalid or unexpected token
+[page error] Invalid or unexpected token
+[page error] Loading chunk app/layout failed.
+(missing: http://localhost:13200/_next/static/chunks/app/layout.js)
+[page error] Loading chunk app/layout failed.
+(missing: http://localhost:13200/_next/static/chunks/app/layout.js)
+[page error] Loading chunk app/layout failed.
+(missing: http://localhost:13200/_next/static/chunks/app/layout.js)
+[page error] Loading chunk app/layout failed.
+(missing: http://localhost:13200/_next/static/chunks/app/layout.js)
+[page error] There was an error while hydrating. Because the error happened outside of a Suspense boundary, the entire root will switch to client rendering.
+See more info here: https://nextjs.org/docs/messages/react-hydration-error
+[collection-controls] failed steps:
+1-price-min-decimal: Error: Min 0.5: GET http://localhost:13199/api/v3/explore/assets?limit=20&collectionSlugs%5B0%5D=soneium%3A0xfc8e7bda94874f6baa591dd70af0fda1fca201ab&sortBy=bestListPrice&priceMin=0.5&priceSymbol=ETH&orderStatus%5B0%5D=listing&isCount=true&chainId=1868&page=1  [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m
+2-price-max-decimal: TimeoutError: page.waitForResponse: Timeout 60000ms exceeded while waiting for event "response"
+[collection-controls] 4xx/5xx answers:
+GET http://localhost:13199/api/v3/explore/assets?limit=20&collectionSlugs%5B0%5D=soneium%3A0xfc8e7bda94874f6baa591dd70af0fda1fca201ab&sortBy=bestListPrice&priceMin=0.5&priceSymbol=ETH&orderStatus%5B0%5D=listing&isCount=true&chainId=1868&page=1 -> 400
+GET http://localhost:13199/api/v3/explore/assets?limit=20&collectionSlugs%5B0%5D=soneium%3A0xfc8e7bda94874f6baa591dd70af0fda1fca201ab&sortBy=bestListPrice&priceMax=1.5&priceSymbol=ETH&orderStatus%5B0%5D=listing&isCount=true&chainId=1868&page=1 -> 400
+  ✘  1 e2e/browser/collection-controls.spec.ts:125:5 › V3 / GAP 1(b): collection page controls render rows and no request fails (2.6m)
+
+
+  1) e2e/browser/collection-controls.spec.ts:125:5 › V3 / GAP 1(b): collection page controls render rows and no request fails 
+
+    Error: steps that failed
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 4[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "1-price-min-decimal: Error: Min 0.5: GET http://localhost:13199/api/v3/explore/assets?limit=20&collectionSlugs%5B0%5D=soneium%3A0xfc8e7bda94874f6baa591dd70af0fda1fca201ab&sortBy=bestListPrice&priceMin=0.5&priceSymbol=ETH&orderStatus%5B0%5D=listing&isCount=true&chainId=1868&page=1  [2mexpect([22m[31mreceived[39m[31m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[31m[2m)[22m",[39m
+    [31m+   "2-price-max-decimal: TimeoutError: page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",[39m
+    [31m+ ][39m
+
+      287 |     if (failures.length > 0) console.log(`[collection-controls] failed steps:\n${failures.join('\n')}`);
+      288 |     if (bad.length > 0) console.log(`[collection-controls] 4xx/5xx answers:\n${[...new Set(bad)].join('\n')}`);
+    > 289 |     expect(failures, 'steps that failed').toEqual([]);
+          |                                           ^
+      290 |     expect([...new Set(bad)], 'requests that answered 4xx/5xx').toEqual([]);
+      291 |   } finally {
+      292 |     await context.close();
+        at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/browser/collection-controls.spec.ts:289:43
+
+  1 failed
+    e2e/browser/collection-controls.spec.ts:125:5 › V3 / GAP 1(b): collection page controls render rows and no request fails 

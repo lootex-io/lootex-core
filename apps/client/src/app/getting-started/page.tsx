@@ -1,3 +1,4 @@
+import { config } from '@/lib/config';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageContainer } from '@/components/page-container';
@@ -20,7 +21,8 @@ export default function GettingStartedPage() {
 
       {/* Title */}
       <h1 className="text-4xl md:text-6xl font-black text-center mb-6 tracking-tight">
-        Getting Started with <span className="text-[#8B5CF6]">Lootex Core</span>
+        Getting Started with{' '}
+        <span className="text-[#8B5CF6]">{config.appName}</span>
       </h1>
 
       {/* Subtitle */}
@@ -51,8 +53,10 @@ export default function GettingStartedPage() {
                     Configure Blockchain
                   </h2>
                   <p className="text-muted-foreground">
-                    Lootex Core connects to EVM-compatible chains via RPC. You need to define
-                    the CHAIN_ID and provide a valid RPC_URL in your server environment file or copy `.env.example` for default settings.
+                    The marketplace runs on one EVM-compatible chain, reached via RPC. Set
+                    CHAIN_ID and an RPC URL in the server environment file, and the matching
+                    NEXT_PUBLIC_CHAIN_ID, NEXT_PUBLIC_CHAIN_SHORT_NAME, NEXT_PUBLIC_RPC_URL and
+                    NEXT_PUBLIC_SEAPORT_ADDRESS for the client (see `apps/client/.env.example`).
                   </p>
                 </div>
 
@@ -62,7 +66,7 @@ export default function GettingStartedPage() {
                   <AlertDescription className="font-mono">
                     <ul>
                       <li>/apps/server/configs/.env</li>
-                      <li>/apps/client/src/lib/wagmi.ts</li>
+                      <li>/apps/client/.env</li>
                     </ul>
                   </AlertDescription>
                 </Alert>
@@ -78,9 +82,9 @@ export default function GettingStartedPage() {
               <div className="bg-[#0D1117] rounded-xl border border-white/5 p-6 font-mono text-sm overflow-hidden relative shadow-2xl">
                 <div className="flex items-center justify-between mb-6 opacity-60 border-b border-white/5 pb-4">
                   <div className="flex gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500/50"></div>
-                    <div className="w-3 h-3 rounded-full bg-yellow-500/50"></div>
-                    <div className="w-3 h-3 rounded-full bg-green-500/50"></div>
+                    <div className="w-3 h-3 rounded-full bg-red-500/50" />
+                    <div className="w-3 h-3 rounded-full bg-yellow-500/50" />
+                    <div className="w-3 h-3 rounded-full bg-green-500/50" />
                   </div>
                   <span className="text-xs text-muted-foreground">apps/server/configs/.env</span>
                 </div>
@@ -89,7 +93,7 @@ export default function GettingStartedPage() {
                   <p>
                     <span className="text-purple-400">CHAIN_ID</span>=
                     <span className="text-orange-300">1</span> 
-                    <span className="text-slate-600 ml-4">// 1 for Mainnet, 137 for Polygon</span>
+                    <span className="text-slate-600 ml-4">{'// 1 for Mainnet, 137 for Polygon'}</span>
                   </p>
                   <p>
                     <span className="text-purple-400">CHAIN_NAME</span>=
@@ -99,13 +103,13 @@ export default function GettingStartedPage() {
                     <span className="text-purple-400">CHAIN_CURRENCY_SYMBOL</span>=
                     <span className="text-green-400">"ETH"</span>
                   </p>
-                  <div className="h-4"></div>
+                  <div className="h-4" />
                   <p><span className="text-slate-600"># --- RPC Provider (Infura/Alchemy) ---</span></p>
                   <p className="whitespace-nowrap overflow-x-auto">
                     <span className="text-purple-400">CHAIN_RPC_URL_MAIN</span>=
                     <span className="text-green-400">"https://eth-mainnet.g.alchemy.com/v2/KEY"</span>
                   </p>
-                  <div className="h-4"></div>
+                  <div className="h-4" />
                   <p><span className="text-slate-600"># --- Block Explorer ---</span></p>
                   <p>
                     <span className="text-purple-400">CHAIN_EXPLORER_URL</span>=
@@ -128,9 +132,9 @@ export default function GettingStartedPage() {
                     Customize Branding
                   </h2>
                   <p className="text-muted-foreground">
-                    Personalize your marketplace by updating the client configuration file. 
-                    You can change the app name, logo, description, and navigation links 
-                    to match your brand identity.
+                    Name, description and URL of your marketplace come from the client
+                    environment. Logo, social links and navigation links live in
+                    /apps/client/src/lib/config.ts.
                   </p>
                 </div>
 
@@ -138,7 +142,7 @@ export default function GettingStartedPage() {
                   <AlertCircleIcon />
                   <AlertTitle className="font-bold">File Location</AlertTitle>
                   <AlertDescription className="font-mono">
-                    /apps/client/src/lib/config.ts
+                    /apps/client/.env
                   </AlertDescription>
                 </Alert>
               </div>
@@ -147,46 +151,25 @@ export default function GettingStartedPage() {
               <div className="bg-[#0D1117] rounded-xl border border-white/5 p-6 font-mono text-sm overflow-hidden relative shadow-2xl">
                 <div className="flex items-center justify-between mb-6 opacity-60 border-b border-white/5 pb-4">
                   <div className="flex gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500/50"></div>
-                    <div className="w-3 h-3 rounded-full bg-yellow-500/50"></div>
-                    <div className="w-3 h-3 rounded-full bg-green-500/50"></div>
+                    <div className="w-3 h-3 rounded-full bg-red-500/50" />
+                    <div className="w-3 h-3 rounded-full bg-yellow-500/50" />
+                    <div className="w-3 h-3 rounded-full bg-green-500/50" />
                   </div>
-                  <span className="text-xs text-muted-foreground">apps/client/src/lib/config.ts</span>
+                  <span className="text-xs text-muted-foreground">apps/client/.env</span>
                 </div>
                 <div className="space-y-2 text-muted-foreground/80 font-mono">
-                  <p><span className="text-purple-400">export const</span> config = {`{`}</p>
-                  <p className="pl-4">
-                    <span className="text-blue-300">appName</span>: 
-                    <span className="text-green-400"> "Lootex Core"</span>,
+                  <p>
+                    <span className="text-purple-400">NEXT_PUBLIC_APP_NAME</span>=
+                    <span className="text-green-400">"My Marketplace"</span>
                   </p>
-                  <p className="pl-4">
-                    <span className="text-blue-300">appDescription</span>: 
-                    <span className="text-green-400"> "The Most Playful..."</span>,
+                  <p>
+                    <span className="text-purple-400">NEXT_PUBLIC_APP_DESCRIPTION</span>=
+                    <span className="text-green-400">"Trade our collection"</span>
                   </p>
-                  <p className="pl-4">
-                    <span className="text-blue-300">appLogo</span>: 
-                    <span className="text-green-400"> "/logo.svg"</span>,
+                  <p>
+                    <span className="text-purple-400">NEXT_PUBLIC_APP_URL</span>=
+                    <span className="text-green-400">"https://market.example.com"</span>
                   </p>
-                  <p className="pl-4">
-                    <span className="text-blue-300">appUrl</span>: 
-                    <span className="text-green-400"> "https://lootex.gg"</span>,
-                  </p>
-                   <p className="pl-4">
-                    <span className="text-blue-300">socialLinks</span>: {`{`}
-                  </p>
-                  <p className="pl-8">
-                    <span className="text-blue-300">discord</span>: 
-                    <span className="text-green-400"> "#"</span>,
-                  </p>
-                  <p className="pl-8">
-                    <span className="text-blue-300">x</span>: 
-                    <span className="text-green-400"> "#"</span>
-                  </p>
-                  <p className="pl-4">{`}`},</p>
-                  <p className="pl-4">
-                    <span className="text-slate-500">// Configure header & footer links...</span>
-                  </p>
-                  <p>{`}`}</p>
                 </div>
               </div>
             </div>
@@ -234,16 +217,16 @@ export default function GettingStartedPage() {
               <div className="bg-[#0D1117] rounded-xl border border-white/5 p-6 font-mono text-sm overflow-hidden relative shadow-2xl">
                 <div className="flex items-center justify-between mb-6 opacity-60 border-b border-white/5 pb-4">
                   <div className="flex gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500/50"></div>
-                    <div className="w-3 h-3 rounded-full bg-yellow-500/50"></div>
-                    <div className="w-3 h-3 rounded-full bg-green-500/50"></div>
+                    <div className="w-3 h-3 rounded-full bg-red-500/50" />
+                    <div className="w-3 h-3 rounded-full bg-yellow-500/50" />
+                    <div className="w-3 h-3 rounded-full bg-green-500/50" />
                   </div>
                   <span className="text-xs text-muted-foreground">apps/server/configs/.env</span>
                 </div>
                 <div className="space-y-2 text-muted-foreground/80 font-mono">
                   <p><span className="text-slate-600"># --- Event Poller Whitelist ---</span></p>
                    <p><span className="text-slate-600"># Format: ADDRESS:START_ID:END_ID</span></p>
-                  <div className="h-4"></div>
+                  <div className="h-4" />
                   <p className="break-all leading-loose">
                     <span className="text-purple-400">NFT_POLLER_WHITELIST_SONEIUM</span>=
                     <span className="text-green-400">

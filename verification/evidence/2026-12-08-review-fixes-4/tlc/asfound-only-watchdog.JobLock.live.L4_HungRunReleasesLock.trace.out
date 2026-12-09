@@ -1,0 +1,77 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 42 and seed -4920660512283296199 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 81] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/JobLock.tla
+Parsing file /tmp/tlc-17382948285824462709/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-17382948285824462709/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-17382948285824462709/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module JobLock
+Linting of module JobLock
+Starting... (2026-12-07 19:06:19)
+Implied-temporal checking--satisfiability problem has 2 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 19:06:19.
+Progress(7) at 2026-12-07 19:06:19: 34 states generated, 19 distinct states found, 0 states left on queue.
+Checking 2 branches of temporal properties for the complete state space with 38 total distinct states at (2026-12-07 19:06:19)
+Error: Temporal property L4_HungRunReleasesLock was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ lock = "none"
+/\ foreign = FALSE
+/\ aborted = [a |-> FALSE, b |-> FALSE]
+/\ bud = [expire |-> 0, hang |-> 1]
+/\ zombie = [a |-> FALSE, b |-> FALSE]
+/\ pc = [a |-> "idle", b |-> "idle"]
+/\ lost = [a |-> FALSE, b |-> FALSE]
+/\ badWrite = FALSE
+
+State 2: <Start("b") line 73, col 3 to line 78, col 49 of module JobLock>
+/\ lock = "b"
+/\ foreign = FALSE
+/\ aborted = [a |-> FALSE, b |-> FALSE]
+/\ bud = [expire |-> 0, hang |-> 1]
+/\ zombie = [a |-> FALSE, b |-> FALSE]
+/\ pc = [a |-> "idle", b |-> "run"]
+/\ lost = [a |-> FALSE, b |-> FALSE]
+/\ badWrite = FALSE
+
+State 3: <Finish("b") line 137, col 3 to line 144, col 55 of module JobLock>
+/\ lock = "none"
+/\ foreign = FALSE
+/\ aborted = [a |-> FALSE, b |-> FALSE]
+/\ bud = [expire |-> 0, hang |-> 1]
+/\ zombie = [a |-> FALSE, b |-> FALSE]
+/\ pc = [a |-> "idle", b |-> "done"]
+/\ lost = [a |-> FALSE, b |-> FALSE]
+/\ badWrite = FALSE
+
+State 4: <Start("a") line 73, col 3 to line 78, col 49 of module JobLock>
+/\ lock = "a"
+/\ foreign = FALSE
+/\ aborted = [a |-> FALSE, b |-> FALSE]
+/\ bud = [expire |-> 0, hang |-> 1]
+/\ zombie = [a |-> FALSE, b |-> FALSE]
+/\ pc = [a |-> "run", b |-> "done"]
+/\ lost = [a |-> FALSE, b |-> FALSE]
+/\ badWrite = FALSE
+
+State 5: <Hang("a") line 96, col 3 to line 99, col 65 of module JobLock>
+/\ lock = "a"
+/\ foreign = FALSE
+/\ aborted = [a |-> FALSE, b |-> FALSE]
+/\ bud = [expire |-> 0, hang |-> 0]
+/\ zombie = [a |-> FALSE, b |-> FALSE]
+/\ pc = [a |-> "hung", b |-> "done"]
+/\ lost = [a |-> FALSE, b |-> FALSE]
+/\ badWrite = FALSE
+
+State 6: Stuttering
+Finished checking temporal properties in 00s at 2026-12-07 19:06:19
+34 states generated, 19 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 7.
+Finished in 00s at (2026-12-07 19:06:19)

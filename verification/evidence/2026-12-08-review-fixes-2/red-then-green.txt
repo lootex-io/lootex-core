@@ -1,0 +1,854 @@
+
+################ A-order-shape.txt
+# Worker A (order-shape) red/green record, 2026-12-07
+
+## S2 / S4 / S13 RED (validator, server spec; ts diagnostics off so the new API's missing types do not mask behaviour)
+$ cd apps/server && NODE_ENV=test npx jest -c <scratch>/jest.nodiag.config.js src/core/order-shape/order-shape.spec.ts -t "review 2"
+    ✕ S13: an amount above 2^256-1 is refused; 2^256-1 itself is an unsigned integer (1 ms)
+    ✕ S2: the NFT of an offer is consideration[0] (1 ms)
+    ✕ S2: consideration items come in the order the client signs them (itemType, then amount, descending)
+    ✓ S2: equal amounts may come in either order (the client breaks the tie by recipient) (1 ms)
+    ✕ S4: an offer whose fee items pay more than the due fee is refused (bait offer: 100 % "fee")
+    ✕ S4: a listing whose fee items pay more than the due fee is refused too
+    ✕ legacy mode (stored rows): only the rules that protect the fulfiller
+    ✕ the checked shape carries the NFT item position and its available amount (BigInt) (1 ms)
+    Expected pattern: /uint256/
+    Received string:  "accepted"
+    Expected pattern: /consideration\[0\]/
+    Received string:  "accepted"
+    Expected: 0
+    Received: undefined
+    Expected pattern: /more than its fee|exactly/
+    Received string:  "accepted"
+    Expected pattern: /more than its fee/
+    Received string:  "accepted"
+    Expected: true
+    Received: false
+    Expected: 0
+    Received: undefined
+Tests:       7 failed, 61 skipped, 1 passed, 69 total
+
+## S2 / S4 / S13 GREEN (validator; server + client copy)
+$ cd apps/server && NODE_ENV=test npx jest src/core/order-shape/
+  order shape (review 2): S2, S4, S13
+    ✓ S13: an amount above 2^256-1 is refused; 2^256-1 itself is an unsigned integer
+    ✓ S2: the NFT of an offer is consideration[0]
+    ✓ S2: consideration items come in the order the client signs them (itemType, then amount, descending)
+    ✓ S2: equal amounts may come in either order (the client breaks the tie by recipient) (1 ms)
+    ✓ S4: an offer whose fee items pay more than the due fee is refused (bait offer: 100 % "fee")
+    ✓ S4: a listing whose fee items pay more than the due fee is refused too
+    ✓ legacy mode (stored rows): only the rules that protect the fulfiller
+    ✓ the checked shape carries the NFT item position and its available amount (BigInt)
+Tests:       69 passed, 69 total
+$ cd apps/client && npx vitest run src/sdk/order/order-shape.test.ts
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+
+## S16 RED (legacy item order, signed-items)
+$ cd apps/server && NODE_ENV=test npx jest src/core/order-shape/signed-items.spec.ts
+    ✓ two fee items of equal amount come back in their signed order, whatever order the rows are read in (2 ms)
+    ✓ rows from before item_index keep the old (itemType, amount) order
+    ✓ offer items carry no recipient
+    ✕ S16: rows from before item_index with two equal fee items come back in the client's order (recipient tie-break) (1 ms)
+    - Expected  - 1
+    + Received  + 1
+    -   "0xA000",
+    +   "0xA000",
+Tests:       1 failed, 3 passed, 4 total
+
+## S16 GREEN
+    ✓ two fee items of equal amount come back in their signed order, whatever order the rows are read in (1 ms)
+    ✓ rows from before item_index keep the old (itemType, amount) order
+    ✓ offer items carry no recipient
+    ✓ S16: rows from before item_index with two equal fee items come back in the client's order (recipient tie-break)
+Tests:       4 passed, 4 total
+
+## S3 (SDK buy path) + S13 (strictValidateOrders) RED — the kind assertion and the Seaport check temporarily removed from marketplace.ts (= the pre-fix behaviour: fulfillOrders took any order; strictValidateOrders did not check the exchange)
+$ cd apps/client && npx vitest run src/sdk/order/shape-check.test.ts
+   × S3: an offer can never enter the buy path > Marketplace.buyListings refuses an offer before reading the chain 3ms
+   × S3: an offer can never enter the buy path > Marketplace.acceptOffers refuses a listing before reading the chain 0ms
+   × S13: strictValidateOrders refuses an order of another Seaport > a foreign exchange address is invalid even when every chain check passes 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected error to be instance of OrderKindError
+- Expected: 
++ Received: 
+AssertionError: expected error to be instance of OrderKindError
+- Expected: 
++ Received: 
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+      Tests  3 failed | 12 passed (15)
+
+## S3 / S13 / S2-client / S12 / S4-client / cart GREEN
+$ cd apps/client && npx vitest run src/sdk/order/shape-check.test.ts src/features/user-browser src/features/purchase src/features/cart src/architecture.test.ts
+ ✓ src/architecture.test.ts > a. sdk/ is independent of the app > sdk/** imports nothing from features/, app/, components/, hooks/, lib/, utils/
+ ✓ src/architecture.test.ts > b. chain ids and contract addresses live in sdk/**/constants.ts > no hard-coded 0x + 40 hex address literal
+ ✓ src/architecture.test.ts > b. chain ids and contract addresses live in sdk/**/constants.ts > no hard-coded chain id
+ ✓ src/architecture.test.ts > c. every transaction goes through one checked path > wagmi/viem senders are used only in features/wallet/use-send-transaction.tsx
+ ✓ src/architecture.test.ts > c. every transaction goes through one checked path > CheckedTransaction is only created inside sdk/
+ ✓ src/architecture.test.ts > d. API paths are built only in sdk/ > no raw /v3/ path outside sdk/**
+ ✓ src/architecture.test.ts > e. a URL from data reaches href/src only through utils/safe-url (S14) > no JSX href/src takes a value that did not pass through safeUrl
+ ✓ src/architecture.test.ts > f. an offer can not enter the buy path (S3) > the UI fulfils only through buyListings / acceptOffers, never the kind-agnostic fulfillOrders
+ ✓ src/features/purchase/purchase-steps.test.ts > S12: the purchase modal approves everything and shows the exact total > runs every approval action, in order (a two-currency cart needs two)
+ ✓ src/features/purchase/purchase-steps.test.ts > S12: the purchase modal approves everything and shows the exact total > stops at the first failed approval (nothing after it is sent)
+ ✓ src/features/purchase/purchase-steps.test.ts > S12: the purchase modal approves everything and shows the exact total > the total is exact to the wei, where toSignificant() rounded to 6 digits
+ ✓ src/features/purchase/quantity.test.ts > isErc1155Listing > is true only when the offered item is an ERC-1155 token
+ ✓ src/features/purchase/quantity.test.ts > getAvailableUnits > reads the units left of a partially filled listing
+ ✓ src/features/purchase/quantity.test.ts > getAvailableUnits > falls back to the listed amount
+ ✓ src/features/purchase/quantity.test.ts > clampPurchaseQuantity > buys everything available when nothing was requested
+ ✓ src/features/purchase/quantity.test.ts > clampPurchaseQuantity > keeps a quantity within range
+ ✓ src/features/purchase/quantity.test.ts > clampPurchaseQuantity > clamps to the available amount and to at least one unit
+ ✓ src/features/purchase/quantity.test.ts > clampPurchaseQuantity > treats an empty or non-numeric input as one unit and drops fractions
+ ✓ src/features/cart/checkout.test.ts > cart checkout (S3 audit): only the listings the cart asked for > an offer among the answers is not bought
+ ✓ src/features/cart/checkout.test.ts > cart checkout (S3 audit): only the listings the cart asked for > an order the cart did not ask for is ignored, duplicates once
+ ✓ src/features/user-browser/offers/offer-price-action.test.ts > S3: the user-profile Offers tab never offers a purchase > a visitor who does not hold the NFT sees the price only
+ ✓ src/features/user-browser/offers/offer-price-action.test.ts > S3: the user-profile Offers tab never offers a purchase > the holder of the NFT may accept
+ ✓ src/features/user-browser/offers/offer-price-action.test.ts > S3: the user-profile Offers tab never offers a purchase > the maker sees the price; no wallet sees the price
+ ✓ src/features/user-browser/offers/offer-price-action.test.ts > S3: the user-profile Offers tab never offers a purchase > a listing in this table is shown, never accepted
+ ✓ src/sdk/order/shape-check.test.ts > S3: an offer can never enter the buy path > toListingOrder / toOfferOrder brand by the Seaport parameters, not the label
+ ✓ src/sdk/order/shape-check.test.ts > S3: an offer can never enter the buy path > an offer relabelled as a listing is refused (the shape decides)
+ ✓ src/sdk/order/shape-check.test.ts > S3: an offer can never enter the buy path > assertOrderKind throws for an offer cast to ListingOrder (types bypassed)
+ ✓ src/sdk/order/shape-check.test.ts > S3: an offer can never enter the buy path > Marketplace.buyListings refuses an offer before reading the chain
+ ✓ src/sdk/order/shape-check.test.ts > S3: an offer can never enter the buy path > Marketplace.acceptOffers refuses a listing before reading the chain
+ ✓ src/sdk/order/shape-check.test.ts > S13: strictValidateOrders refuses an order of another Seaport > a foreign exchange address is invalid even when every chain check passes
+ ✓ src/sdk/order/shape-check.test.ts > S2: quantities and indexes come from the checked shape (BigInt) > LISTING ERC721 x1
+ ✓ src/sdk/order/shape-check.test.ts > S2: quantities and indexes come from the checked shape (BigInt) > LISTING ERC1155 x12
+ ✓ src/sdk/order/shape-check.test.ts > S2: quantities and indexes come from the checked shape (BigInt) > OFFER ERC721 x1
+ ✓ src/sdk/order/shape-check.test.ts > S2: quantities and indexes come from the checked shape (BigInt) > OFFER ERC1155 x7
+ ✓ src/sdk/order/shape-check.test.ts > S2: quantities and indexes come from the checked shape (BigInt) > COLLECTION_OFFER ERC721 x3
+ ✓ src/sdk/order/shape-check.test.ts > S2: quantities and indexes come from the checked shape (BigInt) > COLLECTION_OFFER ERC1155 x9
+ ✓ src/sdk/order/shape-check.test.ts > S2: quantities and indexes come from the checked shape (BigInt) > available is the NFT item availableAmount, capped at the quantity
+ ✓ src/sdk/order/shape-check.test.ts > S2: quantities and indexes come from the checked shape (BigInt) > a malformed order has no units (tables show "--") instead of a lossy Number()
+ ✓ src/sdk/order/shape-check.test.ts > S2: quantities and indexes come from the checked shape (BigInt) > a collection offer resolves its criteria at the NFT item index, one resolver per order
+      Tests  39 passed (39)
+
+S12 RED note: the old approve / total code lived inline in purchase-modal.tsx (hooks), not unit-testable; the 'toSignificant() rounded' case in purchase-steps.test.ts asserts the old expression gives a different (rounded) string for 1.234567891234567891. Approvals: the old code sent prepare.actions.filter(approve)[0] only (purchase-modal.tsx:217 before).
+S3 browser flow d (e2e/browser/flows.spec.ts) not run: the e2e frontend runs next dev from the bind mount and already shows the fix, so no RED run is possible there; GREEN is for the coordinator.
+
+## S4 server ranking RED (best offer by gross per_price)
+$ e2e/run.sh db-test net-price
+    ✕ a 100-WETH offer paying 100 WETH as "fee" loses to an honest 1-WETH offer
+    Expected: <honest id>  Received: <bait id>
+    ✓ the SQL key is the gross per unit times (1 - fees / offered)
+Tests: 1 failed, 1 passed, 2 total
+
+## S4 server ranking GREEN
+$ e2e/run.sh db-test "net-price|asset-extra"
+Tests:       5 passed, 5 total
+
+
+# ===== merged from fork records (same worker A) =====
+## S14 RED (client: stored URL reaches href)
+
+Probe (temporary file src/utils/__s14_red.test.ts, removed after the run): render the shared
+`Link` component (components/link.tsx, the sink most stored links go through) with
+renderToStaticMarkup.
+
+$ cd apps/client && npx vitest run src/utils/__s14_red.test.ts
+ FAIL  > the Link sink (components/link.tsx) > does not render a stored javascript: URL into href
+AssertionError: expected '<a class=... href="javascript:alert(document.cookie)">x</a>' not to contain 'javascript:'
+ FAIL  > the Link sink (components/link.tsx) > does not render a protocol-relative URL into href
+Received: "<a class="text-muted-foreground hover:text-foreground inline-flex gap-2 items-center" href="//evil.example/x">x</a>"
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+
+Note: no component of today's client renders collection externalLinks / featuredVideoUrl / profile
+links at all (grep finds no consumer); the reachable sinks are the Link wrapper, the Image wrapper
+(next/image <img src>), ReactPlayer url (asset animation_url), raw <img src> on the homepage, and
+markdown links. An <img src="javascript:..."> does not execute in current browsers, so the image
+sinks are hardening; the href sinks are the XSS.
+
+## S14 GREEN (client)
+
+$ cd apps/client && npx vitest run src/utils/safe-url.test.ts src/architecture.test.ts
+ ✓ src/utils/safe-url.test.ts (37 tests)     # helper cases + Link sink: javascript: and //host no longer rendered
+ ✓ src/architecture.test.ts (7 tests)        # incl. new rule e
+      Tests  44 passed (44)
+
+Rule e proof (manual run of the prove-rules Ce probe: apps/client/src/features/__rule_probe__.tsx with
+`<a href={collection.featuredVideoUrl}>`):
+ × e. a URL from data reaches href/src only through utils/safe-url (S14) > no JSX href/src takes a value that did not pass through safeUrl
+ AssertionError: URL from data in href/src: pass it through safeUrl / safeImageUrl (utils/safe-url.ts)
+ +   "features/__rule_probe__.tsx:2: <a href={collection.featuredVideoUrl}>",
+      Tests  1 failed | 6 passed (7)        (exit 1)
+probe removed -> Tests 7 passed (7)
+
+Extra probe (not kept): next/image <Image src={u}>, next/link <Link href={u}>, `/a` + u, `${u}/x`,
+safeUrl(u) + u, member access -> all 6 flagged; sink <Img src={u}> (components/image), '/ok' and
+`/users/${u}` accepted.
+
+$ npx tsc --noEmit -p .   -> no error in the touched files
+$ npx biome check <13 touched files>  -> Checked 13 files, no errors
+
+## OPEN-approval RED (also S21 freeze tests, which PASS on current code)
+$ cd apps/client && npx vitest run src/sdk/seaport/check-balances-and-approvals.test.ts
+   × checkBalancesAndApprovals > open item: an offer approval is never unlimited by default (exactly what these orders need) 4ms
+     → expected 57896044618658097711785492504343953926…n not to be 57896044618658097711785492504343953926…n // Object.is equality
+   × checkBalancesAndApprovals > open item: approves what the maker's open offers plus these need, and asks only when the allowance is short 1ms
+     → expected [] to have a length of 1 but got +0
+   × checkBalancesAndApprovals > open item: unlimited only when asked for 1ms
+     → expected 57896044618658097711785492504343953926…n to be 11579208923731619542357098500868790785…n // Object.is equality
+   × checkBalancesAndApprovals > an approval may never be for less than what is required 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/sdk/seaport/check-balances-and-approvals.test.ts > checkBalancesAndApprovals > open item: an offer approval is never unlimited by default (exactly what these orders need)
+AssertionError: expected 57896044618658097711785492504343953926…n not to be 57896044618658097711785492504343953926…n // Object.is equality
+ FAIL  src/sdk/seaport/check-balances-and-approvals.test.ts > checkBalancesAndApprovals > open item: approves what the maker's open offers plus these need, and asks only when the allowance is short
+AssertionError: expected [] to have a length of 1 but got +0
+ FAIL  src/sdk/seaport/check-balances-and-approvals.test.ts > checkBalancesAndApprovals > open item: unlimited only when asked for
+AssertionError: expected 57896044618658097711785492504343953926…n to be 11579208923731619542357098500868790785…n // Object.is equality
+ FAIL  src/sdk/seaport/check-balances-and-approvals.test.ts > checkBalancesAndApprovals > an approval may never be for less than what is required
+AssertionError: promise resolved "{ uniqueTokens: [ { …(5) } ], …(4) }" instead of rejecting
+      Tests  4 failed | 2 passed (6)
+
+## S21 RED (mutation test: a temporary copy of the helper with the G5 copy removed, i.e. 'acc.concat(item)' instead of 'acc.concat({ ...item })'; temp files deleted afterwards)
+$ npx vitest run src/sdk/seaport/zz-mutant-cbaa.test.ts -t "S21"
+   × checkBalancesAndApprovals > S21/G5: never writes into the orders it is given (inputs deep-frozen) 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+TypeError: Cannot assign to read only property 'startAmount' of object '#<Object>'
+      Tests  1 failed | 5 skipped (6)
+
+## review-make-offer-sell RED (the schemas as they were, copied into a temporary test; deleted afterwards)
+$ npx vitest run src/features/make-offer/zz-old-schema.test.ts
+   × old form schemas > refuse a quantity that is not a whole number 4ms
+     → expected true to be false // Object.is equality
+   × old form schemas > refuse an exponent price 0ms
+     → expected true to be false // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed (2)
+
+## OPEN-approval GREEN + S21 GREEN + review-make-offer-sell GREEN
+$ npx vitest run src/sdk/seaport/check-balances-and-approvals.test.ts src/sdk/marketplace/offer-approval.test.ts src/sdk/marketplace/offer-approval-fetch.test.ts src/features/make-offer/offer-form.test.ts
+ ✓ src/features/make-offer/offer-form.test.ts > make-offer / sell form values (review: what is typed is what is signed) > quantity: whole numbers only
+ ✓ src/features/make-offer/offer-form.test.ts > make-offer / sell form values (review: what is typed is what is signed) > price: plain positive decimals, no exponent, at most 18 decimals
+ ✓ src/features/make-offer/offer-form.test.ts > make-offer / sell form values (review: what is typed is what is signed) > an offer on one ERC-721 token is for one unit; unlimited approval is off by default
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads every page and asks only for the maker's fillable offers
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book still yields an exact (never unlimited) approval
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > a listing batch (NFT offered) reads nothing
+ ✓ src/sdk/seaport/check-balances-and-approvals.test.ts > checkBalancesAndApprovals > S21/G5: never writes into the orders it is given (inputs deep-frozen)
+ ✓ src/sdk/seaport/check-balances-and-approvals.test.ts > checkBalancesAndApprovals > a frozen input really rejects a write (the guard above is not vacuous)
+ ✓ src/sdk/seaport/check-balances-and-approvals.test.ts > checkBalancesAndApprovals > open item: an offer approval is never unlimited by default (exactly what these orders need)
+ ✓ src/sdk/seaport/check-balances-and-approvals.test.ts > checkBalancesAndApprovals > open item: approves what the maker's open offers plus these need, and asks only when the allowance is short
+ ✓ src/sdk/seaport/check-balances-and-approvals.test.ts > checkBalancesAndApprovals > open item: unlimited only when asked for
+ ✓ src/sdk/seaport/check-balances-and-approvals.test.ts > checkBalancesAndApprovals > an approval may never be for less than what is required
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > no open offers: exactly the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > several open offers: their sum plus the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > a partially filled offer counts only what is left
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > other currencies, other makers, listings and expired offers are ignored
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unlimited only on opt-in; the required figure stays the real one
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > BigInt throughout: amounts beyond 2^53 are exact
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > an unreadable amount is skipped, never read through Number()
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > refuses a negative new amount
+      Tests  20 passed (20)
+$ npx vitest run src/sdk src/features  -> Test Files 19 passed, Tests 127 passed
+$ npx biome lint <touched files> -> no errors; npx tsc --noEmit -p . -> no errors in touched files
+
+################ B-api-surface.txt
+# Worker B (api-surface) red/green record, 2026-12-07
+
+## S1 RED (unit: ValidationPipe on GetOrderDTO with Express-parsed hostile sortBy; type diagnostics off so the old DTO compiles)
+$ cd apps/server && NODE_ENV=test npx jest -c jest.nodiag.tmp.config.js src/api/v3/order/order-sort.spec.ts
+    ✕ rejects case #0 (3 ms)
+    ✕ rejects case #1 (1 ms)
+    ✕ rejects case #2
+    ✕ rejects case #3
+    ✕ rejects case #4 (1 ms)
+    ✕ rejects case #5
+    ✕ rejects case #6
+    ✕ rejects case #7 (1 ms)
+    ✕ rejects case #8
+    ✓ rejects case #9 (1 ms)
+    ✓ rejects case #10
+    ✕ rejects case #11
+    ✓ rejects case #12
+    ✕ accepts the pairs the client sends and maps them to constants (2 ms)
+    ✕ accepts the key form and no sortBy at all
+Tests:       12 failed, 3 passed, 15 total
+
+## S1 record: what Sequelize 6.37 does with each value (probe against e2e Postgres, pre-fix semantics)
+     "q": "sortBy[0][0]=id&sortBy[0][1]=ASC; SELECT pg_sleep(5)--",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"SeaportOrder\".\"id\"\"ASC; SELECT pg_sleep(5)--\" LIMIT 1;",
+     "err": "column SeaportOrder.id\"ASC; SELECT pg_sleep(5)-- does not exist",
+     "q": "sortBy[0][0]=id&sortBy[0][1]=ASC NULLS FIRST, (SELECT 1)",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"SeaportOrder\".\"id\"\"ASC NULLS FIRST, (SELECT 1)\" LIMIT 1;",
+     "err": "column SeaportOrder.id\"ASC NULLS FIRST, (SELECT 1) does not exist",
+     "q": "sortBy[0][0]=id\"; SELECT pg_sleep(5)--&sortBy[0][1]=ASC",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"SeaportOrder\".\"id; SELECT pg_sleep(5)--\" ASC LIMIT 1;",
+     "err": "column SeaportOrder.id; SELECT pg_sleep(5)-- does not exist",
+     "q": "sortBy[0][0][0]=id&sortBy[0][1]=desc",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"\". DESC LIMIT 1;",
+     "err": "zero-length delimited identifier at or near \"\"\"\"",
+     "q": "sortBy[0][0][0][0]=id&sortBy[0][0][0][1]=DESC",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"SeaportOrder\".\"id\" DESC LIMIT 1;",
+     "err": "",
+     "q": "sortBy[0][0][val]=(SELECT pg_sleep(5))&sortBy[0][1]=ASC",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"\". ASC LIMIT 1;",
+     "err": "zero-length delimited identifier at or near \"\"\"\"",
+     "q": "sortBy[0][val]=(SELECT pg_sleep(5))",
+     "sql": "",
+     "err": "Unknown structure passed to order / group: { val: '(SELECT pg_sleep(5))' }",
+     "q": "sortBy[0][0][model]=Account&sortBy[0][1]=id&sortBy[0][2]=ASC",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"\".\"id\" ASC LIMIT 1;",
+     "err": "zero-length delimited identifier at or near \"\"\"\"",
+     "q": "sortBy[0][0][fn]=pg_sleep&sortBy[0][0][args][0]=5&sortBy[0][1]=ASC",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"\". ASC LIMIT 1;",
+     "err": "zero-length delimited identifier at or near \"\"\"\"",
+     "q": "sortBy[0][0][0][model]=x&sortBy[0][1]=ASC",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"\". ASC LIMIT 1;",
+     "err": "zero-length delimited identifier at or near \"\"\"\"",
+     "q": "sortBy[0][0]=id->>(select 1)&sortBy[0][1]=ASC",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"SeaportOrder\".\"id->>(select 1)\" ASC LIMIT 1;",
+     "err": "column SeaportOrder.id->>(select 1) does not exist",
+     "q": "sortBy[0][0]=$SeaportOrderAssets.token$&sortBy[0][1]=ASC",
+     "sql": "",
+     "err": "Cannot read properties of undefined (reading 'type')",
+     "q": "sortBy[0]=id&sortBy[1]=DESC",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"SeaportOrder\".\"id\", \"SeaportOrder\".\"DESC\" LIMIT 1;",
+     "err": "column SeaportOrder.DESC does not exist",
+     "q": "sortBy[0][0]=signature&sortBy[0][1]=DESC",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"SeaportOrder\".\"signature\" DESC LIMIT 1;",
+     "err": "",
+     "q": "sortBy[0][0]=id&sortBy[0][1]=ASC&sortBy[0][2]=x; select 1",
+     "sql": "SELECT \"id\" FROM \"seaport_order\" AS \"SeaportOrder\" ORDER BY \"SeaportOrder\".\"id\" ASC\"x; select 1\" LIMIT 1;",
+     "err": "syntax error at or near \"\"x; select 1\"\"",
+
+## S1 GREEN (unit)
+$ NODE_ENV=test npx jest src/api/v3/order/order-sort.spec.ts
+Tests:       15 passed, 15 total
+## S1 DB record test (Sequelize behaviour + every allow-listed sort runs)
+$ e2e/run.sh db-test order-sort
+    ✓ a direction slot carrying SQL becomes a quoted identifier segment (error, no injection) (18 ms)
+    ✓ a column slot carrying a double quote has the quote stripped (no breakout) (1 ms)
+    ✓ a third element is quoted after the direction (syntax error, no injection) (1 ms)
+    ✓ literal-shaped objects ({val}, {fn}, {model}) and nested arrays are not raw SQL (4 ms)
+    ✓ a JSON-path-looking or long column name is one quoted identifier (3 ms)
+    ✓ WAS reachable: sorting by any column (ordering oracle), e.g. the signature (3 ms)
+    ✓ every allow-listed sort runs against the real schema (6 ms)
+Tests:       7 passed, 7 total
+
+## S5 RED (unit: origin guard, cookie-carrying write with neither Origin nor Referer)
+$ cd apps/server && NODE_ENV=test npx jest src/common/guards/origin.guard.spec.ts
+    ✕ S5: refuses a cookie-carrying write with neither Origin nor a same-site Sec-Fetch-Site (1 ms)
+Tests:       1 failed, 8 passed, 9 total
+(existing case `req('PUT', {}, withSession)` moved from "passes" to this "refused" list: it is exactly the S5 hole)
+## S5 GREEN (unit: origin guard)
+Tests:       9 passed, 9 total
+
+## S14 (syncCollection on-chain owner) RED
+$ NODE_ENV=test npx jest src/api/v3/asset/asset.sync-collection.spec.ts
+    ✕ refuses a former owner whom the stored owner_address still names (1 ms)
+    ✓ lets the on-chain owner cancel a running sync
+    ✕ refuses a collection of another chain
+    Received promise resolved instead of rejected
+    Received promise resolved instead of rejected
+Tests:       2 failed, 1 passed, 3 total
+
+## S14 (syncCollection on-chain owner) GREEN
+Tests:       3 passed, 3 total
+
+## S14 (stored URL fields) RED — the spec run against a verbatim reconstruction of the old DTO decorators (src/zzred, deleted after the run; the old controller additionally checked the three image URLs and the avatar with a regex, but featuredVideoUrl and externalLinks[].url had no check at all)
+$ NODE_ENV=test npx jest src/zzred/old.spec.ts
+    ✓ isStoredUrl accepts https links and https/ipfs media only (1 ms)
+    ✕ collection update refuses hostile URL #0 in every URL field (2 ms)
+    ✕ collection update refuses hostile URL #1 in every URL field
+    ✕ collection update refuses hostile URL #2 in every URL field
+    ✕ collection update refuses hostile URL #3 in every URL field
+    ✕ collection update refuses hostile URL #4 in every URL field
+    ✕ collection update refuses hostile URL #5 in every URL field (1 ms)
+    ✕ collection update refuses hostile URL #6 in every URL field
+    ✕ collection update refuses hostile URL #7 in every URL field
+    ✕ collection update refuses hostile URL #8 in every URL field
+    ✕ collection update refuses hostile URL #9 in every URL field
+    ✕ collection update refuses hostile URL #10 in every URL field
+    ✕ collection update refuses hostile URL #11 in every URL field
+    ✕ collection update refuses external links that are not {name,url,...} strings
+    ✕ account profile refuses a hostile avatar URL (1 ms)
+    ✓ accepts what the edit forms send
+Tests:       14 failed, 2 passed, 16 total
+## S14 (stored URL fields) GREEN
+$ NODE_ENV=test npx jest src/common/validators/stored-url.spec.ts
+Tests:       16 passed, 16 total
+
+## S19 RED (unit: dead-letter route guard)
+$ NODE_ENV=test npx jest src/common/guards/operator-token.guard.spec.ts
+    ✕ the dead-letter route is behind OperatorTokenGuard (1 ms)
+    ✓ without OPERATOR_TOKEN (or a short one) the route does not exist (1 ms)
+    ✓ with OPERATOR_TOKEN only the exact token passes (1 ms)
+Tests:       1 failed, 2 passed, 3 total
+## S19 GREEN
+Tests:       3 passed, 3 total
+
+## Throttler RED
+Old main.ts: app.set('trust proxy', 1) — Express then believes one X-Forwarded-For hop from ANY peer:
+$ node -e "...a.set('trust proxy',1); f('203.0.113.7',0)"
+old trust proxy=1: trusts XFF from 203.0.113.7 (a direct client)? true
+(=> a client reaching the API directly picks the address the ThrottlerGuard counts it under; unlimited)
+No route had a tighter limit than the global THROTTLER_LIMIT per THROTTLER_TTL:
+$ NODE_ENV=test npx jest src/common/guards/throttle.spec.ts   (before @StrictThrottle was applied)
+    ✕ POST auth/challenge/get ... ✕ PUT collections/:slug   (15 routes)
+    ✕ the strict limit is a tenth of the global one (at least 1) and is enforced
+Tests:       16 failed, 2 passed, 18 total
+## Throttler GREEN
+$ NODE_ENV=test npx jest src/common/guards/throttle.spec.ts
+Tests:       18 passed, 18 total
+
+## S5 RED (static: what the pre-fix GET handlers reached; same analysis as test-support/handler-writes.ts, run before the conversion)
+AuthController.signOut (GET auth/web3/sign-out): AuthController.signOut -> response.cookie
+AssetController.syncCollection (GET assets/syncCollection): -> assetService.syncCollection
+AssetController.fetchAssets (GET assets/fetch): -> cacheService.setIfAbsent | cacheService.setCache | assetService.updateAssetsByQueue
+AuthController.getChallenge (GET auth/challenge/get): AuthService.getOneTimeChallenge -> cacheService.setCache
+(no GET carried a @ReadOnly/@Refreshes declaration; the old spec only knew a hand-kept WRITING_GETS list, which did not contain these)
+The e2e RED for the sign-out CSRF is in e2e/tests/20-api-surface.test.ts (run against the pre-fix stack, below).
+## S5 GREEN (public-endpoints spec with the GET-handler checks)
+$ NODE_ENV=test npx jest src/public-endpoints.spec.ts
+Tests:       9 passed, 9 total
+## S6 RED (db test against the removed CollectionService.getBestCollectionOffer)
+$ BEST_COLLECTION_OFFER_IMPL=collection-service e2e/run.sh db-test best-collection-offer
+    ✕ an expired offer, however high, is not the best offer (544 ms)
+    ✕ an offer whose bidder can not pay (re-checked on chain) is not the best offer (12 ms)
+    ✕ a cached best offer that has expired since is not served (3018 ms)
+    Expected: not "36d0a37a-..." (the expired offer was returned)
+    Received array: [unpayable, unfunded] contains the returned id
+Tests:       3 failed, 3 total
+
+## S6 GREEN
+$ e2e/run.sh db-test best-collection-offer
+Tests:       3 passed, 3 total
+
+## e2e RED: e2e/tests/20-api-surface.test.ts against the PRE-FIX e2e stack (compiled old server)
+$ e2e/run.sh test e2e/tests/20-api-surface.test.ts
+   × S1: sortBy takes only allow-listed sorts        → sortBy[0][0]=signature&sortBy[0][1]=DESC: expected 200 to be 400
+   × S5: a GET from another site can not log the visitor out   → expected 200 to be 404 (GET sign-out answered 200 and cleared the cookie)
+   × S15: a bulk with one order the API refuses stores none of them → expected { isFillable: true, … } to be undefined (order A stored although the bulk answered 400)
+   × S18: a collection offer for a contract that is no NFT collection is refused → 0x4200…0006 (WETH): expected 201 to be 400
+   × S19: the dead-letter operator view is not public → expected [401, 404] to include 200
+      Tests  5 failed (5)
+(the junk WETH collection offer the old server stored in this run was deleted from the e2e DB afterwards)
+GREEN for e2e 20 (and the edited 15 / 17) needs the rebuilt stack: coordinator.
+## S1 mechanical guards: rule proofs (B's probes of scripts/prove-rules.sh, run alone)
+| R10 | no request data in Sequelize order / attributes / group / include (S1) | `apps/server/src/api/v3/order/__rule_probe__.ts` | `repo.findAll({ order: options.sortBy });` | `cd apps/server && npx eslint --max-warnings 0 'src/api/v3/order/**/*.ts'` | exit 1 | yes: 2:25  error  No request data in Sequelize order / attributes / group / include (R10, S1): map request keys to  | exit 0 |
+| R10b | no free-form array / object field in a request DTO (S1) | `apps/server/src/api/v3/order/__rule_probe__.controller.ts` | `}` | `cd apps/server && npx jest src/dto-free-form.spec.ts` | exit 1 | yes: +   "ProbeQueryDTO.sortBy (array)", | exit 0 |
+| R20b | a GET handler says @ReadOnly() or @Refreshes() and a @ReadOnly() GET does not write (S5) | `apps/server/src/api/v3/auth/__rule_probe__.controller.ts` | `}` | `cd apps/server && npx jest src/public-endpoints.spec.ts` | exit 1 | yes: +   "GET api/v3/probe/sign-out: ProbeController.signOut -> response.cookie", | exit 0 |
+
+## S1 DTO walker RED (before constraining the flagged fields)
+dto-free-form.spec.ts: every array / object field is constrained ✕ — 23 fields, e.g. GetOrderDTO.hashes, GetOrderDTO.tokenIds, GetOrderHistoryDTO.category, DisableOrdersDTO.ids, keywordsBaseQueryDTO.sortBy/keywords/traits, AssetListQueryDTO.traits, ContractAssetsQueryDTO.traits, CollectionsParamsDTO.slugs, GetTraitsListDTO.ownerAddresses; then GetOrderDTO.traits (no validator at all) once swagger-only props were included
+## S1 DTO walker GREEN
+Tests: 3 passed
+
+
+################ C-infra.txt
+## S8 + S9 RED
+$ cd apps/server && NODE_ENV=test npx jest src/common/safe-fetch/safe-fetch.spec.ts
+    ✕ refuses the traversal ipfs://../api/v0/shutdown (1 ms)
+    ✕ refuses the traversal ipfs://Qm123/../../api/v0/config
+    ✕ refuses the traversal ipfs://ipfs/../x
+    ✕ refuses the traversal ipfs://%2e%2e/api/v0/x
+    ✕ refuses the traversal ipfs://%2E%2E/api/v0/x
+    ✕ refuses the traversal ipfs://%2E./api
+    ✕ refuses the traversal ipfs://.%2e/api
+    ✕ refuses the traversal ipfs://..%2fapi/v0
+    ✕ refuses the traversal ipfs://Qm123/..%2F..%2Fapi
+    ✕ refuses the traversal ipfs://%252e%252e/api
+    ✕ refuses the traversal ipfs://Qm123\..\..\api
+    ✕ refuses the traversal ipfs://Qm123/%5c..%5capi
+    ✕ refuses the traversal ar://../x
+    ✕ refuses the traversal ar://abc/../../x
+    ✕ refuses the traversal ar://%2e%2e/x
+    ✕ refuses the traversal https://evil.example/ipfs/../../api/v0/x
+    ✕ refuses the traversal https://evil.example/ipfs/Qm1/%2e%2e/%2e%2e/api
+    ✕ destroys the socket at the deadline when the body trickles (1923 ms)
+    ✕ a malformed Location is BAD_URL (a policy refusal, not a raw TypeError) (2 ms)
+    ✕ a traversal in an ipfs:// URL never reaches the gateway (2 ms)
+    ✕ a redirect to a gateway path with a traversal is refused (2 ms)
+Tests:       21 failed, 82 passed, 103 total
+  ● against a local server › destroys the socket at the deadline when the body trickles
+    Received: undefined
+  ● against a local server › a malformed Location is BAD_URL (a policy refusal, not a raw TypeError)
+    Expected constructor: SafeFetchError
+    Received constructor: TypeError
+  ● toGatewayUrl › refuses the traversal ipfs://../api/v0/shutdown
+    Expected: "BAD_URL"
+    Received: "returned https://gw.example/ipfs/../api/v0/shutdown"
+
+(after re-targeting /to-traversal at an ipfs:// Location; -t 'against a local server')
+    ✕ destroys the socket at the deadline when the body trickles (1914 ms)
+    ✓ one budget covers all redirect hops (slow but never idle) (400 ms)
+    ✕ a malformed Location is BAD_URL (a policy refusal, not a raw TypeError) (1 ms)
+    ✕ a traversal in an ipfs:// URL never reaches the gateway (2 ms)
+    ✕ a redirect to a gateway path with a traversal is refused (1 ms)
+Tests:       4 failed, 83 skipped, 16 passed, 103 total
+Note: 'one budget covers all redirect hops' already passed before the fix (the withDeadline total budget existed; what leaked was the socket).
+
+## S8 + S9 GREEN
+$ cd apps/server && NODE_ENV=test npx jest src/common/safe-fetch
+Test Suites: 2 passed, 2 total
+Tests:       108 passed, 108 total
+
+## S10 RED (decision function)
+$ cd apps/server && NODE_ENV=test npx jest src/configuration/auth-secrets.spec.ts
+    ✕ development + placeholder + listen on 0.0.0.0: refused (2 ms)
+    ✕ development + placeholder + listen on all interfaces (no host given): refused
+    ✕ development + placeholder + listen on a LAN address: refused
+    ✕ development + placeholder + published on 0.0.0.0 (BIND_ADDRESS): refused
+    ✕ development + placeholder + a public APP_URL: refused
+    ✕ development + placeholder + a LAN APP_URL: refused
+    ✕ development + placeholder + APP_URL with a localhost-looking subdomain: refused
+    ✕ a short secret is refused when reachable, too
+    ✕ test + placeholder on a public bind is refused
+Tests:       9 failed, 17 passed, 26 total
+    Expected: "refuse"
+    Received: "warn"
+(new tests call judgeAuthSecrets with a 3rd 'exposure' argument through a cast; the pre-fix code ignores it and answers 'warn' for every non-production case)
+
+## S10 GREEN (decision function + secret files)
+$ cd apps/server && NODE_ENV=test npx jest src/configuration
+    ✓ accepts long, distinct, non-placeholder secrets in production (1 ms)
+    ✓ refuses to boot in production with the .env.example values (1 ms)
+    ✓ refuses to boot in production with a missing JWT secret
+    ✓ refuses to boot in production with an empty cookie secret
+    ✓ refuses to boot in production with a short secret
+    ✓ refuses to boot in production with "secret"
+    ✓ refuses to boot in production with a long change-me value
+    ✓ refuses to boot in production with the same value twice
+    ✓ refuses to boot in production with a non-HMAC algorithm
+    ✓ only warns in development and stays quiet in test (1 ms)
+    ✓ recognises placeholders case-insensitively
+    ✓ development + placeholder + listen on 127.0.0.1: boots with a warning
+    ✓ development + placeholder + listen on ::1: boots with a warning
+    ✓ development + placeholder + listen on localhost: boots with a warning
+    ✓ development + placeholder + container on 0.0.0.0, published on 127.0.0.1: boots with a warning
+    ✓ development + placeholder + listen on 0.0.0.0: refused
+    ✓ development + placeholder + listen on all interfaces (no host given): refused
+    ✓ development + placeholder + listen on a LAN address: refused
+    ✓ development + placeholder + published on 0.0.0.0 (BIND_ADDRESS): refused
+    ✓ development + placeholder + a public APP_URL: refused
+    ✓ development + placeholder + a LAN APP_URL: refused
+    ✓ development + placeholder + APP_URL with a localhost-looking subdomain: refused
+    ✓ a short secret is refused when reachable, too
+    ✓ production + placeholder is refused even on loopback
+    ✓ test + placeholder on a public bind is refused
+    ✓ strong secrets boot anywhere
+    ✓ uses the generated files when the env file has no secret
+    ✓ replaces an old .env placeholder with the file outside production
+    ✓ never replaces a production placeholder (the boot check refuses it)
+    ✓ keeps a real value over the file (1 ms)
+    ✓ a configured but missing file stops the boot (3 ms)
+    ✓ outside production with nothing configured: a random per-process value; in production: unset
+Test Suites: 1 passed, 1 total
+Tests:       32 passed, 32 total
+Existing tests edited: the 4 judgeAuthSecrets(...) calls in the original describe now pass a loopback exposure (3rd argument is required).
+
+## prod-profile run 1 (scripts/prod-profile-check.sh, standalone)
+$ scripts/prod-profile-check.sh
+--- up (project lootex-prodcheck, API :22999, frontend :23000)
+--- waiting for the API and the frontend (next build runs at start)
+PASS API answers GET /api/v3 (version / health) with 200
+PASS frontend home page answers 200
+PASS API runs with NODE_ENV=production
+PASS Swagger is off: /api/doc is 404
+PASS Swagger JSON is off: /api/doc-json is 404
+PASS API read GET /api/v3/orders/platform-fee answers 200
+PASS the API does not use the dev stack's generated secret files
+PASS the API container cannot write to the checkout
+PASS the NFT poller container cannot write to the checkout
+PASS production API refuses the .env.example placeholder secrets (non-zero exit + message)
+PASS production API refuses a short secret
+PASS development API published on 0.0.0.0 refuses placeholder secrets (S10)
+FAIL Postgres is not published on the host
+FAIL Redis is not published on the host
+PASS API port is published on 127.0.0.1 only
+PASS frontend port is published on 127.0.0.1 only
+PASS Redis requires its password
+    frontend PID 1: next-server (v14.2.33)                                                            
+FAIL frontend runs 'next start'
+PASS frontend does not run 'next dev'
+PASS frontend runs with NODE_ENV=production
+PASS frontend environment holds no server secret
+PASS built frontend bundle contains none of the server secrets
+PASS backend-api is running
+PASS backend-api restarts unless stopped
+PASS event-poller is running
+PASS event-poller restarts unless stopped
+PASS event-poller-nft-transfer is running
+PASS event-poller-nft-transfer restarts unless stopped
+PASS frontend is running
+PASS frontend restarts unless stopped
+PASS postgres is running
+PASS postgres restarts unless stopped
+PASS redis is running
+PASS redis restarts unless stopped
+prod-profile: 31 passed, 3 failed
+--- teardown
+exit=1. During the run the frontend's first next build failed on a type error in apps/client/src/features/collection-browser/nfts.tsx:257 (Item[] vs Asset[]; another worker's in-flight client edit); a later restart compiled. The 3 FAILs were wrong checks in the script (compose port output for unpublished ports; Next renames PID 1 to 'next-server'), fixed: docker port, container Cmd + .next/BUILD_ID + no HMR in the page. Teardown verified: 0 containers, 0 volumes left.
+
+## prod-profile run 2 GREEN (standalone)
+$ scripts/prod-profile-check.sh
+exit=0
+--- up (project lootex-prodcheck, API :22999, frontend :23000)
+--- waiting for the API and the frontend (next build runs at start)
+PASS API answers GET /api/v3 (version / health) with 200
+PASS frontend home page answers 200
+PASS API runs with NODE_ENV=production
+PASS Swagger is off: /api/doc is 404
+PASS Swagger JSON is off: /api/doc-json is 404
+PASS API read GET /api/v3/orders/platform-fee answers 200
+PASS the API does not use the dev stack's generated secret files
+PASS the API container cannot write to the checkout
+PASS the NFT poller container cannot write to the checkout
+PASS production API refuses the .env.example placeholder secrets (non-zero exit + message)
+PASS production API refuses a short secret
+PASS development API published on 0.0.0.0 refuses placeholder secrets (S10)
+PASS Postgres is not published on the host
+PASS Redis is not published on the host
+PASS API port is published on 127.0.0.1 only
+PASS frontend port is published on 127.0.0.1 only
+PASS Redis requires its password
+PASS frontend command execs 'next start'
+PASS frontend command does not run 'next dev'
+PASS frontend serves a production build (.next/BUILD_ID)
+PASS home page is not a dev-server page (no HMR / react-refresh)
+PASS frontend runs with NODE_ENV=production
+PASS frontend environment holds no server secret
+PASS built frontend bundle contains none of the server secrets
+PASS backend-api is running
+PASS backend-api restarts unless stopped
+PASS event-poller is running
+PASS event-poller restarts unless stopped
+PASS event-poller-nft-transfer is running
+PASS event-poller-nft-transfer restarts unless stopped
+PASS frontend is running
+PASS frontend restarts unless stopped
+PASS postgres is running
+PASS postgres restarts unless stopped
+PASS redis is running
+PASS redis restarts unless stopped
+prod-profile: 36 passed, 0 failed
+--- teardown
+       0
+
+[exited with code 0]
+(last line = containers left for project lootex-prodcheck after teardown)
+
+
+################ D-pollers.txt
+# Worker D (pollers) red/green record
+
+## S11/S17 MODEL RED (specs/run-tlc.sh --as-found-only <guard> PollerProgress*.cfg)
+### guard reachedCheck as found
+VIOLATED PollerProgress S7_ProgressOnlyPastApplied
+VIOLATED PollerProgress S7_ProgressOnlyPastAppliedOrParked
+VIOLATED PollerProgress.live L_EveryEventApplied
+VIOLATED PollerProgress.outage.live L_TransientOnlyIsApplied
+VIOLATED PollerProgress.outage.live L_EveryEventAppliedOrParked
+### guard typedTransient as found
+VIOLATED PollerProgress.poison.live L_EveryEventAppliedOrParked
+VIOLATED PollerProgress.poison.live L_PollerReachesHead
+### guard stallAlert as found
+VIOLATED PollerProgress S7d_TransientStallIsReported
+VIOLATED PollerProgress.poison S7d_TransientStallIsReported
+VIOLATED PollerProgress.outage S7d_TransientStallIsReported
+
+## S11/S17 MODEL GREEN (specs/run-tlc.sh PollerProgress*.cfg, the code now)
+HELD PollerProgress TypeOK
+HELD PollerProgress S7_ProgressOnlyPastApplied
+HELD PollerProgress S7_ProgressOnlyPastAppliedOrParked
+HELD PollerProgress S7b_ParkedOnlyAfterBudget
+HELD PollerProgress S7c_OnlyDeterministicFailuresPark
+HELD PollerProgress S7d_TransientStallIsReported
+HELD PollerProgress.live L_EveryEventApplied
+HELD PollerProgress.live L_PollerReachesHead
+HELD PollerProgress.poison TypeOK
+HELD PollerProgress.poison S7_ProgressOnlyPastAppliedOrParked
+HELD PollerProgress.poison S7b_ParkedOnlyAfterBudget
+HELD PollerProgress.poison S7c_OnlyDeterministicFailuresPark
+HELD PollerProgress.poison S7d_TransientStallIsReported
+HELD PollerProgress.poison.live L_EveryEventAppliedOrParked
+HELD PollerProgress.poison.live L_PollerReachesHead
+HELD PollerProgress.poison.live L_RequeuedIsApplied
+HELD PollerProgress.outage TypeOK
+HELD PollerProgress.outage S7_ProgressOnlyPastApplied
+HELD PollerProgress.outage S7_ProgressOnlyPastAppliedOrParked
+HELD PollerProgress.outage S7b_ParkedOnlyAfterBudget
+HELD PollerProgress.outage S7c_OnlyDeterministicFailuresPark
+HELD PollerProgress.outage S7d_TransientStallIsReported
+HELD PollerProgress.outage.live L_TransientOnlyIsApplied
+HELD PollerProgress.outage.live L_EveryEventAppliedOrParked
+HELD PollerProgress.outage.live L_PollerReachesHead
+
+## S11/S17 RED (unit)
+$ cd apps/server && NODE_ENV=test npx jest src/common/utils/poller-retry.s17.spec.ts src/microservice/event-poller/reached-to-block.spec.ts
+  ● S17: transient vs deterministic by type and origin › a handler error whose message merely reads like an RPC failure counts as an attempt
+  ● S17: transient vs deterministic by type and origin › a node / network failure is transient once it passed the RPC boundary; a revert is not
+    Expected: "function"
+    Received: "undefined"
+  ● S17: transient vs deterministic by type and origin › a database connection failure or a deadlock is transient (by class / SQLSTATE)
+    Expected: true
+    Received: false
+  ● S17: transient vs deterministic by type and origin › an event that keeps failing transiently is not parked but reported as stalled
+    Expected: [{"blockNumber": 7, "item": 7, "key": "tx:0", "payload": {}}]
+    Received: undefined
+  ● S11: a range is done only when the node that served its logs reached toBlock › Seaport poller: logs from a lagging node do not move the progress
+    Expected: false
+    Received: true
+  ● S11: a range is done only when the node that served its logs reached toBlock › NFT poller: logs from a lagging node do not move the progress
+Tests:       6 failed, 1 passed, 7 total
+
+## S20 (cancel history) RED (db)
+$ e2e/run.sh db-test order-cancel-history
+    ✕ a cancel Seaport does not show (log replaced by a reorg) writes no CANCEL row (30 ms)
+    ✕ a cancel the node does not show yet writes no CANCEL row (retried later) (11 ms)
+    ✓ a cancel: the order is cancelled and the CANCEL row written once, also when repeated (18 ms)
+    ✓ decision 6: a cancel after the fill keeps `filled` and is recorded in the activity feed (16 ms)
+  ● OrderService.handleOrderCancelledEvent against Postgres › a cancel Seaport does not show (log replaced by a reorg) writes no CANCEL row
+    Expected: 0
+    Received: 1
+  ● OrderService.handleOrderCancelledEvent against Postgres › a cancel the node does not show yet writes no CANCEL row (retried later)
+    Expected: 0
+    Received: 1
+Tests:       2 failed, 2 passed, 4 total
+
+## S20 (NFT parseEvent) RED: reached-to-block.spec.ts -t 'NFT poller' run with the baseline event-poller-nft-transfer.service.ts swapped in for the run
+    ✕ NFT poller: logs from a lagging node do not move the progress (2 ms)
+    ✕ S20: NFT poller: a transfer log that does not decode is not skipped; it fails like any event (3 ms)
+    - Expected  - 1
+    + Received  + 3
+    Expected: true
+    Received: false
+Tests:       2 failed, 2 skipped, 4 total
+
+## S11/S17/S20 GREEN (unit)
+$ cd apps/server && NODE_ENV=test npx jest src/common/utils/poller-retry src/microservice/event-poller
+PASS src/common/utils/poller-retry.s17.spec.ts
+PASS src/common/utils/poller-retry.spec.ts
+PASS src/microservice/event-poller-nft-transfer/apply-transfer.spec.ts
+PASS src/microservice/event-poller/event-poller.service.spec.ts
+PASS src/microservice/event-poller/reached-to-block.spec.ts
+PASS src/microservice/event-poller-nft-transfer/range-sync.spec.ts (9.383 s)
+Tests:       33 passed, 33 total
+
+## S20 (cancel history) + S17 (DAO) GREEN (db)
+$ e2e/run.sh db-test order-cancel-history poller-dead-letter
+Tests:       7 passed, 7 total
+
+## S7 RED (db) - type-level only
+$ e2e/run.sh db-test order-shape-sweep
+    src/core/order-shape/order-shape-sweep.service.dbtest.ts:153:38 - error TS2554: Expected 0 arguments, but got 1.
+    src/core/order-shape/order-shape-sweep.service.dbtest.ts:153:46 - error TS2339: Property 'invalidated' does not exist on type 'string[]'.
+    src/core/order-shape/order-shape-sweep.service.dbtest.ts:161:39 - error TS2554: Expected 0 arguments, but got 1.
+    src/core/order-shape/order-shape-sweep.service.dbtest.ts:161:47 - error TS2339: Property 'invalidated' does not exist on type 'string[]'.
+    src/core/order-shape/order-shape-sweep.service.dbtest.ts:200:43 - error TS2554: Expected 0 arguments, but got 1.
+    src/core/order-shape/order-shape-sweep.service.dbtest.ts:217:53 - error TS2554: Expected 0 arguments, but got 1.
+    src/core/order-shape/order-shape-sweep.service.dbtest.ts:229:43 - error TS2554: Expected 0 arguments, but got 1.
+    src/core/order-shape/order-shape-sweep.service.dbtest.ts:240:43 - error TS2554: Expected 0 arguments, but got 1.
+Tests:       0 total
+A behavioural red run was NOT made on purpose: the old sweep() takes no scope and no mode, so calling it from the new tests would enforce the shape check on every open order of the shared e2e database (other workers' rows). The old code has no dry-run, no currency-list guard, no share threshold and no legacy subset (D-base copy of order-shape-sweep.service.ts, lines 109-158), which is what the four new tests assert.
+
+## S7 GREEN (db)
+$ e2e/run.sh db-test order-shape-sweep
+    ✓ invalidates a stored open order the shape check refuses, keeps a good one, and is idempotent (42 ms)
+    ✓ dry-run (the default) changes nothing and reports what it would invalidate (12 ms)
+    ✓ aborts without changes when no supported currency is configured (4 ms)
+    ✓ aborts without changes when more than the allowed share would be invalidated (6 ms)
+    ✓ a legacy row (no signed position) is checked only by the fulfiller-protecting rules (14 ms)
+Tests:       5 passed, 5 total
+
+## S11 RED (e2e, pre-fix server code of the running e2e stack; rpc-proxy restarted to load the new 'answer' action)
+$ docker restart lootex-e2e-rpc-proxy-1 && e2e/run.sh test e2e/tests/20-poller-lag.test.ts
+   × 20. poller and a lagging RPC node > S11: blocks served by a node behind them are read again, the cancel in them is applied 24335ms
+     → expected 31762223 to be less than 31762204
+ (poller_progress moved past the cancel's block while the logs node lagged: the cancel was skipped)
+GREEN e2e: to be run by the coordinator after rebuild (new server code).
+
+## Attacker review: keyed RPC URL leaked by PUT orders/sync (RED, unit)
+$ NODE_ENV=test npx jest src/api/v3/order/order.sync-redact.spec.ts
+    ✕ a handler failure is answered without the error text of the RPC layer (8 ms)
+    Expected substring: not "SECRET-API-KEY"
+    Received string:        "[\"parse log error [object Object] Error: chain read getOrderStatus failed: missing response (requestBody=\\\"{}\\\", requestMethod=\\\"POST\\\", url=\\\"<redacted-url>", code=SERVER_ERROR)\"]"
+Tests:       1 failed, 1 total
+
+## Attacker review: URL redaction GREEN (unit). The applyRound redaction test in poller-retry.s17.spec.ts was written after the fix: no red run.
+PASS src/common/utils/poller-retry.s17.spec.ts
+PASS src/api/v3/order/order.sync-redact.spec.ts
+Tests:       6 passed, 6 total
+
+################ coord-unfunded-red.txt
+
+ FAIL  src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unfunded (not fillable) offers are not counted (product owner 2026-12-07)
+AssertionError: expected 8000000000000000000n to be 3000000000000000000n // Object.is equality
+
+- Expected
++ Received
+
+- 3000000000000000000n
++ 8000000000000000000n
+
+ ❯ src/sdk/marketplace/offer-approval.test.ts:91:51
+     89|     const unfunded = { ...offer(5n * E), isFillable: false };
+     90|     const active = { ...offer(1n * E), isFillable: true };
+     91|     expect(amountFor([unfunded, active]).approve).toBe(3n * E);
+       |                                                   ^
+     92|   });
+     93| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  23:38:37
+   Duration  303ms (transform 30ms, setup 0ms, collect 97ms, tests 5ms, environment 0ms, prepare 28ms)
+
+
+################ coord-unfunded-green.txt
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  23:38:44
+   Duration  342ms (transform 55ms, setup 0ms, collect 239ms, tests 4ms, environment 0ms, prepare 59ms)
+
+
+################ coord-tasks-red.txt
+    - Expected  - 5
+    + Received  + 1
+    Expected number of calls: 0
+    Received number of calls: 1
+Tests:       4 failed, 1 passed, 5 total
+
+################ coord-tasks-green.txt
+Tests:       5 passed, 5 total
+
+################ coord-nav-rule.txt
+   × e. a URL from data reaches href/src only through utils/safe-url (S14) > no window.open / location.href / location.assign takes a URL that did not pass through safeUrl 4ms
+     → URL from data in navigation: pass it through safeUrl (utils/safe-url.ts): expected [ Array(1) ] to deeply equal []
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: URL from data in navigation: pass it through safeUrl (utils/safe-url.ts): expected [ Array(1) ] to deeply equal []
++   "features/__rule_probe__.ts:2: window.open( collection.externalUrl",
+    472|       'URL from data in navigation: pass it through safeUrl (utils/saf…
+      Tests  1 failed | 9 passed (10)
+
+################ coord-integration.txt
+## coordinator: accept modal from profile Offers tab RED (browser flow d, first integrated run)
+    [2m  - waiting for getByRole('dialog').getByText('You will receive')[22m
+
+
+      348 |       await expect(dialog.getByText('Review Offer Details')).toBeVisible();
+      349 |       await expect(dialog.getByText('Review Purchase Details')).toHaveCount(0);
+    > 350 |       await expect(dialog.getByText('You will receive')).toBeVisible();
+          |                                                          ^
+      351 |       await shot(holder.page, 'd2-holder-accept-review');
+      352 |       await holder.page.keyboard.press('Escape');
+      353 |     } finally {
+        at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/browser/flows.spec.ts:350:58
+
+  1 failed
+    e2e/browser/flows.spec.ts:310:7 › browser flows › d. S3: an offer on a profile page never opens the purchase modal; the holder accepts it 
+  3 passed (1.8m)
+
+## coordinator: e2e 17 RED (POST challenge/get answered 201)
+ FAIL  tests/17-auth.test.ts > scenario 17: sign-in and cross-site requests > the challenge is an EIP-4361 message for the frontend and the chain
+AssertionError: expected 201 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 201
+

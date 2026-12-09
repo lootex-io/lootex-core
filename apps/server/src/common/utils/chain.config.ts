@@ -1,6 +1,14 @@
+// Importing the configuration module first makes ConfigModule.forRoot() load
+// configs/.env into process.env before the values below are read. Without it,
+// running outside Docker (`pnpm dev`) would evaluate this file before the env
+// file is loaded and silently fall back to the defaults.
+import '@/configuration/configuration.module';
 
 // Core configuration for the Single Chain setup.
 // This allows the user to configure the target chain via .env without modifying code.
+
+const list = (value?: string) =>
+    (value || '').split(',').map(s => s.trim()).filter(s => s);
 
 export const ActiveChainConfig = {
     id: Number(process.env.CHAIN_ID) || 1868, // Default to Soneium if missing
@@ -9,10 +17,16 @@ export const ActiveChainConfig = {
 
     // RPC Configurations
     rpc: {
-        main: (process.env.CHAIN_RPC_URL_MAIN || '').split(',').map(s => s.trim()).filter(s => s),
-        backup: (process.env.CHAIN_RPC_URL_BACKUP || '').split(',').map(s => s.trim()).filter(s => s),
-        eventPoller: (process.env.CHAIN_RPC_URL_EVENT_POLLER || '').split(',').map(s => s.trim()).filter(s => s),
+        main: list(process.env.CHAIN_RPC_URL_MAIN),
+        backup: list(process.env.CHAIN_RPC_URL_BACKUP),
+        eventPoller: list(process.env.CHAIN_RPC_URL_EVENT_POLLER),
     },
+
+    // Ethereum mainnet RPCs, used only to read the Chainlink USD price feeds
+    priceFeedRpc: list(
+        process.env.PRICE_FEED_RPC_URL ||
+        'https://ethereum-rpc.publicnode.com,https://eth.llamarpc.com,https://eth.drpc.org',
+    ),
 
     // Chain properties
     blockTimeMs: Number(process.env.CHAIN_BLOCK_TIME_MS) || 2000,
@@ -23,8 +37,9 @@ export const ActiveChainConfig = {
 
     // Contracts
     contracts: {
-        seaport: (process.env.CHAIN_SEAPORT_ADDRESS || '').split(',').map(s => s.trim()).filter(s => s),
-        aggregator: process.env.CHAIN_AGGREGATOR_ADDRESS || '',
+        seaport: list(process.env.CHAIN_SEAPORT_ADDRESS),
+        // EIP-712 domain version of that contract ("1.6" for Seaport 1.6)
+        seaportVersion: process.env.CHAIN_SEAPORT_VERSION || '1.6',
     },
 
     // URLs

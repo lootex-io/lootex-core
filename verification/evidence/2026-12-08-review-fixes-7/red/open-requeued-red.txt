@@ -1,0 +1,34 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "src/core/dao/poller-dead-letter-dao.dbtest.ts"
+
+FAIL src/core/dao/poller-dead-letter-dao.dbtest.ts
+  PollerDeadLetterDao (poller poison pill)
+    ✓ counts attempts, parks after the budget, and a re-queued event is applied and resolved (14 ms)
+    ✓ a failure of the RPC endpoint is retried without counting and never parks (8 ms)
+    ✓ waits out the backoff before the next attempt (2 ms)
+    ✕ offers every due row within a full rotation, even when the caller leaves the lowest ones due (23 ms)
+
+  ● PollerDeadLetterDao (poller poison pill) › offers every due row within a full rotation, even when the caller leaves the lowest ones due
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 60
+    Received: 50
+
+      196 |       // nobody consumed a row: the second call still offers 51..60 (as found: 1..50 again)
+      197 |       const seen = new Set([...blocks(first), ...blocks(second)]);
+    > 198 |       expect(seen.size).toBe(60);
+          |                         ^
+      199 |       // 51..60, then round to 1..40 (returned in block order)
+      200 |       expect(blocks(second)).toEqual([
+      201 |         ...Array.from({ length: 40 }, (_, i) => i + 1),
+
+      at Object.<anonymous> (core/dao/poller-dead-letter-dao.dbtest.ts:198:25)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 3 passed, 4 total
+Snapshots:   0 total
+Time:        1.878 s, estimated 2 s
+Ran all test suites matching /src\/core\/dao\/poller-dead-letter-dao.dbtest.ts/i.
+ ELIFECYCLE  Command failed with exit code 1.

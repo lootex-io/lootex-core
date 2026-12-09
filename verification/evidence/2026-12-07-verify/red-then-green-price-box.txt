@@ -1,0 +1,7 @@
+   × isAssetOwner (price box) > is the boolean false, never 0, when nothing is owned 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected undefined to be false // Object.is equality
+- Expected: 
++ Received: 
+      Tests  1 failed | 1 passed (2)
+      Tests  2 passed (2)

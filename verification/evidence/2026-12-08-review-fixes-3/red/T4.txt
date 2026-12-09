@@ -1,0 +1,22 @@
+# T4 RED (unit, recorded receipt: ERC-1155 item offer accepted, payment sent to another recipient)
+# command: scratchpad/w2/red.sh api/v3/order <order.sync-bounds.spec.ts with the two constants inlined> nft-transfer-logs.ts  (baseline order dir copied next to the current tree)
+    ✕ TransferSingle: seller in the sale row and in the balance re-read, as of the event block (2 ms)
+    ✕ TransferBatch: the same (1 ms)
+    ✕ a transfer of the same token to someone else, or of another token, is not the sale
+    ✕ never the payment recipient, even when no NFT event can be decoded (1 ms)
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        Array [
+    -     "0x1111111111111111111111111111111111111111",
+    +     "0x3333333333333333333333333333333333333333",
+    Expected: not "0x3333333333333333333333333333333333333333"
+
+e2e: e2e/tests/24-erc1155-offer-seller.test.ts, see T4-e2e.txt
+
+## GREEN: NODE_ENV=test npx jest --runInBand order.sync-bounds
+    ✓ TransferSingle: seller in the sale row and in the balance re-read, as of the event block (2 ms)
+    ✓ TransferBatch: the same
+    ✓ a transfer of the same token to someone else, or of another token, is not the sale (1 ms)
+    ✓ never the payment recipient, even when no NFT event can be decoded (1 ms)
+Tests:       12 passed, 12 total

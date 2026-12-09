@@ -1,0 +1,18 @@
+=== RED: baseline order-dao.ts + order.service.ts, e2e/run.sh db-test (order-token-match.dbtest.ts) ===
+    ✕ getBestCollectionOffer finds a collection offer stored with a lower-case token (21 ms)
+    ✕ GET orders and the collection counts match both stored forms, offerable only (18 ms)
+    ✕ PUT orders/disable with a contract disables the maker's orders stored in either form (10 ms)
+    Expected: true
+    Received: false
+    - Expected  - 1
+    + Received  + 0
+    -   "a8c15cd5-e09d-461e-b604-e7de3a0aa000",
+    - Expected  - 1
+    + Received  + 0
+    -   "f8023725-810f-48d7-b547-96631005d417",
+Tests:       3 failed, 3 total
+=== GREEN: current tree ===
+    ✓ getBestCollectionOffer finds a collection offer stored with a lower-case token (31 ms)
+    ✓ GET orders and the collection counts match both stored forms, offerable only (28 ms)
+    ✓ PUT orders/disable with a contract disables the maker's orders stored in either form (9 ms)
+Tests:       3 passed, 3 total

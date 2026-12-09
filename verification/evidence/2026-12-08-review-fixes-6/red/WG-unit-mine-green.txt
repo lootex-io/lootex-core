@@ -1,0 +1,35 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/api/v3/collection" "src/core/dao/castable" "src/api/dto-invalid-not-dropped" "src/api/v3/order/order.x23-fields" "src/common/utils/query-limit" "src/configuration" "src/dto-wrong-types" "src/common/validators/pagination-defaults" "src/api/v3/request-price-fields" "src/route-matrix"
+
+PASS src/common/utils/query-limit.spec.ts
+PASS src/configuration/service-fee.spec.ts
+[33m[Nest] 43678  - [39m12/08/2026, 9:00:39 AM [33m   WARN[39m [38;5;3m[ServiceFee] [39m[33mOperator fee configuration is unusable: SERVICE_FEE_RATE is 2.5 but SERVICE_FEE_ADDRESS is empty: the operator fee would be silently off (set the address, or SERVICE_FEE_RATE=0). The operator fee is off.[39m
+[33m[Nest] 43678  - [39m12/08/2026, 9:00:39 AM [33m   WARN[39m [38;5;3m[ServiceFee] [39m[33mOperator fee configuration is unusable: SERVICE_FEE_ADDRESS is not a usable fee recipient ("0x0000000000000000000000000000000000000000": it must be a 0x address of 40 hex digits and not the zero address; leave it empty for no operator fee). The operator fee is off.[39m
+PASS src/api/v3/request-price-fields.spec.ts
+PASS src/api/v3/order/order.x23-fields.spec.ts
+PASS src/core/dao/castable.spec.ts
+PASS src/configuration/w8-prod-defaults.spec.ts
+PASS src/configuration/cookie-site.spec.ts
+PASS src/configuration/auth-secrets.spec.ts
+!! log redaction: the secret list could not be loaded (Error); secret values are NOT redacted until it loads
+!! log redaction: the secret list could not be loaded (Error); keeping the last loaded list
+PASS src/configuration/x1-log-secrets-fail-closed.spec.ts
+PASS src/configuration/service-fee-recipient.spec.ts
+PASS src/configuration/production-settings.spec.ts
+PASS src/api/v3/collection/proxy/collection-data.forced-offer.spec.ts
+PASS src/api/v3/collection/collection.update.spec.ts
+PASS src/api/v3/collection/collection.review6.spec.ts
+PASS src/api/v3/collection/collection-held-bound.spec.ts
+PASS src/common/validators/pagination-defaults.spec.ts
+PASS src/api/dto-invalid-not-dropped.spec.ts
+PASS src/route-matrix.spec.ts
+PASS src/dto-wrong-types.spec.ts
+
+Test Suites: 19 passed, 19 total
+Tests:       209 passed, 209 total
+Snapshots:   0 total
+Time:        4.661 s
+Ran all test suites matching /src\/api\/v3\/collection|src\/core\/dao\/castable|src\/api\/dto-invalid-not-dropped|src\/api\/v3\/order\/order.x23-fields|src\/common\/utils\/query-limit|src\/configuration|src\/dto-wrong-types|src\/common\/validators\/pagination-defaults|src\/api\/v3\/request-price-fields|src\/route-matrix/i.

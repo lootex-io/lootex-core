@@ -1,0 +1,111 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/api/v3/collection/collection.review6"
+
+FAIL src/api/v3/collection/collection.review6.spec.ts
+  X15: the effective creator fee recipient is checked whenever the fee is active
+    ✕ re-enabling the fee with a stored currency contract as recipient is a 400 (2 ms)
+    ✕ raising the fee with a stored currency contract as recipient is a 400
+    ✕ an unrelated edit while the fee is active with a stored currency contract as recipient is a 400
+    ✕ the collection contract stored as recipient is refused the same way
+    ✓ switching the fee off, or sending a new recipient, is accepted
+    ✓ an inactive fee with a denied stored recipient does not block other edits
+    ✓ a sent denied recipient is still refused, fee on or off
+  decision 60: editing a collection one does not own
+    ✕ is answered 403 and changes nothing (1 ms)
+
+  ● X15: the effective creator fee recipient is checked whenever the fee is active › re-enabling the fee with a stored currency contract as recipient is a 400
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      77 |   ])('%s with a stored currency contract as recipient is a 400', async (_label, stored, body) => {
+      78 |     const r = row({ creatorFeeAddress: USDC, ...stored });
+    > 79 |     expect(await put(r, body)).toBe(400);
+         |                                ^
+      80 |     expect(r.save).not.toHaveBeenCalled();
+      81 |   });
+      82 |
+
+      at api/v3/collection/collection.review6.spec.ts:79:32
+
+  ● X15: the effective creator fee recipient is checked whenever the fee is active › raising the fee with a stored currency contract as recipient is a 400
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      77 |   ])('%s with a stored currency contract as recipient is a 400', async (_label, stored, body) => {
+      78 |     const r = row({ creatorFeeAddress: USDC, ...stored });
+    > 79 |     expect(await put(r, body)).toBe(400);
+         |                                ^
+      80 |     expect(r.save).not.toHaveBeenCalled();
+      81 |   });
+      82 |
+
+      at api/v3/collection/collection.review6.spec.ts:79:32
+
+  ● X15: the effective creator fee recipient is checked whenever the fee is active › an unrelated edit while the fee is active with a stored currency contract as recipient is a 400
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      77 |   ])('%s with a stored currency contract as recipient is a 400', async (_label, stored, body) => {
+      78 |     const r = row({ creatorFeeAddress: USDC, ...stored });
+    > 79 |     expect(await put(r, body)).toBe(400);
+         |                                ^
+      80 |     expect(r.save).not.toHaveBeenCalled();
+      81 |   });
+      82 |
+
+      at api/v3/collection/collection.review6.spec.ts:79:32
+
+  ● X15: the effective creator fee recipient is checked whenever the fee is active › the collection contract stored as recipient is refused the same way
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      83 |   it('the collection contract stored as recipient is refused the same way', async () => {
+      84 |     const r = row({ creatorFeeAddress: CONTRACT, isCreatorFee: false });
+    > 85 |     expect(await put(r, { isCreatorFee: true })).toBe(400);
+         |                                                  ^
+      86 |   });
+      87 |
+      88 |   it('switching the fee off, or sending a new recipient, is accepted', async () => {
+
+      at Object.<anonymous> (api/v3/collection/collection.review6.spec.ts:85:50)
+
+  ● decision 60: editing a collection one does not own › is answered 403 and changes nothing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 400
+
+      113 |   it('is answered 403 and changes nothing', async () => {
+      114 |     const r = row({});
+    > 115 |     expect(await put(r, { name: 'n' }, false)).toBe(403);
+          |                                                ^
+      116 |     expect(r.save).not.toHaveBeenCalled();
+      117 |   });
+      118 | });
+
+      at Object.<anonymous> (api/v3/collection/collection.review6.spec.ts:115:48)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 3 passed, 8 total
+Snapshots:   0 total
+Time:        4.06 s
+Ran all test suites matching /src\/api\/v3\/collection\/collection.review6/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "src/api/v3/collection/collection.review6"`
+Exit status 1

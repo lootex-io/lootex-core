@@ -1,0 +1,117 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 111 and seed 6927511647872779083 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 254] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/SignedOrderRepair.tla
+Parsing file /tmp/tlc-17969690176027433378/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-17969690176027433378/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-17969690176027433378/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module SignedOrderRepair
+Linting of module SignedOrderRepair
+Starting... (2026-12-08 03:25:17)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 03:25:17.
+Progress(17) at 2026-12-08 03:25:18: 2,101 states generated, 945 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 945 total distinct states at (2026-12-08 03:25:18)
+Error: Temporal property L1_UnrecoverableEventuallyClosed was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ idx = [r |-> FALSE, u |-> FALSE]
+/\ todo = [a |-> {}, b |-> {}]
+/\ aborted = FALSE
+/\ logRow = [r |-> "none", u |-> "none"]
+/\ bud = [start |-> [a |-> 2, b |-> 2], crash |-> 1]
+/\ status = [r |-> "open", u |-> "open"]
+/\ pc = [a |-> "idle", b |-> "idle"]
+/\ problems = [a |-> {}, b |-> {}]
+
+State 2: <Start("a") line 92, col 3 to line 98, col 47 of module SignedOrderRepair>
+/\ idx = [r |-> FALSE, u |-> FALSE]
+/\ todo = [a |-> {"r", "u"}, b |-> {}]
+/\ aborted = FALSE
+/\ logRow = [r |-> "none", u |-> "none"]
+/\ bud = [start |-> [a |-> 1, b |-> 2], crash |-> 1]
+/\ status = [r |-> "open", u |-> "open"]
+/\ pc = [a |-> "scan", b |-> "idle"]
+/\ problems = [a |-> {}, b |-> {}]
+
+State 3: <Start("b") line 92, col 3 to line 98, col 47 of module SignedOrderRepair>
+/\ idx = [r |-> FALSE, u |-> FALSE]
+/\ todo = [a |-> {"r", "u"}, b |-> {"r", "u"}]
+/\ aborted = FALSE
+/\ logRow = [r |-> "none", u |-> "none"]
+/\ bud = [start |-> [a |-> 1, b |-> 1], crash |-> 1]
+/\ status = [r |-> "open", u |-> "open"]
+/\ pc = [a |-> "scan", b |-> "scan"]
+/\ problems = [a |-> {}, b |-> {}]
+
+State 4: <Crash("b") line 142, col 3 to line 148, col 47 of module SignedOrderRepair>
+/\ idx = [r |-> FALSE, u |-> FALSE]
+/\ todo = [a |-> {"r", "u"}, b |-> {}]
+/\ aborted = FALSE
+/\ logRow = [r |-> "none", u |-> "none"]
+/\ bud = [start |-> [a |-> 1, b |-> 1], crash |-> 0]
+/\ status = [r |-> "open", u |-> "open"]
+/\ pc = [a |-> "scan", b |-> "idle"]
+/\ problems = [a |-> {}, b |-> {}]
+
+State 5: <Start("b") line 92, col 3 to line 98, col 47 of module SignedOrderRepair>
+/\ idx = [r |-> FALSE, u |-> FALSE]
+/\ todo = [a |-> {"r", "u"}, b |-> {"r", "u"}]
+/\ aborted = FALSE
+/\ logRow = [r |-> "none", u |-> "none"]
+/\ bud = [start |-> [a |-> 1, b |-> 0], crash |-> 0]
+/\ status = [r |-> "open", u |-> "open"]
+/\ pc = [a |-> "scan", b |-> "scan"]
+/\ problems = [a |-> {}, b |-> {}]
+
+State 6: <Scan("a","r") line 102, col 3 to line 119, col 30 of module SignedOrderRepair>
+/\ idx = [r |-> TRUE, u |-> FALSE]
+/\ todo = [a |-> {"u"}, b |-> {"r", "u"}]
+/\ aborted = FALSE
+/\ logRow = [r |-> "matched", u |-> "none"]
+/\ bud = [start |-> [a |-> 1, b |-> 0], crash |-> 0]
+/\ status = [r |-> "open", u |-> "open"]
+/\ pc = [a |-> "scan", b |-> "scan"]
+/\ problems = [a |-> {}, b |-> {}]
+
+State 7: <Scan("b","u") line 102, col 3 to line 119, col 30 of module SignedOrderRepair>
+/\ idx = [r |-> TRUE, u |-> FALSE]
+/\ todo = [a |-> {"u"}, b |-> {"r"}]
+/\ aborted = FALSE
+/\ logRow = [r |-> "matched", u |-> "nomatch"]
+/\ bud = [start |-> [a |-> 1, b |-> 0], crash |-> 0]
+/\ status = [r |-> "open", u |-> "open"]
+/\ pc = [a |-> "scan", b |-> "scan"]
+/\ problems = [a |-> {}, b |-> {"u"}]
+
+State 8: <Scan("a","u") line 102, col 3 to line 119, col 30 of module SignedOrderRepair>
+/\ idx = [r |-> TRUE, u |-> FALSE]
+/\ todo = [a |-> {}, b |-> {"r"}]
+/\ aborted = TRUE
+/\ logRow = [r |-> "matched", u |-> "nomatch"]
+/\ bud = [start |-> [a |-> 1, b |-> 0], crash |-> 0]
+/\ status = [r |-> "open", u |-> "open"]
+/\ pc = [a |-> "done", b |-> "scan"]
+/\ problems = [a |-> {}, b |-> {"u"}]
+
+State 9: <Scan("b","r") line 102, col 3 to line 119, col 30 of module SignedOrderRepair>
+/\ idx = [r |-> TRUE, u |-> FALSE]
+/\ todo = [a |-> {}, b |-> {}]
+/\ aborted = TRUE
+/\ logRow = [r |-> "matched", u |-> "nomatch"]
+/\ bud = [start |-> [a |-> 1, b |-> 0], crash |-> 0]
+/\ status = [r |-> "open", u |-> "open"]
+/\ pc = [a |-> "done", b |-> "done"]
+/\ problems = [a |-> {}, b |-> {"u"}]
+
+State 10: Stuttering
+Finished checking temporal properties in 00s at 2026-12-08 03:25:18
+2101 states generated, 945 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+Finished in 00s at (2026-12-08 03:25:18)

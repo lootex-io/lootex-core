@@ -1,1 +1,1 @@
-export { supportedChains, getChain } from '../chains/constants';
+export { activeChain, supportedChains, getChain } from '../chains/constants';

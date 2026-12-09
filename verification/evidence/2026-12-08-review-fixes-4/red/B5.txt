@@ -1,0 +1,99 @@
+# B5 upgrade test (scripts/upgrade-test.sh), W4
+## RED: baseline migrations (scratchpad/baseline4/db/migrations), full legacy seed
+$ UPGRADE_TEST_MIGRATIONS=<baseline4>/db/migrations scripts/upgrade-test.sh
+PASS HEAD migrations applied
+PASS legacy rows seeded
+goose run: ERROR 202512180084_trading_record_log.sql: ... ERROR: could not create unique index "trading_record_log_time_uindex" (SQLSTATE 23505)
+FAIL current migrations ABORTED on the legacy database
+upgrade-test: 2 passed, 1 failed
+
+## GREEN: current migrations (after W4's changes), same seed -- final run
+PASS HEAD migrations applied
+PASS legacy rows seeded
+PASS current migrations applied on the legacy database
+PASS every migration file applied (goose at 202612080050)
+PASS every constraint is validated
+PASS every entity column (316) exists after the migrations
+PASS migration_quarantine lists exactly the expected 55 changed rows
+PASS fee 2.555 rounded half-down to 2.55
+PASS fee 50 disabled
+PASS zero-address recipient disables the fee
+PASS salt 007 -> 7, counter -0 -> 0
+PASS unfixable salt / counter rows quarantined and hidden, status untouched
+PASS cancelled order with a Fulfilled sale of amount 1 is filled (202612070003)
+PASS duplicate contract: lowercase kept, other quarantined with its text
+PASS Solana wallet untouched
+PASS order item token stored lowercase
+PASS hand-made trading_record_log duplicates reduced to one
+PASS new collections default to not verified
+PASS a checksummed order item token is refused
+PASS a creator fee of 10.5 is refused
+PASS setting legacy_quarantined from the application is refused
+PASS server compiled (0 type error(s) left to the types stage)
+PASS API boots on the upgraded database and answers 200
+PASS start-up order-shape sweep finished: order shape sweep DRY-RUN: 5 of 11 open order(s) fail the shape check (45.45 %; by rule {"uint256":4,"malformed":1}; legacy rows 5); failing orders are marked s
+PASS quarantined open orders still shape_failing after the sweep
+PASS expiry job expired the 4 past-due legacy orders (3 of them quarantined)
+PASS no job keeps rewriting seaport_order (no row changed during one more cron period of 35 s)
+PASS API still running
+PASS no constraint / encoding error in the server log
+upgrade-test: 29 passed, 0 failed
+
+## report printed by the test (migration_quarantine, trimmed)
+== report (migration_quarantine)
+  202612080041|collections|0000000000e1|creator_fee|rounded|2.555|2.55
+  202612080041|collections|0000000000e7|creator_fee|rounded|0.0000001|0
+  202612080041|collections|0000000000e2|creator_fee|disabled|50 (is_creator_fee true)|0 (is_creator_fee false)
+  202612080041|collections|0000000000e6|creator_fee|disabled|10.004 (is_creator_fee true)|0 (is_creator_fee false)
+  202612080041|collections|0000000000e3|creator_fee_address|disabled|0x0000000000000000000000000000000000000000 (is_c|NULL (is_creator_fee fal
+  202612080042|seaport_order|000000000301|salt|normalised|007|7
+  202612080042|seaport_order|000000000302|salt|normalised|0x000000abababababababababababababababababababab|0xababababababababababab
+  202612080042|seaport_order|000000000308|salt|normalised|+5|5
+  202612080042|seaport_order|000000000305|counter|quarantined|-1|NULL
+  202612080042|seaport_order|000000000306|counter|quarantined|1.5|NULL
+  202612080042|seaport_order|000000000303|salt|quarantined|0xffffffffffffffffffffffffffffffffffffffffffffff|NULL
+  202612080042|seaport_order|000000000307|salt|quarantined|\000|NULL
+  202612080043|contract|0000000000c1|address|quarantined|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|NULL
+  202612080043|currency|0000000000d1|address|quarantined|0x82aF49447D8a07e3bd95BD0d56f35241523fBab1|NULL
+  202612080043|collections|0000000000e4|contract_address|quarantined|0xFC8E7BDA94874F6BAA591DD70AF0FDA1FCA201AB|NULL
+  202612080043|user_wallets|0000000000b1|address|quarantined|0xAbCdEf0123456789abcdef0123456789ABCDEF01|NULL
+  202612080043|asset_as_eth_account|0000000000f2|owner_address|removed|{"id": "00000000-0000-4000-8000-0000000000f2", "|NULL
+  202612080043|contract|0000000000c4|address|quarantined|not-an-address|NULL
+  202612080043|collections|0000000000e1|owner_address|cleared|eth|NULL
+  202612080043|collections|0000000000e6|creator_fee_address|normalised|0xAAAAaaaaAAAAaaaaAAAAaaaaAAAAaaaaAAAAaaaa|0xaaaaaaaaaaaaaaaaaaaaaa
+  202612080043|user_wallets|0000000000b3|address|normalised|0x00000000000000000000000000000000000000Aa|0x0000000000000000000000
+  202612080043|asset_as_eth_account|0000000000f4|owner_address|removed|{"id": "00000000-0000-4000-8000-0000000000f4", "|NULL
+  202612080043|collection_trading_data|000000000101|contract_address|normalised|0x0721000000000000000000000000000000000ABC|0x0721000000000000000000
+  202612080043|collection_trading_data|000000000102|contract_address|removed|{"id": "00000000-0000-4000-8000-000000000102", "|NULL
+  202612080043|seaport_order|000000000301|offerer|normalised|0xAbCdEf0123456789abcdef0123456789ABCDEF01|0xabcdef0123456789abcdef
+  202612080043|seaport_order|000000000301|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000310|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000311|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000312|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000309|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000304|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000302|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000308|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000303|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000305|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000306|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000307|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order_asset|000000000401|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000402|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000403|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000404|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000405|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000406|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000407|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000408|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000409|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000410|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000411|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000412|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000501|recipient|normalised|0xAbCdEf0123456789abcdef0123456789ABCDEF01|0xabcdef0123456789abcdef
+  202612080043|seaport_order_asset|000000000512|recipient|quarantined|garbage|NULL
+  202612080043|seaport_order_history|000000000601|contract_address|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_history|000000000601|from_address|normalised|0xAbCdEf0123456789abcdef0123456789ABCDEF01|0xabcdef0123456789abcdef
+  202612080043|seaport_order_history|000000000602|from_address|quarantined|unknown|NULL
+  202612080043|seaport_order|000000000312|seaport_order_asset|quarantined|NULL|NULL
+upgrade-test: 29 passed, 0 failed

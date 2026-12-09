@@ -1,0 +1,11 @@
+# Properties TLC is expected to report as VIOLATED on the code as it is now
+# (specs/run-tlc.sh with no arguments). scripts/verify.sh fails on any other
+# VIOLATED or ERROR line. Each entry is "<config name> <property>" and is a
+# documented limitation, not a bug: see verification/tlc-findings.md, section 0.
+#
+# P2 can not hold: "was at some point not executable" includes moments the
+# server never observed (decision 2 holds for what it observed: P2b).
+OrderLifecycle.product P2_OnceDeadStaysDead_Quiescent
+# S5 without "quiescent": between an on-chain event and its processing the
+# index is behind by design (invariants.md, "Quiescent").
+OrderLifecycle.strict S5_BestListingValid_Strict

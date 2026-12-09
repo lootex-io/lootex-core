@@ -1,0 +1,76 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ❯ src/sdk/marketplace/s4-units-encoded.test.ts (3 tests | 3 failed) 10ms
+   × S4: units checked == units encoded (unitsToFill unset, partly filled ERC-1155) > listing of 10 with 3 left: checks and charges 3, and encodes 3 8ms
+     → expected 10n to be 3n // Object.is equality
+   × S4: units checked == units encoded (unitsToFill unset, partly filled ERC-1155) > offer for 10 with 3 left: checks and hands over 3, and encodes 3 1ms
+     → expected 10n to be 3n // Object.is equality
+   × S4: units checked == units encoded (unitsToFill unset, partly filled ERC-1155) > cart of two listings (10 with 3 left, 4 with 4 left): encodes 3 and 4 1ms
+     → expected 10n to be 3n // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/marketplace/s4-units-encoded.test.ts > S4: units checked == units encoded (unitsToFill unset, partly filled ERC-1155) > listing of 10 with 3 left: checks and charges 3, and encodes 3
+AssertionError: expected 10n to be 3n // Object.is equality
+
+- Expected
++ Received
+
+- 3n
++ 10n
+
+ ❯ src/sdk/marketplace/s4-units-encoded.test.ts:169:44
+    167|     const { tx, advanced } = encodedFractions([order], buyer);
+    168|     expect(tx.value).toBe(300n);
+    169|     expect(unitsEncoded(advanced[0], 10n)).toBe(summary.units);
+       |                                            ^
+    170|   });
+    171| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/sdk/marketplace/s4-units-encoded.test.ts > S4: units checked == units encoded (unitsToFill unset, partly filled ERC-1155) > offer for 10 with 3 left: checks and hands over 3, and encodes 3
+AssertionError: expected 10n to be 3n // Object.is equality
+
+- Expected
++ Received
+
+- 3n
++ 10n
+
+ ❯ src/sdk/marketplace/s4-units-encoded.test.ts:181:44
+    179|     expect(nftHandedOver).toBe(3n);
+    180|     const { advanced } = encodedFractions([order], seller);
+    181|     expect(unitsEncoded(advanced[0], 10n)).toBe(summary.units);
+       |                                            ^
+    182|   });
+    183| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/sdk/marketplace/s4-units-encoded.test.ts > S4: units checked == units encoded (unitsToFill unset, partly filled ERC-1155) > cart of two listings (10 with 3 left, 4 with 4 left): encodes 3 and 4
+AssertionError: expected 10n to be 3n // Object.is equality
+
+- Expected
++ Received
+
+- 3n
++ 10n
+
+ ❯ src/sdk/marketplace/s4-units-encoded.test.ts:191:44
+    189|     const { tx, advanced } = encodedFractions(orders, buyer);
+    190|     expect(tx.value).toBe(700n);
+    191|     expect(unitsEncoded(advanced[0], 10n)).toBe(3n);
+       |                                            ^
+    192|     expect(unitsEncoded(advanced[1], 4n)).toBe(4n);
+    193|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  18:52:04
+   Duration  653ms (transform 81ms, setup 0ms, collect 379ms, tests 10ms, environment 0ms, prepare 40ms)
+

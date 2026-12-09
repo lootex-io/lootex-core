@@ -1,0 +1,8 @@
+# class-8 guard (core/bull-queue/unique-jobs.spec.ts) applied to the ORIGINAL producer files
+# (grep of the same patterns; the rest of apps/server/src had no hit)
+order-queue.service.ts:38:        jobId: jobId,                      -> fixed job id outside enqueueUnique
+order-queue.service.ts:52:        .finished()                        -> finished() on a possibly failed job (rejects at once; never re-queued)
+bull-queue.module.ts:25:          removeOnFail: 5,                   -> BiruStore queue default keeps failed jobs (no producer or consumer today)
+bull-queue.module.ts:36:          removeOnFail: 5,                   -> Order queue default keeps failed jobs (blocks the per-asset id)
+cache-or-queue.decorator.ts:59:   jobId: cacheKey,                   -> fixed job id outside enqueueUnique (already removeOnFail: true;
+                                                                         safe except for a job kept by older options; now via enqueueUnique)

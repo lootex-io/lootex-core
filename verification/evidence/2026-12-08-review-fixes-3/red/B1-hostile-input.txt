@@ -1,0 +1,74 @@
+# B1 / T1 RED — e2e/tests/21-hostile-input.test.ts against the BASELINE e2e stack (2026-12-07T16:53:24Z)
+$ e2e/run.sh test tests/21-hostile-input.test.ts
+   × GET collections 441ms
+   × GET collections/personal 647ms
+   × GET collections/trading-board 272ms
+   × GET collections/{}/all-assets 459ms
+   × GET explore/collections 669ms
+   × GET explore/assets 737ms
+   × GET explore/assets/simple 484ms
+   × GET explore/assets/test 667ms
+   × GET explore/assets_old 729ms
+   × GET traits 251ms
+   × GET traits/account-owned 251ms
+   × GET assets 718ms
+   × GET assets/user/holding 250ms
+   × GET accounts 219ms
+   × GET accounts/list/by-asset 279ms
+   × GET contracts/1868/{} 232ms
+   × GET contracts/0xfc8e7bda94874f6baa591dd70af0fda1fca201ab/all-assets 289ms
+   × GET orders 761ms
+   × GET orders/history 352ms
+   ✓ GET orders/account/received-offer 332ms
+   ✓ GET orders/collection-offer 326ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  19 failed | 12 passed (31)
+
+## 5xx responses per route (status, parameter): count
+collections {('500', 'contractAddress'): 4}
+collections/personal {('500', 'keywords'): 7, ('500', 'username'): 29, ('500', 'walletAddress'): 4, ('500', 'page'): 4, ('500', 'chainId'): 26}
+collections/trading-board {('500', 'chainId'): 27, ('500', 'page'): 4}
+explore/collections {('500', 'keywords'): 4, ('500', 'walletAddress'): 4}
+explore/assets {('500', 'keywords'): 4, ('500', 'walletAddress'): 4}
+explore/assets/simple {('500', 'keywords'): 4, ('500', 'walletAddress'): 4}
+explore/assets/test {('500', 'keywords'): 4, ('500', 'walletAddress'): 4}
+explore/assets_old {('500', 'keywords'): 4, ('500', 'walletAddress'): 4}
+traits {('500', 'collectionSlug'): 29, ('500', 'collectionId'): 29}
+traits/account-owned {('500', 'collectionSlug'): 29, ('500', 'collectionId'): 30}
+assets {('500', 'ownerAddress'): 4}
+assets/user/holding {('500', 'contractAddress'): 4, ('500', 'ownerAddress'): 4}
+accounts {('500', 'walletAddress'): 4}
+orders {('500', 'hash'): 2, ('500', 'offererUsername'): 29, ('500', 'orderType'): 30, ('500', 'startTimeLt'): 30, ('500', 'startTimeGt'): 30, ('500', 'endTimeLt'): 30, ('500', 'endTimeGt'): 30, ('500', 'exchangeAddress'): 4, ('500', 'isFillable'): 32, ('500', 'isCancelled'): 32, ('500', 'isExpired'): 32, ('500', 'currencySymbol'): 33, ('500', 'priceBetween'): 5, ('500', 'priceNotBetween'): 33, ('500', 'page'): 4}
+orders/history {('500', 'contractAddress'): 4, ('500', 'fromAddress'): 4, ('500', 'toAddress'): 4, ('500', 'userAddress'): 4, ('500', 'recentDays'): 29, ('500', 'startTimeLt'): 33, ('500', 'startTimeGt'): 33, ('500', 'platformType'): 30, ('500', 'page'): 4}
+
+## database errors in the API log (all routes, de-duplicated, values elided): count
+ 107 "invalid input syntax for type integer: "…"",
+  27 "invalid input syntax for type uuid: "…"",
+  26 "invalid input syntax for type timestamp with time zone: "…"",
+  10 "invalid input syntax for type boolean: "…"",
+   4 "value "…" is out of range for type integer",
+   4 "invalid input syntax for type integer: \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   4 "invalid input syntax for type integer: "…"a"…"",
+   4 "bigint out of range",
+   4 "OFFSET must not be negative",
+   2 "invalid input value for enum seaport_order_category: "…"",
+   2 "invalid input syntax for type bytea",
+   2 "date/time field value out of range: "…"",
+   1 "syntax error at or near "…"",
+   1 "invalid input syntax for type uuid: \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   1 "invalid input syntax for type uuid: "…"a"…"",
+   1 "invalid input syntax for type timestamp with time zone: \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   1 "invalid input syntax for type timestamp with time zone: "…"a"…"",
+
+GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders

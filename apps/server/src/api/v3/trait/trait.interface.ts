@@ -1,6 +1,7 @@
 export interface TraitQuery {
   stringTraits?: Record<string, string[]>;
-  numberTraits?: Record<string, number[]>;
+  /** [min, max] (json-query-shapes.ts TRAIT_QUERY_SHAPE) */
+  numberTraits?: Record<string, [number, number]>;
 }
 
 export interface UpdateTrait {

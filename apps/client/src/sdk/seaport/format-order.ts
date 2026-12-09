@@ -7,7 +7,7 @@ import {
 } from 'ethers-v6';
 import { MerkleTree } from 'merkletreejs';
 import { maxInt256, zeroAddress, zeroHash } from 'viem';
-import type { CreateOrderInput } from '../aggregator/types';
+import type { CreateOrderInput } from '../marketplace/types';
 import type {
   BigNumberish,
   CreateInputItem,

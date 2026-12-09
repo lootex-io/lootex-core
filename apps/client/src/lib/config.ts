@@ -1,9 +1,15 @@
+const appName = process.env.NEXT_PUBLIC_APP_NAME || "NFT Marketplace";
+
 export const config = {
-  appName: "Lootex Core",
-  appDescription: "Lootex Core - The Most Playful & Interactive NFT Marketplace on Soneium | Mint, Trade & Have Fun!",
+  appName,
+  appDescription:
+    process.env.NEXT_PUBLIC_APP_DESCRIPTION ||
+    "A self-hosted NFT marketplace: browse, list, buy and make offers.",
   appLogo: "/logo.svg",
-  appUrl: "https://lootex.gg",
-  appOgImage: "/og.png",
+  appUrl:
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "http://localhost:3000",
+  appOgImage: "/opengraph-image",
   privacyMarkdown: "/privacy.md",
   termsMarkdown: "/terms.md",
   socialLinks: {
@@ -15,15 +21,11 @@ export const config = {
       {
         label: "Collections",
         url: "/collections"
-      },
-      {
-        label: "Swap",
-        url: "/swap"
       }
     ]
   },
   footer: {
-    copyright: "© 2025. All rights reserved.",
+    copyright: `© ${new Date().getFullYear()} ${appName}. All rights reserved.`,
     columns: [
       {
         label: "Products",
@@ -66,4 +68,4 @@ export const config = {
       }
     ]
   }
-} as const
+}

@@ -1,0 +1,21 @@
+# U7 (+U17 legacy rows), W4 -- red with baseline migrations, seed without the trading_record_log row
+$ UPGRADE_TEST_SEED=<seed without trading_record_log> UPGRADE_TEST_MIGRATIONS=<baseline4>/db/migrations scripts/upgrade-test.sh
+goose run: ERROR 202612080010_collection_creator_fee_decimals.sql
+: ERROR: collections.creator_fee: 3 row(s) have more than two decimals; fix them by hand first (SELECT id, slug, creator_fee FROM collections WHERE creator_fee <> round(creator_fee, 2)) (SQLSTATE P0001)
+FAIL current migrations ABORTED on the legacy database
+
+# GREEN (current migrations, full seed): from B5.txt
+PASS HEAD migrations applied
+PASS current migrations applied on the legacy database
+PASS every constraint is validated
+PASS migration_quarantine lists exactly the expected 55 changed rows
+PASS fee 2.555 rounded half-down to 2.55
+PASS fee 50 disabled
+PASS zero-address recipient disables the fee
+PASS a creator fee of 10.5 is refused
+  202612080041|collections|0000000000e1|creator_fee|rounded|2.555|2.55
+  202612080041|collections|0000000000e7|creator_fee|rounded|0.0000001|0
+  202612080041|collections|0000000000e2|creator_fee|disabled|50 (is_creator_fee true)|0 (is_creator_fee false)
+  202612080041|collections|0000000000e6|creator_fee|disabled|10.004 (is_creator_fee true)|0 (is_creator_fee false)
+  202612080041|collections|0000000000e3|creator_fee_address|disabled|0x0000000000000000000000000000000000000000 (is_c|NULL (is_creator_fee fal
+  202612080043|collections|0000000000e6|creator_fee_address|normalised|0xAAAAaaaaAAAAaaaaAAAAaaaaAAAAaaaaAAAAaaaa|0xaaaaaaaaaaaaaaaaaaaaaa

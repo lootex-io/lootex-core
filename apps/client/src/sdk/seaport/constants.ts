@@ -1,13 +1,9 @@
 export const SEAPORT_CONTRACT_NAME = 'Seaport';
 export const SEAPORT_CONTRACT_VERSION_V1_6 = '1.6';
-export const CROSS_CHAIN_SEAPORT_V1_6_ADDRESS =
-  '0x0000000000000068F116a894984e2DB1123eB395';
-export const CROSS_CHAIN_SEAPORT_V1_5_ADDRESS =
-  '0x00000000000000ADc04C56Bf30aC9d3c0aAF14dC';
-export const OPENSEA_CONDUIT_KEY =
-  '0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000';
-export const OPENSEA_CONDUIT_ADDRESS =
-  '0x1e0049783f008a0085193e00003d00cd54003c71';
+// Seaport 1.6 deployment the order book signs and settles against. The default
+// is the deployment on Soneium (1868); set it together with NEXT_PUBLIC_CHAIN_ID.
+export const SEAPORT_ADDRESS = (process.env.NEXT_PUBLIC_SEAPORT_ADDRESS ||
+  '0xA313D4f11e69A320A68167E7aAfacEA8F3413593') as `0x${string}`;
 
 export const EIP_712_ORDER_TYPE = {
   OrderComponents: [

@@ -1,0 +1,53 @@
+# X13 red (before the fix), 2026-12-08T00:34:31Z
+## 1. effective environment of the prod profile (docker compose -f docker-compose.yml -f docker-compose.prod.yml config --format json), backend-api / event-poller / event-poller-nft-transfer:
+backend-api: NODE_ENV="production" AUTH_LOCAL_COOKIE="true" AUTH_COOKIE_SAMESITE="" AUTH_COOKIE_DOMAIN="" APP_URL="http://localhost:3000" API_PUBLIC_URL="http://localhost:22999/api"
+event-poller: NODE_ENV="production" AUTH_LOCAL_COOKIE="true" AUTH_COOKIE_SAMESITE="" AUTH_COOKIE_DOMAIN="" APP_URL="http://localhost:3000" API_PUBLIC_URL="http://localhost:22999/api"
+event-poller-nft-transfer: NODE_ENV="production" AUTH_LOCAL_COOKIE="true" AUTH_COOKIE_SAMESITE="" AUTH_COOKIE_DOMAIN="" APP_URL="http://localhost:3000" API_PUBLIC_URL="http://localhost:22999/api"
+FAIL src/configuration/__x13_probe__.spec.ts
+  ✕ X13 red: AUTH_LOCAL_COOKIE=true (inherited from .env.example) skips the production cookie-site boot check (5 ms)
+
+  ● X13 red: AUTH_LOCAL_COOKIE=true (inherited from .env.example) skips the production cookie-site boot check
+
+    expect(received).toThrow(expected)
+
+    Expected pattern: /AUTH_LOCAL_COOKIE/
+
+    Received function did not throw
+
+       9 |   expect(() => validateConfig({ ...base, AUTH_LOCAL_COOKIE: 'false' })).toThrow(/AUTH_COOKIE_SAMESITE/);
+      10 |   // the prod profile's effective value: the same deployment boots
+    > 11 |   expect(() => validateConfig({ ...base, AUTH_LOCAL_COOKIE: 'true' })).toThrow(/AUTH_LOCAL_COOKIE/);
+         |                                                                        ^
+      12 | });
+      13 |
+
+      at Object.<anonymous> (configuration/__x13_probe__.spec.ts:11:72)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        1.847 s
+Ran all test suites matching /src\/configuration\/__x13_probe__.spec.ts/i.
+
+## 2. the new effective-environment check (scripts/prod-profile/check-env.mjs + expected-env.tsv) on the OLD docker-compose.prod.yml (my edits reverted in a scratch copy):
+FAIL env (compose config, OLD prod file) backend-api: 1 difference(s) from the expected table
+    backend-api: AUTH_LOCAL_COOKIE is "true", expected "false"
+PASS env (compose config, OLD prod file) backend-build: 1 variables as in the expected table
+PASS env (compose config, OLD prod file) deps: 0 variables as in the expected table
+PASS env (compose config, OLD prod file) dev-secrets: 0 variables as in the expected table
+FAIL env (compose config, OLD prod file) event-poller: 1 difference(s) from the expected table
+    event-poller: AUTH_LOCAL_COOKIE is "true", expected "false"
+FAIL env (compose config, OLD prod file) event-poller-nft-transfer: 1 difference(s) from the expected table
+    event-poller-nft-transfer: AUTH_LOCAL_COOKIE is "true", expected "false"
+PASS env (compose config, OLD prod file) frontend: 8 variables as in the expected table
+PASS env (compose config, OLD prod file) frontend-build: 7 variables as in the expected table
+PASS env (compose config, OLD prod file) frontend-config: 56 variables as in the expected table
+PASS env (compose config, OLD prod file) migrate: 8 variables as in the expected table
+PASS env (compose config, OLD prod file) postgres: 3 variables as in the expected table
+PASS env (compose config, OLD prod file) prod-check: 5 variables as in the expected table
+PASS env (compose config, OLD prod file) redis: 1 variables as in the expected table
+exit 1
+
+## 3. what AUTH_LOCAL_COOKIE=true (the value the old prod profile inherited) does to the real cookie on an http APP_URL: real sign-in (scripts/prod-profile/sign-in.mjs) against stack A (lootex-e2e-a, same configs/.env.example, NODE_ENV=development), 2026-12-08T00:50:26Z:
+{"status":201,"cookies":[{"name":"marketplace_auth","valueLength":347,"secure":false,"httpOnly":true,"sameSite":"lax","domain":null,"path":"/"}]}
+-> no Secure. The old prod profile on an http (or misconfigured) APP_URL sent the same cookie, and skipped the SameSite boot check (part 1).

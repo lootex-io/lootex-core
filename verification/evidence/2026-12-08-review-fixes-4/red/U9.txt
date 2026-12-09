@@ -1,0 +1,20 @@
+# U9 red: apps/server/src/microservice/event-poller/reorg-review4.spec.ts run against the baseline4 copies of event-poller.service.ts / event-poller-nft-transfer.service.ts (placed next to the test, ts-jest diagnostics off: an unrelated entity file of another worker does not compile right now)
+    ✕ U9: a fill re-mined at another log index leaves exactly one sale row (9 ms)
+    ✕ U19: the holder named only by the vanished transfer is synced again (2 ms)
+    ✕ Seaport poller: created by the first round once the RPC answers (1 ms)
+    ✕ NFT poller: the project is not dropped, and the round creates its row
+    - Expected  - 0
+    + Received  + 1
+    Expected value: "0x00000000000000000000000000000000000000a1"
+    Received array: ["0x00000000000000000000000000000000000000b2"]
+    Received: null
+    - Expected  - 3
+    + Received  + 1
+Tests:       4 failed, 4 total
+
+# U9 green: same spec on the current tree (npx jest reorg-review4, diagnostics off for the same reason)
+    ✓ U9: a fill re-mined at another log index leaves exactly one sale row (13 ms)
+    ✓ U19: the holder named only by the vanished transfer is synced again (3 ms)
+    ✓ Seaport poller: created by the first round once the RPC answers
+    ✓ NFT poller: the project is not dropped, and the round creates its row (1 ms)
+Tests:       4 passed, 4 total

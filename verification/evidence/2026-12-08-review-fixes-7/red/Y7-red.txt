@@ -1,0 +1,40 @@
+
+  ● Y7: the signed item order search is bounded by tie groups, yields, and is time-boxed › a no-match over 8 items yields to the event loop while it searches (other requests are served meanwhile)
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 10
+    Received:   0
+
+      254 |     stop = true;
+      255 |     expect(found.outcome).toBe('no-match');
+    > 256 |     expect(turns).toBeGreaterThan(10);
+          |                   ^
+      257 |   });
+      258 |
+      259 |   it('a search past its time box ends as "deferred" (decided at a later start), never as a no-match', async () => {
+
+      at Object.<anonymous> (core/order-shape/signed-order-hash.spec.ts:256:19)
+
+  ● Y7: the signed item order search is bounded by tie groups, yields, and is time-boxed › a search past its time box ends as "deferred" (decided at a later start), never as a no-match
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "deferred"
+    Received: "no-match"
+
+      266 |       { deadlineMs: 0 },
+      267 |     );
+    > 268 |     expect(found.outcome).toBe('deferred');
+          |                           ^
+      269 |   });
+      270 | });
+      271 |
+
+      at Object.<anonymous> (core/order-shape/signed-order-hash.spec.ts:268:27)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 8 passed, 11 total
+Snapshots:   0 total
+Time:        29.052 s
+Ran all test suites matching /src\/core\/order-shape\/signed-order-hash.spec.ts/i.

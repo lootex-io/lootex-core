@@ -1,23 +1,36 @@
+export { Marketplace, createMarketplace } from '../marketplace/marketplace';
 export {
-  cancelOrders,
-  type CancelOrdersStep,
-} from '../marketplace/cancel-orders';
-export {
-  createOrders,
-  encodeBulkOrderSignature,
-  type ApproveStep,
-  type CreateOrderStep,
-  type CreateOrderData,
-} from '../marketplace/create-orders';
-export {
-  fulfillOrders,
-  type FulfillOrdersParams,
-  type ExchangeStep,
-  type ApproveAggregatorStep,
+  buildFulfillTransaction,
+  assertFulfillTransaction,
+  getFulfillerItems,
+  sumNativeConsideration,
 } from '../marketplace/fulfill-orders';
+export {
+  buildCancelTransaction,
+  buildIncrementCounterTransaction,
+} from '../marketplace/cancel-orders';
+export type { CheckedTransaction } from '../marketplace/checked-transaction';
 
-// high level functions
-export { buy } from '../marketplace/buy';
-export { list } from '../marketplace/list';
-export { makeOffer } from '../marketplace/make-offer';
-export { acceptOffer } from '../marketplace/accept-offer';
+export type {
+  ApprovalAction,
+  ExchangeAction,
+  CreateOrderAction,
+  CreateOrdersExecution,
+  FulfillOrdersExecution,
+  CreateOrderType,
+  CreateOrdersParams,
+  CancelOrdersParams,
+  QueryOrdersParams,
+  ValidateOrdersParams,
+  FulfillOrdersParams,
+} from '../marketplace/types';
+export { OpenOffersIncompleteError } from '../marketplace/offer-approval';
+export { formatFeeConsiderations } from '../marketplace/helpers/seaport/fees';
+export {
+  isSyncUnconfirmed,
+  syncUntilApplied,
+} from '../marketplace/sync-until-applied';
+export type {
+  SyncOutcome,
+  SyncUnconfirmed,
+} from '../marketplace/sync-until-applied';

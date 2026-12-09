@@ -1,0 +1,88 @@
+# CI runs scripts/verify.sh itself, so the gate has one definition (review 5,
+# V8; see AGENTS.md, verification/evidence/README.md):
+#
+#   quick   lint, types, unit tests of both apps          (scripts/verify.sh --quick)
+#   verify  every stage: lint, types, boundary-rule and gate probes, unit, TLC (with
+#           verify.sh's tlc_gate), fork RPC, DB-backed tests, e2e, fault injection, upgrade test,
+#           production profile                           (scripts/verify.sh)
+#
+# The e2e stages fork the chain from a public RPC: repository variable
+# E2E_FORK_URL, a comma-separated list tried in order (review 6, X24; default
+# https://rpc.soneium.org,https://soneium.drpc.org; scripts/fork-rpc.sh takes
+# the first that answers for the configured chain). If none answers, the
+# `verify` job FAILS at the fork-rpc stage -- it never reports success having
+# run nothing. There is no switch to skip it: a run without the chain is
+# `scripts/verify.sh --no-e2e` on a workstation, and says so in its evidence.
+#
+# Actions are pinned by commit SHA (the tag each SHA was taken from is in the
+# comment); update both together.
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    name: lint, types, unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: scripts/verify.sh --quick --label ci-quick
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verify-quick
+          path: verification/evidence/*-ci-quick/
+
+  verify:
+    name: full verify (TLC, probes, DB, e2e, upgrade, production profile)
+    needs: quick
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    env:
+      E2E_FORK_URL: ${{ vars.E2E_FORK_URL || 'https://rpc.soneium.org,https://soneium.drpc.org' }}
+    steps:
+      # the upgrade test reads the migrations of the pinned baseline commit
+      # (scripts/upgrade-test.sh BASELINE_COMMIT): full history
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: specs/.tools/tla2tools.jar
+          key: tla2tools-1.8.0
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: scripts/verify.sh (all stages)
+        run: scripts/verify.sh --label ci
+      # the e2e stack's logs of a failed run: verify.sh saves them into the
+      # evidence folder (e2e-stack.log) before it removes the stack (review 8,
+      # Z17: a step here ran after the teardown and uploaded nothing)
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verify-ci
+          path: |
+            verification/evidence/*-ci/
+          if-no-files-found: warn

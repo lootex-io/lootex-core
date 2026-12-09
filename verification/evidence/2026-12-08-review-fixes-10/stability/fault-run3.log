@@ -1,0 +1,48 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stderr | fault/33-fault-injection.test.ts > 33. fault injection: every public route under each single-dependency outage > rpc-down: every public route within 10000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after
+ApiResponseError: Asset not found
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:160:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at feesFor (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:293:17)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:342:26
+    at async Promise.all (index 0)
+    at createOrders (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:321:13)
+    at createOrder (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:371:18)
+    at Module.list (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:389:21)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/fault/33-fault-injection.test.ts:351:25
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5 {
+  status: 404,
+  url: 'http://localhost:12999/api/v3/assets/soneium/0x0721000000000000000000000000000000000721/1987780163'
+}
+
+stderr | fault/33-fault-injection.test.ts > 33. fault injection: every public route under each single-dependency outage > rpc-unresponsive: every public route within 15000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after
+ApiResponseError: Asset not found
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:160:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at feesFor (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:293:17)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:342:26
+    at async Promise.all (index 0)
+    at createOrders (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:321:13)
+    at createOrder (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:371:18)
+    at Module.list (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:389:21)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/fault/33-fault-injection.test.ts:351:25
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5 {
+  status: 404,
+  url: 'http://localhost:12999/api/v3/assets/soneium/0x0721000000000000000000000000000000000721/587042208'
+}
+
+ ✓ fault/33-fault-injection.test.ts (6 tests) 186475ms
+   ✓ 33. fault injection: every public route under each single-dependency outage > the matrix has the public routes, and with every dependency up none answers 5xx 707ms
+   ✓ 33. fault injection: every public route under each single-dependency outage > state-redis-down: every public route within 5000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after 43873ms
+   ✓ 33. fault injection: every public route under each single-dependency outage > cache-redis-down: every public route within 3000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after 28893ms
+   ✓ 33. fault injection: every public route under each single-dependency outage > rpc-down: every public route within 10000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after 31051ms
+   ✓ 33. fault injection: every public route under each single-dependency outage > rpc-unresponsive: every public route within 15000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after 58112ms
+   ✓ 33. fault injection: every public route under each single-dependency outage > rpc-lagging: every public route within 10000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after 21293ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:17:36
+   Duration  187.07s (transform 124ms, setup 13ms, collect 420ms, tests 186.48s, environment 0ms, prepare 22ms)
+

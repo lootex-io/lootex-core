@@ -1,0 +1,4 @@
+maxmemory
+268435456
+maxmemory-policy
+noeviction

@@ -1,0 +1,112 @@
+# all fix switches on except one: properties that fail (P1, P2 and S5_Strict fail in every row and are omitted)
+
+## without-atomicConsume
+  AuthChallenge  S10_ChallengeUsedAtMostOnce
+
+## without-bestAtomic
+  OrderLifecycle  S5c_BestListingIsCheapest_Quiescent
+  OrderLifecycle.transfer  S5c_BestListingIsCheapest_Quiescent
+  OrderLifecycle.replay  S5c_BestListingIsCheapest_Quiescent
+  OrderLifecycle.best  S5c_BestListingIsCheapest_Quiescent
+
+## without-checkEmitter
+  OrderLifecycle.forge  S8_NoPhantomFacts
+  OrderLifecycle.forge  S9_NoFalseDelisting
+
+## without-idempotent
+  OrderLifecycle  S7_ProgressOnlyPastApplied
+  OrderLifecycle  L1_EventsReflected_Quiescent
+  OrderLifecycle.transfer  S7_ProgressOnlyPastApplied
+  OrderLifecycle.transfer  L1_EventsReflected_Quiescent
+  OrderLifecycle.replay  S7_ProgressOnlyPastApplied
+  OrderLifecycle.erc1155  S7_ProgressOnlyPastApplied
+  OrderLifecycle.erc1155  L1_EventsReflected_Quiescent
+  OrderLifecycle.erc1155  S5_BestListingValid_Quiescent
+  OrderLifecycle.erc1155  S6_NoUnbuyableOffered_Quiescent
+  OrderLifecycle.erc1155x  S7_ProgressOnlyPastApplied
+  OrderLifecycle.erc1155x  L1_EventsReflected_Quiescent
+  OrderLifecycle.erc1155x  S5_BestListingValid_Quiescent
+  OrderLifecycle.erc1155x  S6_NoUnbuyableOffered_Quiescent
+
+## without-keyAfterHandle
+  PollerProgress  S7_ProgressOnlyPastApplied
+  PollerProgress.live  L_EveryEventApplied
+
+## without-nftInvalidates
+  OrderLifecycle.erc1155x  S5_BestListingValid_Quiescent
+  OrderLifecycle.erc1155x  S6_NoUnbuyableOffered_Quiescent
+
+## without-ownerFromChain
+  OrderLifecycle  S3_NoStaleOverwrite
+  OrderLifecycle  L2_OwnerReflected_Quiescent
+  OrderLifecycle.transfer  S3_NoStaleOverwrite
+  OrderLifecycle.transfer  L2_OwnerReflected_Quiescent
+  OrderLifecycle.replay  S3_NoStaleOverwrite
+  OrderLifecycle.replay  S9_NoFalseDelisting
+  OrderLifecycle.replay  L2_OwnerReflected_Quiescent
+  OrderLifecycle.live  L_OwnerEventuallyCorrect
+
+## without-retry
+  OrderLifecycle  S7_ProgressOnlyPastApplied
+  OrderLifecycle  S5_BestListingValid_Quiescent
+  OrderLifecycle  S6_NoUnbuyableOffered_Quiescent
+  OrderLifecycle  L1_EventsReflected_Quiescent
+  OrderLifecycle.transfer  L2_OwnerReflected_Quiescent
+  OrderLifecycle.transfer  S5_BestListingValid_Quiescent
+  OrderLifecycle.transfer  S6_NoUnbuyableOffered_Quiescent
+  OrderLifecycle.transfer  S7_ProgressOnlyPastApplied
+  OrderLifecycle.transfer  L1_EventsReflected_Quiescent
+  OrderLifecycle.erc1155  S7_ProgressOnlyPastApplied
+  OrderLifecycle.erc1155  S5_BestListingValid_Quiescent
+  OrderLifecycle.erc1155  S6_NoUnbuyableOffered_Quiescent
+  OrderLifecycle.erc1155  L1_EventsReflected_Quiescent
+  OrderLifecycle.erc1155x  S5_BestListingValid_Quiescent
+  OrderLifecycle.erc1155x  S7_ProgressOnlyPastApplied
+  OrderLifecycle.erc1155x  S6_NoUnbuyableOffered_Quiescent
+  OrderLifecycle.erc1155x  L1_EventsReflected_Quiescent
+  OrderLifecycle.live  L_OwnerEventuallyCorrect
+  OrderLifecycle.live  L_EventuallyConsistent
+  PollerProgress  S7_ProgressOnlyPastApplied
+  PollerProgress.live  L_EveryEventApplied
+
+## without-syncAtomic
+  OrderLifecycle.sync  S1_NoResurrection
+  OrderLifecycle.sync  S5_BestListingValid_Quiescent
+  OrderLifecycle.sync  S6_NoUnbuyableOffered_Quiescent
+  OrderLifecycle.sync  L1_EventsReflected_Quiescent
+  OrderLifecycle.erc1155  S9_NoFalseDelisting
+  OrderLifecycle.erc1155  S1_NoResurrection
+  OrderLifecycle.erc1155  S5_BestListingValid_Quiescent
+  OrderLifecycle.erc1155  S6_NoUnbuyableOffered_Quiescent
+  OrderLifecycle.erc1155  L1_EventsReflected_Quiescent
+
+## without-view
+  OrderLifecycle.erc1155  S9_NoFalseDelisting
+  OrderLifecycle.erc1155x  S9_NoFalseDelisting
+
+# mutation tests (code-as-found constants flipped)
+
+## asfound+AbsoluteFill-FALSE
+  OrderLifecycle.erc1155  S9_NoFalseDelisting
+  OrderLifecycle.erc1155  S1_NoResurrection
+  OrderLifecycle.erc1155  S5_BestListingValid_Quiescent
+  OrderLifecycle.erc1155  S7_ProgressOnlyPastApplied
+  OrderLifecycle.erc1155  S6_NoUnbuyableOffered_Quiescent
+  OrderLifecycle.erc1155  L1_EventsReflected_Quiescent
+  OrderLifecycle.erc1155  S4_FilledWithinAmount
+
+## asfound+HasUniqueIndex-FALSE
+  OrderLifecycle  S5_BestListingValid_Quiescent
+  OrderLifecycle  S7_ProgressOnlyPastApplied
+  OrderLifecycle  S6_NoUnbuyableOffered_Quiescent
+  OrderLifecycle  L1_EventsReflected_Quiescent
+  OrderLifecycle  S3_NoStaleOverwrite
+  OrderLifecycle  S2_NoDoubleFillRecord
+  OrderLifecycle  S5c_BestListingIsCheapest_Quiescent
+  OrderLifecycle  L2_OwnerReflected_Quiescent
+
+## fixed+CreateChecksOwner-FALSE
+  OrderLifecycle  S5_BestListingValid_Quiescent
+  OrderLifecycle  S6_NoUnbuyableOffered_Quiescent
+  OrderLifecycle.best  S5_BestListingValid_Quiescent
+  OrderLifecycle.best  S6_NoUnbuyableOffered_Quiescent

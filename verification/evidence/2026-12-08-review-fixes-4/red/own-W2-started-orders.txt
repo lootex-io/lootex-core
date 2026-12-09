@@ -1,0 +1,8 @@
+=== RED: baseline tasks/order-sync/order.sync.service.ts (W7 handoff H5) ===
+    ✕ a cheaper listing that starts later becomes the stored best listing on the first run after its start (3028 ms)
+    Expected value: "04f1d1b4-e0ed-4ae6-a016-e2874e5ac0b5"
+    Received array: []
+Tests:       1 failed, 1 total
+=== GREEN: current tree, e2e/run.sh db-test order-sync-started ===
+    ✓ a cheaper listing that starts later becomes the stored best listing on the first run after its start (3044 ms)
+Tests:       1 passed, 1 total

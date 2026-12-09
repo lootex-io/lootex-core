@@ -1,0 +1,60 @@
+# V7 red: upgrade-test with 202612080051's convergence step (keep_earliest calls) commented out: the leg 'edited migrations' finds the DB that ran the review-4 0043 differing from the direct path
+PASS baseline (7791f4c4c3d7) migrations applied
+PASS legacy rows seeded
+PASS current migrations applied on the legacy database
+PASS every migration file applied (goose at 202612080070)
+PASS every constraint is validated
+PASS every entity column (323) exists after the migrations
+PASS migration_quarantine lists exactly the expected 67 changed rows
+PASS fee 2.555 rounded half-down to 2.55
+PASS fee 50 disabled
+PASS zero-address recipient disables the fee
+PASS salt 007 -> 7, counter -0 -> 0
+PASS unfixable salt / counter rows quarantined and hidden, status untouched
+PASS cancelled order with a Fulfilled sale of amount 1 is filled (202612070003)
+PASS duplicate contract: earliest-created kept (lowercased), later one quarantined
+PASS duplicate collection / wallet: earliest-created kept
+PASS ETH wallet colliding with another chain family's row: quarantined, the other row untouched (V11)
+PASS short hex salts written as a full 32-byte word (V11)
+PASS old default owner 'eth' cleared without report rows (V11)
+PASS normalising an address does not bump updated_at (V11)
+PASS an order quarantined for a junk exchange_address is hidden (V10)
+PASS Solana wallet untouched
+PASS order item token stored lowercase
+PASS hand-made trading_record_log duplicates reduced to one
+PASS new collections default to not verified
+PASS a checksummed order item token is refused
+PASS a creator fee of 10.5 is refused
+PASS setting legacy_quarantined from the application is refused
+PASS server compiled (0 type error(s) left to the types stage)
+PASS API boots on the upgraded database and answers 200
+PASS start-up order-shape sweep finished: order shape sweep DRY-RUN: 5 of 14 open order(s) fail the shape check (35.71 %; by rule {"uint256":4,"malformed":1}; legacy rows 5); failing orders are marked s
+PASS quarantined open orders still shape_failing after the sweep
+PASS no open order the migrations kept (not quarantined) is refused by the start-up shape sweep
+PASS save() of every quarantined duplicate row keeps its address and flag (5 rows)
+PASS the 4 past-due legacy orders (3 quarantined) left the open states: 03:invalidated 05:invalidated 07:invalidated 10:expired
+PASS no job keeps rewriting seaport_order (no row changed during one more cron period of 35 s)
+PASS API still running
+PASS no constraint / encoding error in the server log
+PASS leg: old texts of 202512180084 / 202612080010 / 202612080020 applied
+PASS leg: review-4 texts of 202612080040-0050 applied
+PASS leg: current migrations applied on top of the old history
+PASS leg: identical schema on both paths (pg_dump --schema-only, 1114 lines)
+  --- /var/folders/ph/kmvmsb794hvf_ky7y507cb3m0000gn/T//lootex-upgrade.hw7Wy6/rows-direct.txt	2026-12-08 05:56:54
+  +++ /var/folders/ph/kmvmsb794hvf_ky7y507cb3m0000gn/T//lootex-upgrade.hw7Wy6/rows-old.txt	2026-12-08 05:57:01
+  -collections {"id": "00000000-0000-4000-8000-0000000000e4", "name": "dup upper", "slug": "legacy-dup-upper", "block": "Normal", "chain_id": 1868, "is_block": null, "created_at": "2026-12-05T21:56:40.483249+00:00", "del
+  -collections {"id": "00000000-0000-4000-8000-0000000000e5", "name": "dup lower", "slug": "legacy-dup-lower", "block": "Normal", "chain_id": 1868, "is_block": null, "created_at": "2026-12-06T21:56:40.483249+00:00", "del
+  +collections {"id": "00000000-0000-4000-8000-0000000000e4", "name": "dup upper", "slug": "legacy-dup-upper", "block": "Normal", "chain_id": 1868, "is_block": null, "created_at": "2026-12-05T21:56:40.483249+00:00", "del
+  +collections {"id": "00000000-0000-4000-8000-0000000000e5", "name": "dup lower", "slug": "legacy-dup-lower", "block": "Normal", "chain_id": 1868, "is_block": null, "created_at": "2026-12-06T21:56:40.483249+00:00", "del
+  -contract {"id": "00000000-0000-4000-8000-0000000000c1", "meta": {}, "name": null, "slug": null, "symbol": null, "address": "\\x307866633865376264613934383734663662616135393164643730616630666461316663613230316162", "ch
+  -contract {"id": "00000000-0000-4000-8000-0000000000c2", "meta": {}, "name": null, "slug": null, "symbol": null, "address": "\\x307846633845376244613934383734463642614135393164443730614630466461316643613230314142", "ch
+  +contract {"id": "00000000-0000-4000-8000-0000000000c1", "meta": {}, "name": null, "slug": null, "symbol": null, "address": "\\x307846633845376244613934383734463642614135393164443730614630466461316643613230314142", "ch
+  +contract {"id": "00000000-0000-4000-8000-0000000000c2", "meta": {}, "name": null, "slug": null, "symbol": null, "address": "\\x307866633865376264613934383734663662616135393164643730616630666461316663613230316162", "ch
+  -user_wallets {"id": "00000000-0000-4000-8000-0000000000b1", "status": "ACTIVE", "address": "0xabcdef0123456789abcdef0123456789abcdef01", "provider": "METAMASK_INJECTED", "raw_data": null, "transport": "Injected", "acc
+  -user_wallets {"id": "00000000-0000-4000-8000-0000000000b2", "status": "ACTIVE", "address": "0xAbCdEf0123456789abcdef0123456789ABCDEF01", "provider": "METAMASK_INJECTED", "raw_data": null, "transport": "Injected", "acc
+  +user_wallets {"id": "00000000-0000-4000-8000-0000000000b1", "status": "ACTIVE", "address": "0xAbCdEf0123456789abcdef0123456789ABCDEF01", "provider": "METAMASK_INJECTED", "raw_data": null, "transport": "Injected", "acc
+  +user_wallets {"id": "00000000-0000-4000-8000-0000000000b2", "status": "ACTIVE", "address": "0xabcdef0123456789abcdef0123456789abcdef01", "provider": "METAMASK_INJECTED", "raw_data": null, "transport": "Injected", "acc
+FAIL leg: the rows differ (- direct, + old history)
+PASS Down to 202612080041 leaves 202612080020's two order CHECKs (NOT VALID)
+PASS Down then up again: schema unchanged
+upgrade-test: 43 passed, 1 failed

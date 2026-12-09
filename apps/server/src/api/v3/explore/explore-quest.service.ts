@@ -6,9 +6,13 @@ import { QueryTypes } from 'sequelize';
 import { AssetExtra } from '@/model/entities';
 import * as moment from 'moment';
 import { ExploreCoreService } from '@/api/v3/explore/explore-core.service';
-import { CacheService } from '@/common/cache';
+import { ResponseCacheService } from '@/common/cache/response-cache.service';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/sequelize/dist/common/sequelize.decorators';
+import { offerableSql } from '@/core/dao/offerable-order';
+
+/** U4: the stored best-listing pointer is followed only to an offerable order */
+const offerableOSql = offerableSql('o');
 
 @Injectable()
 export class ExploreQuestService {
@@ -21,9 +25,10 @@ export class ExploreQuestService {
     @Inject(ProviderTokens.Sequelize)
     private readonly sequelizeInstance: Sequelize,
 
-    private readonly cacheService: CacheService,
     private readonly configService: ConfigService,
     private readonly exploreCoreService: ExploreCoreService,
+    // review 7, Y1: per-user answers: the evictable cache store
+    private readonly responseCache?: ResponseCacheService,
   ) {
     if (configService.get<string>('GP_DAILY_NFT_CHAINS')) {
       this.chainIds = configService
@@ -37,7 +42,7 @@ export class ExploreQuestService {
    */
   async dailyAssets(username: string) {
     const cacheKey = `explore:dailyAssets:${username}`;
-    let res = await this.cacheService.getCache(cacheKey);
+    let res = await this.responseCache?.getCache(cacheKey);
     if (res) {
       return res;
     }
@@ -48,6 +53,7 @@ export class ExploreQuestService {
             from collections c
             inner join asset_extra ae on c.id = ae.collection_id
             inner join seaport_order o on ae.best_listing_order_id = o.id
+              and ${offerableOSql}
             where c.is_verified = true and ae.best_listing_order_id is not null and c.chain_id in (:chainIds)
       ) t
       order by random()
@@ -58,13 +64,13 @@ export class ExploreQuestService {
       type: QueryTypes.SELECT,
     });
     cIds = cIds.map((e) => e.id);
-    // console.log('cIds ', cIds);
     const assetIds = [];
     for (const cId of cIds) {
       const assetIdSql = `
       SELECT asset_id FROM (
           SELECT ae.asset_id
           FROM asset_extra ae inner join seaport_order o on ae.best_listing_order_id = o.id
+            and ${offerableOSql}
           where ae.collection_id = :cId
           ORDER BY o.price asc
           LIMIT 30
@@ -76,13 +82,11 @@ export class ExploreQuestService {
         replacements: { cId: cId },
         type: QueryTypes.SELECT,
       });
-      console.log('assetId ', assetId);
       if (assetId && assetId.length > 0) {
         assetIds.push(assetId[0].asset_id);
       }
     }
 
-    // console.log('assetIds ', assetIds);
     res = {
       rows: await this.exploreCoreService.findAssetsByIds(assetIds),
       count: 5,
@@ -92,7 +96,7 @@ export class ExploreQuestService {
     const startOfDay = moment().utcOffset(8).startOf('day');
     const now = moment().utcOffset(8);
     const leftSeconds = 86400 - now.diff(startOfDay, 'seconds');
-    await this.cacheService.setCache(cacheKey, res, leftSeconds);
+    await this.responseCache?.setCache(cacheKey, res, leftSeconds);
     return res;
   }
 }

@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/lib/lootex';
 import { useQuery } from '@tanstack/react-query';
 import type { LootexCollection } from '@/sdk/exports/collection';
+import { asOfferOrder, getOrderShape } from '@/sdk/exports/order';
 import { ZapIcon } from 'lucide-react';
 import { useConnection } from 'wagmi';
 import { useGetMyItems } from '../collection-browser/use-get-my-items';
@@ -43,8 +44,18 @@ const InstantSellButton = ({
     walletAddress: account?.address,
   });
 
+  // the order asked for (not whatever came first), and a collection offer by
+  // its own Seaport parameters (S3): only then is "Instant Sell" an accept
+  const answered = fullOrder?.orders?.find(
+    (order) =>
+      order.hash.toLowerCase() === `${seaportOrder?.hash}`.toLowerCase(),
+  );
+  const offerOrder = asOfferOrder(answered);
+  const isCollectionOffer =
+    !!offerOrder && getOrderShape(offerOrder).kind === 'collection-offer';
+
   const isAvailable = Boolean(
-    fullOrder?.orders?.[0]?.isFillable && !fullOrder?.orders?.[0]?.isCancelled,
+    isCollectionOffer && answered?.isFillable && !answered?.isCancelled,
   );
 
   const userHasItems = !!itemsQuery?.items?.length;
@@ -68,7 +79,7 @@ const InstantSellButton = ({
               onClick={() => {
                 authGuard(() => {
                   if (
-                    fullOrder?.orders?.[0]?.offerer?.toLocaleLowerCase() ===
+                    offerOrder?.offerer?.toLocaleLowerCase() ===
                     account?.address?.toLocaleLowerCase()
                   ) {
                     toast({
@@ -79,8 +90,15 @@ const InstantSellButton = ({
                     return;
                   }
 
+                  if (!offerOrder) return;
                   onOpen({
-                    order: fullOrder?.orders?.[0],
+                    order: offerOrder,
+                    // the price on this button (U11)
+                    shown: {
+                      unitPrice: seaportOrder?.perPrice ?? '',
+                      currencySymbol:
+                        collection?.bestCollectionOffer?.priceSymbol ?? '',
+                    },
                     assets:
                       itemsQuery?.items?.length === 1
                         ? itemsQuery?.items

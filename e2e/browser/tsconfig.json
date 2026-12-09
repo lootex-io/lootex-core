@@ -1,0 +1,17 @@
+{
+  // Only for Playwright's TypeScript loader: e2e/helpers/harness.ts imports the
+  // client SDK through the `@` alias (see e2e/vitest.config.mts).
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["../../apps/client/src/*"]
+    }
+  }
+}

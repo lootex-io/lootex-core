@@ -1,0 +1,73 @@
+# X16 red: side-retry.review6.spec.ts against order-state.service.ts and event-poller.service.ts as found (retries before the range, no budget / breaker); ts-jest diagnostics off for the swap
+ts-jest[ts-jest-transformer] (WARN) Define `ts-jest` config under `globals` is deprecated. Please do
+transform: {
+    <transform_regex>: ['ts-jest', { /* ts-jest config goes here in Jest */ }],
+},
+See more at https://kulshekhar.github.io/ts-jest/docs/getting-started/presets#advanced
+FAIL src/core/order-state/side-retry.review6.spec.ts (13.946 s)
+  X16: retries of failed side re-derivations are budgeted and circuit-broken
+    ✕ a row whose contract hangs is cut off, opens its contract's breaker; the other rows are still retried (10002 ms)
+    ✕ at most maxRows rows per round (2 ms)
+  X16: the Seaport poller retries after its event range, never in front of it
+    ✕ pollRound does not retry side re-derivations; evmPoll does, after pollRound (1 ms)
+
+  ● X16: retries of failed side re-derivations are budgeted and circuit-broken › a row whose contract hangs is cut off, opens its contract's breaker; the other rows are still retried
+
+    thrown: "Exceeded timeout of 10000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      55 |
+      56 | describe('X16: retries of failed side re-derivations are budgeted and circuit-broken', () => {
+    > 57 |   it('a row whose contract hangs is cut off, opens its contract\'s breaker; the other rows are still retried', async () => {
+         |   ^
+      58 |     const { service, applied, recorded } = retryService(['h1', 'g1', 'h2', 'g2']);
+      59 |     const started = Date.now();
+      60 |     const done = await service.retryFailedRevalidations(1868, {
+
+      at core/order-state/side-retry.review6.spec.ts:57:3
+      at Object.<anonymous> (core/order-state/side-retry.review6.spec.ts:56:1)
+
+  ● X16: retries of failed side re-derivations are budgeted and circuit-broken › at most maxRows rows per round
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 4
+
+      81 |   it('at most maxRows rows per round', async () => {
+      82 |     const { service, applied } = retryService(['g1', 'g2', 'g3', 'g4']);
+    > 83 |     expect(await service.retryFailedRevalidations(1868, { maxRows: 2 })).toBe(2);
+         |                                                                          ^
+      84 |     expect(applied).toEqual(['g1', 'g2']);
+      85 |   });
+      86 | });
+
+      at Object.<anonymous> (core/order-state/side-retry.review6.spec.ts:83:74)
+
+  ● X16: the Seaport poller retries after its event range, never in front of it › pollRound does not retry side re-derivations; evmPoll does, after pollRound
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+    +   "retry",
+        "range",
+      ]
+
+      109 |     // caught up: nothing to read after the finality check
+      110 |     await poller.pollRound(1868, [], 10);
+    > 111 |     expect(order).toEqual(['range']);
+          |                   ^
+      112 |     expect(poller.orderStateService.retryFailedRevalidations).not.toHaveBeenCalled();
+      113 |
+      114 |     // evmPoll: the round, then the retries
+
+      at Object.<anonymous> (core/order-state/side-retry.review6.spec.ts:111:19)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 total
+Snapshots:   0 total
+Time:        13.965 s
+Ran all test suites matching /side-retry/i.

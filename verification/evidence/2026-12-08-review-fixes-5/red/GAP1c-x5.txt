@@ -1,0 +1,215 @@
+===== run 1 21:51:44 =====
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance
+[scenario 28] pollers past the sale after 5700ms
+
+ ❯ tests/28-legacy-live-chain.test.ts (9 tests | 1 failed) 217868ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 5600ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1026ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 8183ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8495ms
+   × 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 359ms
+     → expected '0x7831575e7435b098' to be '0x00000000000000000000000000000000000…' // Object.is equality
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 11230ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 138652ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 9968ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9498ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042
+AssertionError: expected '0x7831575e7435b098' to be '0x00000000000000000000000000000000000…' // Object.is equality
+
+Expected: "0x0000000000000000000000000000000000000000000000007831575e7435b098"
+Received: "0x7831575e7435b098"
+
+ ❯ tests/28-legacy-live-chain.test.ts:365:31
+    363|     // salt with leading zeros of its own (most SDK salts) then has < …
+    364|     // digits, a form the purchase modal's shape check refuses
+    365|     expect(saltOf(real.F.id)).toBe(originalSaltF);
+       |                               ^
+    366|     const receipt = await buy(buyer, [real.F.hash], { sync: false });
+    367|     eventTxs.push(receipt.transactionHash);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  05:51:45
+   Duration  218.46s (transform 133ms, setup 14ms, collect 429ms, tests 217.87s, environment 0ms, prepare 23ms)
+
+exit 
+===== run 2 21:55:23 =====
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance
+[scenario 28] pollers past the sale after 8735ms
+
+ ❯ tests/28-legacy-live-chain.test.ts (9 tests | 1 failed) 210276ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 5579ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 946ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 10653ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8480ms
+   × 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 323ms
+     → expected '0x6a44a96cef4e371d' to be '0x00000000000000000000000000000000000…' // Object.is equality
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 11096ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 129290ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 9106ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 10830ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042
+AssertionError: expected '0x6a44a96cef4e371d' to be '0x00000000000000000000000000000000000…' // Object.is equality
+
+Expected: "0x0000000000000000000000000000000000000000000000006a44a96cef4e371d"
+Received: "0x6a44a96cef4e371d"
+
+ ❯ tests/28-legacy-live-chain.test.ts:365:31
+    363|     // salt with leading zeros of its own (most SDK salts) then has < …
+    364|     // digits, a form the purchase modal's shape check refuses
+    365|     expect(saltOf(real.F.id)).toBe(originalSaltF);
+       |                               ^
+    366|     const receipt = await buy(buyer, [real.F.hash], { sync: false });
+    367|     eventTxs.push(receipt.transactionHash);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  05:55:23
+   Duration  210.84s (transform 121ms, setup 13ms, collect 410ms, tests 210.28s, environment 0ms, prepare 21ms)
+
+exit 
+===== run 3 21:58:54 =====
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance
+[scenario 28] pollers past the sale after 9208ms
+
+ ❯ tests/28-legacy-live-chain.test.ts (9 tests | 1 failed) 208328ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 5885ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1094ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 11116ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8201ms
+   × 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 365ms
+     → expected '0x23c9862b807725d8' to be '0x00000000000000000000000000000000000…' // Object.is equality
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 11175ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 129919ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 8950ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9510ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042
+AssertionError: expected '0x23c9862b807725d8' to be '0x00000000000000000000000000000000000…' // Object.is equality
+
+Expected: "0x00000000000000000000000000000000000000000000000023c9862b807725d8"
+Received: "0x23c9862b807725d8"
+
+ ❯ tests/28-legacy-live-chain.test.ts:365:31
+    363|     // salt with leading zeros of its own (most SDK salts) then has < …
+    364|     // digits, a form the purchase modal's shape check refuses
+    365|     expect(saltOf(real.F.id)).toBe(originalSaltF);
+       |                               ^
+    366|     const receipt = await buy(buyer, [real.F.hash], { sync: false });
+    367|     eventTxs.push(receipt.transactionHash);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  05:58:54
+   Duration  208.89s (transform 119ms, setup 13ms, collect 404ms, tests 208.33s, environment 0ms, prepare 22ms)
+
+exit 
+===== run 4 22:02:23 =====
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance
+[scenario 28] pollers past the sale after 9198ms
+
+ ❯ tests/28-legacy-live-chain.test.ts (9 tests | 1 failed) 209193ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 5861ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1113ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 11062ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8356ms
+   × 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 360ms
+     → expected '0x25a0772630181bcf' to be '0x00000000000000000000000000000000000…' // Object.is equality
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 10874ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 129984ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 8411ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9536ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042
+AssertionError: expected '0x25a0772630181bcf' to be '0x00000000000000000000000000000000000…' // Object.is equality
+
+Expected: "0x00000000000000000000000000000000000000000000000025a0772630181bcf"
+Received: "0x25a0772630181bcf"
+
+ ❯ tests/28-legacy-live-chain.test.ts:365:31
+    363|     // salt with leading zeros of its own (most SDK salts) then has < …
+    364|     // digits, a form the purchase modal's shape check refuses
+    365|     expect(saltOf(real.F.id)).toBe(originalSaltF);
+       |                               ^
+    366|     const receipt = await buy(buyer, [real.F.hash], { sync: false });
+    367|     eventTxs.push(receipt.transactionHash);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  06:02:23
+   Duration  209.76s (transform 121ms, setup 13ms, collect 408ms, tests 209.19s, environment 0ms, prepare 21ms)
+
+exit 
+===== run 5 22:05:53 =====
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance
+[scenario 28] pollers past the sale after 10962ms
+
+ ❯ tests/28-legacy-live-chain.test.ts (9 tests | 1 failed) 210947ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 5929ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1076ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 12826ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8586ms
+   × 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 364ms
+     → expected '0x346b976860ec96d' to be '0x00000000000000000000000000000000000…' // Object.is equality
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 10921ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 127646ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 11811ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9492ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042
+AssertionError: expected '0x346b976860ec96d' to be '0x00000000000000000000000000000000000…' // Object.is equality
+
+Expected: "0x0000000000000000000000000000000000000000000000000346b976860ec96d"
+Received: "0x346b976860ec96d"
+
+ ❯ tests/28-legacy-live-chain.test.ts:365:31
+    363|     // salt with leading zeros of its own (most SDK salts) then has < …
+    364|     // digits, a form the purchase modal's shape check refuses
+    365|     expect(saltOf(real.F.id)).toBe(originalSaltF);
+       |                               ^
+    366|     const receipt = await buy(buyer, [real.F.hash], { sync: false });
+    367|     eventTxs.push(receipt.transactionHash);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  06:05:53
+   Duration  211.51s (transform 121ms, setup 13ms, collect 411ms, tests 210.95s, environment 0ms, prepare 22ms)
+
+exit 

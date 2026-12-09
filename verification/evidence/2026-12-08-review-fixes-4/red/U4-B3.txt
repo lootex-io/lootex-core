@@ -1,0 +1,70 @@
+U4 / B3 — the offerable-order guard and the reads in W3's files
+
+## B3 guard (core/dao/offerable-order.spec.ts) when first switched on (current tree at that moment, before W3's read fixes)
+    ✓ the definition: active, not past its end time, not shape-failing (2 ms)
+    ✓ the scan finds the hand-written filters it is meant to find (4 ms)
+    ✕ no query of seaport_order filters by state by hand (outside the exempt list) (140 ms)
+    ✓ every exemption still matches something (no stale entries) (91 ms)
+    +   "api/v3/collection/collection.service.ts:443 [where:flag] isFillable: true",
+    +   "api/v3/collection/collection.service.ts:1539 [where:flag] isFillable: true",
+    +   "api/v3/explore/explore.service.ts:422 [sql:flag] `collection_offer_so.is_fillable = true`",
+    +   "api/v3/order/order.service.ts:634 [where:status] status: OrderState.ACTIVE",
+    +   "api/v3/order/order.service.ts:635 [where:flag] isFillable: true",
+    +   "api/v3/order/order.service.ts:1480 [where:flag] isFillable: true",
+    +   "api/v3/order/order.service.ts:1578 [where:flag] orderWhereCondition['isFillable'] = options.isFillable",
+    +   "api/v3/order/order.service.ts:1587 [where:flag] orderWhereCondition['status'] = OrderState.FILLED",
+    +   "api/v3/order/order.service.ts:1669 [where:status] status: [OrderState.ACTIVE, OrderState.UNFUNDED]",
+    +   "api/v3/order/order.service.ts:1768 [where:flag] isFillable: true",
+    +   "api/v3/order/order.service.ts:1789 [where:flag] isFillable: true",
+    +   "api/v3/order/order.service.ts:3429 [where:status] status: [OrderState.ACTIVE, OrderState.UNFUNDED]",
+    +   "core/dao/asset-extra-dao.ts:257 [sql:status] `soa.side = 0 AND soa.item_type IN (2, 3) AND so.category = 'listing' AND so.status = 'active' AND so.end_time > :now AND ${NOT_SHAPE_FAILING_SQL}`",
+    +   "core/dao/asset-extra-dao.ts:261 [sql:status] `soa.side = 1 AND soa.item_type IN (2, 3) AND so.category = 'offer' AND so.status = 'active' AND so.end_time > :now AND ${NOT_SHAPE_FAILING_SQL}`",
+    +   "core/dao/collection-dao.ts:356 [where:flag] isFillable: true",
+    +   "core/dao/collection-dao.ts:440 [sql:status] `SELECT so.per_price AS \"perPrice\" FROM seaport_order so WHERE so.chain_id = :chainId AND so.category = 'offer' AND so.status = 'active' AND so.end_time > :now ",
+    +   "core/dao/floor-price.ts:48 [sql:status] `soa.side = 0 AND soa.item_type IN (2, 3) AND so.category = 'listing' AND so.status = 'active' AND so.end_time > :now AND ${NOT_SHAPE_FAILING_SQL} AND ${FLOOR_C",
+    +   "core/dao/order-dao.ts:510 [sql:flag] `SELECT so.id FROM seaport_order so JOIN seaport_order_asset soa ON soa.seaport_order_id = so.id WHERE so.chain_id = :chainId AND so.category = 'offer' AND so.o",
+    +   "core/order-shape/order-shape-sweep.service.ts:198 [where:status] status: [OrderState.ACTIVE, OrderState.UNFUNDED]",
+    +   "core/order-shape/order-shape-sweep.service.ts:323 [where:status] status: [OrderState.ACTIVE, OrderState.UNFUNDED]",
+    +   "core/order-state/order-state.service.ts:260 [sql:status] `UPDATE collections c SET best_collection_offer_order_id = ( SELECT so.id FROM seaport_order so JOIN seaport_order_asset soa ON soa.seaport_order_id = so.id WHE",
+    +   "core/order-state/order-state.service.ts:514 [sql:status] `SELECT id FROM seaport_order WHERE offerer = convert_to(:offerer, 'utf8') AND chain_id = :chainId AND lower(convert_from(exchange_address, 'utf8')) = :exchange",
+    +   "core/order-state/order-state.service.ts:611 [sql:status] `UPDATE seaport_order SET version = version + 1 WHERE id = :orderId AND version = :version AND status = :current RETURNING id`",
+    +   "core/order-state/order-state.service.ts:682 [sql:status] `SELECT so.id FROM seaport_order so WHERE so.id IN (SELECT soa.seaport_order_id FROM seaport_order_asset soa WHERE soa.asset_id = :assetId AND soa.side = 0) AND",
+    +   "model/entities/seaport-order-asset.entity.ts:146 [sql:flag] 'is_fillable'",
+    +   "model/entities/seaport-order.entity.ts:110 [sql:flag] 'is_fillable'",
+    +   "tasks/order-sync/order.sync.service.ts:64 [sql:flag] `(so.status <> 'active' OR so.end_time <= :now OR so.shape_failing)`",
+
+## RED: offerable-includes.dbtest with baseline asset.service.ts + explore-core.service.ts swapped in
+    ✕ a pointer to an offerable listing is shown, to a marked or expired one not (394 ms)
+    ✓ offerableSql under an alias is valid SQL (2 ms)
+Tests:       1 failed, 1 passed, 2 total
+## RED: collection-all-assets.dbtest with baseline collection.service.ts — see U12-U20-W3.txt (shape-failing listing shown)
+## RED: collection-order-statistic.dbtest with baseline collection-dao.ts — see U13.txt
+
+## NOW: guard + floor spec (remaining hits are in files of W2 / W7, handoff notes/W3-handoff.md)
+Tests:       7 passed, 7 total
+
+## GREEN: DB tests of the reads (e2e Postgres)
+PASS src/core/dao/offerable-includes.dbtest.ts
+    ✓ a pointer to an offerable listing is shown, to a marked or expired one not (47 ms)
+    ✓ offerableSql under an alias is valid SQL (1 ms)
+PASS src/core/dao/best-collection-offer.dbtest.ts
+    ✓ an expired offer, however high, is not the best offer (64 ms)
+    ✓ an offer whose bidder can not pay (re-checked on chain) is not the best offer (21 ms)
+    ✓ a cached best offer that has expired since is not served (3043 ms)
+PASS src/core/dao/collection-order-statistic.dbtest.ts
+    ✓ a higher gross offer whose fees eat it does not outrank a better net one (57 ms)
+    ✓ a lowercase-stored listing is counted whatever the case of the input (16 ms)
+    ✓ expired and shape-failing listings are not counted (18 ms)
+    ✓ counts in one statement, no order rows loaded (3 ms)
+PASS src/core/dao/floor-price.dbtest.ts
+    ✓ a cheaper listing in another ERC-20 does not set the floor (19 ms)
+    ✓ ETH and WETH are one unit: the cheaper of the two is the floor (11 ms)
+    ✓ a shape-failing listing does not set the floor (T17) (11 ms)
+    ✓ the all-collections query agrees with the one-collection query (13 ms)
+PASS src/core/dao/asset-extra-dao.dbtest.ts
+    ✓ a recompute overlapping a new listing does not leave the asset without a best listing (542 ms)
+    ✓ picks the cheapest active, unexpired listing (60 ms)
+PASS src/api/v3/collection/collection-all-assets.dbtest.ts
+    ✓ shows offerable listings only (not shape-failing, not expired) (67 ms)
+    ✓ a page of assets with their holders, no error (19 ms)
+Tests:       17 passed, 17 total

@@ -1,0 +1,10 @@
+== RED: order.serve-unindexed.review7.spec.ts with the as-found item serving (shim scratchpad/asfound/asfound-serve.shim.ts: fulfilmentItems = signedItems unconditionally, as parseOrderResponse did) ==
+    ✓ every item indexed: Seaport parameters, fillable as stored (2 ms)
+    ✕ an item without item_index: no Seaport parameters, not fillable (1 ms)
+    Received: {"parameters": {"conduitKey": undefined, "consideration": [{"availableAmount": undefined, "endAmount": "1", "identifierOrCriteria": "7", "itemType": 0, "recipient": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "startAmount": "1", "token": "0xffffffffffffffffffffffffffffffffffffffff"}], "counter": undefined, "endTime": undefined, "offer": [{"availableAmount": undefined, "endAmount": "1", "identifierOrCriteria": "7", "itemType": 2, "startAmount": "1", "token": "0xffffffffffffffffffffffffffffffffffffffff"}], "offerer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "orderType": undefined, "salt": undefined, "startTime": undefined, "totalOriginalConsiderationItems": undefined, "zone": undefined, "zoneHash": undefined}, "signature": undefined}
+Tests:       1 failed, 1 passed, 2 total
+
+== GREEN ==
+    ✓ every item indexed: Seaport parameters, fillable as stored (2 ms)
+    ✓ an item without item_index: no Seaport parameters, not fillable
+Tests:       2 passed, 2 total

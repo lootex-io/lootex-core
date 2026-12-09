@@ -1,0 +1,12 @@
+ Container lootex-e2e-postgres-1  Running
+2026/12/08 11:07:52 OK   202612090010_erc721_one_owner_row.sql (7.68ms)
+2026/12/08 11:07:52 goose: successfully migrated database to version: 202612090010
+ Container lootex-e2e-deps-1  Created
+ Container lootex-e2e-deps-1  Starting
+ Container lootex-e2e-deps-1  Started
+ Container lootex-e2e-backend-api-1  Restarting
+ Container lootex-e2e-event-poller-1  Restarting
+ Container lootex-e2e-event-poller-nft-transfer-1  Restarting
+ Container lootex-e2e-event-poller-1  Started
+ Container lootex-e2e-backend-api-1  Started
+ Container lootex-e2e-event-poller-nft-transfer-1  Started

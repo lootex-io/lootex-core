@@ -1,0 +1,202 @@
+== starting Postgres + Redis (project lootex-upgrade-wc)
+ Network lootex-upgrade-wc_default  Creating
+ Network lootex-upgrade-wc_default  Created
+ Container lootex-upgrade-wc-postgres-1  Creating
+ Container lootex-upgrade-wc-redis-1  Creating
+ Container lootex-upgrade-wc-redis-1  Created
+ Container lootex-upgrade-wc-postgres-1  Created
+ Container lootex-upgrade-wc-postgres-1  Starting
+ Container lootex-upgrade-wc-redis-1  Starting
+ Container lootex-upgrade-wc-postgres-1  Started
+ Container lootex-upgrade-wc-redis-1  Started
+ Container lootex-upgrade-wc-redis-1  Waiting
+ Container lootex-upgrade-wc-postgres-1  Waiting
+ Container lootex-upgrade-wc-postgres-1  Healthy
+ Container lootex-upgrade-wc-redis-1  Healthy
+== baseline 7791f4c4c3d7 migrations: 22 files, up to 202512180083_collection_trading_board.sql
+PASS baseline (7791f4c4c3d7) migrations applied
+PASS legacy rows seeded
+PASS legacy orders carry the hash their maker signed (10 signed, 7 kept:  >= 2^25  not a n  not a n  not a n  not an   duplica  placeho )
+== current migrations: /Users/dtsneg/orca/workspaces/lootex-core/conch/db/migrations
+PASS current migrations applied on the legacy database
+PASS every migration file applied (goose at 202612080089)
+PASS every constraint is validated
+PASS every entity column (323) exists after the migrations
+  --- /var/folders/ph/kmvmsb794hvf_ky7y507cb3m0000gn/T//lootex-upgrade.xkklLe/expected.txt	2026-12-08 08:48:54
+  +++ /var/folders/ph/kmvmsb794hvf_ky7y507cb3m0000gn/T//lootex-upgrade.xkklLe/report.txt	2026-12-08 08:48:54
+  @@ -39,6 +39,12 @@
+   202612080043|seaport_order_asset|00000000-0000-4000-8000-000000000415|token|normalised
+   202612080043|seaport_order_asset|00000000-0000-4000-8000-000000000501|recipient|normalised
+   202612080043|seaport_order_asset|00000000-0000-4000-8000-000000000512|recipient|quarantined
+  +202612080043|seaport_order_asset|00000000-0000-4000-8000-0000000007a2|recipient|normalised
+  +202612080043|seaport_order_asset|00000000-0000-4000-8000-0000000007a3|recipient|normalised
+  +202612080043|seaport_order_asset|00000000-0000-4000-8000-0000000007a4|token|normalised
+  +202612080043|seaport_order_asset|00000000-0000-4000-8000-0000000007b2|recipient|normalised
+  +202612080043|seaport_order_asset|00000000-0000-4000-8000-0000000007b3|recipient|normalised
+  +202612080043|seaport_order_asset|00000000-0000-4000-8000-0000000007b4|token|normalised
+   202612080043|seaport_order_history|00000000-0000-4000-8000-000000000601|contract_address|normalised
+   202612080043|seaport_order_history|00000000-0000-4000-8000-000000000601|from_address|normalised
+   202612080043|seaport_order_history|00000000-0000-4000-8000-000000000602|from_address|quarantined
+  @@ -59,6 +65,10 @@
+   202612080043|seaport_order|00000000-0000-4000-8000-000000000313|exchange_address|normalised
+   202612080043|seaport_order|00000000-0000-4000-8000-000000000314|exchange_address|normalised
+   202612080043|seaport_order|00000000-0000-4000-8000-000000000315|exchange_address|quarantined
+  +202612080043|seaport_order|00000000-0000-4000-8000-000000000316|exchange_address|normalised
+  +202612080043|seaport_order|00000000-0000-4000-8000-000000000316|offerer|normalised
+  +202612080043|seaport_order|00000000-0000-4000-8000-000000000317|exchange_address|normalised
+  +202612080043|seaport_order|00000000-0000-4000-8000-000000000317|offerer|normalised
+   202612080043|user_wallets|00000000-0000-4000-8000-0000000000b1|address|normalised
+   202612080043|user_wallets|00000000-0000-4000-8000-0000000000b2|address|quarantined
+   202612080043|user_wallets|00000000-0000-4000-8000-0000000000b3|address|normalised
+FAIL migration_quarantine differs from expected-quarantine.txt (- expected, + reported)
+PASS fee 2.555 rounded half-down to 2.55
+PASS fee 50 disabled
+PASS zero-address recipient disables the fee
+PASS salt 007 -> 7, counter -0 -> 0
+PASS unfixable salt / counter rows quarantined and hidden, status untouched
+FAIL cancelled order with a Fulfilled sale of amount 1 is filled (202612070003): expected 'filled', got 'cancelled'
+PASS duplicate contract: earliest-created kept (lowercased), later one quarantined
+PASS duplicate collection / wallet: earliest-created kept
+PASS ETH wallet colliding with another chain family's row: quarantined, the other row untouched (V11)
+PASS short hex salts written as a full 32-byte word (V11)
+PASS old default owner 'eth' cleared without report rows (V11)
+PASS normalising an address does not bump updated_at (V11)
+PASS an order quarantined for a junk exchange_address is hidden (V10)
+PASS Solana wallet untouched
+PASS order item token stored lowercase
+PASS hand-made trading_record_log duplicates reduced to one
+PASS new collections default to not verified
+PASS a checksummed order item token is refused (23514, violates check constraint "seaport_order_asset_token_canonical")
+PASS a creator fee of 10.5 is refused (23514, violates check constraint "collections_creator_fee_range")
+PASS setting legacy_quarantined from the application is refused (23514, seaport_order.legacy_quarantined may only be set by a migration)
+PASS rows still attached to a quarantined duplicate are listed (legacy_quarantine_children, X21)
+== compiling the server (tsc -> /var/folders/ph/kmvmsb794hvf_ky7y507cb3m0000gn/T//lootex-upgrade.xkklLe/dist)
+PASS server compiled (5 type error(s) left to the types stage)
+== booting the API on 127.0.0.1:25009
+PASS API boots on the upgraded database and answers 200
+PASS start-up order-shape sweep finished: order shape sweep (dry-run): 0 of 9 open order(s) fail the shape check (0.00 %; by rule {}; legacy rows 0); 0 shape_failing mark(s) changed
+PASS quarantined open orders still shape_failing after the sweep
+PASS no open order the migrations kept (not quarantined) is refused by the start-up shape sweep
+FAIL signed item order repair: every legacy order looked at once, outcome as expected (X7): expected '01:matched 02:matched 03:unhashable 04:matched 05:unhashable 06:unhashable 07:unhashable 08:matched 09:matched 10:matched 11:matched 12:unhashable 13:matched 14:matched 15:matched 16:matched+reordered 17:no-match', got '01:matched 02:matched 03:unhashable 04:matched 05:unhashable 06:unhashable 07:unhashable 08:matched 09:matched 10:matched 11:matched 12:unhashable 13:matched 14:no-match 15:matched 16:matched+reordered 17:no-match'
+PASS the X7 listing's fees come back in the order the maker signed (0xBb.. before 0xaa..)
+PASS unrecoverable open legacy orders left the open states (repair: invalidated; X7)
+PASS hash invariant: every open order reconstructs to its stored hash (open 9 failing 0)
+PASS save() of every quarantined duplicate row keeps its address and flag (5 rows)
+PASS the 4 past-due legacy orders (3 quarantined) left the open states: 03:invalidated 05:invalidated 07:invalidated 10:expired
+PASS no job keeps rewriting seaport_order (no row changed during one more cron period of 35 s)
+PASS API still running
+PASS no constraint / encoding error in the server log
+== leg: edited migrations (the texts that ran on dev / e2e, then the current set) vs the direct path
+NOTICE:  database "tp_old" does not exist, skipping
+NOTICE:  database "tp_direct" does not exist, skipping
+PASS leg: old texts of 202512180084 / 202612080010 / 202612080020 applied
+PASS leg: review-4 texts of 202612080040-0050 applied
+PASS leg: current migrations applied on top of the old history
+  repair {"looked":17,"matched":12,"reordered":1,"problems":[{"id":"00000000-0000-4000-8000-000000000303","hash":"0x0000000000000000000000000000000000000000000000000000000000000003","status":"active","outcome":"unhashable","detail":"not a u
+  failing 00000000-0000-4000-8000-000000000303 unindexed an item has no signed position (item_index): the repair found no item order matching the stored hash
+  failing 00000000-0000-4000-8000-000000000307 unindexed an item has no signed position (item_index): the repair found no item order matching the stored hash
+  failing 00000000-0000-4000-8000-000000000312 unindexed an item has no signed position (item_index): the repair found no item order matching the stored hash
+  failing 00000000-0000-4000-8000-000000000314 unindexed an item has no signed position (item_index): the repair found no item order matching the stored hash
+  failing 00000000-0000-4000-8000-000000000317 unindexed an item has no signed position (item_index): the repair found no item order matching the stored hash
+  open 16 failing 5
+FAIL leg (tp_direct): orders not reconstructing to their hash: expected '03:unindexed 07:unindexed 12:unindexed 17:unindexed', got '03:unindexed 07:unindexed 12:unindexed 14:unindexed 17:unindexed'
+  repair {"looked":17,"matched":12,"reordered":1,"problems":[{"id":"00000000-0000-4000-8000-000000000303","hash":"0x0000000000000000000000000000000000000000000000000000000000000003","status":"active","outcome":"unhashable","detail":"not a u
+  failing 00000000-0000-4000-8000-000000000303 unindexed an item has no signed position (item_index): the repair found no item order matching the stored hash
+  failing 00000000-0000-4000-8000-000000000307 unindexed an item has no signed position (item_index): the repair found no item order matching the stored hash
+  failing 00000000-0000-4000-8000-000000000312 unindexed an item has no signed position (item_index): the repair found no item order matching the stored hash
+  failing 00000000-0000-4000-8000-000000000314 unindexed an item has no signed position (item_index): the repair found no item order matching the stored hash
+  failing 00000000-0000-4000-8000-000000000317 unindexed an item has no signed position (item_index): the repair found no item order matching the stored hash
+  open 16 failing 5
+FAIL leg (tp_old): orders not reconstructing to their hash: expected '03:unindexed 07:unindexed 12:unindexed 17:unindexed', got '03:unindexed 07:unindexed 12:unindexed 14:unindexed 17:unindexed'
+PASS leg: identical schema on both paths (pg_dump --schema-only, 1191 lines)
+PASS leg: same rows in every table on both paths (123 rows; updated_at, repaired_at and migration_quarantine excepted)
+   Container lootex-upgrade-wc-postgres-1  Running
+  2026/12/08 00:50:33 OK   202612080089_order_counter_read_block.sql (1.51ms)
+  2026/12/08 00:50:33 OK   202612080081_legacy_quarantine_children.sql (1.08ms)
+  2026/12/08 00:50:33 OK   202612080080_signed_item_order_repair.sql (1.41ms)
+  2026/12/08 00:50:33 OK   202612080070_order_sync_cursor.sql (1.05ms)
+  2026/12/08 00:50:33 OK   202612080052_address_checks_validate.sql (661.17µs)
+  2026/12/08 00:50:33 OK   202612080051_legacy_quarantine_review5.sql (4.73ms)
+  2026/12/08 00:50:33 OK   202612080050_poller_range_target.sql (2.47ms)
+  2026/12/08 00:50:33 OK   202612080044_legacy_schema_defaults.sql (2.89ms)
+  2026/12/08 00:50:33 goose run: ERROR 202612080043_address_canonical.sql: failed to run SQL migration: failed to execute SQL query "UPDATE seaport_order o SET legacy_quarantined = false\n WHERE o.legacy_quarantined\n   AND EXISTS (SELECT 1 FROM migration_quarantine q\n                WHERE q.migration = '202612080043' AND q.table_name = 'seaport_order'\n                  AND q.row_id = o.id::text AND q.action = 'quarantined')\n   AND NOT EXISTS (SELECT 1 FROM migration_quarantine q\n                    WHERE q.migration = '202612080042' AND q.table_name = 'seaport_order'\n                      AND q.row_id = o.id::text AND q.action = 'quarantined');\nDELETE FROM migration_quarantine\n WHERE action = 'quarantined'\n   AND (migration = '202612080043'\n        OR (migration = '202612080051' AND column_name <> 'shape_failing'));\nALTER TABLE contract DROP CONSTRAINT IF EXISTS contract_address_canonical;\nALTER TABLE currency DROP CONSTRAINT IF EXISTS currency_address_canonical;\nALTER TABLE collections DROP CONSTRAINT IF EXISTS collections_contract_address_canonical;\nALTER TABLE collections DROP CONSTRAINT IF EXISTS collections_owner_address_canonical;\nALTER TABLE collections DROP CONSTRAINT IF EXISTS collections_official_address_canonical;\nALTER TABLE collections DROP CONSTRAINT IF EXISTS collections_creator_fee_address_canonical;\nALTER TABLE user_wallets DROP CONSTRAINT IF EXISTS user_wallets_address_canonical;\nALTER TABLE asset_as_eth_account DROP CONSTRAINT IF EXISTS asset_as_eth_account_owner_address_canonical;\nALTER TABLE collection_trading_data DROP CONSTRAINT IF EXISTS collection_trading_data_contract_address_canonical;\nALTER TABLE seaport_order DROP CONSTRAINT IF EXISTS seaport_order_offerer_canonical;\nALTER TABLE seaport_order DROP CONSTRAINT IF EXISTS seaport_order_zone_canonical;\nALTER TABLE seaport_order DROP CONSTRAINT IF EXISTS seaport_order_exchange_address_canonical;\nALTER TABLE seaport_order_asset DROP CONSTRAINT IF EXISTS seaport_order_asset_token_canonical;\nALTER TABLE seaport_order_asset DROP CONSTRAINT IF EXISTS seaport_order_asset_recipient_canonical;\nALTER TABLE seaport_order_history DROP CONSTRAINT IF EXISTS seaport_order_history_contract_address_canonical;\nALTER TABLE seaport_order_history DROP CONSTRAINT IF EXISTS seaport_order_history_from_address_canonical;\nALTER TABLE seaport_order_history DROP CONSTRAINT IF EXISTS seaport_order_history_to_address_canonical;\nALTER TABLE seaport_order_history DROP CONSTRAINT IF EXISTS seaport_order_history_exchange_address_canonical;\nDROP TRIGGER IF EXISTS contract_legacy_quarantine_guard ON contract;\nDROP TRIGGER IF EXISTS currency_legacy_quarantine_guard ON currency;\nDROP TRIGGER IF EXISTS collections_legacy_quarantine_guard ON collections;\nDROP TRIGGER IF EXISTS user_wallets_legacy_quarantine_guard ON user_wallets;\nDROP TRIGGER IF EXISTS seaport_order_asset_legacy_quarantine_guard ON seaport_order_asset;\nDROP TRIGGER IF EXISTS seaport_order_history_legacy_quarantine_guard ON seaport_order_history;\nALTER TABLE contract DROP COLUMN IF EXISTS legacy_quarantined;\nALTER TABLE currency DROP COLUMN IF EXISTS legacy_quarantined;\nALTER TABLE collections DROP COLUMN IF EXISTS legacy_quarantined;\nALTER TABLE user_wallets DROP COLUMN IF EXISTS legacy_quarantined;\nALTER TABLE seaport_order_asset DROP COLUMN IF EXISTS legacy_quarantined;\nALTER TABLE seaport_order_history DROP COLUMN IF EXISTS legacy_quarantined;\nALTER TABLE collections ALTER COLUMN owner_address SET DEFAULT 'eth';": ERROR: new row for relation "seaport_order" violates check constraint "seaport_order_exchange_address_canonical" (SQLSTATE 23514)
+FAIL goose down-to 202612080042 failed
+== report (migration_quarantine)
+  202612080041|collections|0000000000e1|creator_fee|rounded|2.555|2.55
+  202612080041|collections|0000000000e7|creator_fee|rounded|0.0000001|0
+  202612080041|collections|0000000000e2|creator_fee|disabled|50 (is_creator_fee true)|0 (is_creator_fee false)
+  202612080041|collections|0000000000e6|creator_fee|disabled|10.004 (is_creator_fee true)|0 (is_creator_fee false)
+  202612080041|collections|0000000000e3|creator_fee_address|disabled|0x0000000000000000000000000000000000000000 (is_c|NULL (is_creator_fee fal
+  202612080042|seaport_order|000000000314|salt|normalised| 0X000000000000000000000000000000000000000000000|0xff
+  202612080042|seaport_order|000000000301|salt|normalised|007|7
+  202612080042|seaport_order|000000000302|salt|normalised|0x000000abababababababababababababababababababab|0xababababababababababab
+  202612080042|seaport_order|000000000308|salt|normalised|+5|5
+  202612080042|seaport_order|000000000305|counter|quarantined|-1|NULL
+  202612080042|seaport_order|000000000306|counter|quarantined|1.5|NULL
+  202612080042|seaport_order|000000000303|salt|quarantined|0xffffffffffffffffffffffffffffffffffffffffffffff|NULL
+  202612080042|seaport_order|000000000307|salt|quarantined|\000|NULL
+  202612080043|contract|0000000000c1|address|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|contract|0000000000c2|address|quarantined|0xfc8e7bda94874f6baa591dd70af0fda1fca201ab|0xFc8E7bDa94874F6BaA591d
+  202612080043|currency|0000000000d1|address|quarantined|0x82aF49447D8a07e3bd95BD0d56f35241523fBab1|NULL
+  202612080043|collections|0000000000e4|contract_address|normalised|0xFC8E7BDA94874F6BAA591DD70AF0FDA1FCA201AB|0xfc8e7bda94874f6baa591d
+  202612080043|collections|0000000000e5|contract_address|quarantined|0xfc8e7bda94874f6baa591dd70af0fda1fca201ab|0xFC8E7BDA94874F6BAA591D
+  202612080043|user_wallets|0000000000b1|address|normalised|0xAbCdEf0123456789abcdef0123456789ABCDEF01|0xabcdef0123456789abcdef
+  202612080043|user_wallets|0000000000b2|address|quarantined|0xabcdef0123456789abcdef0123456789abcdef01|0xAbCdEf0123456789abcdef
+  202612080043|user_wallets|0000000000b6|address|quarantined|0xBBBBbbbbBBBBbbbbBBBBbbbbBBBBbbbbBBBBbbbb|NULL
+  202612080043|asset_as_eth_account|0000000000f2|owner_address|removed|{"id": "00000000-0000-4000-8000-0000000000f2", "|NULL
+  202612080043|contract|0000000000c4|address|quarantined|not-an-address|NULL
+  202612080043|collections|0000000000e6|creator_fee_address|normalised|0xAAAAaaaaAAAAaaaaAAAAaaaaAAAAaaaaAAAAaaaa|0xaaaaaaaaaaaaaaaaaaaaaa
+  202612080043|user_wallets|0000000000b3|address|normalised|0x00000000000000000000000000000000000000Aa|0x0000000000000000000000
+  202612080043|asset_as_eth_account|0000000000f4|owner_address|removed|{"id": "00000000-0000-4000-8000-0000000000f4", "|NULL
+  202612080043|collection_trading_data|000000000101|contract_address|normalised|0x0721000000000000000000000000000000000ABC|0x0721000000000000000000
+  202612080043|collection_trading_data|000000000102|contract_address|removed|{"id": "00000000-0000-4000-8000-000000000102", "|NULL
+  202612080043|seaport_order|000000000317|offerer|normalised|0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266|0xf39fd6e51aad88f6f4ce6a
+  202612080043|seaport_order|000000000301|offerer|normalised|0xAbCdEf0123456789abcdef0123456789ABCDEF01|0xabcdef0123456789abcdef
+  202612080043|seaport_order|000000000316|offerer|normalised|0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266|0xf39fd6e51aad88f6f4ce6a
+  202612080043|seaport_order|000000000303|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000317|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000312|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000301|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000314|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000305|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000306|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000307|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000309|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000310|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000311|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000313|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000304|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000302|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000308|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000316|exchange_address|normalised|0xA313D4F11E69A320A68167E7AAFACEA8F3413593|0xa313d4f11e69a320a68167
+  202612080043|seaport_order|000000000315|exchange_address|quarantined|junk-exchange|NULL
+  202612080043|seaport_order_asset|000000000401|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000402|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000403|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000404|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000405|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000406|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000407|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000408|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000409|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000410|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000411|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000412|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000413|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000414|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000415|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|0000000007a4|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|0000000007b4|token|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_asset|000000000501|recipient|normalised|0xAbCdEf0123456789abcdef0123456789ABCDEF01|0xabcdef0123456789abcdef
+  202612080043|seaport_order_asset|0000000007a2|recipient|normalised|0xBb00000000000000000000000000000000000001|0xbb00000000000000000000
+  202612080043|seaport_order_asset|0000000007a3|recipient|normalised|0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266|0xf39fd6e51aad88f6f4ce6a
+  202612080043|seaport_order_asset|0000000007b2|recipient|normalised|0xBb00000000000000000000000000000000000001|0xbb00000000000000000000
+  202612080043|seaport_order_asset|0000000007b3|recipient|normalised|0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266|0xf39fd6e51aad88f6f4ce6a
+  202612080043|seaport_order_asset|000000000512|recipient|quarantined|garbage|NULL
+  202612080043|seaport_order_history|000000000601|contract_address|normalised|0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB|0xfc8e7bda94874f6baa591d
+  202612080043|seaport_order_history|000000000601|from_address|normalised|0xAbCdEf0123456789abcdef0123456789ABCDEF01|0xabcdef0123456789abcdef
+  202612080043|seaport_order_history|000000000602|from_address|quarantined|unknown|NULL
+  202612080043|seaport_order|000000000312|seaport_order_asset|quarantined|NULL|NULL
+  202612080051|seaport_order|000000000314|salt|normalised|0xff|0x0000000000000000000000
+  202612080051|seaport_order|000000000313|salt|normalised|0xff|0x0000000000000000000000
+upgrade-test: 45 passed, 6 failed

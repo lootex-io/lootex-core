@@ -1,0 +1,33 @@
+# Coordinator wave 3: body-parser 4xx became 500; DB 500s logged without message (W6)
+$ (filter as of wave 2, i.e. without clientErrorStatus and with the old logDetail, + current specs, copied to src/core/exception/__w6_prev__/) pnpm --filter @lootex-core/server test -- __w6_prev__
+RED:
+    Expected: 413
+    Received: 500
+    Expected substring: "SequelizeDatabaseError: column \"foo\" does not exist"
+    Received string:    "[57066aaa-b5a6-47c8-bdde-0d211697fcdf] PUT /api/v3/orders 500: Error
+    Expected: 413
+    Received: 500
+Tests:       3 failed, 20 passed, 23 total
+
+GREEN ($ pnpm --filter @lootex-core/server test -- core/exception):
+Tests:       23 passed, 23 total
+
+$ e2e/run.sh test tests/17-auth.test.ts tests/23-error-disclosure.test.ts   (stack running the wave-2 build, before this fix)
+RED (17): refuses a request body over 1 MB -> expected 500 to be 413; 23-error-disclosure: 3/3 passed.
+GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 10. ERC-1155 listing with partial fills > sells 3 of 10, then the remaining 7
+   ✓ 12. findings of the model-checking pass > F3: events that only look like Seaport events are ignored
+   ✓ 12. findings of the model-checking pass > F5: a fill whose first handling stopped after the history row is completed on retry
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders
+ ✓ tests/23-error-disclosure.test.ts (3 tests)
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer

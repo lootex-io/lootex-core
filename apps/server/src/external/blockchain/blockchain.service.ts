@@ -25,9 +25,10 @@ export class BlockchainService {
    * @return {ethers.providers.StaticJsonRpcProvider} provider
    */
   getEthProviderByChainId(chainId: number): ethers.providers.JsonRpcProvider {
-    const rpcUrl = '';
-
-    return new ethers.providers.JsonRpcProvider(rpcUrl, +chainId);
+    // review 8, A1: the configured endpoint through the one RPC factory (as
+    // found an empty URL, i.e. ethers' default http://localhost:8545, with
+    // ethers' 120 s timeout)
+    return this.rpcHandlerService.createStaticJsonRpcProvider(+chainId);
   }
 
   /**

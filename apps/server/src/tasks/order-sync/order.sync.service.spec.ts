@@ -1,56 +1,28 @@
-import { CacheModule } from '@/common/cache';
-import { Test, TestingModule } from '@nestjs/testing';
 import { OrderService } from '@/api/v3/order/order.service';
-import { OrderModule } from '@/api/v3/order/order.module';
 import { OrderTasksService } from './order.sync.service';
-import { TestSequelizeModule } from '@/../test/utils/sequelize.test.module';
-import { entities } from '@/model/entities';
-import { providers } from '@/model/providers';
-import { JwtService } from '@nestjs/jwt';
-import { BlockchainService } from '@/external/blockchain';
-import { TraitModule } from '@/api/v3/trait/trait.module';
 
-const orderServiceMock = jest.mock('@/api/v3/order/order.service');
+jest.mock('@/api/v3/order/order.service');
 
 describe('OrderTasksService', () => {
-  let service: OrderTasksService;
-  let orderService: OrderService;
-
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      imports: [
-        CacheModule.register(),
-        OrderModule,
-        TraitModule,
-        TestSequelizeModule.forRootAsync(entities),
-      ],
-      providers: [
-        OrderTasksService,
-        OrderService,
-        JwtService,
-        BlockchainService,
-        ...providers,
-      ],
-    })
-      .overrideProvider(OrderService)
-      .useValue(orderServiceMock)
-      .compile();
-
-    service = module.get<OrderTasksService>(OrderTasksService);
-    orderService = module.get<OrderService>(OrderService);
-  });
-
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
-  it('CurrencyTasksService.handleCron', async () => {
-    orderService.syncExpiredOrders = jest.fn().mockResolvedValue({});
-    const updateAllPriceToCacheByMulticall = jest.spyOn(
+  it('handleCron sweeps expired orders', async () => {
+    const assetExtraRepository = { findAll: jest.fn().mockResolvedValue([]) };
+    const orderService = {
+      syncExpiredOrders: jest.fn().mockResolvedValue({}),
+    } as unknown as OrderService;
+    const service = new OrderTasksService(
+      assetExtraRepository as any,
+      null,
+      null,
+      { query: jest.fn().mockResolvedValue([]) } as any,
       orderService,
-      'syncExpiredOrders',
+      null,
+      // the overlap lock (review 2): always free here
+      { setIfAbsent: jest.fn().mockResolvedValue(true), delCache: jest.fn() } as any,
+      null as any, // OrderStateService (W7 H5)
     );
+
     await service.handleCron();
-    expect(updateAllPriceToCacheByMulticall).toHaveBeenCalled();
+
+    expect(orderService.syncExpiredOrders).toHaveBeenCalled();
   });
 });

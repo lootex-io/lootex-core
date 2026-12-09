@@ -1,0 +1,119 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "wallet-quarantine.review9"
+
+FAIL src/api/v3/auth/wallet-quarantine.review9.dbtest.ts
+  review 9 S2: a quarantined wallet row confers no rights (Postgres)
+    ✕ B cannot disable A's open orders (OrderService.disableOrder) (5 ms)
+    ✕ the JWT session check rejects a token naming B's quarantined wallet (6 ms)
+    ✕ a wallet lookup by address (sign-in, account by address) never yields B (2 ms)
+    ✕ collection-owner checks and the account's wallet list do not count it (3 ms)
+    ✕ an Account include of Wallet (received / made offers, profile) leaves it out; required: false keeps the account (1 ms)
+
+  ● review 9 S2: a quarantined wallet row confers no rights (Postgres) › B cannot disable A's open orders (OrderService.disableOrder)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "9bcb0e67-4c03-4729-a0ec-dd46deabf5f4"
+    Received array:     ["9bcb0e67-4c03-4729-a0ec-dd46deabf5f4", "9bcb0e67-4c03-4729-a0ec-dd46deabf5f4"]
+
+      111 |     await service.disableOrder(accountB.id, { ids: [orderA.id] });
+      112 |     await service.disableOrder(accountB.id, {});
+    > 113 |     expect(asked).not.toContain(orderA.id);
+          |                       ^
+      114 |     // control: A's own request reaches the order
+      115 |     await service.disableOrder(accountA.id, { ids: [orderA.id] });
+      116 |     expect(asked).toEqual([orderA.id]);
+
+      at Object.<anonymous> (api/v3/auth/wallet-quarantine.review9.dbtest.ts:113:23)
+
+  ● review 9 S2: a quarantined wallet row confers no rights (Postgres) › the JWT session check rejects a token naming B's quarantined wallet
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "denied"
+    Received: "ok"
+
+      118 |
+      119 |   it('the JWT session check rejects a token naming B\'s quarantined wallet', async () => {
+    > 120 |     expect((await session(accountB, quarantinedB)).kind).toBe('denied');
+          |                                                          ^
+      121 |     expect((await session(accountQ, quarantinedQ)).kind).toBe('denied');
+      122 |     // control: B's ordinary wallet is a session, and it carries only that wallet
+      123 |     const ok = await session(accountB, walletB.id);
+
+      at Object.<anonymous> (api/v3/auth/wallet-quarantine.review9.dbtest.ts:120:58)
+
+  ● review 9 S2: a quarantined wallet row confers no rights (Postgres) › a wallet lookup by address (sign-in, account by address) never yields B
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+      Array [
+        "a111df5f-73f5-4cc1-9b32-83a73786d768",
+    +   "2a01a6fa-0faf-40d1-a4aa-d3667681e973",
+    +   "1490de25-90d3-4081-8bdc-a0e524e99578",
+      ]
+
+      131 |     // any spelling of the address
+      132 |     const rows = await Wallet.findAll({ where: { address: [addrA, addrAUpper, addrAMixed] } });
+    > 133 |     expect(rows.map((w) => w.accountId)).toEqual([accountA.id]);
+          |                                          ^
+      134 |     expect(await Wallet.findByPk(quarantinedB)).toBeNull();
+      135 |   });
+      136 |
+
+      at Object.<anonymous> (api/v3/auth/wallet-quarantine.review9.dbtest.ts:133:42)
+
+  ● review 9 S2: a quarantined wallet row confers no rights (Postgres) › collection-owner checks and the account's wallet list do not count it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "6f10623c-2d24-46b4-b1e2-bec5b5f2944b",
+    +   "d495a6f4-f2f5-11f1-aea4-0242ac130005",
+      ]
+
+      145 |
+      146 |     const wallets = new WalletService(Wallet, Account);
+    > 147 |     expect((await wallets.getWalletsByUsername(accountB.username)).map((w) => w.id)).toEqual([walletB.id]);
+          |                                                                                      ^
+      148 |   });
+      149 |
+      150 |   it('an Account include of Wallet (received / made offers, profile) leaves it out; required: false keeps the account', async () => {
+
+      at Object.<anonymous> (api/v3/auth/wallet-quarantine.review9.dbtest.ts:147:86)
+
+  ● review 9 S2: a quarantined wallet row confers no rights (Postgres) › an Account include of Wallet (received / made offers, profile) leaves it out; required: false keeps the account
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "6f10623c-2d24-46b4-b1e2-bec5b5f2944b",
+    +   "d495a6f4-f2f5-11f1-aea4-0242ac130005",
+      ]
+
+      153 |       include: { attributes: ['id', 'address'], model: Wallet, required: false },
+      154 |     });
+    > 155 |     expect(withWallets.wallets.map((w) => w.id)).toEqual([walletB.id]);
+          |                                                  ^
+      156 |     // Q has no wallet left: the account is still found (an outer join)
+      157 |     const q = await Account.findOne({
+      158 |       where: { id: accountQ.id },
+
+      at Object.<anonymous> (api/v3/auth/wallet-quarantine.review9.dbtest.ts:155:50)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 5 total
+Snapshots:   0 total
+Time:        2.764 s
+Ran all test suites matching /wallet-quarantine.review9/i.
+ ELIFECYCLE  Command failed with exit code 1.

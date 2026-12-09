@@ -1,0 +1,24 @@
+== migrate
+migrate-1  | 2026/12/08 10:07:11 OK   202612080130_startup_job.sql (31.58ms)
+migrate-1  | 2026/12/08 10:07:11 goose: successfully migrated database to version: 202612080130
+== ps
+conch-backend-api-1 Up 7 seconds
+conch-event-poller-1 Up 7 seconds
+conch-event-poller-nft-transfer-1 Up 7 seconds
+conch-frontend-1 Up 6 seconds
+conch-postgres-1 Up 17 seconds (healthy)
+conch-redis-1 Up 17 seconds (healthy)
+conch-redis-cache-1 Up 17 seconds (healthy)
+== health 200 explore 200 frontend 200
+== startup jobs
+collection-offer-targets|done
+counter-check|done
+creator-fee-recipients|done
+quarantined-orders|done
+shape-sweep|done
+signed-item-order-repair|done
+signed-order-hash-check|done
+202612080130
+== redis
+noeviction
+allkeys-lru

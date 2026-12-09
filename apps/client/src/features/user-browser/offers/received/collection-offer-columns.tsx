@@ -98,6 +98,10 @@ export const columns: ColumnDef<Asset>[] = [
         <AcceptOfferButton
           orderHash={row.original.order.collectionOffer.hash}
           size="sm"
+          shown={{
+            unitPrice: row.original.order.collectionOffer.perPrice,
+            currencySymbol: row.original.order.collectionOffer.priceSymbol,
+          }}
           asset={row.original}
         />
       );

@@ -1,0 +1,18 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "order-state.review5"
+
+PASS src/core/order-state/order-state.review5.dbtest.ts
+  review 5: counter ahead, isolated re-derivation, quarantine (Postgres)
+    ✓ V1: a listing with counter 5, the maker at 3 on chain (settled): invalidated, not a transient error for ever (33 ms)
+    ✓ V1: a listing younger than the settle margin with a lower chain counter is left open (decision 37) (9 ms)
+    ✓ V1: the transfer re-derivation of a token: one failing listing is recorded, the others re-derived, nothing thrown (41 ms)
+    ✓ V1: the start-up check invalidates open orders whose counter is above their maker's (settled), keeps the rest (24 ms)
+    ✓ quarantined for an impossible counter or salt (202612080042): invalidated through the statechart, once (24 ms)
+    ✓ V10: the shape sweep never un-hides a quarantined row (it passes the shape check) (18 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        3.96 s
+Ran all test suites matching /order-state.review5/i.

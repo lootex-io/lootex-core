@@ -1,0 +1,11 @@
+RED: scripts/verify.sh --browser --label review-fixes-3 (first full run), stage e2e, e2e/tests/21-hostile-input.test.ts
+    at startTests (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1271:3)
+   × 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test 615ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 126 passed (127)
++     "[456d7d31-1e1f-410b-bd28-bdf1be14730f] GET /api/v3/explore/assets/test 500: SequelizeDatabaseError: column ae.collection_is_verified does not exist",
++     "[4d0126d0-513a-44bf-843e-5491d814264a] GET /api/v3/explore/assets/test 500: SequelizeDatabaseError: column ae.collection_is_verified does not exist",
++     "[976e572e-2253-4cce-aec1-5951e0b18d6d] GET /api/v3/explore/assets/test 500: SequelizeDatabaseError: column ae.collection_is_verified does not exist",
+
+Cause: explore.service.ts filtered on ae.collection_is_verified (no such column; pre-existing, also at baseline line 554). Fixed: c.is_verified (collections is joined).
+GREEN: see e2e.log of the final verify run in this folder (21-hostile-input all routes pass)

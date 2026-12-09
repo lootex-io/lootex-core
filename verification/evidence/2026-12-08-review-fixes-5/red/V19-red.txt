@@ -1,0 +1,40 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "order-sync-started"
+
+[95m[Nest] 70309  - [39m12/08/2026, 5:33:32 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 70309  - [39m12/08/2026, 5:33:32 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 9 asset(s), 0 collection(s) for orders started in (1796675612, 1796679212][39m
+[95m[Nest] 70309  - [39m12/08/2026, 5:33:32 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+[95m[Nest] 70309  - [39m12/08/2026, 5:33:35 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 70309  - [39m12/08/2026, 5:33:35 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 1 asset(s), 0 collection(s) for orders started in (1796679212, 1796679215][39m
+[95m[Nest] 70309  - [39m12/08/2026, 5:33:35 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+[95m[Nest] 70309  - [39m12/08/2026, 5:33:35 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 1 asset(s), 0 collection(s) for orders started in (1796668415, 1796672015][39m
+[95m[Nest] 70309  - [39m12/08/2026, 5:33:35 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 9 asset(s), 0 collection(s) for orders started in (1796675615, 1796679215][39m
+FAIL src/tasks/order-sync/order-sync-started.dbtest.ts (5.726 s)
+  _checkExtraOrder: an order whose start time has come is ranked (W7 H5)
+    ✓ a cheaper listing that starts later becomes the stored best listing on the first run after its start (3036 ms)
+    ✕ after a restart following > 1 h of downtime, an order that started during the downtime is ranked (32 ms)
+
+  ● _checkExtraOrder: an order whose start time has come is ranked (W7 H5) › after a restart following > 1 h of downtime, an order that started during the downtime is ranked
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "ea03d3a4-cdcc-45e1-9318-40db920e6df6"
+    Received array: ["18c397d0-d7f9-49d2-a794-f8a31bfac1bd", "78786f6e-c606-44b5-afb7-d4a2e09b2e27", "91c93e31-3163-4b93-bb7a-862cd9d5425b", "d26b6101-4726-4b0c-926a-1b09817e2932", "e5911919-21ed-4d18-aa67-78fcfb872555", "a08a9707-30c5-4769-942b-2f4193520450", "a50cc723-7eae-431c-be96-5e4ec1c68dd1", "2c52076e-5c23-42ea-9b30-d605fcdc05ba", "34577465-ca18-4e70-b042-45a8164a9061"]
+
+      177 |       await restarted.recomputeStartedOrders(now);
+      178 |     }
+    > 179 |     expect(queued).toContain(asset.assetId);
+          |                    ^
+      180 |     expect(await storedBestListingId(sequelize, asset.assetId)).toBe(gap.id);
+      181 |     await sequelize.query(`DELETE FROM order_sync_cursor WHERE name = :cursorName`, {
+      182 |       replacements: { cursorName },
+
+      at Object.<anonymous> (tasks/order-sync/order-sync-started.dbtest.ts:179:20)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        5.747 s, estimated 6 s
+Ran all test suites matching /order-sync-started/i.
+ ELIFECYCLE  Command failed with exit code 1.

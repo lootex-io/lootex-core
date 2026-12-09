@@ -1,0 +1,16 @@
+# syncAssetOnChain review: ERC-20 recorded as ERC-721 — RED (new spec against BASELINE collection-dao.ts)
+$ NODE_ENV=test npx jest --runInBand collection-dao.contract-type   # copy of scratchpad/baseline/apps/server
+    ✕ an ERC-20 (balanceOf(address) answers, no ERC-165) gets no contract row (3 ms)
+    ✕ a caller-supplied or probed type never overrides the declared one (1 ms)
+    ✕ a declared ERC-721 is stored as ERC721 (1 ms)
+    Received promise resolved instead of rejected
+    Expected: ObjectContaining {"schemaName": "ERC1155"}
+    Received: {"address": "0x00000000000000000000000000000000000000cc", "blockchainId": "b1", "chainId": "1868", "name": "n", "schemaName": "ERC721", "symbol": "s", "totalSupply": 1}
+Tests:       3 failed, 3 total
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- collection-dao.contract-type
+    ✓ an ERC-20 (balanceOf(address) answers, no ERC-165) gets no contract row (5 ms)
+    ✓ a caller-supplied or probed type never overrides the declared one
+    ✓ a declared ERC-721 is stored as ERC721
+Tests:       3 passed, 3 total

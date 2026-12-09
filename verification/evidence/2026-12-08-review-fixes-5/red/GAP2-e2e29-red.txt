@@ -1,0 +1,78 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/29-size-bounds.test.ts (4 tests | 4 failed) 24619ms
+   × scenario 29: request size bounds (V2, GAP 2) > a ~1 MB JSON key is refused quickly with a constant body, and the API stays responsive 20064ms
+     → expected -1 to be 200 // Object.is equality
+   × scenario 29: request size bounds (V2, GAP 2) > body abuses: over the byte limit, too many keys, too deep, a too long value 4511ms
+     → expected 4049.466124999999 to be less than 1000
+   × scenario 29: request size bounds (V2, GAP 2) > query abuses: total length, one long key, one long value, too many keys 29ms
+     → expected 337 to be less than 300
+   × scenario 29: request size bounds (V2, GAP 2) > header abuses: one header over the limit, headers over the total 13ms
+     → expected [ 431 ] to include 200
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/29-size-bounds.test.ts > scenario 29: request size bounds (V2, GAP 2) > a ~1 MB JSON key is refused quickly with a constant body, and the API stays responsive
+AssertionError: expected -1 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ -1
+
+ ❯ tests/29-size-bounds.test.ts:63:22
+     61|     const normal = timed(`${ROOT}/health`);
+     62|     const [a, n] = await Promise.all([abuse, normal]);
+     63|     expect(n.status).toBe(200);
+       |                      ^
+     64|     expect(n.ms).toBeLessThan(FAST_MS);
+     65|     expectConstantRefusal(a, [400, 413], key);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/29-size-bounds.test.ts > scenario 29: request size bounds (V2, GAP 2) > body abuses: over the byte limit, too many keys, too deep, a too long value
+AssertionError: expected 4049.466124999999 to be less than 1000
+ ❯ expectConstantRefusal tests/29-size-bounds.test.ts:49:21
+     47| const expectConstantRefusal = (answer: Answer, statuses: number[], inp…
+     48|   expect(statuses).toContain(answer.status);
+     49|   expect(answer.ms).toBeLessThan(FAST_MS);
+       |                     ^
+     50|   expect(answer.body.length).toBeLessThan(300);
+     51|   if (input) expect(answer.body).not.toContain(input.slice(0, 40));
+ ❯ tests/29-size-bounds.test.ts:86:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/29-size-bounds.test.ts > scenario 29: request size bounds (V2, GAP 2) > query abuses: total length, one long key, one long value, too many keys
+AssertionError: expected 337 to be less than 300
+ ❯ expectConstantRefusal tests/29-size-bounds.test.ts:50:30
+     48|   expect(statuses).toContain(answer.status);
+     49|   expect(answer.ms).toBeLessThan(FAST_MS);
+     50|   expect(answer.body.length).toBeLessThan(300);
+       |                              ^
+     51|   if (input) expect(answer.body).not.toContain(input.slice(0, 40));
+     52| };
+ ❯ tests/29-size-bounds.test.ts:106:50
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/29-size-bounds.test.ts > scenario 29: request size bounds (V2, GAP 2) > header abuses: one header over the limit, headers over the total
+AssertionError: expected [ 431 ] to include 200
+ ❯ expectConstantRefusal tests/29-size-bounds.test.ts:48:20
+     46| /** the body of an over-limit answer: constant, a fixed JSON shape */
+     47| const expectConstantRefusal = (answer: Answer, statuses: number[], inp…
+     48|   expect(statuses).toContain(answer.status);
+       |                    ^
+     49|   expect(answer.ms).toBeLessThan(FAST_MS);
+     50|   expect(answer.body.length).toBeLessThan(300);
+ ❯ tests/29-size-bounds.test.ts:120:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  05:31:48
+   Duration  25.31s (transform 137ms, setup 16ms, collect 453ms, tests 24.62s, environment 0ms, prepare 25ms)
+

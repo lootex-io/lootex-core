@@ -1,0 +1,255 @@
+FAIL src/configuration/x1-log-secrets-fail-closed.spec.ts
+  X1: a `%` in a secret URL does not empty the secret list
+    ✕ secretPartsOfUrl keeps a part it cannot decode, raw (11 ms)
+    ✕ a decodable part is listed raw AND decoded (1 ms)
+    ✕ the other secrets of the process are still redacted (the reviewer scenario) (2 ms)
+    ✕ a source that throws is never cached as an empty list: the next line retries
+    ✓ a source that throws later keeps the last good list
+  X1: values are comma-split only for URL-list variables
+    ✕ a secret with a `,` is redacted whole (1 ms)
+    ✕ a URL-list variable is split (each URL and its key) and listed whole
+    ✕ the URL-list variables are exactly those chain.config.ts reads as lists (1 ms)
+  X1: odd values
+    ✕ unicode: listed, and loading reports no problem
+    ✕ lone surrogate: listed, and loading reports no problem
+    ✕ quotes and backslashes: listed, and loading reports no problem
+    ✕ URL-reserved: listed, and loading reports no problem
+    ✕ percent: listed, and loading reports no problem
+    ✕ very long: listed, and loading reports no problem
+    ✕ a variable whose value can not be parsed is still listed raw (and reported)
+
+  ● X1: a `%` in a secret URL does not empty the secret list › secretPartsOfUrl keeps a part it cannot decode, raw
+
+    expect(received).not.toThrow()
+
+    Error name:    "URIError"
+    Error message: "URI malformed"
+
+          35 |   const parts: string[] = [];
+          36 |   if (url.username) parts.push(decodeURIComponent(url.username));
+        > 37 |   if (url.password) parts.push(decodeURIComponent(url.password));
+             |                                ^
+          38 |   for (const segment of url.pathname.split('/')) {
+          39 |     // a key-like path segment: long, with digits (".../v2/<key>", ".../<key>")
+          40 |     if (segment.length >= MIN_SECRET_LENGTH && /\d/.test(segment) && /[A-Za-z]/.test(segment)) {
+
+      at secretPartsOfUrl (configuration/log-secrets.ts:37:32)
+      at configuration/x1-log-secrets-fail-closed.spec.ts:30:34
+      at Object.<anonymous> (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/toThrowMatchers.js:74:11)
+      at Object.throwingMatcher [as toThrow] (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:320:21)
+      at Object.<anonymous> (configuration/x1-log-secrets-fail-closed.spec.ts:30:49)
+      at Object.<anonymous> (configuration/x1-log-secrets-fail-closed.spec.ts:30:49)
+
+  ● X1: a `%` in a secret URL does not empty the secret list › a decodable part is listed raw AND decoded
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: ArrayContaining ["p%40ss%2Cword12", "p@ss,word12"]
+    Received: ["u", "p@ss,word12"]
+
+      34 |   it('a decodable part is listed raw AND decoded', () => {
+      35 |     const parts = secretPartsOfUrl('postgres://u:p%40ss%2Cword12@db:5432/x');
+    > 36 |     expect(parts).toEqual(expect.arrayContaining(['p%40ss%2Cword12', 'p@ss,word12']));
+         |                   ^
+      37 |   });
+      38 |
+      39 |   it('the other secrets of the process are still redacted (the reviewer scenario)', () => {
+
+      at Object.<anonymous> (configuration/x1-log-secrets-fail-closed.spec.ts:36:19)
+
+  ● X1: a `%` in a secret URL does not empty the secret list › the other secrets of the process are still redacted (the reviewer scenario)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signing with <redacted>"
+    Received: "signing with jwtSecretValue0123456789abcdef0123"
+
+      40 |     const env = { REDIS_URL: PCT_URL, JWT_SECRET: JWT };
+      41 |     setSecretSourceForTests(() => secretValuesOf(env));
+    > 42 |     expect(redactText(`signing with ${JWT}`)).toBe(`signing with ${REDACTED}`);
+         |                                               ^
+      43 |     expect(redactText(`connect p%ssword-9876 failed`)).not.toContain('p%ssword-9876');
+      44 |   });
+      45 |
+
+      at Object.<anonymous> (configuration/x1-log-secrets-fail-closed.spec.ts:42:47)
+
+  ● X1: a `%` in a secret URL does not empty the secret list › a source that throws is never cached as an empty list: the next line retries
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "then <redacted>"
+    Received: "then jwtSecretValue0123456789abcdef0123"
+
+      52 |     });
+      53 |     redactText('first line'); // the source throws here
+    > 54 |     expect(redactText(`then ${JWT}`)).toBe(`then ${REDACTED}`);
+         |                                       ^
+      55 |   });
+      56 |
+      57 |   it('a source that throws later keeps the last good list', () => {
+
+      at Object.<anonymous> (configuration/x1-log-secrets-fail-closed.spec.ts:54:39)
+
+  ● X1: values are comma-split only for URL-list variables › a secret with a `,` is redacted whole
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "x <redacted> y"
+    Received: "x abc,<redacted> y"
+
+      77 |     const secret = 'abc,defghijk12';
+      78 |     setSecretSourceForTests(() => secretValuesOf({ JWT_SECRET: secret }));
+    > 79 |     expect(redactText(`x ${secret} y`)).toBe(`x ${REDACTED} y`);
+         |                                         ^
+      80 |     expect(secretValuesOf({ JWT_SECRET: secret })).toContain(secret);
+      81 |   });
+      82 |
+
+      at Object.<anonymous> (configuration/x1-log-secrets-fail-closed.spec.ts:79:41)
+
+  ● X1: values are comma-split only for URL-list variables › a URL-list variable is split (each URL and its key) and listed whole
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: ArrayContaining ["https://a.example/v2/KEYaaaa1111,https://b.example/v2/KEYbbbb2222", "https://a.example/v2/KEYaaaa1111", "KEYaaaa1111", "KEYbbbb2222"]
+    Received: ["https://a.example/v2/KEYaaaa1111", "https://b.example/v2/KEYbbbb2222", "KEYaaaa1111", "KEYbbbb2222"]
+
+      84 |     const value = 'https://a.example/v2/KEYaaaa1111,https://b.example/v2/KEYbbbb2222';
+      85 |     const values = secretValuesOf({ CHAIN_RPC_URL_MAIN: value });
+    > 86 |     expect(values).toEqual(
+         |                    ^
+      87 |       expect.arrayContaining([
+      88 |         value,
+      89 |         'https://a.example/v2/KEYaaaa1111',
+
+      at Object.<anonymous> (configuration/x1-log-secrets-fail-closed.spec.ts:86:20)
+
+  ● X1: values are comma-split only for URL-list variables › the URL-list variables are exactly those chain.config.ts reads as lists
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 1
+
+    - Set {
+    -   "CHAIN_RPC_URL_BACKUP",
+    -   "CHAIN_RPC_URL_EVENT_POLLER",
+    -   "CHAIN_RPC_URL_MAIN",
+    -   "PRICE_FEED_RPC_URL",
+    - }
+    + Set {}
+
+       99 |     for (const m of source.matchAll(/list\(\s*process\.env\.([A-Z0-9_]+)/g)) listed.add(m[1]);
+      100 |     const secretNamed = [...listed].filter((name) => /URL/.test(name));
+    > 101 |     expect(new Set(URL_LIST_ENV_NAMES)).toEqual(new Set(secretNamed));
+          |                                         ^
+      102 |   });
+      103 | });
+      104 |
+
+      at Object.<anonymous> (configuration/x1-log-secrets-fail-closed.spec.ts:101:41)
+
+  ● X1: odd values › unicode: listed, and loading reports no problem
+
+    TypeError: (0 , log_secrets_1.loadSecretList) is not a function
+
+      112 |     ['very long', 'L0ng'.repeat(10_000)],
+      113 |   ])('%s: listed, and loading reports no problem', (_label: string, secret: string) => {
+    > 114 |     const list = loadSecretList({ AUTH_COOKIE_SECRET: secret, DATABASE_URL: `postgres://u:${secret}@db/x` });
+          |                                ^
+      115 |     expect(list.values).toContain(secret);
+      116 |     expect(list.problems).toEqual([]);
+      117 |   });
+
+      at configuration/x1-log-secrets-fail-closed.spec.ts:114:32
+
+  ● X1: odd values › lone surrogate: listed, and loading reports no problem
+
+    TypeError: (0 , log_secrets_1.loadSecretList) is not a function
+
+      112 |     ['very long', 'L0ng'.repeat(10_000)],
+      113 |   ])('%s: listed, and loading reports no problem', (_label: string, secret: string) => {
+    > 114 |     const list = loadSecretList({ AUTH_COOKIE_SECRET: secret, DATABASE_URL: `postgres://u:${secret}@db/x` });
+          |                                ^
+      115 |     expect(list.values).toContain(secret);
+      116 |     expect(list.problems).toEqual([]);
+      117 |   });
+
+      at configuration/x1-log-secrets-fail-closed.spec.ts:114:32
+
+  ● X1: odd values › quotes and backslashes: listed, and loading reports no problem
+
+    TypeError: (0 , log_secrets_1.loadSecretList) is not a function
+
+      112 |     ['very long', 'L0ng'.repeat(10_000)],
+      113 |   ])('%s: listed, and loading reports no problem', (_label: string, secret: string) => {
+    > 114 |     const list = loadSecretList({ AUTH_COOKIE_SECRET: secret, DATABASE_URL: `postgres://u:${secret}@db/x` });
+          |                                ^
+      115 |     expect(list.values).toContain(secret);
+      116 |     expect(list.problems).toEqual([]);
+      117 |   });
+
+      at configuration/x1-log-secrets-fail-closed.spec.ts:114:32
+
+  ● X1: odd values › URL-reserved: listed, and loading reports no problem
+
+    TypeError: (0 , log_secrets_1.loadSecretList) is not a function
+
+      112 |     ['very long', 'L0ng'.repeat(10_000)],
+      113 |   ])('%s: listed, and loading reports no problem', (_label: string, secret: string) => {
+    > 114 |     const list = loadSecretList({ AUTH_COOKIE_SECRET: secret, DATABASE_URL: `postgres://u:${secret}@db/x` });
+          |                                ^
+      115 |     expect(list.values).toContain(secret);
+      116 |     expect(list.problems).toEqual([]);
+      117 |   });
+
+      at configuration/x1-log-secrets-fail-closed.spec.ts:114:32
+
+  ● X1: odd values › percent: listed, and loading reports no problem
+
+    TypeError: (0 , log_secrets_1.loadSecretList) is not a function
+
+      112 |     ['very long', 'L0ng'.repeat(10_000)],
+      113 |   ])('%s: listed, and loading reports no problem', (_label: string, secret: string) => {
+    > 114 |     const list = loadSecretList({ AUTH_COOKIE_SECRET: secret, DATABASE_URL: `postgres://u:${secret}@db/x` });
+          |                                ^
+      115 |     expect(list.values).toContain(secret);
+      116 |     expect(list.problems).toEqual([]);
+      117 |   });
+
+      at configuration/x1-log-secrets-fail-closed.spec.ts:114:32
+
+  ● X1: odd values › very long: listed, and loading reports no problem
+
+    TypeError: (0 , log_secrets_1.loadSecretList) is not a function
+
+      112 |     ['very long', 'L0ng'.repeat(10_000)],
+      113 |   ])('%s: listed, and loading reports no problem', (_label: string, secret: string) => {
+    > 114 |     const list = loadSecretList({ AUTH_COOKIE_SECRET: secret, DATABASE_URL: `postgres://u:${secret}@db/x` });
+          |                                ^
+      115 |     expect(list.values).toContain(secret);
+      116 |     expect(list.problems).toEqual([]);
+      117 |   });
+
+      at configuration/x1-log-secrets-fail-closed.spec.ts:114:32
+
+  ● X1: odd values › a variable whose value can not be parsed is still listed raw (and reported)
+
+    TypeError: (0 , log_secrets_1.loadSecretList) is not a function
+
+      118 |
+      119 |   it('a variable whose value can not be parsed is still listed raw (and reported)', () => {
+    > 120 |     const list = loadSecretList({ JWT_SECRET: JWT }, () => {
+          |                                ^
+      121 |       throw new Error('parser broke');
+      122 |     });
+      123 |     expect(list.values).toContain(JWT);
+
+      at Object.<anonymous> (configuration/x1-log-secrets-fail-closed.spec.ts:120:32)
+
+Test Suites: 1 failed, 1 total
+Tests:       14 failed, 1 passed, 15 total
+Snapshots:   0 total
+Time:        1.102 s, estimated 2 s
+Ran all test suites matching /x1-log-secrets/i.

@@ -1,0 +1,350 @@
+# Production override for docker-compose.yml:
+#
+#   docker compose --env-file /path/to/prod-secrets -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# (or export the variables below in the shell instead of --env-file). Differences
+# from the development stack:
+#
+# - API and pollers run the compiled server (`node dist/main`, `dist/event-poller*`)
+#   with NODE_ENV=production: no Swagger UI (/api/doc), JSON logs.
+# - The frontend is built once per `up` by the one-shot `frontend-build`
+#   service and served by `next start` with NODE_ENV=production. The
+#   NEXT_PUBLIC_* values are inlined at build time: run `up -d` again after
+#   changing them (a restart of `frontend` alone serves the old build).
+# - API, pollers and frontend run as the unprivileged `node` user, with the
+#   checkout mounted read-only.
+# - Postgres and Redis are not published on the host at all.
+# - It refuses to start without real secrets. Required, from the shell or the
+#   --env-file (NOT apps/server/configs/.env, which holds the non-secret settings):
+#     JWT_SECRET, AUTH_COOKIE_SECRET   at least 32 characters (openssl rand -hex 32)
+#     POSTGRES_PASSWORD, REDIS_PASSWORD at least 16 characters (openssl rand -hex 24)
+#     SSR_FORWARD_SECRET               at least 32 characters (openssl rand -hex 32); the API and
+#                                      the frontend server share it (SSR forwards the visitor IP)
+#   The `prod-check` service rejects missing, short and placeholder values
+#   (change-me-*, lootexpassword, in any letter case) and a REDIS_PASSWORD with
+#   a double quote, backslash or newline before anything else starts; the API also
+#   refuses placeholder secrets itself when NODE_ENV=production.
+#   POSTGRES_PASSWORD is only applied when the database volume is first created.
+#   PUBLIC_API_BASE_URL (the API's public URL) and PUBLIC_APP_URL (the
+#   frontend's public URL) are required as well; dependencies are installed
+#   with --frozen-lockfile.
+# - No development default of apps/server/configs/.env.example reaches
+#   production by accident (review 6, X13): AUTH_LOCAL_COOKIE is "false" here
+#   whatever the env file says (the session cookie is Secure; its SameSite is
+#   derived from PUBLIC_APP_URL / PUBLIC_API_BASE_URL, and sibling hosts such as
+#   app.example.com + api.example.com must set AUTH_COOKIE_SAMESITE in
+#   apps/server/configs/.env -- every server process refuses to start
+#   otherwise). The server also refuses, with NODE_ENV=production,
+#   AUTH_LOCAL_COOKIE=true, a plain-http non-loopback APP_URL / API_PUBLIC_URL /
+#   CORS origin, THROTTLER_TRUST_PROXY=true and a mistyped ORDER_SHAPE_SWEEP
+#   (apps/server/src/configuration/production-settings.ts). The effective
+#   environment of every service is checked against
+#   scripts/prod-profile/expected-env.tsv by scripts/prod-profile-check.sh.
+#
+# Published ports stay on 127.0.0.1 (BIND_ADDRESS); put a TLS-terminating
+# reverse proxy in front, set PUBLIC_APP_URL / PUBLIC_API_BASE_URL to the public
+# https URLs and FRONTEND_RPC_URL to a key-less RPC.
+
+x-prod-secrets: &prod-secrets
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (openssl rand -hex 32) in the shell or the --env-file}
+  AUTH_COOKIE_SECRET: ${AUTH_COOKIE_SECRET:?set AUTH_COOKIE_SECRET (openssl rand -hex 32) in the shell or the --env-file}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD (openssl rand -hex 24) in the shell or the --env-file}
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD (openssl rand -hex 24) in the shell or the --env-file}
+  # shared by the API and the frontend server (SSR forwards the visitor IP to the rate limiter)
+  SSR_FORWARD_SECRET: ${SSR_FORWARD_SECRET:?set SSR_FORWARD_SECRET (openssl rand -hex 32) in the shell or the --env-file}
+
+x-prod-backend-environment: &prod-backend-environment
+  <<: *prod-secrets
+  NODE_ENV: production
+  # Never fall back to the dev stack's generated secrets (dev-secrets): the
+  # values above are the only source in production.
+  JWT_SECRET_FILE: ""
+  AUTH_COOKIE_SECRET_FILE: ""
+  SSR_FORWARD_SECRET_FILE: ""
+  # the API's public URL: required in production (every server process
+  # refuses to start without it); the session cookie is SameSite=Lax when it
+  # is same-site with APP_URL, None otherwise (configuration/cookie-site.ts,
+  # review 4 default (e))
+  # review 5, V18: no localhost default -- a forgotten PUBLIC_API_BASE_URL
+  # stops `docker compose up` here instead of booting with a URL the browser
+  # can not reach (the API's own refusal never saw an empty value)
+  API_PUBLIC_URL: ${PUBLIC_API_BASE_URL:?set PUBLIC_API_BASE_URL (the public https URL of the API, e.g. https://api.example.com/api)}
+  # review 6, X13: the frontend's public URL (sign-in message domain, CORS /
+  # Origin allow-list, cookie SameSite); no localhost default in production
+  APP_URL: ${PUBLIC_APP_URL:?set PUBLIC_APP_URL (the public https URL of the frontend, e.g. https://example.com)}
+  # review 6, X13: the production (Secure) session cookie, never the
+  # plain-HTTP development cookie of configs/.env.example. Not overridable:
+  # with AUTH_LOCAL_COOKIE=true the SameSite boot check was skipped.
+  AUTH_LOCAL_COOKIE: "false"
+
+# The running server needs the checkout only to read it: a compromised API or
+# poller process must not be able to rewrite source or configs/.env.
+# (The dist and node_modules volumes mounted below /app stay as they are.)
+x-prod-backend-volumes: &prod-backend-volumes
+  - ./:/app:ro
+
+x-prod-check: &prod-check
+  prod-check:
+    condition: service_completed_successfully
+
+services:
+  # Refuses dev defaults and weak secrets before any other service starts.
+  # Prints only the names of the bad variables, never their values.
+  prod-check:
+    image: node:20-alpine
+    network_mode: none
+    environment: *prod-secrets
+    command:
+      - sh
+      - -c
+      - |
+        bad=0
+        check() { # name value min-length
+          # placeholders in any letter case (T18: CHANGE-ME-… passed before)
+          lower="$$(printf '%s' "$$2" | tr '[:upper:]' '[:lower:]')"
+          case "$$lower" in
+            *change-me*|*change_me*|*changeme*|*replace-me*|*replace_me*|*replaceme*|your-secret*|your_secret*|*placeholder*|lootexpassword|secret|password)
+              echo "prod-check: $$1 is a placeholder value" >&2; bad=1; return ;;
+          esac
+          if [ "$${#2}" -lt "$$3" ]; then
+            echo "prod-check: $$1 is shorter than $$3 characters" >&2; bad=1
+          fi
+        }
+        check JWT_SECRET "$$JWT_SECRET" 32
+        check AUTH_COOKIE_SECRET "$$AUTH_COOKIE_SECRET" 32
+        check POSTGRES_PASSWORD "$$POSTGRES_PASSWORD" 16
+        check REDIS_PASSWORD "$$REDIS_PASSWORD" 16
+        check SSR_FORWARD_SECRET "$$SSR_FORWARD_SECRET" 32
+        if [ "$$SSR_FORWARD_SECRET" = "$$JWT_SECRET" ] || [ "$$SSR_FORWARD_SECRET" = "$$AUTH_COOKIE_SECRET" ]; then
+          echo "prod-check: SSR_FORWARD_SECRET must differ from JWT_SECRET and AUTH_COOKIE_SECRET" >&2; bad=1
+        fi
+        # the redis service writes it into redis.conf as requirepass "…":
+        # a double quote, backslash or control character (newline) would end
+        # or change that line (T18); the redis service refuses them as well
+        case "$$REDIS_PASSWORD" in
+          *[\"\\]*|*[[:cntrl:]]*)
+            echo "prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)" >&2; bad=1 ;;
+        esac
+        if [ "$$JWT_SECRET" = "$$AUTH_COOKIE_SECRET" ]; then
+          echo "prod-check: JWT_SECRET and AUTH_COOKIE_SECRET must differ" >&2; bad=1
+        fi
+        [ "$$bad" = 0 ] && echo "prod-check: ok"
+        exit "$$bad"
+    restart: "no"
+
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    ports: !reset []
+    restart: unless-stopped
+    depends_on: *prod-check
+
+  # The STATE store (locks, sign-in challenges, queues; noeviction). Review 7
+  # (open item of review 6): its memory limit is stated here, not inherited
+  # from the development default. What it holds is small by construction
+  # (cached answers are in redis-cache); see verification/public-endpoints.md
+  # "Redis memory". Raise it with REDIS_MAXMEMORY in the shell / --env-file.
+  redis:
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+      REDIS_MAXMEMORY: ${REDIS_MAXMEMORY:-256mb}
+    ports: !reset []
+    restart: unless-stopped
+    depends_on: *prod-check
+
+  # The CACHE store (cached answers only; allkeys-lru, no persistence).
+  # Review 7, Y1. Sized with REDIS_CACHE_MAXMEMORY.
+  redis-cache:
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+      REDIS_CACHE_MAXMEMORY: ${REDIS_CACHE_MAXMEMORY:-128mb}
+    restart: unless-stopped
+    depends_on: *prod-check
+
+  # Review 7 (open item of review 6): the development secret generator is not
+  # part of the production profile (the values above are the only source of
+  # secrets). It only runs when the `dev-secrets` profile is asked for.
+  dev-secrets:
+    profiles: [ dev-secrets ]
+
+  # review 5, V18: production installs exactly the lockfile (never resolves
+  # new versions at deploy time); a lockfile out of step with package.json
+  # stops here
+  deps:
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        corepack enable
+        corepack prepare pnpm@9.0.0 --activate
+        pnpm config set store-dir /pnpm-store
+        pnpm install --prod=false --frozen-lockfile
+
+  migrate:
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      # goose is installed on the first run (into the goose_bin volume) with
+      # `go install …@v3.18.0`: the module and its dependencies are verified
+      # against the Go checksum database. Never turn that off here.
+      GOPROXY: https://proxy.golang.org
+      GOSUMDB: sum.golang.org
+      GONOSUMDB: ""
+      GONOSUMCHECK: ""
+      GOFLAGS: -mod=readonly
+
+  backend-api:
+    user: node
+    environment:
+      <<: *prod-backend-environment
+      # Production sits behind ONE TLS reverse proxy on the host (see the top
+      # of this file): believe exactly one X-Forwarded-For hop, the one that
+      # proxy appends (T16; the API's own default believes nobody). Set
+      # THROTTLER_TRUST_PROXY in the shell / --env-file for another layout
+      # (e.g. 2 behind a CDN + proxy, `false` without a proxy). This value
+      # overrides one in apps/server/configs/.env.
+      THROTTLER_TRUST_PROXY: ${THROTTLER_TRUST_PROXY:-1}
+    volumes: *prod-backend-volumes
+    depends_on: !override
+      # review 7: everything of docker-compose.yml's x-backend except the
+      # development secret generator (dev-secrets), which this profile does
+      # not start
+      prod-check:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      backend-build:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2999/api/v3" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+
+  event-poller:
+    user: node
+    environment: *prod-backend-environment
+    volumes: *prod-backend-volumes
+    depends_on: !override
+      # review 7: everything of docker-compose.yml's x-backend except the
+      # development secret generator (dev-secrets), which this profile does
+      # not start
+      prod-check:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      backend-build:
+        condition: service_completed_successfully
+
+  event-poller-nft-transfer:
+    user: node
+    environment: *prod-backend-environment
+    volumes: *prod-backend-volumes
+    depends_on: !override
+      # review 7: everything of docker-compose.yml's x-backend except the
+      # development secret generator (dev-secrets), which this profile does
+      # not start
+      prod-check:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      backend-build:
+        condition: service_completed_successfully
+
+  # Builds the frontend ONCE per `docker compose up` (a one-shot service, as
+  # root, which owns the build volume), then hands the build to the `node`
+  # user. The frontend itself only runs `next start`: a crash or restart of
+  # it serves the same build and never rebuilds. NEXT_PUBLIC_* values are
+  # inlined here, so re-run `docker compose ... up -d` after changing them.
+  # (Environment and volumes repeat the frontend service of docker-compose.yml.)
+  frontend-build:
+    image: node:20-alpine
+    networks: [ app-net ]
+    working_dir: /app/apps/client
+    volumes:
+      # writable: `next build` may update next-env.d.ts
+      - ./apps/client:/app/apps/client
+      - root_node_modules:/app/node_modules
+      - client_node_modules:/app/apps/client/node_modules
+      - client_next:/app/apps/client/.next
+      - frontend_env:/frontend-env:ro
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=4096
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_LOOTEX_API_BASE_URL: ${PUBLIC_API_BASE_URL:?set PUBLIC_API_BASE_URL}
+      API_INTERNAL_BASE_URL: http://backend-api:2999/api
+      NEXT_PUBLIC_APP_URL: ${PUBLIC_APP_URL:?set PUBLIC_APP_URL}
+      FRONTEND_RPC_URL: ${FRONTEND_RPC_URL:-}
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        . /frontend-env/public.env
+        export NEXT_PUBLIC_RPC_URL="$${FRONTEND_RPC_URL:-$$NEXT_PUBLIC_RPC_URL}"
+        node_modules/.bin/next build
+        chown -R node:node .next
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+      frontend-config:
+        condition: service_completed_successfully
+      prod-check:
+        condition: service_completed_successfully
+    restart: "no"
+
+  frontend:
+    user: node
+    environment:
+      NODE_ENV: production
+      # the build inlined these; the serving process gets the same values,
+      # never the development stack's localhost defaults (review 6, X13)
+      NEXT_PUBLIC_LOOTEX_API_BASE_URL: ${PUBLIC_API_BASE_URL:?set PUBLIC_API_BASE_URL}
+      NEXT_PUBLIC_APP_URL: ${PUBLIC_APP_URL:?set PUBLIC_APP_URL}
+      # server-side rendering only (never NEXT_PUBLIC_*): X-SSR-Auth for X-Visitor-IP
+      SSR_FORWARD_SECRET: ${SSR_FORWARD_SECRET:?set SSR_FORWARD_SECRET}
+      SSR_FORWARD_SECRET_FILE: ""
+    # the checkout is read-only for the serving process; .next is its build volume
+    volumes: !override
+      - ./apps/client:/app/apps/client:ro
+      - root_node_modules:/app/node_modules
+      - client_node_modules:/app/apps/client/node_modules
+      - client_next:/app/apps/client/.next
+      - frontend_env:/frontend-env:ro
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        . /frontend-env/public.env
+        export NEXT_PUBLIC_RPC_URL="$${FRONTEND_RPC_URL:-$$NEXT_PUBLIC_RPC_URL}"
+        exec node_modules/.bin/next start --hostname 0.0.0.0 --port 3000
+    depends_on:
+      frontend-build:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/" ]
+      interval: 15s
+      timeout: 10s
+      retries: 6
+      start_period: 60s

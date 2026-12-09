@@ -1,0 +1,36 @@
+{
+  "ok": false,
+  "startedAt": "2026-12-08T00:51:44Z",
+  "finishedAt": "2026-12-08T00:51:56Z",
+  "commit": "7791f4c4c3d769204d5b70aee6374d02bb2f2db5",
+  "uncommittedFiles": 650,
+  "mode": {
+    "quick": true,
+    "tlc": false,
+    "e2e": false,
+    "browser": false,
+    "prodProfile": false,
+    "upgradeTest": false,
+    "proveRules": false,
+    "proveGates": false
+  },
+  "totalSeconds": 12,
+  "stages": [
+    {
+      "stage": "lint-config",
+      "exitCode": 0,
+      "seconds": 1,
+      "counts": {},
+      "log": "lint-config.log"
+    },
+    {
+      "stage": "lint-server",
+      "exitCode": 1,
+      "seconds": 11,
+      "counts": {
+        "files": 454
+      },
+      "log": "lint-server.log"
+    }
+  ]
+}

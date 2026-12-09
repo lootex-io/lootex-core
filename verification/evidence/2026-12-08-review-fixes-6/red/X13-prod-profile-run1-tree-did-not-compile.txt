@@ -1,0 +1,182 @@
+PASS production compose refuses to start without PUBLIC_API_BASE_URL (no localhost default)
+PASS production compose refuses to start without PUBLIC_APP_URL (no localhost default; X13)
+PASS production dependency install uses --frozen-lockfile
+    PASS env (compose config) backend-api: 62 variables as in the expected table
+    PASS env (compose config) backend-build: 1 variables as in the expected table
+    PASS env (compose config) deps: 0 variables as in the expected table
+    PASS env (compose config) dev-secrets: 0 variables as in the expected table
+    PASS env (compose config) event-poller: 62 variables as in the expected table
+    PASS env (compose config) event-poller-nft-transfer: 62 variables as in the expected table
+    PASS env (compose config) frontend: 8 variables as in the expected table
+    PASS env (compose config) frontend-build: 7 variables as in the expected table
+    PASS env (compose config) frontend-config: 56 variables as in the expected table
+    PASS env (compose config) migrate: 8 variables as in the expected table
+    PASS env (compose config) postgres: 3 variables as in the expected table
+    PASS env (compose config) prod-check: 5 variables as in the expected table
+    PASS env (compose config) redis: 2 variables as in the expected table
+PASS every service's effective environment (compose config) is exactly the expected table
+--- up (project lootex-prodcheck, API :22999, frontend :23000)
+ Container lootex-prodcheck-postgres-1  Healthy
+ Container lootex-prodcheck-migrate-1  Starting
+ Container lootex-prodcheck-migrate-1  Started
+ Container lootex-prodcheck-deps-1  Exited
+ Container lootex-prodcheck-backend-build-1  Starting
+ Container lootex-prodcheck-deps-1  Exited
+ Container lootex-prodcheck-frontend-build-1  Starting
+ Container lootex-prodcheck-frontend-build-1  Started
+ Container lootex-prodcheck-backend-build-1  Started
+ Container lootex-prodcheck-redis-1  Waiting
+ Container lootex-prodcheck-migrate-1  Waiting
+ Container lootex-prodcheck-backend-build-1  Waiting
+ Container lootex-prodcheck-dev-secrets-1  Waiting
+ Container lootex-prodcheck-postgres-1  Waiting
+ Container lootex-prodcheck-backend-build-1  Waiting
+ Container lootex-prodcheck-dev-secrets-1  Waiting
+ Container lootex-prodcheck-postgres-1  Waiting
+ Container lootex-prodcheck-redis-1  Waiting
+ Container lootex-prodcheck-migrate-1  Waiting
+ Container lootex-prodcheck-migrate-1  Waiting
+ Container lootex-prodcheck-backend-build-1  Waiting
+ Container lootex-prodcheck-dev-secrets-1  Waiting
+ Container lootex-prodcheck-postgres-1  Waiting
+ Container lootex-prodcheck-redis-1  Waiting
+ Container lootex-prodcheck-postgres-1  Healthy
+ Container lootex-prodcheck-postgres-1  Healthy
+ Container lootex-prodcheck-dev-secrets-1  Exited
+ Container lootex-prodcheck-dev-secrets-1  Exited
+ Container lootex-prodcheck-redis-1  Healthy
+ Container lootex-prodcheck-redis-1  Healthy
+ Container lootex-prodcheck-redis-1  Healthy
+ Container lootex-prodcheck-postgres-1  Healthy
+ Container lootex-prodcheck-dev-secrets-1  Exited
+ Container lootex-prodcheck-migrate-1  Exited
+ Container lootex-prodcheck-migrate-1  Exited
+ Container lootex-prodcheck-migrate-1  Exited
+ Container lootex-prodcheck-backend-build-1  service "backend-build" didn't complete successfully: exit 1
+ Container lootex-prodcheck-backend-build-1  service "backend-build" didn't complete successfully: exit 1
+ Container lootex-prodcheck-backend-build-1  service "backend-build" didn't complete successfully: exit 1
+service "backend-build" didn't complete successfully: exit 1
+FAIL compose up started backend-api
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python **********************************************************
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python You need to install the latest version of Python.
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python Node-gyp should be able to find and use Python. If not,
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python you can try one of the following options:
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python - Use the switch --python="/path/to/pythonexecutable"
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python (accepted by both node-gyp and npm)
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python - Set the environment variable PYTHON
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python - Set the npm configuration variable python:
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python npm config set python "/path/to/pythonexecutable"
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python For more information consult the documentation at:
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python https://github.com/nodejs/node-gyp#installation
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python **********************************************************
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! find Python 
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! configure error 
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! stack Error: Could not find any Python installation to use
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! stack at PythonFinder.fail (/root/.cache/node/corepack/v1/pnpm/9.0.0/dist/node_modules/node-gyp/lib/find-python.js:306:11)
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! stack at PythonFinder.findPython (/root/.cache/node/corepack/v1/pnpm/9.0.0/dist/node_modules/node-gyp/lib/find-python.js:164:17)
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! stack at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! stack at async configure (/root/.cache/node/corepack/v1/pnpm/9.0.0/dist/node_modules/node-gyp/lib/configure.js:27:18)
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! stack at async run (/root/.cache/node/corepack/v1/pnpm/9.0.0/dist/node_modules/node-gyp/bin/node-gyp.js:81:18)
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! System Linux 6.12.5-linuxkit
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! command "/usr/local/bin/node" "/root/.cache/node/corepack/v1/pnpm/9.0.0/dist/node_modules/node-gyp/bin/node-gyp.js" "rebuild"
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! cwd /app/node_modules/.pnpm/secp256k1@4.0.4/node_modules/secp256k1
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! node -v v20.20.2
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! node-gyp -v v10.1.0
+deps-1           | .../node_modules/secp256k1 install: gyp ERR! not ok 
+deps-1           | .../node_modules/secp256k1 install: Done
+deps-1           | .../node_modules/nestjs-pino postinstall: Done
+deps-1           | 
+deps-1           | devDependencies:
+deps-1           | + @playwright/test 1.58.2
+deps-1           | + @types/node 24.10.2
+deps-1           | + knip 5.73.0
+deps-1           | + prettier 3.7.4
+deps-1           | + turbo 2.6.3
+deps-1           | + typescript 5.9.2
+deps-1           | + viem 2.41.2
+deps-1           | + vitest 2.1.9
+deps-1           | 
+deps-1           | Done in 19.2s
+migrate-1        | go: downloading github.com/ydb-platform/ydb-go-genproto v0.0.0-20240126124512-dbb0e1720dbf
+migrate-1        | go: downloading go.opentelemetry.io/otel v1.20.0
+migrate-1        | go: downloading google.golang.org/grpc v1.59.0
+migrate-1        | go: downloading github.com/elastic/go-sysinfo v1.11.2
+migrate-1        | go: downloading github.com/jackc/pgpassfile v1.0.0
+migrate-1        | go: downloading github.com/jackc/pgservicefile v0.0.0-20221227161230-091c0ba34f0a
+migrate-1        | go: downloading golang.org/x/crypto v0.17.0
+migrate-1        | go: downloading github.com/jackc/puddle/v2 v2.2.1
+migrate-1        | go: downloading github.com/google/uuid v1.5.0
+migrate-1        | go: downloading github.com/paulmach/orb v0.10.0
+migrate-1        | go: downloading github.com/shopspring/decimal v1.3.1
+migrate-1        | go: downloading gopkg.in/yaml.v3 v3.0.1
+migrate-1        | go: downloading github.com/golang-jwt/jwt/v4 v4.5.0
+migrate-1        | go: downloading google.golang.org/protobuf v1.31.0
+migrate-1        | go: downloading github.com/jonboulle/clockwork v0.4.0
+migrate-1        | go: downloading github.com/klauspost/compress v1.17.2
+migrate-1        | go: downloading github.com/go-faster/city v1.0.1
+migrate-1        | go: downloading github.com/go-faster/errors v0.6.1
+migrate-1        | go: downloading github.com/pierrec/lz4/v4 v4.1.18
+migrate-1        | go: downloading github.com/segmentio/asm v1.2.0
+migrate-1        | go: downloading github.com/antlr/antlr4/runtime/Go/antlr/v4 v4.0.0-20230512164433-5d1fd1a340c9
+migrate-1        | go: downloading github.com/libsql/sqlite-antlr4-parser v0.0.0-20230802215326-5cb5bb604475
+migrate-1        | go: downloading golang.org/x/net v0.19.0
+migrate-1        | go: downloading github.com/golang/protobuf v1.5.3
+migrate-1        | go: downloading google.golang.org/genproto/googleapis/rpc v0.0.0-20231106174013-bbf56f31fb17
+migrate-1        | go: downloading howett.net/plist v1.0.0
+migrate-1        | go: downloading github.com/joeshaw/multierror v0.0.0-20140124173710-69b34d4ec901
+migrate-1        | go: downloading github.com/prometheus/procfs v0.12.0
+migrate-1        | go: downloading golang.org/x/exp v0.0.0-20230510235704-dd950f8aeaea
+migrate-1        | go: downloading golang.org/x/sys v0.15.0
+migrate-1        | go: downloading modernc.org/libc v1.32.0
+migrate-1        | go: downloading modernc.org/mathutil v1.6.0
+migrate-1        | go: downloading github.com/dustin/go-humanize v1.0.1
+migrate-1        | go: downloading github.com/mattn/go-isatty v0.0.20
+migrate-1        | go: downloading modernc.org/memory v1.7.2
+migrate-1        | go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+migrate-1        | 2026/12/08 00:49:41 OK   202512180001_init_extensions.sql (32.73ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180002_init_enums.sql (2.74ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180010_blockchain.sql (6.3ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180011_currency.sql (6.5ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180012_contract.sql (9.33ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180020_user_accounts.sql (8.34ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180021_user_wallets.sql (5.05ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180030_collections.sql (11.56ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180040_asset.sql (14.01ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180041_asset_extra.sql (77.77ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180042_asset_as_eth_account.sql (23.78ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180043_asset_traits.sql (10.43ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180050_collection_trading_data.sql (8.59ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180060_poller_progress.sql (4ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180061_poller_progress_project.sql (3.44ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180070_seaport_order.sql (14.13ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180071_seaport_order_asset.sql (8.39ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180072_seaport_order_history.sql (18.5ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180080_insert_blockchain_data.sql (814.29µs)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180081_insert_currency_data.sql (1.82ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180082_insert_admin_account.sql (3.28ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180083_collection_trading_board.sql (37.25ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202512180084_trading_record_log.sql (3.75ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612070001_order_status.sql (6.08ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612070002_poller_dead_letter.sql (8.39ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612070003_poller_transient_and_filled_wins.sql (4.53ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612070004_order_asset_item_index.sql (11.1ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080010_collection_creator_fee_decimals.sql (6.08ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080020_order_uint_text.sql (2.11ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080021_order_shape_failing.sql (12.71ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080030_poller_range_read.sql (6.07ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080040_migration_quarantine.sql (4.57ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080041_collection_creator_fee_quarantine.sql (3.26ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080042_order_uint_quarantine.sql (4.04ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080043_address_canonical.sql (48.08ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080044_legacy_schema_defaults.sql (1.84ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080050_poller_range_target.sql (9.98ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080051_legacy_quarantine_review5.sql (13.3ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080052_address_checks_validate.sql (18.42ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080070_order_sync_cursor.sql (7.53ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080080_signed_item_order_repair.sql (12.71ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080081_legacy_quarantine_children.sql (5.67ms)
+migrate-1        | 2026/12/08 00:49:41 OK   202612080089_order_counter_read_block.sql (2.16ms)
+migrate-1        | 2026/12/08 00:49:41 goose: successfully migrated database to version: 202612080089
+prod-profile: 4 passed, 1 failed
+--- teardown
+exit 1

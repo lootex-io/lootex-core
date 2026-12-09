@@ -1,0 +1,15 @@
+U14 (server) — jest asset-fee-shape.spec (ts-jest diagnostics off, see U6.txt)
+## RED (baseline asset.interceptor.ts, asset.service.ts, collection.interceptor.ts swapped in)
+    ✓ AssetInfo (the single asset) — the reference shape (1 ms)
+    ✕ AssetList (assets, collection all-assets, contract assets) (2 ms)
+    ✓ NewAssetList (explore) (1 ms)
+    ✕ AssetService.parseAsset (order asset lists)
+    ✕ CollectionListInterceptor (collections lists) (1 ms)
+Tests:       3 failed, 2 passed, 5 total
+## GREEN
+    ✓ AssetInfo (the single asset) — the reference shape (43 ms)
+    ✓ AssetList (assets, collection all-assets, contract assets) (6 ms)
+    ✓ NewAssetList (explore)
+    ✓ AssetService.parseAsset (order asset lists)
+    ✓ CollectionListInterceptor (collections lists)
+Tests:       5 passed, 5 total

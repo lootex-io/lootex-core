@@ -7,13 +7,8 @@ import { CookieSerializeOptions } from 'cookie';
 import { Account, Wallet } from '@/model/entities';
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { RequestWithAuth } from './auth.interface';
-import {
-  registerDecorator,
-  ValidationOptions,
-  ValidatorConstraint,
-  ValidatorConstraintInterface,
-} from 'class-validator';
-import { ProfanityUtil } from '@/common/sanitation/sanitation.pure';
+import { env } from '@/configuration/env';
+import { productionCookieSameSite } from '@/configuration/cookie-site';
 
 /**
  * @decorator CurrentUser
@@ -45,48 +40,41 @@ export const CurrentWallet = createParamDecorator(
 
 /**
  * @decorator FlexCookieOption
- * @description flexible cookie decorator to handle cross-domain cookies
+ * @description cookie options for the auth cookie, driven by environment:
+ *              AUTH_LOCAL_COOKIE=true gives a same-site cookie usable over
+ *              plain HTTP (local / single-host setups); otherwise the cookie
+ *              requires HTTPS and is SameSite=Lax when API_PUBLIC_URL is
+ *              same-site with APP_URL, None (cross-site capable) otherwise
+ *              (configuration/cookie-site.ts).
+ *              AUTH_COOKIE_DOMAIN optionally widens it to a parent domain.
  * @return {CookieSerializeOptions} options
  */
-export const FlexCookieOption = createParamDecorator(
-  (_): CookieSerializeOptions => {
-    if (process.env?.AUTH_LOCAL_COOKIE === 'true')
-      return {
-        httpOnly: true,
-        domain: 'localhost',
-      };
-    const cookieDomainVal =
-      process.env.NODE_ENV === 'production' ? 'lootex.io' : 'lootex.dev';
-    return {
-      sameSite: 'none',
-      httpOnly: true,
-      domain: `.${cookieDomainVal}`,
-      secure: true,
-    } as CookieSerializeOptions;
-  },
-);
-
-@ValidatorConstraint({ async: true })
-export class ProfanityValidator implements ValidatorConstraintInterface {
-  async validate(value: any) {
-    const valueHasProfanity = ProfanityUtil.hasProfanity(value);
-    return !valueHasProfanity;
-  }
-
-  defaultMessage() {
-    return 'Value contains profanity';
-  }
-}
-
-export function IsNotProfanity(validationOptions?: ValidationOptions) {
-  return function (object: any, propertyName: string) {
-    registerDecorator({
-      name: 'isNotProfanity',
-      target: object.constructor,
-      propertyName: propertyName,
-      options: validationOptions,
-      constraints: [],
-      validator: ProfanityValidator,
-    });
+export const authCookieOptions = (): CookieSerializeOptions => {
+  const isLocalCookie = env.authLocalCookie();
+  const options: CookieSerializeOptions = {
+    httpOnly: true,
+    path: '/',
+    // review 4, default (e): the production cookie is Lax when the API and
+    // the frontend are same-site, None (cross-site) otherwise
+    sameSite: isLocalCookie
+      ? 'lax'
+      : productionCookieSameSite(
+          env.appUrl(),
+          env.apiPublicUrl(),
+          env.authCookieSameSite(),
+        ),
+    // Review 3: AUTH_LOCAL_COOKIE=true is the .env.example default, so a
+    // deployment that forgot to turn it off sent the session cookie without
+    // Secure; whenever the frontend is served over https it is Secure anyway.
+    secure: !isLocalCookie || /^https:/i.test(env.appUrl().trim()),
   };
-}
+  const domain = env.authCookieDomain();
+  if (domain) {
+    options.domain = domain;
+  }
+  return options;
+};
+
+export const FlexCookieOption = createParamDecorator(
+  (_): CookieSerializeOptions => authCookieOptions(),
+);

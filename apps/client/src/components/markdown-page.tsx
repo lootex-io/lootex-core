@@ -1,5 +1,6 @@
 'use client';
 
+import { safeUrl } from '@/utils/safe-url';
 import ReactMarkdown from 'react-markdown';
 import { Separator } from './ui/separator';
 
@@ -23,7 +24,7 @@ export default function MarkdownPage({ content }: MarkdownPageProps) {
           ),
           hr: () => <Separator />,
           a: ({ href, children }) => (
-            <a href={href} className="text-blue-500 hover:underline">
+            <a href={safeUrl(href)} className="text-blue-500 hover:underline">
               {children}
             </a>
           ),

@@ -1,5 +1,6 @@
-import { defaultChain } from '@/lib/wagmi';
 import { cn } from '@/lib/utils';
+import { defaultChain } from '@/lib/wagmi';
+import { safeUrl } from '@/utils/safe-url';
 import { ExternalLinkIcon } from 'lucide-react';
 import Link from 'next/link';
 
@@ -15,11 +16,13 @@ export const ViewTransactionLink = ({
   const chain = defaultChain;
   const url = chain.blockExplorers?.default?.url;
 
-  if (!url || !txHash) return null;
+  const href = txHash ? safeUrl(`${url}/tx/${txHash}`) : undefined;
+
+  if (!url || !href) return null;
 
   return (
     <Link
-      href={`${url}/tx/${txHash}`}
+      href={href}
       target="_blank"
       className={cn(
         'flex items-center gap-2 whitespace-nowrap hover:underline',

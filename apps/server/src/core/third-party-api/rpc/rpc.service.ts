@@ -1,7 +1,12 @@
 import { BigNumber } from 'bignumber.js';
 import { Injectable, Logger } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
-import { firstValueFrom } from 'rxjs';
+import {
+  decodeDataUri,
+  isBlockedByPolicy,
+  safeFetchJson,
+  SafeFetchError,
+  SafeFetchOptions,
+} from '@/common/safe-fetch/safe-fetch';
 import {
   ContractCallContext,
   ContractCallResults,
@@ -10,6 +15,7 @@ import {
 import { ContractType } from '../gateway/constants';
 import {
   ARWEAVE_GATEWAY,
+  CONTRACT_TYPE_PROBE_ADDRESS,
   ERC1155_ABI,
   ERC20_ABI,
   ERC721_ABI,
@@ -56,10 +62,11 @@ ethers.utils.Logger.setLogLevel(ethers.utils.Logger.levels.ERROR); // turn off w
 export class RpcService {
   protected readonly logger = new Logger(RpcService.name);
   public rpcEnd: RpcEnd = RpcEnd.default;
+  /** extra safe-fetch options (tests only: allowHosts, resolver) */
+  protected metadataFetchOptions: SafeFetchOptions = {};
   constructor(
     private readonly configService: ConfigurationService,
     private readonly rpcHandlerService: RpcHandlerService,
-    private readonly httpService: HttpService,
     private readonly logService: LogService,
   ) {
     // this.getNftByTokenIdByContract(
@@ -142,7 +149,9 @@ export class RpcService {
       }
     }
 
-    return ret;
+    // review 9 S3: the block the multicall was executed at
+    // (tryBlockAndAggregate), for a writer that compares read blocks
+    return Object.assign(ret, { blockNumber: Number(results.blockNumber) || null });
   }
 
   @logRunDuration(new Logger(RpcService.name))
@@ -197,44 +206,6 @@ export class RpcService {
       tokenId,
     });
     this._logRpc('getNftByTokenIdByContract', chain);
-    // special case
-    if (
-      contractAddress == '0x06012c8cf97bead5deae237070f9587f8e7a266d' &&
-      chain == RpcQueryChain.ETH
-    ) {
-      // Cryptokitties
-      const ownerAddress =
-        (
-          await this.get(chain, [
-            {
-              contractAddress: contractAddress,
-              callData: [this.ownerOf(tokenId)],
-              context: {},
-            },
-          ])
-        )[0]?.value[0]?.returnValues[0] ||
-        '0x0000000000000000000000000000000000000000';
-
-      const nft: Nft = {
-        tokenId: tokenId,
-        contract: {
-          contractAddress: contractAddress,
-          name: 'CryptoKitties',
-          symbol: 'CK',
-          contractType: ContractType.ERC721,
-        },
-        owner: {
-          ownerAddress,
-          amount: '1',
-        },
-        metadata: await this.getCryptoKittiesMetadata(tokenId),
-        // https://eips.ethereum.org/EIPS/eip-1155#metadata
-        tokenUri: `https://api.cryptokitties.co/kitties/${tokenId}`,
-        isSpam: false,
-      };
-
-      return nft;
-    }
 
     const cMap = await this._getContractInfos(chain, [contractAddress]);
     const callData = [];
@@ -481,8 +452,15 @@ export class RpcService {
     return ret;
   }
 
+  /**
+   * The contracts' `owner()` on the chain now, never cached: an
+   * authorisation check reads it (CollectionDao.isAccountContractOwner).
+   * Review 8, Z4: it was `@Cacheable` (300 s), and a former owner kept edit
+   * rights for five minutes after transferOwnership. The cached owner for
+   * display is CollectionDao.getContractOwner. Guard:
+   * core/order-state/decision-reads-uncached.review8.spec.ts
+   */
   @logRunDuration(new Logger(RpcService.name))
-  @Cacheable({ key: 'getContractOwner', seconds: 5 * 60 })
   async getContractOwner(
     chain: RpcQueryChain,
     contractAddresses: string[],
@@ -833,7 +811,7 @@ export class RpcService {
   }
 
   // @logRunDuration(new Logger(RpcService.name))
-  @Cacheable({ key: 'getContractInfo', seconds: 5 * 60 })
+  @Cacheable({ key: 'getContractInfo', seconds: 5 * 60, cacheUndefined: false })
   async getContractInfo(
     chain: RpcQueryChain,
     contractAddresses: string[] | string,
@@ -886,7 +864,7 @@ export class RpcService {
     return ret;
   }
 
-  @Cacheable({ key: '_getContractType', seconds: 5 * 60 })
+  @Cacheable({ key: '_getContractType', seconds: 5 * 60, cacheUndefined: false })
   @RpcCall({
     chainIdFn: (args) => ChainUtil.rpcChainToChainId(args[0]),
   })
@@ -895,7 +873,8 @@ export class RpcService {
     contractAddress: string,
     rpcSwitch = false,
   ): Promise<ContractType> {
-    const testAddress = '0x9059B7c20390161aF7A8fD2aAc21f1b9ac7b22BE';
+    // any address works: only whether the call reverts matters
+    const testAddress = CONTRACT_TYPE_PROBE_ADDRESS;
     const testTokenId = '1350';
     const reference = `${contractAddress}#_getContractType`;
     const reqs: any[] = [
@@ -1003,28 +982,19 @@ export class RpcService {
       return Promise.all(wrappedPromises);
     };
 
-    const fetchWithFallback = async (
-      url: string,
-      gateways: string[],
-      timeoutMs = 15000, // 15 seconds 如果超過這個時間就換下一個
-    ) => {
-      const headers = {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36',
-        Accept: 'application/json',
-      };
-
+    // contract-supplied URL: only through safe-fetch (R9)
+    const fetchWithFallback = async (url: string, gateways: string[]) => {
       for (const gateway of gateways) {
-        const fullUrl = url.replace(/^ipfs:\/\//i, gateway);
         try {
-          const response = await Promise.race([
-            firstValueFrom(this.httpService.get(fullUrl, { headers })),
-            new Promise((_, reject) =>
-              setTimeout(() => reject(new Error('Timeout')), timeoutMs),
-            ),
-          ]);
-          return response;
-        } catch (_) {
+          return {
+            data: await safeFetchJson(url, {
+              ...this.metadataFetchOptions,
+              ipfsGateway: gateway,
+              arweaveGateway: ARWEAVE_GATEWAY,
+            }),
+          };
+        } catch (e) {
+          if (isBlockedByPolicy(e)) break;
           continue;
         }
       }
@@ -1039,10 +1009,8 @@ export class RpcService {
       const n = sli.map(async (item) => {
         const tokenUri = item.tokenUri;
         if (tokenUri.startsWith('data:application/json;base64,')) {
-          const metadata = Buffer.from(
-            tokenUri.replace('data:application/json;base64,', ''),
-            'base64',
-          ).toString('utf-8');
+          // decoded locally, size capped
+          const metadata = decodeDataUri(tokenUri).body.toString('utf-8');
           return { data: metadata };
         }
 
@@ -1065,7 +1033,7 @@ export class RpcService {
     }
   }
 
-  @Cacheable({ key: 'nft:tokenUri', seconds: 15 })
+  @Cacheable({ key: 'nft:tokenUri', seconds: 15, cacheUndefined: false })
   // @logRunDuration(new Logger(RpcService.name))
   async getMetadata(tokenUri: string) {
     this.logService.log(LOG_TYPE.RPC_SERVICE, 'getMetadata', {
@@ -1076,91 +1044,63 @@ export class RpcService {
       return null;
     }
     tokenUri = tokenUri?.trim() ?? '';
-    if (tokenUri.startsWith('data:application/json;base64,')) {
-      let decodeStr = Buffer.from(
-        tokenUri.replace('data:application/json;base64,', ''),
-        'base64',
-      ).toString('utf-8');
+    if (/^data:/i.test(tokenUri)) {
+      // decoded locally and size capped; a truncated JSON is cut at its last }
       try {
+        let decodeStr = decodeDataUri(tokenUri).body.toString('utf-8');
         if (decodeStr.charAt(decodeStr.length - 1) !== '}') {
           decodeStr = decodeStr.substring(0, decodeStr.lastIndexOf('}') + 1);
         }
-        const metadata = JSON.parse(decodeStr);
-        return metadata;
+        return JSON.parse(decodeStr);
       } catch (e) {
-        this.logger.error('JSON.parse metadata base46 text error', e);
+        this.logger.error('data: tokenURI metadata error', e);
         return null;
       }
     }
 
-    if (tokenUri.startsWith('data:application/json;utf8,')) {
-      let decodeStr = tokenUri.replace('data:application/json;utf8,', '');
-      try {
-        if (decodeStr.charAt(decodeStr.length - 1) !== '}') {
-          decodeStr = decodeStr.substring(0, decodeStr.lastIndexOf('}') + 1);
-        }
-        const metadata = JSON.parse(decodeStr);
-        return metadata;
-      } catch (e) {
-        this.logger.error('JSON.parse metadata base46 text error', e);
-        return null;
-      }
-    }
-
+    // Every network fetch of the contract-supplied URL goes through safe-fetch
+    // (R9): https only, public addresses only, timeout, size cap; ipfs://,
+    // /ipfs/ paths and ar:// are rewritten to the gateways.
     if (tokenUri.startsWith('ar://')) {
-      // Handle Arweave URLs
-      const arweaveId = tokenUri.replace('ar://', '');
-      const arweaveUrl = `${ARWEAVE_GATEWAY}${arweaveId}`;
       try {
-        const metadata = await firstValueFrom(this.httpService.get(arweaveUrl));
-        metadata.data.image = metadata.data?.image?.replace(
-          /^ar:\/\//i,
-          ARWEAVE_GATEWAY,
-        );
-        return metadata.data;
+        const data = await safeFetchJson(tokenUri, {
+          ...this.metadataFetchOptions,
+          arweaveGateway: ARWEAVE_GATEWAY,
+        });
+        data.image = data?.image?.replace(/^ar:\/\//i, ARWEAVE_GATEWAY);
+        return data;
       } catch (error) {
         this.logger.error(`Error fetching Arweave metadata: ${error.message}`);
         return null;
       }
     }
 
-    const resolveIpfsUrl = (uri: string, gateway: string): string => {
-      if (uri.startsWith('ipfs://')) {
-        return uri.replace(/^ipfs:\/\//i, gateway);
-      } else if (uri.includes('ipfs/')) {
-        return gateway + uri.substring(uri.indexOf('ipfs/') + 5);
-      }
-      return uri;
-    };
-    const headers = {
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36',
-      Accept: 'application/json',
-    };
-
     for (const gateway of IPFS_GATEWAYS) {
-      const url = resolveIpfsUrl(tokenUri, gateway);
       let retry = 0;
       const loopCondition = true;
 
       while (loopCondition && retry < 3) {
         try {
-          const metadata = await firstValueFrom(
-            this.httpService.get(url, { headers }),
-          );
-          if (metadata.data.image?.startsWith('ipfs://')) {
+          const data = await safeFetchJson(tokenUri, {
+            ...this.metadataFetchOptions,
+            ipfsGateway: gateway,
+            arweaveGateway: ARWEAVE_GATEWAY,
+          });
+          if (data?.image?.startsWith?.('ipfs://')) {
             // TODO: 還是統一用 lootex.mypinata.cloud 存
-            metadata.data.image = metadata.data?.image?.replace(
-              /^ipfs:\/\//i,
-              IPFS_GATEWAY,
-            );
+            data.image = data.image.replace(/^ipfs:\/\//i, IPFS_GATEWAY);
           }
 
-          return metadata.data;
+          return data;
         } catch (error) {
           this.logger.error(error);
 
-          if (error.response?.status === 429) {
+          if (isBlockedByPolicy(error)) {
+            // refused by policy (private address, bad scheme): no gateway helps
+            this.logger.warn(`tokenUri refused: ${error.message}`);
+            return null;
+          }
+          if (error instanceof SafeFetchError && error.status === 429) {
             this.logger.warn(
               'Too many requests. Waiting for 10 seconds before retrying...',
             );
@@ -1180,52 +1120,6 @@ export class RpcService {
   }
 
   @logRunDuration(new Logger(RpcService.name))
-  async getCryptoKittiesMetadata(tokenId: string) {
-    // this.cwLogService.log(
-    //   this.logger,
-    //   CLOUDWATCH_LOGS.RPC_SERVICE,
-    //   'getMetadata-CryptoKitties',
-    //   [tokenId],
-    // );
-
-    const url = `https://api.cryptokitties.co/kitties/${tokenId}`;
-
-    // this loop for 429 error retry
-    let loopCondition = true;
-    let retry = 0;
-    while (loopCondition) {
-      try {
-        const metadata = await firstValueFrom(this.httpService.get(url));
-
-        loopCondition = false;
-
-        return {
-          name: metadata?.data?.name,
-          image: metadata?.data?.image_url,
-          description: metadata?.data?.bio,
-          attributes: metadata?.data?.enhanced_cattributes,
-        };
-      } catch (error) {
-        this.logger.error(error);
-        if (error.response?.status === 429) {
-          this.logger.warn(
-            'Too many requests. Waiting for 10 seconds before retrying...',
-          );
-          await new Promise((resolve) => setTimeout(resolve, 10000));
-          retry++;
-          continue; // Continue the loop to retry the request
-        } else {
-          this.logger.error(
-            `Error fetching metadata for ${url}: ${error.message}`,
-          );
-          loopCondition = false;
-          return null; // If it's another error, stop the loop
-        }
-      }
-    }
-  }
-
-  @logRunDuration(new Logger(RpcService.name))
   @RpcCall({ chainIdFn: (args) => args[0] })
   async nativeGetDecimals(chainId: number, contractAddress: string) {
     const provider = this.rpcHandlerService.createStaticJsonRpcProvider(
@@ -1239,6 +1133,36 @@ export class RpcService {
 
   @logRunDuration(new Logger(RpcService.name))
   @RpcCall({ chainIdFn: (args) => args[0] })
+  /**
+   * Which NFT standard the contract declares through ERC-165, or null when it
+   * declares neither (an ERC-20, an EOA, a contract without ERC-165). Unlike
+   * `_getContractType` (does `balanceOf(address)` revert?), an ERC-20 is not
+   * mistaken for an ERC-721 (second review S18).
+   */
+  async nativeNftInterfaceOf(
+    chainId: number,
+    contractAddress: string,
+  ): Promise<'ERC721' | 'ERC1155' | null> {
+    const provider = this.rpcHandlerService.createStaticJsonRpcProvider(
+      chainId,
+      this.rpcEnd,
+    );
+    if ((await provider.getCode(contractAddress)) === '0x') return null;
+    const contract = new ethers.Contract(
+      contractAddress,
+      ['function supportsInterface(bytes4) view returns (bool)'],
+      provider,
+    );
+    const supports = (id: string) =>
+      contract.supportsInterface(id).then(
+        (yes: boolean) => yes === true,
+        () => false, // no ERC-165: reverts
+      );
+    if (await supports('0x80ac58cd')) return 'ERC721';
+    if (await supports('0xd9b67a26')) return 'ERC1155';
+    return null;
+  }
+
   async nativeGetOwnerOf(
     chainId: number,
     contractAddress: string,

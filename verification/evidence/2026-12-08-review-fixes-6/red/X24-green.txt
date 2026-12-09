@@ -1,0 +1,23 @@
+# X24 green, 2026-12-08T00:43:37Z
+## primary down, fallback up:
+fork-rpc: http://127.0.0.1:9 did not answer eth_chainId
+fork-rpc: using https://soneium.drpc.org (chain 1868, block 31777932)
+a fork RPC endpoint answers for the configured chain
+exit 0
+## every endpoint down (fails closed):
+fork-rpc: http://127.0.0.1:9 did not answer eth_chainId
+fork-rpc: http://127.0.0.1:10 did not answer eth_chainId
+fork-rpc: none of the 2 fork RPC endpoint(s) in E2E_FORK_URL answered for chain 1868
+no fork RPC endpoint of E2E_FORK_URL answered: the DB-backed and e2e stages can not run.
+Set E2E_FORK_URL to reachable endpoints, or run with --no-e2e and report that they did not run.
+exit 1
+## an endpoint of another chain is not a fallback:
+fork-rpc: http://127.0.0.1:9 did not answer eth_chainId
+fork-rpc: https://cloudflare-eth.com is chain 1, not 1868
+fork-rpc: none of the 2 fork RPC endpoint(s) in E2E_FORK_URL answered for chain 1868
+no fork RPC endpoint of E2E_FORK_URL answered: the DB-backed and e2e stages can not run.
+Set E2E_FORK_URL to reachable endpoints, or run with --no-e2e and report that they did not run.
+exit 1
+## ci-workflow on the new workflow:
+CI workflow: actions pinned, full verify.sh, no stage switched off, fork RPC fallbacks
+exit 0

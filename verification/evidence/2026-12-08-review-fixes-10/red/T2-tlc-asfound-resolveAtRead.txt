@@ -1,0 +1,5 @@
+VIOLATED  PollerProgress.deferrace  S7l_DeferralNotErased  (trace: specs/out/asfound-only-resolveAtRead/PollerProgress.deferrace.S7l_DeferralNotErased.trace.out)
+HELD      PollerProgress.deferrace  TypeOK  | 541 states generated, 184 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 14:17:24)
+HELD      PollerProgress.deferrace  S7_ProgressOnlyPastApplied  | 541 states generated, 184 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 14:17:24)
+VIOLATED  PollerProgress.deferrace.live  L_DeferralRederived  (trace: specs/out/asfound-only-resolveAtRead/PollerProgress.deferrace.live.L_DeferralRederived.trace.out)
+HELD      PollerProgress.deferrace.live  L_PollerReachesHead  | 541 states generated, 184 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 14:17:25)

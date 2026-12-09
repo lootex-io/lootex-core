@@ -1,0 +1,93 @@
+--- up (project lootex-prodcheck, API :22999, frontend :23000)
+ Container lootex-prodcheck-redis-1  Waiting
+ Container lootex-prodcheck-redis-1  Waiting
+ Container lootex-prodcheck-postgres-1  Waiting
+ Container lootex-prodcheck-migrate-1  Waiting
+ Container lootex-prodcheck-migrate-1  Waiting
+ Container lootex-prodcheck-backend-build-1  Waiting
+ Container lootex-prodcheck-redis-1  Waiting
+ Container lootex-prodcheck-dev-secrets-1  Waiting
+ Container lootex-prodcheck-migrate-1  Waiting
+ Container lootex-prodcheck-backend-build-1  Waiting
+ Container lootex-prodcheck-dev-secrets-1  Waiting
+ Container lootex-prodcheck-redis-1  Healthy
+ Container lootex-prodcheck-postgres-1  Healthy
+ Container lootex-prodcheck-redis-1  Healthy
+ Container lootex-prodcheck-dev-secrets-1  Exited
+ Container lootex-prodcheck-redis-1  Healthy
+ Container lootex-prodcheck-postgres-1  Healthy
+ Container lootex-prodcheck-postgres-1  Healthy
+ Container lootex-prodcheck-dev-secrets-1  Exited
+ Container lootex-prodcheck-dev-secrets-1  Exited
+ Container lootex-prodcheck-migrate-1  Exited
+ Container lootex-prodcheck-migrate-1  Exited
+ Container lootex-prodcheck-migrate-1  Exited
+ Container lootex-prodcheck-backend-build-1  Exited
+ Container lootex-prodcheck-backend-build-1  Exited
+ Container lootex-prodcheck-event-poller-1  Starting
+ Container lootex-prodcheck-event-poller-nft-transfer-1  Starting
+ Container lootex-prodcheck-backend-build-1  Exited
+ Container lootex-prodcheck-backend-api-1  Starting
+ Container lootex-prodcheck-event-poller-1  Started
+ Container lootex-prodcheck-backend-api-1  Started
+ Container lootex-prodcheck-deps-1  Waiting
+ Container lootex-prodcheck-frontend-build-1  Waiting
+ Container lootex-prodcheck-frontend-config-1  Waiting
+ Container lootex-prodcheck-event-poller-nft-transfer-1  Started
+ Container lootex-prodcheck-frontend-config-1  Exited
+ Container lootex-prodcheck-deps-1  Exited
+ Container lootex-prodcheck-frontend-build-1  Exited
+ Container lootex-prodcheck-frontend-1  Starting
+ Container lootex-prodcheck-frontend-1  Started
+--- waiting for the API and the frontend (next build runs at start)
+PASS API answers GET /api/v3 (version / health) with 200
+PASS frontend home page answers 200
+PASS API runs with NODE_ENV=production
+PASS Swagger is off: /api/doc is 404
+PASS Swagger JSON is off: /api/doc-json is 404
+PASS API read GET /api/v3/orders/platform-fee answers 200
+PASS the API does not use the dev stack's generated secret files
+PASS the API container cannot write to the checkout
+PASS the NFT poller container cannot write to the checkout
+    [31m[Nest] 1  - [39m12/07/2026, 4:40:18 PM [31m  ERROR[39m [38;5;3m[bootstrap] [39m[31mAPI failed to start: Error: Refusing to start in production. Auth secrets are unsafe: JWT_SECRET is a placeholder value; AUTH_COOKIE_SECRET is a placeholder value. Generate each with `openssl rand -hex 32` (configs/.env.example).
+        at enforceAuthSecrets (/app/apps/server/dist/configuration/auth-secrets.js:110:15)
+PASS production API refuses the .env.example placeholder secrets (non-zero exit + message)
+    [31m[Nest] 1  - [39m12/07/2026, 4:40:19 PM [31m  ERROR[39m [38;5;3m[bootstrap] [39m[31mAPI failed to start: Error: Refusing to start in production. Auth secrets are unsafe: JWT_SECRET is shorter than 32 characters (27). Generate each with `openssl rand -hex 32` (configs/.env.example).
+        at enforceAuthSecrets (/app/apps/server/dist/configuration/auth-secrets.js:110:15)
+PASS production API refuses a short secret
+    [31m[Nest] 1  - [39m12/07/2026, 4:40:20 PM [31m  ERROR[39m [38;5;3m[bootstrap] [39m[31mAPI failed to start: Error: Refusing to start: the API is reachable beyond this machine (the API is bound to 0.0.0.0). Auth secrets are unsafe: JWT_SECRET is a placeholder value; AUTH_COOKIE_SECRET is a placeholder value. Generate each with `openssl rand -hex 32` (configs/.env.example).
+        at enforceAuthSecrets (/app/apps/server/dist/configuration/auth-secrets.js:110:15)
+PASS development API published on 0.0.0.0 refuses placeholder secrets (S10)
+PASS Postgres is not published on the host
+PASS Redis is not published on the host
+PASS API port is published on 127.0.0.1 only
+PASS frontend port is published on 127.0.0.1 only
+PASS Redis password is not on the redis-server command line
+PASS Redis requires its password
+PASS frontend command execs 'next start'
+PASS frontend command does not run 'next dev'
+PASS frontend command does not build (built once by frontend-build; a restart never rebuilds)
+PASS frontend-build completed
+PASS frontend serves a production build (.next/BUILD_ID)
+PASS home page is not a dev-server page (no HMR / react-refresh)
+PASS frontend runs with NODE_ENV=production
+PASS frontend environment holds no server secret
+PASS built frontend bundle contains none of the server secrets
+PASS backend-api runs as a non-root user
+PASS event-poller runs as a non-root user
+PASS event-poller-nft-transfer runs as a non-root user
+PASS frontend runs as a non-root user
+PASS backend-api is running
+PASS backend-api restarts unless stopped
+PASS event-poller is running
+PASS event-poller restarts unless stopped
+PASS event-poller-nft-transfer is running
+PASS event-poller-nft-transfer restarts unless stopped
+PASS frontend is running
+PASS frontend restarts unless stopped
+PASS postgres is running
+PASS postgres restarts unless stopped
+PASS redis is running
+PASS redis restarts unless stopped
+prod-profile: 43 passed, 0 failed
+--- teardown

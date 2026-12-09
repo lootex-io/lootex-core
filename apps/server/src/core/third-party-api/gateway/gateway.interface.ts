@@ -7,12 +7,6 @@ export interface NftsResp {
   result: Nft[];
 }
 
-export interface OwnersResp {
-  total: number;
-  cursor: string;
-  result: Owner[];
-}
-
 export interface Nft {
   tokenId: string; // "8117",
   contract: Contract;
@@ -85,13 +79,8 @@ export abstract class BaseNftApi {
     onPage?: OnNFTThirdPageFetched;
   }): Promise<NftsResp>;
 
-  abstract getOwnersByNft(params: {
-    chainId: number;
-    contractAddress: string;
-    tokenId: string;
-    limit?: number;
-    cursor?: string;
-  }): Promise<OwnersResp>;
+  /** false when the provider has no API key or does not serve the chain */
+  abstract supports(chainId: number): boolean;
 
   parseContractType(type) {
     if (type) {

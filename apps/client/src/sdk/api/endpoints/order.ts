@@ -1,10 +1,11 @@
 import type { Asset } from "../../asset/types";
 import type { ExternalLink } from "../../collection/types";
-import type { LootexOrder, PlatformType } from "../../order/types";
+import type { LootexOrder, LootexSeaportOrder, PlatformType } from "../../order/types";
+import { apiPath } from "../path";
 import type { createRequest } from "../request";
 import type { PaginatedParams, PaginatedResponse } from "./utils";
 
-export type CreateOrderParams = LootexOrder["seaportOrder"]["parameters"] & {
+export type CreateOrderParams = LootexSeaportOrder["parameters"] & {
   signature: `0x${string}`;
   hash: `0x${string}`;
   exchangeAddress: `0x${string}`;
@@ -17,55 +18,52 @@ export type CreateOrderResponse = LootexOrder;
 export type CreateBulkOrderParams = CreateOrderParams[];
 export type CreateBulkOrderResponse = LootexOrder[];
 
+/**
+ * `GET orders` sorts: [attribute, direction] pairs the server knows
+ * (server api/v3/order/order-sort.ts ORDER_SORTS). The contract test sends
+ * every pair.
+ */
+export const ORDER_SORT_ATTRIBUTES = ['price', 'perPrice', 'endTime', 'createdAt'] as const;
+export const ORDER_SORT_DIRECTIONS = ['ASC', 'DESC'] as const;
+export type OrderSort = [
+  (typeof ORDER_SORT_ATTRIBUTES)[number],
+  (typeof ORDER_SORT_DIRECTIONS)[number],
+];
+export const ORDER_CATEGORIES = ['LISTING', 'OFFER'] as const;
+export const OFFER_TYPES = ['Normal', 'Collection'] as const;
+
 export type GetOrdersParams = PaginatedParams<{
   chainId?: number;
   hash?: `0x${string}`;
   tokenId?: number | string;
-  username?: string;
-  userAddress?: `0x${string}`;
-  offererUserName?: string;
   offerer?: `0x${string}`;
   contractAddress?: `0x${string}`;
-  sortBy?: [
-    "price" | "per_price" | "platformType" | "endTime" | "createdAt",
-    "ASC" | "DESC",
-  ][];
+  sortBy?: OrderSort[];
   isFillable?: boolean;
   isCancelled?: boolean;
   isExpired?: boolean;
-  category?: "LISTING" | "OFFER";
-  offerType?: "Normal" | "Collection";
+  category?: (typeof ORDER_CATEGORIES)[number];
+  offerType?: (typeof OFFER_TYPES)[number];
   hashes?: `0x${string}`[];
   offererUsername?: string;
   endTimeGt?: number;
 }>;
 export type GetOrdersResponse = PaginatedResponse<LootexOrder, "orders">;
 
-export type PostOpenseaSignatureParams = {
-  orderHash: `0x${string}`;
-  chainId: number;
-  exChangeAddress: string;
-  fulfillerAddress: string;
-}[];
-export type PostOpenseaSignatureResponse = {
-  orderHash: string;
-  chainId: number;
-  exChangeAddress: string;
-  fulfillerAddress: string;
-  signature: string;
-}[];
-
 export type GetPlatformFeeInfoResponse = {
+  /** Fee rate in percent, e.g. "2"; "0" when no fee is charged */
   platformFee: string;
-  platformFeeAddress: `0x${string}`;
+  platformFeeAddress: string;
 };
 
-export type OrderHistoryCategory =
-  | "list"
-  | "offer"
-  | "collection_offer"
-  | "sale"
-  | "cancel";
+export const ORDER_HISTORY_CATEGORIES = [
+  "list",
+  "offer",
+  "collection_offer",
+  "sale",
+  "cancel",
+] as const;
+export type OrderHistoryCategory = (typeof ORDER_HISTORY_CATEGORIES)[number];
 export type OrderHistoryStatus = "Init" | "Expired" | "Canceled" | "Fulfilled";
 export type OrderHistory = {
   contractAddress: `0x${string}`;
@@ -123,7 +121,6 @@ export type VerifyListingOrdersParams = {
 export type VerifyListingOrdersResponse = {
   certification: {
     chainId?: string;
-    debug: string;
     exchangeAddress: string;
     isAssetBlocked: boolean;
     isAssetFind: boolean;
@@ -156,79 +153,55 @@ export type GetReceivedOffersResponse = PaginatedResponse<
   "items"
 >;
 
-export type SyncAggregatorOrdersParams = {
-  chainId?: number;
-  contractAddress: string;
-  tokenId: string;
-};
-export type SyncAggregatorOrdersResponse = {
-  synced: boolean;
-  msg: string;
-};
-
 export const createOrderEndpoints = (
   request: ReturnType<typeof createRequest>
 ) => ({
   getOrders: async (params: GetOrdersParams) => {
     return request<GetOrdersResponse>({
       method: "GET",
-      path: "/v3/orders",
+      path: apiPath("v3", "orders"),
       query: params,
-    });
-  },
-  getOpenseaSignature: async (params: PostOpenseaSignatureParams) => {
-    return request<PostOpenseaSignatureResponse>({
-      method: "POST",
-      path: "/v3/aggregator/os/signatures",
-      body: params,
     });
   },
   createOrder: async (params: CreateOrderParams) => {
     return request<CreateOrderResponse>({
       method: "POST",
-      path: "/v3/orders",
+      path: apiPath("v3", "orders"),
       body: params,
     });
   },
   createBulkOrders: async (params: CreateBulkOrderParams) => {
     return request<CreateBulkOrderResponse>({
       method: "POST",
-      path: "/v3/orders/bulk",
+      path: apiPath("v3", "orders", "bulk"),
       body: params,
     });
   },
   getPlatformFeeInfo: () => {
     return request<GetPlatformFeeInfoResponse>({
       method: "GET",
-      path: "/v3/orders/platform-fee",
+      path: apiPath("v3", "orders", "platform-fee"),
     });
   },
   getOrdersHistory: (params: GetOrdersHistoryParams) => {
     return request<GetOrdersHistoryResponse>({
       method: "GET",
-      path: "/v3/orders/history",
+      path: apiPath("v3", "orders", "history"),
       query: params,
     });
   },
   verifyListingOrders: async (params: VerifyListingOrdersParams) => {
     return request<VerifyListingOrdersResponse>({
       method: "POST",
-      path: "/v3/orders/certification",
+      path: apiPath("v3", "orders", "certification"),
       body: params,
     });
   },
   getReceivedOffers: (params: GetReceivedOffersParams) => {
     return request<GetReceivedOffersResponse>({
       method: "GET",
-      path: "/v3/orders/account/received-offer",
+      path: apiPath("v3", "orders", "account", "received-offer"),
       query: params,
-    });
-  },
-  syncAggregatorOrders: async (params: SyncAggregatorOrdersParams) => {
-    return request<SyncAggregatorOrdersResponse>({
-      method: "POST",
-      path: "/v3/aggregator/syncOrder",
-      body: params,
     });
   },
 });

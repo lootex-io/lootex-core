@@ -1,0 +1,48 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 98 and seed -4268317351735310818 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 2999] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/PollerProgress.tla
+Parsing file /tmp/tlc-3649089344148680043/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module PollerProgress
+Linting of module PollerProgress
+Starting... (2026-12-07 09:48:39)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 09:48:39.
+Error: Invariant S7_ProgressOnlyPastApplied is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ prog = 0
+/\ applied = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+/\ bud = [fail |-> 1, crash |-> 1]
+/\ pc = "idle"
+/\ cur = 0
+
+State 2: <Poll line 46, col 3 to line 53, col 37 of module PollerProgress>
+/\ prog = 0
+/\ applied = <<FALSE, FALSE>>
+/\ key = <<TRUE, FALSE>>
+/\ bud = [fail |-> 1, crash |-> 1]
+/\ pc = "keyset"
+/\ cur = 1
+
+State 3: <HandleFails line 65, col 3 to line 69, col 37 of module PollerProgress>
+/\ prog = 0
+/\ applied = <<FALSE, FALSE>>
+/\ key = <<TRUE, FALSE>>
+/\ bud = [fail |-> 0, crash |-> 1]
+/\ pc = "save"
+/\ cur = 1
+
+State 4: <Save line 72, col 3 to line 75, col 36 of module PollerProgress>
+/\ prog = 1
+/\ applied = <<FALSE, FALSE>>
+/\ key = <<TRUE, FALSE>>
+/\ bud = [fail |-> 0, crash |-> 1]
+/\ pc = "idle"
+/\ cur = 0
+
+122 states generated, 80 distinct states found, 10 states left on queue.
+The depth of the complete state graph search is 10.
+Finished in 00s at (2026-12-07 09:48:39)

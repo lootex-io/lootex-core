@@ -1,5 +1,9 @@
+import { Logger } from '@nestjs/common';
+
+const logger = new Logger('CatchError');
+
 /**
- * @param logger
+ * Logs (redacted, through the app logger) and swallows what the method throws.
  * @constructor
  */
 export function CatchError() {
@@ -9,8 +13,9 @@ export function CatchError() {
       try {
         return await originalMethod.apply(this, args);
       } catch (e) {
-        console.error(
-          `CatchError ${propertyKey} ${e.message}, ${JSON.stringify(args)}  \n ${e.stack}`,
+        logger.error(
+          `${propertyKey} ${e?.message}, ${JSON.stringify(args)}`,
+          e?.stack,
         );
       }
     };

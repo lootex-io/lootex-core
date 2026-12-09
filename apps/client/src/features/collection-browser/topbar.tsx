@@ -26,6 +26,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useConnection } from 'wagmi';
 import { useUiStore, type DisplayMode } from './browser-store';
+import { ASSET_SORT_OPTIONS, DEFAULT_ASSET_SORT } from './query-params';
 import { useSearch } from './search';
 
 export const Topbar = ({
@@ -58,6 +59,7 @@ export const Topbar = ({
   const [inputValue, setInputValue] = useState('');
   const debouncedValue = useDebounce(inputValue, 300);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: setKeywords is recreated on every render of SearchProvider and writes new search state, so listing it would loop; the effect must only run when the debounced input changes
   useEffect(() => {
     if (debouncedValue && debouncedValue.length > 0) {
       setKeywords(debouncedValue);
@@ -109,7 +111,7 @@ export const Topbar = ({
           onChange={(e) => setInputValue(e.target.value)}
         />
         <Select
-          defaultValue="bestListPrice"
+          defaultValue={DEFAULT_ASSET_SORT}
           value={search.sortBy}
           onValueChange={(value) => setSearchParam('sortBy', value)}
         >
@@ -127,10 +129,11 @@ export const Topbar = ({
           )}
 
           <SelectContent>
-            <SelectItem value="bestListPrice">Price low to high</SelectItem>
-            <SelectItem value="-bestListPrice">Price high to low</SelectItem>
-            <SelectItem value="rarityRanking">Rare to common</SelectItem>
-            <SelectItem value="-rarityRanking">Common to rare</SelectItem>
+            {ASSET_SORT_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
         {/* <Button

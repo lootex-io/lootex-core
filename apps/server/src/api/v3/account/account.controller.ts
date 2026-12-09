@@ -37,6 +37,7 @@ import { AccountInterceptor, AccountPrivateInterceptor, OwnerList } from './acco
 
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { SimpleException } from '@/common/utils/simple.util';
+import { ReadOnly } from '@/common/decorators/http-safety.decorator';
 // Roles removed
 
 @ApiTags('Account')
@@ -54,12 +55,14 @@ export class AccountController {
   @UseInterceptors(AccountPrivateInterceptor)
   @UseGuards(AuthJwtGuard)
   @Get('/accounts/profile')
+  @ReadOnly()
   getProfile(@CurrentUser() user: Account): Promise<ReturnAccount> {
     return this.accountService.getProfile(user.username);
   }
 
   @UseInterceptors(AccountInterceptor)
   @Get('/accounts/:username')
+  @ReadOnly()
   async getUserProfile(
     @Param() params: UserAccountDTO,
   ): Promise<ReturnAccount> {
@@ -70,6 +73,7 @@ export class AccountController {
 
   @UseInterceptors(AccountInterceptor)
   @Get('/accounts')
+  @ReadOnly()
   getUserInfo(@Query() query: GetAccountQueryDTO): Promise<ReturnAccount> {
     return this.accountService.getUserInfo(query);
   }
@@ -83,9 +87,7 @@ export class AccountController {
     try {
       if (
         body.avatarUrl &&
-        !body.avatarUrl.startsWith(
-          'https://lootex-dev.s3.us-east-1.amazonaws.com/',
-        )
+        !/^(https:\/\/|ipfs:\/\/)/i.test(body.avatarUrl)
       ) {
         throw new HttpException('invalid url', 400);
       }
@@ -100,13 +102,14 @@ export class AccountController {
       await user.save();
       return;
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 
   // TODO: Will be removed
   // get asset owners list
   @Get('accounts/list/by-asset')
+  @ReadOnly()
   @UseInterceptors(OwnerList)
   async getAssetOwners(
     @Query() query: GetAccountsQueryDTO,
@@ -119,7 +122,7 @@ export class AccountController {
         count,
       };
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 

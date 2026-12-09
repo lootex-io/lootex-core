@@ -1,0 +1,51 @@
+{"route":"GET api/v3/accounts","responses":[],"apiLog":[],"statuses":{"400":76,"404":34}}
+{"route":"GET api/v3/accounts/:username","responses":[],"apiLog":[],"statuses":{"400":2,"404":27}}
+{"route":"GET api/v3/accounts/list/by-asset","responses":[],"apiLog":[],"statuses":{"400":275}}
+{"route":"GET api/v3/assets","responses":[],"apiLog":[],"statuses":{"200":45,"400":285}}
+{"route":"GET api/v3/assets/:chainShortName/:contractAddress/:tokenId","responses":[],"apiLog":[],"statuses":{"400":58,"404":29}}
+{"route":"GET api/v3/assets/:id","responses":[],"apiLog":[],"statuses":{"400":29}}
+{"route":"GET api/v3/assets/count","responses":[],"apiLog":[],"statuses":{"200":36,"400":19}}
+{"route":"GET api/v3/assets/user/holding","responses":[],"apiLog":[],"statuses":{"200":41,"400":234}}
+{"route":"GET api/v3/assets/username/:username","responses":[],"apiLog":[],"statuses":{"400":194}}
+{"route":"GET api/v3/collections","responses":[],"apiLog":[],"statuses":{"200":124,"400":371}}
+{"route":"GET api/v3/collections/:slug","responses":[],"apiLog":[],"statuses":{"400":29}}
+{"route":"GET api/v3/collections/:slug/all-assets","responses":[],"apiLog":[],"statuses":{"200":8,"400":186}}
+{"route":"GET api/v3/collections/:slug/owner","responses":[],"apiLog":[],"statuses":{"400":29}}
+{"route":"GET api/v3/collections/:slug/simple","responses":[],"apiLog":[],"statuses":{"400":2,"404":27}}
+{"route":"GET api/v3/collections/by-collection-slugs","responses":[],"apiLog":[],"statuses":{"200":45,"400":10}}
+{"route":"GET api/v3/collections/order/floor-price","responses":[],"apiLog":[],"statuses":{"200":2,"400":108}}
+{"route":"GET api/v3/collections/personal","responses":[],"apiLog":[],"statuses":{"200":232,"400":648}}
+{"route":"GET api/v3/collections/trading-board","responses":[],"apiLog":[],"statuses":{"200":14,"400":261}}
+{"route":"GET api/v3/contracts/:chainId/:contractAddress","responses":[],"apiLog":[],"statuses":{"200":1,"400":57}}
+{"route":"GET api/v3/contracts/:contractAddress/all-assets","responses":[],"apiLog":[],"statuses":{"200":7,"400":242}}
+{"route":"GET api/v3/explore/assets","responses":[],"apiLog":[],"statuses":{"200":272,"400":663}}
+{"route":"GET api/v3/explore/assets/simple","responses":[],"apiLog":[],"statuses":{"200":272,"400":663}}
+{"route":"GET api/v3/explore/assets/test","responses":[],"apiLog":[],"statuses":{"200":272,"400":663}}
+{"route":"GET api/v3/explore/collections","responses":[],"apiLog":[],"statuses":{"200":271,"400":719}}
+{"route":"GET api/v3/orders","responses":[],"apiLog":[],"statuses":{"200":133,"400":1627}}
+{"route":"GET api/v3/orders/account/received-offer","responses":[],"apiLog":[],"statuses":{"200":43,"400":342}}
+{"route":"GET api/v3/orders/collection-offer","responses":[],"apiLog":[],"statuses":{"200":35,"400":75}}
+{"route":"GET api/v3/orders/history","responses":[],"apiLog":[],"statuses":{"200":12,"400":703}}
+{"route":"GET api/v3/orders/sync","responses":[],"apiLog":[],"statuses":{"400":165}}
+{"route":"GET api/v3/traits","responses":[],"apiLog":[],"statuses":{"200":36,"400":129}}
+{"route":"GET api/v3/traits/account-owned","responses":[],"apiLog":[],"statuses":{"200":36,"400":129}}
+{"route":"GET api/v3/wallets/:username","responses":[],"apiLog":[],"statuses":{"400":29}}
+{"route":"POST api/v3/assets/:chainShortName/:contractAddress/:tokenId/sync","responses":[],"apiLog":[],"statuses":{"400":89,"403":5}}
+{"route":"POST api/v3/assets/:chainShortName/:contractAddress/sync","responses":[],"apiLog":[],"statuses":{"400":62,"403":3}}
+{"route":"POST api/v3/auth/challenge/get","responses":[],"apiLog":[],"statuses":{"200":3,"400":114}}
+{"route":"POST api/v3/auth/web3/sign-in","responses":[],"apiLog":[],"statuses":{"400":407}}
+{"route":"POST api/v3/orders","responses":[],"apiLog":[],"statuses":{"400":1446}}
+{"route":"POST api/v3/orders/bulk","responses":[],"apiLog":[],"statuses":{"400":1446}}
+{"route":"POST api/v3/orders/certification","responses":[],"apiLog":[],"statuses":{"400":157}}
+{"route":"PUT api/v3/assets/fetch","responses":[],"apiLog":[],"statuses":{"400":117}}
+{"route":"PUT api/v3/assets/user/holding","responses":[],"apiLog":[],"statuses":{"200":34,"400":248}}
+{"route":"PUT api/v3/orders/best-listing","responses":[],"apiLog":[],"statuses":{"400":117}}
+{"route":"PUT api/v3/orders/sync/:chainId/:txHash","responses":[],"apiLog":[],"statuses":{"400":242,"404":119}}
+{"route":"GET api/v3/assets ?traits (isTraitsQueryList)","structured":true,"variants":38,"responses":[],"apiLog":[],"statuses":{"200":10,"400":28}}
+{"route":"GET api/v3/collections/personal ?traits (isTraitsQueryList)","structured":true,"variants":38,"responses":[],"apiLog":[],"statuses":{"200":10,"400":28}}
+{"route":"GET api/v3/contracts/:contractAddress/all-assets ?traits (isTraitQuery)","structured":true,"variants":94,"responses":[],"apiLog":[],"statuses":{"200":29,"400":65}}
+{"route":"GET api/v3/explore/assets ?traits (isTraitsQueryList)","structured":true,"variants":38,"responses":[],"apiLog":[],"statuses":{"200":10,"400":28}}
+{"route":"GET api/v3/explore/assets/simple ?traits (isTraitsQueryList)","structured":true,"variants":38,"responses":[],"apiLog":[],"statuses":{"200":10,"400":28}}
+{"route":"GET api/v3/explore/assets/test ?traits (isTraitsQueryList)","structured":true,"variants":38,"responses":[],"apiLog":[],"statuses":{"200":10,"400":28}}
+{"route":"GET api/v3/explore/collections ?traits (isTraitsQueryList)","structured":true,"variants":38,"responses":[],"apiLog":[],"statuses":{"200":10,"400":28}}
+{"route":"GET api/v3/orders ?traits (isTraitQuery)","structured":true,"variants":94,"responses":[],"apiLog":[],"statuses":{"200":29,"400":65}}

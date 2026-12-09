@@ -1,0 +1,11 @@
+VIOLATED  OrderLifecycle.infra  S5c_BestListingIsCheapest_Quiescent  (trace: specs/out/asfound-only-infraNoVerdict/OrderLifecycle.infra.S5c_BestListingIsCheapest_Quiescent.trace.out)
+HELD      OrderLifecycle.infra  TypeOK  | 20002 states generated, 4958 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 07:04:53)
+HELD      OrderLifecycle.infra  S1_NoResurrection  | 20002 states generated, 4958 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 07:04:53)
+HELD      OrderLifecycle.infra  S4_FilledWithinAmount  | 20002 states generated, 4958 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 07:04:53)
+HELD      OrderLifecycle.infra  S5_BestListingValid_Quiescent  | 20002 states generated, 4958 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 07:04:53)
+HELD      OrderLifecycle.infra  S6_NoUnbuyableOffered_Quiescent  | 20002 states generated, 4958 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 07:04:53)
+HELD      OrderLifecycle.infra  S9_NoFalseDelisting  | 20002 states generated, 4958 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 07:04:53)
+HELD      OrderLifecycle.infra  P2b_ClosedIsNotOffered  | 20002 states generated, 4958 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 07:04:53)
+ERROR     OrderLifecycle.infra.step  (deadlock, parse or evaluation error; see specs/out/asfound-only-infraNoVerdict/OrderLifecycle.infra.step.1.out)
+Error: Action property S10_InfraErrorChangesNothing is violated.
+Error: The behavior up to this point is:

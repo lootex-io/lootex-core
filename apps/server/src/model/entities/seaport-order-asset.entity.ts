@@ -13,6 +13,7 @@ import {
   ForeignKey,
   HasOne,
 } from 'sequelize-typescript';
+import { ADDRESS_ATTRIBUTES, addressHooks } from './canonical-address';
 import { Asset } from './asset.entity';
 import { Currency } from './currency.entity';
 import { SeaportOrder } from './seaport-order.entity';
@@ -22,6 +23,7 @@ import { SeaportOrder } from './seaport-order.entity';
   timestamps: true,
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  hooks: addressHooks(ADDRESS_ATTRIBUTES.SeaportOrderAsset),
 })
 export class SeaportOrderAsset extends Model {
   @IsUUID('all')
@@ -48,6 +50,15 @@ export class SeaportOrderAsset extends Model {
   })
   // 0: offer, 1: consideration
   side: number;
+
+  /** position in the order the maker signed, per side (NULL for rows from before 2026-12-07) */
+  @AllowNull(true)
+  @Default(null)
+  @Column({
+    field: 'item_index',
+    type: DataType.INTEGER,
+  })
+  itemIndex: number | null;
 
   @AllowNull(false)
   @Column({
@@ -191,4 +202,14 @@ export class SeaportOrderAsset extends Model {
     as: 'Currency',
   })
   Currency: Currency;
+
+  // review 5, V10: a row a migration kept as it was (202612080042 /
+  // 202612080043); set by migrations only, never written by the application
+  // (canonical-address.ts QUARANTINE_ATTRIBUTE; no default, so an INSERT
+  // leaves it to the database)
+  @Column({
+    field: 'legacy_quarantined',
+    type: DataType.BOOLEAN,
+  })
+  legacyQuarantined: boolean;
 }

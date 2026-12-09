@@ -5,12 +5,22 @@ import {
   IsNumberString,
   IsOptional,
   IsNotEmpty,
-  IsBoolean,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { ChainId } from '@/common/utils/types';
 import { ApiProperty } from '@nestjs/swagger';
 import { queryLimit } from '@/common/utils/utils.pure';
+import { IsTraitsQueryList, parseJsonQuery } from '@/common/validators/query-shapes';
+import { BooleanField } from '@/common/validators/safe-transforms';
+import {
+  QueryAddress,
+  QueryChainId,
+  QueryLimit,
+  QueryPage,
+  QueryText,
+  QueryUintString,
+  QueryUuid,
+} from '@/common/validators/query-fields';
 
 export class TraitsQuery {
   @IsString()
@@ -22,68 +32,35 @@ export class TraitsQuery {
 export class AssetListQueryDTO {
   @ApiProperty()
   @IsOptional()
-  @Transform(({ value: ownerAddress }) => {
-    return ownerAddress.toLowerCase();
-  })
-  @IsString()
-  @IsEthereumAddress()
+  @QueryAddress()
   ownerAddress: string;
 
   @ApiProperty({ default: 1 })
-  @IsString()
+  @QueryChainId({ optional: false })
   chainId: ChainId;
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @IsString()
+  @QueryText()
   collectionSlug?: string;
 
-  @ApiProperty({ default: 50 })
-  @Transform(({ value: limit }) => {
-    return parseInt(limit, 10);
-  })
-  @Transform(queryLimit)
-  @IsInt()
+  @ApiProperty({ required: false, default: 20 })
+  @QueryLimit()
   limit: number;
 
   @ApiProperty({ default: 1 })
-  @Transform(({ value: page }) => {
-    return parseInt(page, 10);
-  })
-  @IsInt()
+  @QueryPage()
   page: number;
 
-  @Transform(({ value: traits }) => {
-    return JSON.parse(traits);
-  })
+  @Transform(parseJsonQuery)
   @IsOptional()
+  @IsTraitsQueryList()
   traits: TraitsQuery[];
-}
-
-export class AssetMeQueryDTO {
-  @ApiProperty({ default: 1 })
-  @IsString()
-  chainId: ChainId;
-
-  @ApiProperty({ default: 50 })
-  @Transform(({ value: limit }) => {
-    return parseInt(limit, 10);
-  })
-  @Transform(queryLimit)
-  @IsInt()
-  limit: number;
-
-  @ApiProperty({ default: 1 })
-  @Transform(({ value: page }) => {
-    return parseInt(page, 10);
-  })
-  @IsInt()
-  page: number;
 }
 
 export class AssetParamsDTO {
   @ApiProperty()
-  @IsString()
+  @QueryUuid()
   id: string;
 
   @ApiProperty({ default: 50 })
@@ -96,123 +73,82 @@ export class AssetParamsDTO {
   limit: number;
 
   @ApiProperty({ default: 1 })
-  @Transform(({ value: page }) => {
-    return parseInt(page, 10);
-  })
-  @IsInt()
   @IsOptional()
+  @QueryPage()
   page: number;
 }
 
 export class AssetChainFamilyParamsDTO {
   @ApiProperty()
-  @IsString()
+  @QueryText(50)
   chainShortName: string;
 
   @ApiProperty()
-  @IsEthereumAddress()
-  @Transform(({ value: contractAddress }) => {
-    return contractAddress.toLowerCase();
-  })
+  @QueryAddress()
   contractAddress: string;
 
   @ApiProperty()
-  @IsNumberString()
+  @QueryUintString()
   tokenId: string;
 }
 
 export class SyncAssetsByContractParamsDTO {
   @ApiProperty()
-  @IsString()
+  @QueryText(50)
   chainShortName: string;
 
   @ApiProperty()
-  @IsEthereumAddress()
-  @Transform(({ value: contractAddress }) => {
-    return contractAddress.toLowerCase();
-  })
+  @QueryAddress()
   contractAddress: string;
-}
-
-export class AssetMetaDataUpdateQueryDTO {
-  @ApiProperty()
-  @IsEthereumAddress()
-  @Transform(({ value: contractAddress }) => {
-    return contractAddress.toLowerCase();
-  })
-  contractAddress: string;
-
-  @ApiProperty()
-  @IsNumberString()
-  tokenId: string;
-
-  @ApiProperty()
-  @IsString()
-  chainId: string;
 }
 
 export class GetAssetsByUsernameParamsDTO {
   @ApiProperty()
-  @IsString()
+  @QueryText(100)
   username: string;
 }
 
 export class GetAssetsByUsernameQueryDTO {
   @ApiProperty()
-  @IsString()
-  @IsOptional()
+  @QueryChainId()
   chainId: ChainId;
 
-  @ApiProperty({ default: 50 })
-  @Transform(({ value: limit }) => {
-    return parseInt(limit, 10);
-  })
-  @Transform(queryLimit)
-  @IsInt()
+  @ApiProperty({ required: false, default: 20 })
+  @QueryLimit()
   limit: number;
 
   @ApiProperty({ default: 1 })
-  @Transform(({ value: page }) => {
-    return parseInt(page, 10);
-  })
-  @IsInt()
+  @QueryPage()
   page: number;
 }
 
 export class AssetUserHoldingQueryDTO {
   @ApiProperty()
-  @IsEthereumAddress()
-  @Transform(({ value: contractAddress }) => {
-    return contractAddress.toLowerCase();
-  })
+  @QueryAddress()
   contractAddress: string;
 
   @ApiProperty()
-  @IsNumberString()
+  @QueryUintString()
   tokenId: string;
 
   @ApiProperty()
   @IsOptional()
-  @Transform(({ value: ownerAddress }) => {
-    return ownerAddress.toLowerCase();
-  })
-  @IsString()
-  @IsEthereumAddress()
+  @QueryAddress()
   ownerAddress: string;
 
   @ApiProperty()
-  @IsString()
+  @QueryText(100)
   @IsOptional()
   username: string;
 
   @ApiProperty()
-  @IsString()
+  @QueryChainId({ optional: false })
   chainId: string;
 }
 
 export class AssetCountDTO {
   @ApiProperty()
-  @IsString()
+  @QueryText(100)
   username: string;
 }
 
@@ -229,10 +165,7 @@ export class SyncCollectionDTO {
   chainId: string;
 
   @ApiProperty()
-  @IsEthereumAddress()
-  @Transform(({ value: contractAddress }) => {
-    return contractAddress.toLowerCase();
-  })
+  @QueryAddress()
   @IsNotEmpty()
   contractAddress: string;
 
@@ -244,9 +177,7 @@ export class SyncCollectionDTO {
       'force == false，表示只刷新沒有 metadata or metadata 為空的 asset',
     required: false,
   })
-  @IsBoolean()
-  @Transform(({ value }) => value === 'true')
-  @IsOptional()
+  @BooleanField({ default: false }) // U20: true / false / 1 / 0, else a 400
   force = false;
 
   @ApiProperty({
@@ -254,7 +185,10 @@ export class SyncCollectionDTO {
     required: false,
   })
   @IsInt()
-  @Transform(({ value }) => Number(value))
+  // digits only (Number() of an object threw: U12)
+  @Transform(({ value }) =>
+    typeof value === 'string' && /^[0-9]{1,9}$/.test(value) ? Number(value) : value,
+  )
   @IsOptional()
   assetNum;
 
@@ -263,8 +197,6 @@ export class SyncCollectionDTO {
     description: '默认false, 是否取消',
     required: false,
   })
-  @IsBoolean()
-  @Transform(({ value }) => value === 'true')
-  @IsOptional()
+  @BooleanField({ default: false })
   cancel = false;
 }

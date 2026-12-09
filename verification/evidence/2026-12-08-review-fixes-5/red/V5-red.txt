@@ -1,0 +1,37 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "order-cancel-remined"
+
+FAIL src/api/v3/order/order-cancel-remined.review5.dbtest.ts
+  a cancel re-mined at another log index keeps one CANCEL row (review 5 V5)
+    ✕ first read at log 7, re-read after the reorg at log 9: one CANCEL row, log 9 (40 ms)
+    ✓ the same log read again changes nothing (one row) (18 ms)
+
+  ● a cancel re-mined at another log index keeps one CANCEL row (review 5 V5) › first read at log 7, re-read after the reorg at log 9: one CANCEL row, log 9
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   9,
+    - ]
+    + Array []
+
+      137 |     ]);
+      138 |
+    > 139 |     expect((await cancelRows(order.hash)).map((r) => Number(r.logIndex))).toEqual([9]);
+          |                                                                           ^
+      140 |   });
+      141 |
+      142 |   it('the same log read again changes nothing (one row)', async () => {
+
+      at Object.<anonymous> (api/v3/order/order-cancel-remined.review5.dbtest.ts:139:75)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        2.447 s
+Ran all test suites matching /order-cancel-remined/i.
+ ELIFECYCLE  Command failed with exit code 1.

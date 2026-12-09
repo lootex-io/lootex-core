@@ -1,0 +1,66 @@
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "take-cache.z12"
+
+FAIL src/common/cache/take-cache.z12.spec.ts
+  Z12(b): takeCache checks every result of MULTI GET+DEL
+    ✓ GET and DEL succeed: the value, once (2 ms)
+    ✓ nothing stored: undefined
+    ✕ DEL failed (read-only replica): 503, the value is NOT returned (1 ms)
+    ✕ a value was read but DEL removed nothing (someone else took it): not returned twice
+    ✕ transaction aborted (exec answers null) or a short answer: 503 (1 ms)
+
+  ● Z12(b): takeCache checks every result of MULTI GET+DEL › DEL failed (read-only replica): 503, the value is NOT returned
+
+    expect(received).rejects.toBeInstanceOf()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"nonce": "n1"}
+
+      39 |       [replyError("READONLY You can't write against a read only replica."), null],
+      40 |     ]);
+    > 41 |     await expect(service.takeCache('auth:challenge:x')).rejects.toBeInstanceOf(StateStoreUnavailableError);
+         |           ^
+      42 |   });
+      43 |
+      44 |   it('a value was read but DEL removed nothing (someone else took it): not returned twice', async () => {
+
+
+  ● Z12(b): takeCache checks every result of MULTI GET+DEL › a value was read but DEL removed nothing (someone else took it): not returned twice
+
+    expect(received).rejects.toBeInstanceOf()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"nonce": "n1"}
+
+      47 |       [null, 0],
+      48 |     ]);
+    > 49 |     await expect(service.takeCache('auth:challenge:x')).rejects.toBeInstanceOf(StateStoreUnavailableError);
+         |           ^
+      50 |   });
+      51 |
+      52 |   it('transaction aborted (exec answers null) or a short answer: 503', async () => {
+
+
+  ● Z12(b): takeCache checks every result of MULTI GET+DEL › transaction aborted (exec answers null) or a short answer: 503
+
+    expect(received).rejects.toBeInstanceOf()
+
+    Received promise resolved instead of rejected
+    Resolved to value: "v"
+
+      52 |   it('transaction aborted (exec answers null) or a short answer: 503', async () => {
+      53 |     await expect(serviceWith(async () => null).takeCache('k')).rejects.toBeInstanceOf(StateStoreUnavailableError);
+    > 54 |     await expect(serviceWith(async () => [[null, '"v"']]).takeCache('k')).rejects.toBeInstanceOf(
+         |           ^
+      55 |       StateStoreUnavailableError,
+      56 |     );
+      57 |   });
+
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 2 passed, 5 total
+Snapshots:   0 total
+Time:        1.885 s
+Ran all test suites matching /take-cache.z12/i.
+ ELIFECYCLE  Test failed. See above for more details.

@@ -1,0 +1,25 @@
+
+Tue Dec  8 11:35:50 CST 2026
+$ PROVE_GATES_ONLY=prod-exit scripts/prove-gates.sh & sleep 22; kill -INT group   (after the fix)
+--- probe containers at the signal: 13
+prove-gates exit=130
+--- 30 s later: containers / volumes of lootex-prodcheck-gates
+       0
+       0
+--- prod-profile-check processes: 0
+
+Tue Dec  8 11:36:53 CST 2026
+$ PROVE_GATES_ONLY=prod-exit scripts/prove-gates.sh & sleep 22; kill -TERM pid   (after the fix)
+--- probe containers at the signal: 13
+prove-gates exit=143
+--- 30 s later: containers / volumes of lootex-prodcheck-gates
+       0
+       0
+--- prod-profile-check processes: 0
+
+Tue Dec  8 11:37:58 CST 2026
+$ PROVE_GATES_ONLY=prod-exit PROVE_GATES_TIMEOUT=22 scripts/prove-gates.sh   (after the fix: a gate cut off by the timeout)
+| prod-exit | prod-profile | a container of the profile exitT=22899 PRODCHECK_FRONTEND_PORT=22900 PRODCHECK_PROVE_BREAK=exit scripts/prod-profile-ch` | exit 142 | NO: (cut off after 22s: the gate did not fail fast)  |
+exit=
+--- right after: containers 0, volumes 0, prod-profile-check processes 0
+--- 20 s later: containers 0

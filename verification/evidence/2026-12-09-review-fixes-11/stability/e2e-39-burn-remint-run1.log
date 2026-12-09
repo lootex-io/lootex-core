@@ -1,0 +1,21 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/39-burn-remint.test.ts > 39 review 11: a late burn log never closes the listing of a re-minted token > burn, re-mint to the buyer, the buyer lists, then the poller applies the range: listing stays active and is bought; owner row is the buyer
+U1 burn at 31810968, re-mint to the buyer at 31810969; NFT progress 31810964
+
+stdout | tests/39-burn-remint.test.ts > 39 review 11: a late burn log never closes the listing of a re-minted token > burn, re-mint to the buyer, the buyer lists, then the poller applies the range: listing stays active and is bought; owner row is the buyer
+U1 after the range: owner row [["0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc","31810975"]], listing active
+
+stdout | tests/39-burn-remint.test.ts > 39 review 11: a late burn log never closes the listing of a re-minted token > plain burn: the owner row ends as the zero address and the former owner's listing is invalidated
+U1 plain burn at 31810989: owner row [["0x0000000000000000000000000000000000000000","31810990"]]
+
+ ✓ tests/39-burn-remint.test.ts (2 tests) 29576ms
+   ✓ 39 review 11: a late burn log never closes the listing of a re-minted token > burn, re-mint to the buyer, the buyer lists, then the poller applies the range: listing stays active and is bought; owner row is the buyer 17099ms
+   ✓ 39 review 11: a late burn log never closes the listing of a re-minted token > plain burn: the owner row ends as the zero address and the former owner's listing is invalidated 12476ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  03:04:32
+   Duration  30.16s (transform 120ms, setup 14ms, collect 401ms, tests 29.58s, environment 0ms, prepare 25ms)
+

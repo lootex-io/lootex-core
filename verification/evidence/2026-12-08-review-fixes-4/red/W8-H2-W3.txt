@@ -1,0 +1,13 @@
+W8 H2.2 (forced un-awaited best collection offer in GET collections/:slug) — jest collection-data.forced-offer.spec
+## RED (baseline collection-data.service.ts)
+    ✕ one best-collection-offer call per request, never forced (3 ms)
+    - Expected  - 0
+    + Received  + 4
+    +   Array [
+    +     "s",
+    +     true,
+    +   ],
+Tests:       1 failed, 1 total
+## GREEN
+    ✓ one best-collection-offer call per request, never forced (2 ms)
+Tests:       1 passed, 1 total

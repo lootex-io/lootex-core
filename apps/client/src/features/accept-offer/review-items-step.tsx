@@ -27,24 +27,22 @@ import {
 import { Input } from '@/components/ui/input';
 import { lootex } from '@/lib/lootex';
 import { defaultChain } from '@/lib/wagmi';
-import { tokens } from '@/lib/tokens';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueries } from '@tanstack/react-query';
 import { erc1155Abi } from '@/sdk/exports/abi';
 import { type Asset, isErc1155Asset } from '@/sdk/exports/asset';
-import type { LootexOrder } from '@/sdk/exports/order';
-import { CurrencyAmount, Fraction } from '@/sdk/exports/utils';
+import { type OfferOrder, orderUnits } from '@/sdk/exports/order';
 import { ChevronDownIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useConnection } from 'wagmi';
 import { z } from 'zod';
+import { offerBreakdown, offerLines } from './offer-breakdown';
 
 const formSchema = z.object({
   offers: z.array(
     z.object({
       quantity: z.string().optional(),
-      price: z.string(),
     }),
   ),
 });
@@ -54,24 +52,25 @@ export const ReviewItemsStep = ({
   assets,
   onSubmit,
   isPending,
+  blocked = false,
 }: {
-  order: LootexOrder;
+  order: OfferOrder;
   assets: Asset[];
   onSubmit: ({ offers }: { offers: { quantity?: string }[] }) => void;
   isPending: boolean;
+  /** Continue stays off (a price change not accepted, an item refused) */
+  blocked?: boolean;
 }) => {
   const { address } = useConnection();
   const account = address ? { address } : undefined;
-  const maxTotalQuantity = Number(
-    order.seaportOrder.parameters.consideration[0].availableAmount || 0,
-  );
+  // unfilled units from the checked shape (S2), never consideration[0]
+  const maxTotalQuantity = Number(orderUnits(order)?.available ?? 0n);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      offers: assets?.map((asset) => ({
+      offers: assets?.map(() => ({
         quantity: '1',
-        price: order.perPrice.toString(),
       })),
     },
   });
@@ -115,69 +114,28 @@ export const ReviewItemsStep = ({
 
   const { offers } = useWatch({ control: form.control });
 
-  const priceBreakdown = useMemo(() => {
-    try {
-      if (!order?.chainId) {
-        throw new Error('No chain id found');
-      }
+  // What the seller gives up and receives, read from the order itself (the
+  // fee items it carries, paid out of the offer by the seller), not from the
+  // fees the marketplace is configured with (R1). Undefined: Continue is off.
+  const priceBreakdown = useMemo(
+    () =>
+      offerBreakdown(
+        order,
+        assets.map((_, index) => offers?.[index]?.quantity),
+      ),
+    [assets, order, offers],
+  );
 
-      const chainId = order.chainId;
-      const currency = tokens.find(
-        (t) => t.chainId === chainId && t.symbol === order.priceSymbol,
-      );
-
-      if (!currency) return undefined;
-
-      const totalPrice = assets.reduce(
-        (sum, asset, index) => {
-          const unitPrice = CurrencyAmount.fromFormattedAmount(
-            currency,
-            order.perPrice,
-          );
-          return sum.add(
-            unitPrice.multiply(BigInt(offers?.[index].quantity ?? 1)),
-          );
-        },
-        CurrencyAmount.fromFormattedAmount(currency, '0'),
-      );
-
-      const creatorFees = assets.reduce(
-        (sum, asset) => {
-          if (
-            !asset.collectionCreatorFee ||
-            !asset.collectionCreatorFeeAddress
-          ) {
-            return sum;
-          }
-
-          return sum.add(
-            CurrencyAmount.fromFormattedAmount(
-              currency,
-              order.perPrice,
-            ).multiply(
-              Fraction.fromDecimal(asset.collectionCreatorFee ?? '0').divide(
-                100,
-              ),
-            ),
-          );
-        },
-        CurrencyAmount.fromFormattedAmount(currency, '0'),
-      );
-
-      const serviceFee = totalPrice.multiply(new Fraction(2, 100));
-      const revenue = totalPrice.subtract(serviceFee).subtract(creatorFees);
-
-      return {
-        currency,
-        totalPrice,
-        serviceFee,
-        revenue,
-        creatorFees,
-      };
-    } catch (error) {
-      return undefined;
-    }
-  }, [assets, order, offers]);
+  // per item: what it brings the seller for the units typed, from the
+  // checked shape (U11), not the order book's perPrice / priceSymbol
+  const lines = useMemo(
+    () =>
+      offerLines(
+        order,
+        assets.map((_, index) => offers?.[index]?.quantity),
+      ),
+    [assets, order, offers],
+  );
 
   return (
     <>
@@ -231,8 +189,8 @@ export const ReviewItemsStep = ({
                     )}
                     <PriceCell
                       exact
-                      price={order.perPrice.toString()}
-                      symbol={order.priceSymbol}
+                      price={lines[index]?.price}
+                      symbol={lines[index]?.symbol}
                     />
                   </ItemCell>
                 ))}
@@ -241,6 +199,12 @@ export const ReviewItemsStep = ({
           </AccordionContent>
         </AccordionItem>
       </Accordion>
+      {!priceBreakdown && (
+        <p className="text-sm text-destructive">
+          What you would receive can not be computed for these quantities.
+          Check the quantities; this offer can not be accepted as entered.
+        </p>
+      )}
       {priceBreakdown && (
         <Collapsible>
           <CollapsibleTrigger className="w-full">
@@ -271,24 +235,11 @@ export const ReviewItemsStep = ({
               </div>
               <div className="flex justify-between">
                 <div className="text-sm text-muted-foreground">
-                  Platform fee (2%)
+                  Fees in this offer (paid from it)
                 </div>
                 <div className="text-sm font-bold">
                   <PriceCell
-                    price={`${priceBreakdown.serviceFee.toFixed(18)}`}
-                    symbol={priceBreakdown.currency.symbol}
-                    exact
-                    negative
-                  />
-                </div>
-              </div>
-              <div className="flex justify-between">
-                <div className="text-sm text-muted-foreground">
-                  Creator fees (0.5%, if applicable)
-                </div>
-                <div className="text-sm font-bold">
-                  <PriceCell
-                    price={`${priceBreakdown.creatorFees.toFixed(18)}`}
+                    price={`${priceBreakdown.fees.toFixed(18)}`}
                     symbol={priceBreakdown.currency.symbol}
                     exact
                     negative
@@ -303,9 +254,9 @@ export const ReviewItemsStep = ({
         <Button
           type="submit"
           size="lg"
-          disabled={isPending}
+          disabled={isPending || !priceBreakdown || blocked}
           isLoading={isPending}
-          onClick={() => onSubmit({ offers: offers || [] })}
+          onClick={() => priceBreakdown && onSubmit({ offers: offers || [] })}
           className="font-brand"
         >
           Continue

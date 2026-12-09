@@ -1,0 +1,183 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/01-listing.test.ts > 2. same, but the client never calls orders/sync > the pollers alone mark the order filled and move the owner
+[scenario 2] without orders/sync: owner updated 2538ms and order marked filled by the Seaport event poller 3692ms after the receipt (3692ms in total)
+
+ ✓ tests/01-listing.test.ts (2 tests) 13153ms
+   ✓ 1. listing for native ETH, bought as a single order > moves the NFT and the ETH and marks the order filled 7056ms
+   ✓ 2. same, but the client never calls orders/sync > the pollers alone mark the order filled and move the owner 6096ms
+ ✓ tests/03-offer.test.ts (1 test) 10734ms
+   ✓ 3. offer in WETH, accepted by the owner > moves the NFT and the WETH and marks the offer filled 10733ms
+stdout | tests/04-cancel.test.ts > 4. listing cancelled on-chain by the seller > is cancelled by the event poller when the client does not sync
+[scenario 4] order cancelled by event poller 2017ms after the receipt
+
+ ✓ tests/04-cancel.test.ts (2 tests) 7633ms
+   ✓ 4. listing cancelled on-chain by the seller > is cancelled in the API and can no longer be bought 3070ms
+   ✓ 4. listing cancelled on-chain by the seller > is cancelled by the event poller when the client does not sync 4562ms
+ ✓ tests/05-cart.test.ts (3 tests) 15664ms
+   ✓ 5. cart: listings of two sellers bought in one transaction > fills both with fulfillAvailableAdvancedOrders 6093ms
+   ✓ 5. cart: listings of two sellers bought in one transaction > still fills the available one when the other was cancelled before the transaction 5366ms
+   ✓ 5. cart: listings of two sellers bought in one transaction > two listings created with one bulk signature are both buyable 4204ms
+ ✓ tests/06-marketplace-fee.test.ts (5 tests) 38055ms
+   ✓ 6. marketplace fee > no fee configured: orders carry no fee item 1507ms
+   ✓ 6. marketplace fee > SERVICE_FEE_RATE=2.5 > a listing pays 2.5% to the fee recipient 2491ms
+   ✓ 6. marketplace fee > SERVICE_FEE_RATE=2.5 > orders that leave the fee out, or pay less, are rejected 4824ms
+   ✓ 6. marketplace fee > SERVICE_FEE_RATE=2.5 > an offer pays 2.5% to the fee recipient 4402ms
+   ✓ 6. marketplace fee > fee switched off again: new orders carry no fee item 1062ms
+stdout | tests/07-creator-fee.test.ts > 7. collection creator fee
+[scenario 7] creator fee change visible on assets after 8ms
+
+stderr | tests/07-creator-fee.test.ts > 7. collection creator fee > only the collection owner can set it
+ApiResponseError: you are not contract owner
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:151:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/tests/07-creator-fee.test.ts:99:5
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5
+    at runTest (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1056:11)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runFiles (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1262:5)
+    at startTests (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1271:3)
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/vitest@2.1.9_@types+node@24.10.2_terser@5.44.1/node_modules/vitest/dist/chunks/runBaseTests.3qpJUEJM.js:126:11 {
+  status: 400,
+  url: 'http://localhost:12999/api/v3/collections/soneium:0xfc8e7bda94874f6baa591dd70af0fda1fca201ab'
+}
+
+stdout | tests/07-creator-fee.test.ts > 7. collection creator fee > switched off again: no creator item, and the listing is still buyable
+[scenario 7] creator fee change visible on assets after 9ms
+
+stdout | tests/07-creator-fee.test.ts > 7. collection creator fee
+[scenario 7] creator fee change visible on assets after 8ms
+
+ ✓ tests/07-creator-fee.test.ts (6 tests) 10195ms
+   ✓ 7. collection creator fee > a listing pays the creator 2174ms
+   ✓ 7. collection creator fee > a listing without the creator fee is rejected 1147ms
+   ✓ 7. collection creator fee > an offer pays the creator 4549ms
+   ✓ 7. collection creator fee > switched off again: no creator item, and the listing is still buyable 2078ms
+stdout | tests/08-stale-orders.test.ts > 8. stale orders > a listing stops being offered after the seller transfers the NFT away
+[scenario 8] plain transfer: owner updated by the NFT poller after 2608ms, listing withdrawn 2624ms after the transfer
+
+stdout | tests/08-stale-orders.test.ts > 8. stale orders > two listings of one NFT: after one fills, the other is not left active
+[scenario 8] second listing withdrawn 6ms after the first was bought
+
+stdout | tests/08-stale-orders.test.ts > 8. stale orders > an expired listing is not returned as active
+[scenario 8] expired listing marked 9672ms after its end time
+
+ ✓ tests/08-stale-orders.test.ts (4 tests) 34758ms
+   ✓ 8. stale orders > a listing stops being offered after the seller transfers the NFT away 4456ms
+   ✓ 8. stale orders > an offer survives a change of owner and can be accepted by the new one 7332ms
+   ✓ 8. stale orders > two listings of one NFT: after one fills, the other is not left active 2498ms
+   ✓ 8. stale orders > an expired listing is not returned as active 20472ms
+ ✓ tests/09-api-abuse.test.ts (7 tests) 9736ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > a valid order is accepted (control) 1852ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > tampered signature 2670ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > exchangeAddress that is not the configured Seaport 1113ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > token the signer does not own 1107ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > replayed order 1917ms
+   ✓ 9. the order API rejects bad orders with a 4xx and stores nothing > different chain id 1050ms
+stdout | tests/10-erc1155.test.ts > 10. ERC-1155 listing with partial fills > sells 3 of 10, then the remaining 7
+[scenario 10] ERC-1155 mint indexed after 268ms
+
+ ✓ tests/10-erc1155.test.ts (1 test) 4624ms
+   ✓ 10. ERC-1155 listing with partial fills > sells 3 of 10, then the remaining 7 4623ms
+ ✓ tests/11-frontend.test.ts (3 tests) 27025ms
+   ✓ 11. frontend pages that show orders > asset page: 200, listing and offer panels get the right prices 1991ms
+   ✓ 11. frontend pages that show orders > user page: 200, the seller's NFT shows its listing, offers made and received 1802ms
+   ✓ 11. frontend pages that show orders > collection page: 200, the grid shows the listing price 1506ms
+stdout | tests/12-findings.test.ts > 12. findings of the model-checking pass > F4: a cancel whose handler failed once is still applied by the poller
+[scenario 12] F4: cancel applied 324ms after the failed attempt
+
+stdout | tests/12-findings.test.ts > 12. findings of the model-checking pass > F6: an ERC-1155 listing is withdrawn while its maker holds too few units, and returns with them
+[scenario 12] F6: ERC-1155 listing withdrawn after 9880ms
+
+stdout | tests/12-findings.test.ts > 12. findings of the model-checking pass > F9: an event whose handling was cut off by a restart is handled afterwards
+[scenario 12] F9: cancel applied 317ms after the poller restart
+
+ ✓ tests/12-findings.test.ts (11 tests) 128207ms
+   ✓ 12. findings of the model-checking pass > F1: an orders/sync that read the chain before a cancel does not bring the order back 4538ms
+   ✓ 12. findings of the model-checking pass > F1b: orders/sync right after an ERC-1155 partial fill keeps the rest listed 3681ms
+   ✓ 12. findings of the model-checking pass > F2: replaying an old transfer through orders/sync changes neither owner nor listing 12715ms
+   ✓ 12. findings of the model-checking pass > F3: events that only look like Seaport events are ignored 12365ms
+   ✓ 12. findings of the model-checking pass > F4: a cancel whose handler failed once is still applied by the poller 12691ms
+   ✓ 12. findings of the model-checking pass > F4 (NFT poller): a transfer whose sync failed is still applied 19003ms
+   ✓ 12. findings of the model-checking pass > F5: a fill whose first handling stopped after the history row is completed on retry 23143ms
+   ✓ 12. findings of the model-checking pass > F6: an ERC-1155 listing is withdrawn while its maker holds too few units, and returns with them 18435ms
+   ✓ 12. findings of the model-checking pass > F7: opening the asset page keeps a partially filled ERC-1155 listing 6099ms
+   ✓ 12. findings of the model-checking pass > F9: an event whose handling was cut off by a restart is handled afterwards 14918ms
+ ✓ tests/13-decisions.test.ts (5 tests) 42634ms
+   ✓ 13. product decisions > 1 + 4: disable acts on exactly the given orders of the signed-in account, and is final 6107ms
+   ✓ 13. product decisions > 2: a listing does not revive when the NFT returns to its maker 13090ms
+   ✓ 13. product decisions > 3 + 6: a filled order stays filled when its maker cancels it afterwards 17673ms
+   ✓ 13. product decisions > 8: the collection floor is the cheapest listing that can be bought, and follows a sale 4432ms
+   ✓ 13. product decisions > 10: an order that is already cancelled on chain is not accepted 1332ms
+ ✓ tests/14-gaps.test.ts (1 test) 38317ms
+   ✓ 14. offers the bidder can no longer pay > an offer is not shown while its bidder lacks the WETH, and returns with it 38317ms
+stdout | tests/15-operations.test.ts > 15. operations > poison pill: an event that keeps failing is parked, the poller moves on, an operator re-queues it > Seaport poller: a cancel it can not apply is parked; later events are applied; the re-queued cancel is applied
+[scenario 15] cancel parked after 64692ms
+
+ ✓ tests/15-operations.test.ts (3 tests) 139934ms
+   ✓ 15. operations > poison pill: an event that keeps failing is parked, the poller moves on, an operator re-queues it > Seaport poller: a cancel it can not apply is parked; later events are applied; the re-queued cancel is applied 82027ms
+   ✓ 15. operations > poison pill: an event that keeps failing is parked, the poller moves on, an operator re-queues it > NFT poller: a minted token it can not import is parked and applied after a re-queue 19434ms
+   ✓ 15. operations > ERC-721 burn: the NFT poller records the burn and the burned token's listing stops being offered 15915ms
+ ✓ tests/16-order-shape.test.ts (11 tests) 31700ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R1: an offer whose consideration charges the acceptor extra WETH is refused, and the victim keeps its WETH 6094ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R2a: a listing that also takes one of the buyer's NFTs is refused, and the buyer keeps it 5755ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R2b: a WETH listing whose price rises towards its end time is refused, and the buyer keeps its WETH 5048ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R7: a listing paid in two currencies is refused 678ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R6: an itemType sent as a string is refused (nested validation) 1182ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > G4/G16: zero-amount offers, future start times, conduit keys and zones are refused 965ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > G5: three offers signed in one go each keep their own amount 4741ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R11: an offer its bidder can not pay is stored unfunded, not offered 2802ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > R14: a zero offerer is refused whatever the signature 419ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > G13: a partial fill of a price that does not divide evenly is exact, and 0 units is refused 2125ms
+   ✓ 16. orders the marketplace does not create are refused by the API and by the client > control: an ordinary listing and offer of the product are still accepted and fulfilled 1890ms
+ ✓ tests/17-auth.test.ts (6 tests) 147ms
+ ✓ tests/18-public-endpoints.test.ts (8 tests) 4412ms
+   ✓ 18. public endpoints: a stranger can not break or flood the server > G1: a malicious trading-board timeRange is a 400 and runs no SQL 698ms
+   ✓ 18. public endpoints: a stranger can not break or flood the server > R20: GET contracts/clean-repeat is gone 672ms
+   ✓ 18. public endpoints: a stranger can not break or flood the server > R8: syncing an unknown transaction hash answers 404 at once 1157ms
+   ✓ 18. public endpoints: a stranger can not break or flood the server > R10: a GET of an unknown collection slug creates no collection, and POST collections is gone 700ms
+   ✓ 18. public endpoints: a stranger can not break or flood the server > R21: a contract import of a contract outside the whitelist is refused 343ms
+ ✓ tests/19-pollers.test.ts (2 tests) 77491ms
+   ✓ 19. pollers > G12: CounterIncremented cancels the orders of the old counter, not one already signed with the new counter 4316ms
+   ✓ 19. pollers > R13: an RPC outage longer than the attempt budget > parks nothing; the cancel is applied once the RPC endpoint is back 51435ms
+ ✓ tests/20-api-surface.test.ts (5 tests) 8543ms
+   ✓ 20. API surface (second review S1, S5, S15, S18, S19) > S15: a bulk with one order the API refuses stores none of them 7454ms
+   ✓ 20. API surface (second review S1, S5, S15, S18, S19) > S18: a collection offer for a contract that is no NFT collection is refused 972ms
+ ✓ tests/20-poller-lag.test.ts (1 test) 22080ms
+   ✓ 20. poller and a lagging RPC node > S11: blocks served by a node behind them are read again, the cancel in them is applied 22079ms
+ ✓ tests/21-hostile-input.test.ts (30 tests) 9609ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections 540ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal 823ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets 497ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections 784ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets 679ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple 401ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test 635ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets 686ms
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders 848ms
+stdout | tests/22-order-sync-bounds.test.ts > 22. PUT orders/sync/:chainId/:txHash does bounded work > an airdrop of 100 ERC-1155 mints costs at most 6 chain reads
+[scenario 22] airdrop sync: 2 RPC calls by the API {"eth_getTransactionReceipt":1,"eth_blockNumber":1}
+
+stdout | tests/22-order-sync-bounds.test.ts > 22. PUT orders/sync/:chainId/:txHash does bounded work > a marketplace sale is still applied, and reported with its transfer, in at most 30 chain reads
+[scenario 22] sale sync: 9 RPC calls by the API {"eth_getTransactionReceipt":1,"eth_blockNumber":4,"eth_getBlockByHash":1,"eth_call":3}
+
+ ✓ tests/22-order-sync-bounds.test.ts (2 tests) 21317ms
+   ✓ 22. PUT orders/sync/:chainId/:txHash does bounded work > an airdrop of 100 ERC-1155 mints costs at most 6 chain reads 19347ms
+   ✓ 22. PUT orders/sync/:chainId/:txHash does bounded work > a marketplace sale is still applied, and reported with its transfer, in at most 30 chain reads 1970ms
+ ✓ tests/23-error-disclosure.test.ts (3 tests) 11354ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11259ms
+ ✓ tests/24-erc1155-offer-seller.test.ts (1 test) 4364ms
+   ✓ 24. ERC-1155 item offer accepted, payment sent elsewhere > records the seller and the buyer of the sale, and both balances 4363ms
+ ✓ tests/26-fee-recipients.test.ts (4 tests) 38704ms
+   ✓ 26. fee recipients who trade (T6) > the creator-fee recipient makes an offer on its own collection; accepting it pays the seller the whole offer 3826ms
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > the marketplace fee recipient lists: its share stays in its proceeds, the creator fee is paid 3253ms
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > the marketplace fee recipient makes an offer: only the creator fee item 3782ms
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > one address due both fees (marketplace = creator recipient) is paid once, the sum, in one item 3560ms
+
+ Test Files  25 passed (25)
+      Tests  127 passed (127)
+   Start at  02:16:47
+   Duration  761.89s (transform 200ms, setup 0ms, collect 8.39s, tests 750.39s, environment 2ms, prepare 576ms)
+

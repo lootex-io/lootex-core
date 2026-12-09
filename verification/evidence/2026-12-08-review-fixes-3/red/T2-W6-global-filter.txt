@@ -1,0 +1,24 @@
+# T2 / B2 global exception filter (W6)
+$ (baseline core/exception/all-exception.filter.ts + the new specs copied to src/core/exception/__w6_baseline__/; redact.ts is new, copied too) pnpm --filter @lootex-core/server test -- __w6_baseline__
+RED (baseline filter):
+    Expected: "INTERNAL_SERVER_ERROR"
+    Received: undefined
+    Expected: "Bad Request"
+    Received: "missing response (url=\"https://rpc.example/v2/KEY123\", code=SERVER_ERROR, version=web/5.7.1)"
+    Expected: "Not Found"
+    Received: "Cannot GET /nope?u=https%3A%2F%2Frpc.example%2Fv2%2FKEY123"
+    Expected: "Internal Server Error"
+    Received: "Internal server error"
+    Received string:      "{\"statusCode\":400,\"message\":\"missing response (requestBody=\\\"{\\\\\\\"method\\\\\\\":\\\\\\\"eth_getTransactionReceipt\\\\\\\"}\\\", requestMethod=\\\"POST\\\", serverError={}, url=\\\"https://user:pw@rpc.example/v2/KEY123?apikey=KEY456\\\", code=SERVER_ERROR, versi
+    Received string:      "{\"name\":\"SequelizeDatabaseError\",\"parent\":{\"sql\":\"SELECT \\\"id\\\" FROM \\\"secret_table\\\" WHERE \\\"x\\\" = '1';\",\"code\":\"42P01\"},\"original\":{\"sql\":\"SELECT \\\"id\\\" FROM \\\"secret_table\\\" WHERE \\\"x\\\" = '1';\",\"code\":\"42P01\"},\"sql\":\"SE
+    Received string:      "{\"statusCode\":400,\"message\":\"relation \\\"secret_table\\\" does not exist\"}"
+    Received string:      "{\"statusCode\":400,\"message\":\"Error: boom\\n    at Object.<anonymous> (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/__w6_baseline__/all-exception.filter.spec.ts:140:19)\\n    at Promise.then.completed (/Users/dtsneg/orca/workspaces/loo
+    Expected: "token uri <url> is not allowed"
+    Received: "token uri https://user:pw@rpc.example/v2/KEY123?apikey=KEY456 is not allowed"
+    Received: undefined
+    Expected: "Not Found"
+    Received: "Cannot GET /api/v3/nope?u=https://evil.example/x"
+Tests:       16 failed, 3 passed, 19 total
+
+GREEN ($ pnpm --filter @lootex-core/server test -- core/exception):
+Tests:       19 passed, 19 total

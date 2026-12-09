@@ -3,7 +3,7 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { AuthController } from '@/api/v3/auth/auth.controller';
 import { AuthService } from '@/api/v3/auth/auth.service';
 import { ConfigurationService } from '@/configuration/configuration.service';
-import { HttpModule } from '@nestjs/axios';
+import { HttpClientModule } from '@/core/clients/http-clients';
 import { BlockchainService } from '@/external/blockchain/blockchain.service';
 import { providers } from '@/model/providers';
 
@@ -29,7 +29,8 @@ export class AuthModule {
       module: AuthModule,
       imports: [
         JwtModule.registerAsync(options),
-        HttpModule.registerAsync(options),
+        // review 8, A1: the configured HTTP client (core/clients)
+        HttpClientModule,
 
         SequelizeModule.forFeature(entities),
       ],

@@ -1,0 +1,28 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand
+
+PASS src/microservice/event-poller-nft-transfer/range-sync.spec.ts (8.024 s)
+PASS src/api/v3/order/order.service.spec.ts
+PASS src/api/v3/auth/auth.service.spec.ts
+PASS src/core/order-state/order-state.spec.ts
+PASS src/tasks/order-sync/order.sync.service.spec.ts
+[95m[Nest] 89567  - [39m12/07/2026, 9:29:47 PM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95msyncExpiredOrders fired at 1796650187.351[39m
+[95m[Nest] 89567  - [39m12/07/2026, 9:29:47 PM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 89567  - [39m12/07/2026, 9:29:47 PM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+PASS src/core/dao/asset-dao.spec.ts
+PASS src/core/order-state/order-state.service.spec.ts
+PASS src/api/v3/trait/trait.service.spec.ts
+PASS src/core/third-party-api/currency/currency.service.spec.ts
+PASS src/microservice/currency-price/currency.price.service.spec.ts
+PASS src/app.controller.spec.ts
+PASS src/common/utils/poller-retry.spec.ts
+PASS src/common/utils/nft-whitelist.spec.ts
+
+Test Suites: 13 passed, 13 total
+Tests:       59 passed, 59 total
+Snapshots:   0 total
+Time:        14.68 s, estimated 15 s
+Ran all test suites.

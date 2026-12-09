@@ -1,0 +1,60 @@
+=== run 1 04:10:51
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 24629ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11313ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 13194ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+=== run 2 04:11:16
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11276ms
+   × error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 94440ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+=== run 3 04:13:03
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 20994ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11299ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 9583ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+=== run 4 04:13:25
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11267ms
+   × error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 92495ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+=== run 5 04:15:09
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 24751ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11338ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 13292ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+=== run 6 04:15:35
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11300ms
+   × error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 92400ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+=== run 7 04:17:20
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 24110ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11304ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 12675ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+=== run 8 04:17:44
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11275ms
+   × error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 92385ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+=== run 9 04:19:29
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 24968ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11310ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 13548ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+=== run 10 04:19:55
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11282ms
+   × error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 93381ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)

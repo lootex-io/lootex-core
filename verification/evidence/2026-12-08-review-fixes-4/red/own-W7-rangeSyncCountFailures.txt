@@ -1,0 +1,14 @@
+# own-W7-rangeSyncCountFailures red: range-sync.spec.ts -t countFailures with the one-line change taken out of event-poller-nft-transfer.service.ts (restored right after)
+    ✕ imports with countFailures: true (208 ms)
+    - Expected  - 2
+    + Received  + 3
+Tests:       1 failed, 6 skipped, 7 total
+# green
+    ✓ a token that fails once is imported on the retry and the checkpoint reaches the end (2204 ms)
+    ✓ a token that keeps failing is tried three times, later tokens are imported, the checkpoint stays in front of it (4205 ms)
+    ✓ a restart resumes at the token after the checkpoint (1 ms)
+    ✓ a token that does not exist on chain is skipped, not retried, and does not hold the checkpoint (203 ms)
+    ✓ a batch the RPC endpoint fails to answer is read again, not the end of the range (206 ms)
+    ✓ imports with countFailures: true (202 ms)
+    ✓ an owner row that exists is re-read from chain, not overwritten with the multicall answer (201 ms)
+Tests:       7 passed, 7 total

@@ -1,0 +1,39 @@
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "provider-limits.z14"
+
+[95m[Nest] 59216  - [39m12/08/2026, 3:11:46 PM [95m  DEBUG[39m [38;5;3m[MoralisNftApiService] [39m[95mgetNftsByOwner - [{"chainId":1868,"ownerAddress":"0x00000000000000000000000000000000000000bb","nftLimit":37}] logRunDuration : 0 s[39m
+[95m[Nest] 59216  - [39m12/08/2026, 3:11:46 PM [95m  DEBUG[39m [38;5;3m[MoralisNftApiService] [39m[95mgetNftsByContract - [{"chainId":1868,"contractAddress":"0x00000000000000000000000000000000000000aa","nftLimit":37}] logRunDuration : 0 s[39m
+FAIL src/core/third-party-api/nftscan/provider-limits.z14.spec.ts
+  Z14: NFTScan never returns more than nftLimit NFTs
+    ✕ getNftsByOwner (12 ms)
+    ✓ getNftsByContract (2 ms)
+  Z14: Moralis never returns more than nftLimit NFTs
+    ✓ getNftsByOwner (3 ms)
+    ✓ getNftsByContract (1 ms)
+  Z14: Alchemy never returns more than nftLimit NFTs
+    ✓ getNftsByOwner (3 ms)
+    ✓ getNftsByContract (1 ms)
+
+  ● Z14: NFTScan never returns more than nftLimit NFTs › getNftsByOwner
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 37
+    Received:    1000
+
+      158 |     });
+      159 |     expect(res.result.length).toBeGreaterThan(0);
+    > 160 |     expect(res.result.length).toBeLessThanOrEqual(LIMIT);
+          |                               ^
+      161 |     expect(handed.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(LIMIT);
+      162 |   });
+      163 |
+
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 5 passed, 6 total
+Snapshots:   0 total
+Time:        2.243 s
+Ran all test suites matching /provider-limits.z14/i.
+ ELIFECYCLE  Test failed. See above for more details.

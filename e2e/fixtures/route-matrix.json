@@ -1,0 +1,4379 @@
+{
+  "generatedBy": "apps/server/src/route-matrix.spec.ts (UPDATE_ROUTE_MATRIX=1 pnpm --filter @lootex-core/server test -- route-matrix)",
+  "routes": [
+    {
+      "key": "GET ",
+      "verb": "GET",
+      "path": "",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "AppController.version",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3",
+      "verb": "GET",
+      "path": "api/v3",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "AppController.version",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/accounts",
+      "verb": "GET",
+      "path": "api/v3/accounts",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "AccountController.getUserInfo",
+      "fields": [
+        {
+          "name": "username",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto GetAccountQueryDTO"
+        },
+        {
+          "name": "walletAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto GetAccountQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/accounts/:username",
+      "verb": "GET",
+      "path": "api/v3/accounts/:username",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "AccountController.getUserProfile",
+      "fields": [
+        {
+          "name": "username",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto UserAccountDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/accounts/list/by-asset",
+      "verb": "GET",
+      "path": "api/v3/accounts/list/by-asset",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "AccountController.getAssetOwners",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetAccountsQueryDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto GetAccountsQueryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto GetAccountsQueryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto GetAccountsQueryDTO"
+        },
+        {
+          "name": "tokenId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetAccountsQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/accounts/profile",
+      "verb": "GET",
+      "path": "api/v3/accounts/profile",
+      "guarded": true,
+      "safety": "read-only",
+      "handler": "AccountController.getProfile",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/assets",
+      "verb": "GET",
+      "path": "api/v3/assets",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "AssetController.getAssets",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto AssetListQueryDTO"
+        },
+        {
+          "name": "collectionSlug",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto AssetListQueryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto AssetListQueryDTO"
+        },
+        {
+          "name": "ownerAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto AssetListQueryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto AssetListQueryDTO"
+        },
+        {
+          "name": "traits",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "isTraitsQueryList"
+          ],
+          "declaredBy": "dto AssetListQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/assets/:chainShortName/:contractAddress/:tokenId",
+      "verb": "GET",
+      "path": "api/v3/assets/:chainShortName/:contractAddress/:tokenId",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "AssetController.getAssetByParams",
+      "fields": [
+        {
+          "name": "chainShortName",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto AssetChainFamilyParamsDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto AssetChainFamilyParamsDTO"
+        },
+        {
+          "name": "tokenId",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto AssetChainFamilyParamsDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/assets/:id",
+      "verb": "GET",
+      "path": "api/v3/assets/:id",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "AssetController.getAsset",
+      "fields": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto AssetParamsDTO"
+        },
+        {
+          "name": "limit",
+          "in": "path",
+          "required": false,
+          "type": "Number",
+          "validators": [
+            "isInt"
+          ],
+          "declaredBy": "dto AssetParamsDTO"
+        },
+        {
+          "name": "page",
+          "in": "path",
+          "required": false,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto AssetParamsDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/assets/count",
+      "verb": "GET",
+      "path": "api/v3/assets/count",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "AssetController.getAssetCount",
+      "fields": [
+        {
+          "name": "username",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto AssetCountDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/assets/user/holding",
+      "verb": "GET",
+      "path": "api/v3/assets/user/holding",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "AssetController.getAssetUserHolding",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto AssetUserHoldingQueryDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto AssetUserHoldingQueryDTO"
+        },
+        {
+          "name": "ownerAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto AssetUserHoldingQueryDTO"
+        },
+        {
+          "name": "tokenId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto AssetUserHoldingQueryDTO"
+        },
+        {
+          "name": "username",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto AssetUserHoldingQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/assets/username/:username",
+      "verb": "GET",
+      "path": "api/v3/assets/username/:username",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "AssetController.getAssetsByUsername",
+      "fields": [
+        {
+          "name": "username",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto GetAssetsByUsernameParamsDTO"
+        },
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetAssetsByUsernameQueryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto GetAssetsByUsernameQueryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto GetAssetsByUsernameQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/auth/accounts/me",
+      "verb": "GET",
+      "path": "api/v3/auth/accounts/me",
+      "guarded": true,
+      "safety": "read-only",
+      "handler": "AuthController.getAccountInfo",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections",
+      "verb": "GET",
+      "path": "api/v3/collections",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "CollectionController.collectionList",
+      "fields": [
+        {
+          "name": "chainShortName",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionListQueryDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto CollectionListQueryDTO"
+        },
+        {
+          "name": "force",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto CollectionListQueryDTO"
+        },
+        {
+          "name": "holderUsername",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionListQueryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto CollectionListQueryDTO"
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionListQueryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto CollectionListQueryDTO"
+        },
+        {
+          "name": "slug",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionListQueryDTO"
+        },
+        {
+          "name": "username",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionListQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections/:slug",
+      "verb": "GET",
+      "path": "api/v3/collections/:slug",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "CollectionController.getCollectionInfo",
+      "fields": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionParamsDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections/:slug/all-assets",
+      "verb": "GET",
+      "path": "api/v3/collections/:slug/all-assets",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "CollectionController.getCollectionAssets",
+      "fields": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionParamsDTO"
+        },
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto CollectionAssetsDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto CollectionAssetsDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto CollectionAssetsDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections/:slug/owner",
+      "verb": "GET",
+      "path": "api/v3/collections/:slug/owner",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "CollectionController.getCollectionOwner",
+      "fields": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionParamsDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections/:slug/simple",
+      "verb": "GET",
+      "path": "api/v3/collections/:slug/simple",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "CollectionController.getCollectionSimpleInfo",
+      "fields": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionParamsDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections/by-collection-slugs",
+      "verb": "GET",
+      "path": "api/v3/collections/by-collection-slugs",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "CollectionController.getCollectionsPreviewInfo",
+      "fields": [
+        {
+          "name": "slugs",
+          "in": "query",
+          "required": true,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionsParamsDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections/in-management",
+      "verb": "GET",
+      "path": "api/v3/collections/in-management",
+      "guarded": true,
+      "safety": "read-only",
+      "handler": "CollectionController.getMyInManagementCollection",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections/me",
+      "verb": "GET",
+      "path": "api/v3/collections/me",
+      "guarded": true,
+      "safety": "read-only",
+      "handler": "CollectionController.getMyCollections",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections/order/floor-price",
+      "verb": "GET",
+      "path": "api/v3/collections/order/floor-price",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "CollectionController.getCollectionOrderFloorPrice",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto CollectionFloorPriceQueryDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto CollectionFloorPriceQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections/personal",
+      "verb": "GET",
+      "path": "api/v3/collections/personal",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "CollectionController.getPersonalCollections",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "collectionSlugs",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "excludeUsername",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "isVerified",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "keywords",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "orderStatus",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "platformType",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "priceMax",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "priceMin",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "priceSymbol",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "traits",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "isTraitsQueryList"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "username",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        },
+        {
+          "name": "walletAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto keywordsBaseQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/collections/trading-board",
+      "verb": "GET",
+      "path": "api/v3/collections/trading-board",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "CollectionController.getTradingBoard",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "conditionalValidation",
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetTradingBoardDTO"
+        },
+        {
+          "name": "isAllCollection",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto GetTradingBoardDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto GetTradingBoardDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto GetTradingBoardDTO"
+        },
+        {
+          "name": "timeRange",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isIn"
+          ],
+          "declaredBy": "dto GetTradingBoardDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/contracts/:chainId/:contractAddress",
+      "verb": "GET",
+      "path": "api/v3/contracts/:chainId/:contractAddress",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "ContractController.getContractInfo",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto ContractAssetsParamsDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto ContractAssetsParamsDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/contracts/:contractAddress/all-assets",
+      "verb": "GET",
+      "path": "api/v3/contracts/:contractAddress/all-assets",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "ContractController.getContractAssets",
+      "fields": [
+        {
+          "name": "contractAddress",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto ContractAddressParamsDTO"
+        },
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto ContractAssetsQueryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto ContractAssetsQueryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto ContractAssetsQueryDTO"
+        },
+        {
+          "name": "traits",
+          "in": "query",
+          "required": false,
+          "type": "Object",
+          "validators": [
+            "isTraitQuery"
+          ],
+          "declaredBy": "dto ContractAssetsQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/explore/assets",
+      "verb": "GET",
+      "path": "api/v3/explore/assets",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "ExploreController.assets",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "collectionSlugs",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "excludeUsername",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "isCount",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "isVerified",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "keywords",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "orderStatus",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "platformType",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "priceMax",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "priceMin",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "priceSymbol",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "traits",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "isTraitsQueryList"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "username",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "walletAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/explore/assets-by-daily",
+      "verb": "GET",
+      "path": "api/v3/explore/assets-by-daily",
+      "guarded": true,
+      "safety": "refreshes",
+      "handler": "ExploreController.dailyAssets",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/explore/assets/simple",
+      "verb": "GET",
+      "path": "api/v3/explore/assets/simple",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "ExploreController.assetsSimple",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "collectionSlugs",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "excludeUsername",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "isCount",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "isVerified",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "keywords",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "orderStatus",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "platformType",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "priceMax",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "priceMin",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "priceSymbol",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "traits",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "isTraitsQueryList"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "username",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "walletAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/explore/assets/test",
+      "verb": "GET",
+      "path": "api/v3/explore/assets/test",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "ExploreController.assetsTest",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "collectionSlugs",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "excludeUsername",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "isCount",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "isVerified",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "keywords",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "orderStatus",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "platformType",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "priceMax",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "priceMin",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "priceSymbol",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "traits",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "isTraitsQueryList"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "username",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        },
+        {
+          "name": "walletAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto keywordsAssetsQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/explore/collections",
+      "verb": "GET",
+      "path": "api/v3/explore/collections",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "ExploreController.getCollections",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "collectionSlugs",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "excludeUsername",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "isSimple",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "isVerified",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "keywords",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "orderStatus",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "maxLength"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "platformType",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "priceMax",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "priceMin",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "priceSymbol",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "tradingDays",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "traits",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "isTraitsQueryList"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "username",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        },
+        {
+          "name": "walletAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto collectionQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/operator/startup-jobs",
+      "verb": "GET",
+      "path": "api/v3/operator/startup-jobs",
+      "guarded": true,
+      "safety": "read-only",
+      "handler": "StartupJobsController.getStartupJobs",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/orders",
+      "verb": "GET",
+      "path": "api/v3/orders",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "OrderController.getSeaportOrder",
+      "fields": [
+        {
+          "name": "category",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isIn"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "currencySymbol",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "endTimeGt",
+          "in": "query",
+          "required": false,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "endTimeLt",
+          "in": "query",
+          "required": false,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "exchangeAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "fulfiller",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "hash",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "hashes",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "isCancelled",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "isExpired",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "isFillable",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "isFulfilled",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "offerer",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "offererUsername",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "offerType",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isIn"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "orderType",
+          "in": "query",
+          "required": false,
+          "type": "Number",
+          "validators": [
+            "isIn",
+            "isInt"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "priceBetween",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "priceGt",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "priceGte",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "priceLt",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "priceLte",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "priceNotBetween",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isIn"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "startTimeGt",
+          "in": "query",
+          "required": false,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "startTimeLt",
+          "in": "query",
+          "required": false,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "tokenId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "tokenIds",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        },
+        {
+          "name": "traits",
+          "in": "query",
+          "required": false,
+          "type": "Object",
+          "validators": [
+            "isTraitQuery"
+          ],
+          "declaredBy": "dto GetOrderDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/orders/account/received-offer",
+      "verb": "GET",
+      "path": "api/v3/orders/account/received-offer",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "OrderController.getAccountReceived",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetAccountOrderReceiveDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto GetAccountOrderReceiveDTO"
+        },
+        {
+          "name": "offerType",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isIn"
+          ],
+          "declaredBy": "dto GetAccountOrderReceiveDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto GetAccountOrderReceiveDTO"
+        },
+        {
+          "name": "recentDays",
+          "in": "query",
+          "required": false,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto GetAccountOrderReceiveDTO"
+        },
+        {
+          "name": "userAddress",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isEthereumAddress"
+          ],
+          "declaredBy": "dto GetAccountOrderReceiveDTO"
+        },
+        {
+          "name": "username",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto GetAccountOrderReceiveDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/orders/collection-offer",
+      "verb": "GET",
+      "path": "api/v3/orders/collection-offer",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "OrderController.getCollectionOffer",
+      "fields": [
+        {
+          "name": "force",
+          "in": "query",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "Function"
+          ],
+          "declaredBy": "named"
+        },
+        {
+          "name": "slug",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [],
+          "declaredBy": "named"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/orders/event-poller/dead-letters",
+      "verb": "GET",
+      "path": "api/v3/orders/event-poller/dead-letters",
+      "guarded": true,
+      "safety": "read-only",
+      "handler": "OrderController.getPollerDeadLetters",
+      "fields": [
+        {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [],
+          "declaredBy": "named"
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [],
+          "declaredBy": "named"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/orders/event-poller/status",
+      "verb": "GET",
+      "path": "api/v3/orders/event-poller/status",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "OrderController.getEventPollerStatus",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/orders/history",
+      "verb": "GET",
+      "path": "api/v3/orders/history",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "OrderController.getSeaportOrderHistory",
+      "fields": [
+        {
+          "name": "category",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isIn"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "fromAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "min"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "platformType",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "recentDays",
+          "in": "query",
+          "required": false,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "max",
+            "min"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "startTimeGt",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isIso8601",
+            "maxLength"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "startTimeLt",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isIso8601",
+            "maxLength"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "toAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "tokenId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        },
+        {
+          "name": "userAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto GetOrderHistoryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/orders/platform-fee",
+      "verb": "GET",
+      "path": "api/v3/orders/platform-fee",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "OrderController.getPlatformFee",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/orders/sync",
+      "verb": "GET",
+      "path": "api/v3/orders/sync",
+      "guarded": false,
+      "safety": "refreshes",
+      "handler": "OrderController.syncSeaportOrder",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto SyncOrderDTO"
+        },
+        {
+          "name": "exchangeAddress",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto SyncOrderDTO"
+        },
+        {
+          "name": "hash",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto SyncOrderDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/traits",
+      "verb": "GET",
+      "path": "api/v3/traits",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "TraitController.getTrait",
+      "fields": [
+        {
+          "name": "collectionId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetTraitsListDTO"
+        },
+        {
+          "name": "collectionSlug",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto GetTraitsListDTO"
+        },
+        {
+          "name": "ownerAddresses",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isEthereumAddress"
+          ],
+          "declaredBy": "dto GetTraitsListDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/traits/account-owned",
+      "verb": "GET",
+      "path": "api/v3/traits/account-owned",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "TraitController.getAccountOwnedTraits",
+      "fields": [
+        {
+          "name": "collectionId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto GetTraitsListDTO"
+        },
+        {
+          "name": "collectionSlug",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto GetTraitsListDTO"
+        },
+        {
+          "name": "ownerAddresses",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "isEthereumAddress"
+          ],
+          "declaredBy": "dto GetTraitsListDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/wallets/:username",
+      "verb": "GET",
+      "path": "api/v3/wallets/:username",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "WalletController.getWalletsByUsername",
+      "fields": [
+        {
+          "name": "username",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto GetWalletsByUsernameParamDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET api/v3/wallets/current",
+      "verb": "GET",
+      "path": "api/v3/wallets/current",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "WalletController.getCurrentWallet",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "GET health",
+      "verb": "GET",
+      "path": "health",
+      "guarded": false,
+      "safety": "read-only",
+      "handler": "HealthController.check",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "POST api/v3/assets/:chainShortName/:contractAddress/:tokenId/sync",
+      "verb": "POST",
+      "path": "api/v3/assets/:chainShortName/:contractAddress/:tokenId/sync",
+      "guarded": false,
+      "handler": "AssetController.syncAsset",
+      "fields": [
+        {
+          "name": "chainShortName",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto AssetChainFamilyParamsDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto AssetChainFamilyParamsDTO"
+        },
+        {
+          "name": "tokenId",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto AssetChainFamilyParamsDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "POST api/v3/assets/:chainShortName/:contractAddress/sync",
+      "verb": "POST",
+      "path": "api/v3/assets/:chainShortName/:contractAddress/sync",
+      "guarded": false,
+      "handler": "AssetController.syncContractAssets",
+      "fields": [
+        {
+          "name": "chainShortName",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto SyncAssetsByContractParamsDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto SyncAssetsByContractParamsDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "POST api/v3/assets/fetch",
+      "verb": "POST",
+      "path": "api/v3/assets/fetch",
+      "guarded": true,
+      "handler": "AssetController.fetchAssets",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "POST api/v3/assets/syncCollection",
+      "verb": "POST",
+      "path": "api/v3/assets/syncCollection",
+      "guarded": true,
+      "handler": "AssetController.syncCollection",
+      "fields": [
+        {
+          "name": "assetNum",
+          "in": "query",
+          "required": false,
+          "type": "Object",
+          "validators": [
+            "isInt"
+          ],
+          "declaredBy": "dto SyncCollectionDTO"
+        },
+        {
+          "name": "cancel",
+          "in": "query",
+          "required": true,
+          "type": "Object",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto SyncCollectionDTO"
+        },
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto SyncCollectionDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto SyncCollectionDTO"
+        },
+        {
+          "name": "force",
+          "in": "query",
+          "required": true,
+          "type": "Object",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto SyncCollectionDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "POST api/v3/auth/challenge/get",
+      "verb": "POST",
+      "path": "api/v3/auth/challenge/get",
+      "guarded": false,
+      "handler": "AuthController.getChallenge",
+      "fields": [
+        {
+          "name": "address",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto GetChallengeDto"
+        },
+        {
+          "name": "chainFamily",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEnum"
+          ],
+          "declaredBy": "dto GetChallengeDto"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "POST api/v3/auth/web3/sign-in",
+      "verb": "POST",
+      "path": "api/v3/auth/web3/sign-in",
+      "guarded": false,
+      "handler": "AuthController.signIn",
+      "fields": [
+        {
+          "name": "address",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto AccountAuthBaseDto"
+        },
+        {
+          "name": "chainFamily",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEnum"
+          ],
+          "declaredBy": "dto AccountAuthBaseDto"
+        },
+        {
+          "name": "chainId",
+          "in": "body",
+          "required": false,
+          "type": "Number",
+          "validators": [
+            "isNumber"
+          ],
+          "declaredBy": "dto AccountAuthBaseDto"
+        },
+        {
+          "name": "isErc1271Wallet",
+          "in": "body",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto AccountAuthBaseDto"
+        },
+        {
+          "name": "message",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString",
+            "maxLength"
+          ],
+          "declaredBy": "dto AccountAuthBaseDto"
+        },
+        {
+          "name": "provider",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEnum"
+          ],
+          "declaredBy": "dto AccountAuthBaseDto"
+        },
+        {
+          "name": "signature",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto AccountAuthBaseDto"
+        },
+        {
+          "name": "transport",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEnum"
+          ],
+          "declaredBy": "dto AccountAuthBaseDto"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "POST api/v3/auth/web3/sign-out",
+      "verb": "POST",
+      "path": "api/v3/auth/web3/sign-out",
+      "guarded": true,
+      "handler": "AuthController.signOut",
+      "fields": [],
+      "bodyIsList": false
+    },
+    {
+      "key": "POST api/v3/orders",
+      "verb": "POST",
+      "path": "api/v3/orders",
+      "guarded": false,
+      "handler": "OrderController.createSeaportOrder",
+      "fields": [
+        {
+          "name": "category",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isIn",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "chainId",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "conduitKey",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "consideration",
+          "in": "body",
+          "required": true,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "arrayMinSize",
+            "isArray",
+            "nestedValidation"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "consideration[].endAmount",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "consideration[].identifierOrCriteria",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "consideration[].itemType",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isIn",
+            "isInt",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "consideration[].recipient",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "consideration[].startAmount",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "consideration[].token",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "counter",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isCanonicalUint256",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "endTime",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "exchangeAddress",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "hash",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "message",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "offer",
+          "in": "body",
+          "required": true,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "arrayMinSize",
+            "isArray",
+            "nestedValidation"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "offer[].endAmount",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto OfferDTO"
+        },
+        {
+          "name": "offer[].identifierOrCriteria",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto OfferDTO"
+        },
+        {
+          "name": "offer[].itemType",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isIn",
+            "isInt",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto OfferDTO"
+        },
+        {
+          "name": "offer[].startAmount",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto OfferDTO"
+        },
+        {
+          "name": "offer[].token",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto OfferDTO"
+        },
+        {
+          "name": "offerer",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "orderType",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isIn",
+            "isInt",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "salt",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isUint256Salt"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "signature",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "startTime",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "totalOriginalConsiderationItems",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "zone",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "zoneHash",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "POST api/v3/orders/bulk",
+      "verb": "POST",
+      "path": "api/v3/orders/bulk",
+      "guarded": false,
+      "handler": "OrderController.createBulkSeaportOrder",
+      "fields": [
+        {
+          "name": "category",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isIn",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "chainId",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "conduitKey",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "consideration",
+          "in": "body",
+          "required": true,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "arrayMinSize",
+            "isArray",
+            "nestedValidation"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "consideration[].endAmount",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "consideration[].identifierOrCriteria",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "consideration[].itemType",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isIn",
+            "isInt",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "consideration[].recipient",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "consideration[].startAmount",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "consideration[].token",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto ConsiderationDTO"
+        },
+        {
+          "name": "counter",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isCanonicalUint256",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "endTime",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "exchangeAddress",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "hash",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "message",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "offer",
+          "in": "body",
+          "required": true,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "arrayMinSize",
+            "isArray",
+            "nestedValidation"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "offer[].endAmount",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto OfferDTO"
+        },
+        {
+          "name": "offer[].identifierOrCriteria",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto OfferDTO"
+        },
+        {
+          "name": "offer[].itemType",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isIn",
+            "isInt",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto OfferDTO"
+        },
+        {
+          "name": "offer[].startAmount",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto OfferDTO"
+        },
+        {
+          "name": "offer[].token",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto OfferDTO"
+        },
+        {
+          "name": "offerer",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "orderType",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isIn",
+            "isInt",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "salt",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isUint256Salt"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "signature",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "startTime",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isNotEmpty",
+            "isNumberString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "totalOriginalConsiderationItems",
+          "in": "body",
+          "required": true,
+          "type": "Number",
+          "validators": [
+            "isInt",
+            "isNotEmpty"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "zone",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        },
+        {
+          "name": "zoneHash",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString"
+          ],
+          "declaredBy": "dto CreateOrderDTO"
+        }
+      ],
+      "bodyIsList": true
+    },
+    {
+      "key": "POST api/v3/orders/certification",
+      "verb": "POST",
+      "path": "api/v3/orders/certification",
+      "guarded": false,
+      "handler": "OrderController.getOrdersCertification",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto SyncOrderDTO"
+        },
+        {
+          "name": "exchangeAddress",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isNotEmpty",
+            "isString"
+          ],
+          "declaredBy": "dto SyncOrderDTO"
+        },
+        {
+          "name": "hash",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isNotEmpty",
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto SyncOrderDTO"
+        }
+      ],
+      "bodyIsList": true
+    },
+    {
+      "key": "PUT api/v3/accounts/profile",
+      "verb": "PUT",
+      "path": "api/v3/accounts/profile",
+      "guarded": true,
+      "handler": "AccountController.updateProfile",
+      "fields": [
+        {
+          "name": "avatarUrl",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "conditionalValidation",
+            "isStoredUrl"
+          ],
+          "declaredBy": "dto UpdateAccountDTO"
+        },
+        {
+          "name": "introduction",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto UpdateAccountDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "PUT api/v3/assets/fetch",
+      "verb": "PUT",
+      "path": "api/v3/assets/fetch",
+      "guarded": false,
+      "handler": "AssetController.fetchHoldingAssets",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [],
+          "declaredBy": "named"
+        },
+        {
+          "name": "walletAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [],
+          "declaredBy": "named"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "PUT api/v3/assets/user/holding",
+      "verb": "PUT",
+      "path": "api/v3/assets/user/holding",
+      "guarded": false,
+      "handler": "AssetController.syncAssetUserHolding",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto AssetUserHoldingQueryDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto AssetUserHoldingQueryDTO"
+        },
+        {
+          "name": "ownerAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto AssetUserHoldingQueryDTO"
+        },
+        {
+          "name": "tokenId",
+          "in": "query",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches"
+          ],
+          "declaredBy": "dto AssetUserHoldingQueryDTO"
+        },
+        {
+          "name": "username",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto AssetUserHoldingQueryDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "PUT api/v3/collections/:slug",
+      "verb": "PUT",
+      "path": "api/v3/collections/:slug",
+      "guarded": true,
+      "handler": "CollectionController.updateCollection",
+      "fields": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionParamsDTO"
+        },
+        {
+          "name": "bannerImageUrl",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "conditionalValidation",
+            "isStoredUrl"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        },
+        {
+          "name": "creatorFee",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isFeePercent"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        },
+        {
+          "name": "creatorFeeAddress",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        },
+        {
+          "name": "description",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        },
+        {
+          "name": "externalLinks",
+          "in": "body",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "arrayMaxSize",
+            "isArray",
+            "nestedValidation"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        },
+        {
+          "name": "externalLinks[].iconName",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "maxLength"
+          ],
+          "declaredBy": "dto ExternalLinkDTO"
+        },
+        {
+          "name": "externalLinks[].name",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "maxLength"
+          ],
+          "declaredBy": "dto ExternalLinkDTO"
+        },
+        {
+          "name": "externalLinks[].placeholder",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "maxLength"
+          ],
+          "declaredBy": "dto ExternalLinkDTO"
+        },
+        {
+          "name": "externalLinks[].url",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "conditionalValidation",
+            "isStoredUrl"
+          ],
+          "declaredBy": "dto ExternalLinkDTO"
+        },
+        {
+          "name": "featuredImageUrl",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "conditionalValidation",
+            "isStoredUrl"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        },
+        {
+          "name": "featuredVideoUrl",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "conditionalValidation",
+            "isStoredUrl"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        },
+        {
+          "name": "isCreatorFee",
+          "in": "body",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        },
+        {
+          "name": "isSensitive",
+          "in": "body",
+          "required": false,
+          "type": "Boolean",
+          "validators": [
+            "isBoolean"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        },
+        {
+          "name": "logoImageUrl",
+          "in": "body",
+          "required": true,
+          "type": "String",
+          "validators": [
+            "conditionalValidation",
+            "isStoredUrl"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        },
+        {
+          "name": "name",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "maxLength"
+          ],
+          "declaredBy": "dto CollectionUpdateDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "PUT api/v3/orders/best-listing",
+      "verb": "PUT",
+      "path": "api/v3/orders/best-listing",
+      "guarded": false,
+      "handler": "OrderController.cacheBestListing",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [],
+          "declaredBy": "named"
+        },
+        {
+          "name": "contractAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [],
+          "declaredBy": "named"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "PUT api/v3/orders/disable",
+      "verb": "PUT",
+      "path": "api/v3/orders/disable",
+      "guarded": true,
+      "handler": "OrderController.disableOrder",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString"
+          ],
+          "declaredBy": "dto DisableOrdersDTO"
+        },
+        {
+          "name": "contractAddress",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isEthereumAddress",
+            "isString"
+          ],
+          "declaredBy": "dto DisableOrdersDTO"
+        },
+        {
+          "name": "ids",
+          "in": "query",
+          "required": false,
+          "type": "Array",
+          "validators": [
+            "isArray",
+            "isString"
+          ],
+          "declaredBy": "dto DisableOrdersDTO"
+        }
+      ],
+      "bodyIsList": false
+    },
+    {
+      "key": "PUT api/v3/orders/sync/:chainId/:txHash",
+      "verb": "PUT",
+      "path": "api/v3/orders/sync/:chainId/:txHash",
+      "guarded": false,
+      "handler": "OrderController.syncSeaportOrderByTxHash",
+      "fields": [
+        {
+          "name": "chainId",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [],
+          "declaredBy": "named"
+        },
+        {
+          "name": "txHash",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "validators": [],
+          "declaredBy": "named"
+        },
+        {
+          "name": "data",
+          "in": "body",
+          "required": false,
+          "type": "SyncSwapDataDTO",
+          "validators": [
+            "isObject",
+            "nestedValidation"
+          ],
+          "declaredBy": "dto SyncTransactionDto"
+        },
+        {
+          "name": "data.amountIn",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto SyncSwapDataDTO"
+        },
+        {
+          "name": "data.amountOut",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto SyncSwapDataDTO"
+        },
+        {
+          "name": "data.tokenIn",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto SyncSwapDataDTO"
+        },
+        {
+          "name": "data.tokenOut",
+          "in": "body",
+          "required": false,
+          "type": "String",
+          "validators": [
+            "isString",
+            "matches",
+            "maxLength"
+          ],
+          "declaredBy": "dto SyncSwapDataDTO"
+        },
+        {
+          "name": "type",
+          "in": "body",
+          "required": false,
+          "type": "Object",
+          "validators": [
+            "isIn"
+          ],
+          "declaredBy": "dto SyncTransactionDto"
+        }
+      ],
+      "bodyIsList": false
+    }
+  ]
+}

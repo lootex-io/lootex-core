@@ -1,0 +1,18 @@
+lint-config     ok    1s  {}
+lint-server     ok    10s  {"files":478}
+lint-client     ok    0s  {"files":322}
+types-server    ok    3s  {}
+types-client    ok    2s  {}
+ci-workflow     ok    0s  {}
+prod-config     ok    2s  {"passed":4,"failed":0}
+prove-rules     ok    205s  {"rules":45}
+prove-gates     ok    93s  {"gates":23}
+unit-server     ok    65s  {"passed":1547,"total":1547}
+unit-client     ok    4s  {"passed":756}
+tlc             ok    33s  {"held":293,"violated":2,"expectedViolations":2}
+fork-rpc        ok    1s  {}
+e2e-stack-up    ok    62s  {}
+db-tests        FAIL  36s  (exit 1, see verification/evidence/2026-12-08-review-fixes-7/db-tests.log)
+
+verify FAILED at stage db-tests; evidence in verification/evidence/2026-12-08-review-fixes-7/
+VERIFY EXIT 1

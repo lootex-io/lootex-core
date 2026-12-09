@@ -1,0 +1,15 @@
+HELD      PollerProgress.sideflood  TypeOK  | 1400 states generated, 414 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:55)
+HELD      PollerProgress.sideflood  S7k_DeferredSideRecorded  | 1400 states generated, 414 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:55)
+HELD      PollerProgress.sideflood  S7_ProgressOnlyPastApplied  | 1400 states generated, 414 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:55)
+HELD      PollerProgress.sideflood  S7_ProgressOnlyPastAppliedOrParked  | 1400 states generated, 414 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:55)
+HELD      PollerProgress.sideflood  S7b_ParkedOnlyAfterBudget  | 1400 states generated, 414 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:55)
+HELD      PollerProgress.sideflood  S7c_OnlyDeterministicFailuresPark  | 1400 states generated, 414 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:55)
+HELD      PollerProgress.sideflood  S7f_FinalOnlyPastAppliedOrParked  | 1400 states generated, 414 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:55)
+HELD      PollerProgress.sideflood  S7g_FinalNotAheadOfRead  | 1400 states generated, 414 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:55)
+VIOLATED  PollerProgress.sideflood.live  L_PollerReachesHead  (trace: specs/out/asfound-only-sideBudget/PollerProgress.sideflood.live.L_PollerReachesHead.trace.out)
+VIOLATED  PollerProgress.sideflood.live  L_EveryEventApplied  (trace: specs/out/asfound-only-sideBudget/PollerProgress.sideflood.live.L_EveryEventApplied.trace.out)
+VIOLATED  PollerProgress.sideflood.live  L_FinalReachesHead  (trace: specs/out/asfound-only-sideBudget/PollerProgress.sideflood.live.L_FinalReachesHead.trace.out)
+VIOLATED  PollerProgress.sideflood.live  L_SideFloodSettles  (trace: specs/out/asfound-only-sideBudget/PollerProgress.sideflood.live.L_SideFloodSettles.trace.out)
+VIOLATED  PollerProgress.sideflood.live  L_AbandonedRunsStop  (trace: specs/out/asfound-only-sideBudget/PollerProgress.sideflood.live.L_AbandonedRunsStop.trace.out)
+
+Summary written to specs/out/asfound-only-sideBudget/summary.txt

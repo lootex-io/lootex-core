@@ -1,0 +1,170 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/common/validators/gap2-linear-time.spec.ts"
+
+PASS src/common/validators/gap2-linear-time.spec.ts
+  GAP 2: validators and parsers take linear time
+    ✓ query parser and bounds: one letter (2 ms)
+    ✓ field validators: one letter (10 ms)
+    ✓ exception filter messages and keyword search: one letter (3 ms)
+    ✓ order shape check: one letter (1 ms)
+    ✓ query parser and bounds: dotted words (a.a.a.) (1 ms)
+    ✓ field validators: dotted words (a.a.a.) (7 ms)
+    ✓ exception filter messages and keyword search: dotted words (a.a.a.) (2 ms)
+    ✓ order shape check: dotted words (a.a.a.)
+    ✓ query parser and bounds: JSON key of dotted words
+    ✓ field validators: JSON key of dotted words (7 ms)
+    ✓ exception filter messages and keyword search: JSON key of dotted words (2 ms)
+    ✓ order shape check: JSON key of dotted words
+    ✓ query parser and bounds: colons (1 ms)
+    ✓ field validators: colons (7 ms)
+    ✓ exception filter messages and keyword search: colons (2 ms)
+    ✓ order shape check: colons (1 ms)
+    ✓ query parser and bounds: at signs (1 ms)
+    ✓ field validators: at signs (8 ms)
+    ✓ exception filter messages and keyword search: at signs (2 ms)
+    ✓ order shape check: at signs (1 ms)
+    ✓ query parser and bounds: percents (1 ms)
+    ✓ field validators: percents (17 ms)
+    ✓ exception filter messages and keyword search: percents (689 ms)
+    ✓ order shape check: percents (1 ms)
+    ✓ query parser and bounds: slashes (1 ms)
+    ✓ field validators: slashes (8 ms)
+    ✓ exception filter messages and keyword search: slashes (2 ms)
+    ✓ order shape check: slashes
+    ✓ query parser and bounds: backslashes (1 ms)
+    ✓ field validators: backslashes (10 ms)
+    ✓ exception filter messages and keyword search: backslashes (661 ms)
+    ✓ order shape check: backslashes (1 ms)
+    ✓ query parser and bounds: escaped quotes (1 ms)
+    ✓ field validators: escaped quotes (11 ms)
+    ✓ exception filter messages and keyword search: escaped quotes (455 ms)
+    ✓ order shape check: escaped quotes (1 ms)
+    ✓ query parser and bounds: mixed separators
+    ✓ field validators: mixed separators (7 ms)
+    ✓ exception filter messages and keyword search: mixed separators (203 ms)
+    ✓ order shape check: mixed separators
+    ✓ query parser and bounds: whitespace run (1 ms)
+    ✓ field validators: whitespace run (9 ms)
+    ✓ exception filter messages and keyword search: whitespace run (2 ms)
+    ✓ order shape check: whitespace run (1 ms)
+    ✓ query parser and bounds: scheme without body (2 ms)
+    ✓ field validators: scheme without body (6 ms)
+    ✓ exception filter messages and keyword search: scheme without body (2 ms)
+    ✓ order shape check: scheme without body
+    ✓ query parser and bounds: long scheme then URL (1 ms)
+    ✓ field validators: long scheme then URL (6 ms)
+    ✓ exception filter messages and keyword search: long scheme then URL (2 ms)
+    ✓ order shape check: long scheme then URL
+    ✓ query parser and bounds: long host (1 ms)
+    ✓ field validators: long host (6 ms)
+    ✓ exception filter messages and keyword search: long host (3 ms)
+    ✓ order shape check: long host
+    ✓ query parser and bounds: long userinfo (many @) (1 ms)
+    ✓ field validators: long userinfo (many @) (6 ms)
+    ✓ exception filter messages and keyword search: long userinfo (many @) (2 ms)
+    ✓ order shape check: long userinfo (many @) (4 ms)
+    ✓ query parser and bounds: many URLs
+    ✓ field validators: many URLs (6 ms)
+    ✓ exception filter messages and keyword search: many URLs (2 ms)
+    ✓ order shape check: many URLs (1 ms)
+    ✓ query parser and bounds: credential name, no value
+    ✓ field validators: credential name, no value (7 ms)
+    ✓ exception filter messages and keyword search: credential name, no value (2 ms)
+    ✓ order shape check: credential name, no value
+    ✓ query parser and bounds: credential name then spaces (1 ms)
+    ✓ field validators: credential name then spaces (7 ms)
+    ✓ exception filter messages and keyword search: credential name then spaces (2 ms)
+    ✓ order shape check: credential name then spaces (1 ms)
+    ✓ query parser and bounds: credential name, spaces, colon
+    ✓ field validators: credential name, spaces, colon (7 ms)
+    ✓ exception filter messages and keyword search: credential name, spaces, colon (2 ms)
+    ✓ order shape check: credential name, spaces, colon (4 ms)
+    ✓ query parser and bounds: quoted credential names (1 ms)
+    ✓ field validators: quoted credential names (6 ms)
+    ✓ exception filter messages and keyword search: quoted credential names (2 ms)
+    ✓ order shape check: quoted credential names (1 ms)
+    ✓ query parser and bounds: escaped quoted credential names
+    ✓ field validators: escaped quoted credential names (9 ms)
+    ✓ exception filter messages and keyword search: escaped quoted credential names (189 ms)
+    ✓ order shape check: escaped quoted credential names (1 ms)
+    ✓ query parser and bounds: unterminated quoted value
+    ✓ field validators: unterminated quoted value (6 ms)
+    ✓ exception filter messages and keyword search: unterminated quoted value (2 ms)
+    ✓ order shape check: unterminated quoted value (1 ms)
+    ✓ query parser and bounds: query keys without values (1 ms)
+    ✓ field validators: query keys without values (7 ms)
+    ✓ exception filter messages and keyword search: query keys without values (2 ms)
+    ✓ order shape check: query keys without values (1 ms)
+    ✓ query parser and bounds: Bearer runs (1 ms)
+    ✓ field validators: Bearer runs (6 ms)
+    ✓ exception filter messages and keyword search: Bearer runs (3 ms)
+    ✓ order shape check: Bearer runs
+    ✓ query parser and bounds: JWT-like prefixes
+    ✓ field validators: JWT-like prefixes (12 ms)
+    ✓ exception filter messages and keyword search: JWT-like prefixes (2 ms)
+    ✓ order shape check: JWT-like prefixes (1 ms)
+    ✓ query parser and bounds: JWT-like dots
+    ✓ field validators: JWT-like dots (7 ms)
+    ✓ exception filter messages and keyword search: JWT-like dots (2 ms)
+    ✓ order shape check: JWT-like dots (1 ms)
+    ✓ query parser and bounds: PEM headers without end (1 ms)
+    ✓ field validators: PEM headers without end (6 ms)
+    ✓ exception filter messages and keyword search: PEM headers without end (2 ms)
+    ✓ order shape check: PEM headers without end
+    ✓ query parser and bounds: digits and dots (1 ms)
+    ✓ field validators: digits and dots (7 ms)
+    ✓ exception filter messages and keyword search: digits and dots (2 ms)
+    ✓ order shape check: digits and dots (1 ms)
+    ✓ query parser and bounds: brackets (query lists) (1 ms)
+    ✓ field validators: brackets (query lists) (10 ms)
+    ✓ exception filter messages and keyword search: brackets (query lists) (2 ms)
+    ✓ order shape check: brackets (query lists) (1 ms)
+    ✓ query parser and bounds: percent-encoded brackets (1 ms)
+    ✓ field validators: percent-encoded brackets (6 ms)
+    ✓ exception filter messages and keyword search: percent-encoded brackets (309 ms)
+    ✓ order shape check: percent-encoded brackets
+  GAP 2: the validation pipe on a 1 MB key
+    ✓ echoes at most a few dozen characters of a key, a few messages, in linear time (46 ms)
+  GAP 2: request bounds
+    ✓ refuse what is over a bound, with constant bodies (15 ms)
+  GAP 2: the query parser within the length bound
+    ✓ one letter (8 ms)
+    ✓ dotted words (a.a.a.) (3 ms)
+    ✓ JSON key of dotted words (4 ms)
+    ✓ colons (4 ms)
+    ✓ at signs (3 ms)
+    ✓ percents (3 ms)
+    ✓ slashes (3 ms)
+    ✓ backslashes (3 ms)
+    ✓ escaped quotes (2 ms)
+    ✓ mixed separators (1 ms)
+    ✓ whitespace run (2 ms)
+    ✓ scheme without body (2 ms)
+    ✓ long scheme then URL (3 ms)
+    ✓ long host (2 ms)
+    ✓ long userinfo (many @) (2 ms)
+    ✓ many URLs (1 ms)
+    ✓ credential name, no value (2 ms)
+    ✓ credential name then spaces (3 ms)
+    ✓ credential name, spaces, colon (4 ms)
+    ✓ quoted credential names (1 ms)
+    ✓ escaped quoted credential names (1 ms)
+    ✓ unterminated quoted value (4 ms)
+    ✓ query keys without values (5 ms)
+    ✓ Bearer runs (1 ms)
+    ✓ JWT-like prefixes (2 ms)
+    ✓ JWT-like dots (2 ms)
+    ✓ PEM headers without end (1 ms)
+    ✓ digits and dots (2 ms)
+    ✓ brackets (query lists) (1 ms)
+    ✓ percent-encoded brackets (2 ms)
+    ✓ many repeated keys and list positions (8 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       153 passed, 153 total
+Snapshots:   0 total
+Time:        4.279 s
+Ran all test suites matching /src\/common\/validators\/gap2-linear-time.spec.ts/i.

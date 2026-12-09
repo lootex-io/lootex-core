@@ -1,0 +1,2 @@
+as-found shim for the Z6 red run (order.service.ts): a new read session per order ('request.session = await' instead of '??='), a newer-block confirmation per non-positive order ('if (true)'), and assertUnfundedCap a no-op. Restored after the run.
+e2e red run of scenario 36: the Z6 shim (W2-shim-Z6.txt) plus the activity rows written for every order ('if (state !== OrderState.UNFUNDED)' -> always). Restored and rebuilt after the run.

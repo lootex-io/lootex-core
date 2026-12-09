@@ -9,8 +9,11 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { lootex } from '@/lib/lootex';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createAggregator } from '@/sdk/exports/aggregator';
-import type { LootexOrder } from '@/sdk/exports/order';
+import {
+  createMarketplace,
+  syncUntilApplied,
+} from '@/sdk/exports/marketplace';
+import { type LootexOrder, isUsableOrder } from '@/sdk/exports/order';
 import { useSendTransaction } from '../wallet/use-send-transaction';
 
 export const CancelListingModal = ({
@@ -26,41 +29,79 @@ export const CancelListingModal = ({
 }) => {
   const { toast } = useToast();
 
-  const aggregator = createAggregator({
+  const marketplace = createMarketplace({
     client: lootex,
   });
 
   const queryClient = useQueryClient();
   const { mutateAsync: sendTransactionAsync } = useSendTransaction();
 
+  // Z3 (review 8): an unrepaired legacy order has no Seaport parameters, so
+  // it cannot be cancelled by them; the maker is told so and offered the
+  // counter increment, which cancels EVERY open order they signed
+  const unusable = (orders ?? []).filter((order) => !isUsableOrder(order));
+  const usableCount = (orders?.length ?? 0) - unusable.length;
+
   const cancelListingMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (mode: 'cancel' | 'incrementCounter' = 'cancel') => {
       if (!orders) {
         throw new Error('No orders provided');
       }
 
-      const execution = await aggregator.cancelOrders({
+      const execution = await marketplace.cancelOrders({
         orders,
         chainId: orders[0].chainId,
       });
 
-      const tx = await execution.actions[0].buildTransaction();
+      if (mode === 'incrementCounter') {
+        if (!execution.counterIncrement) {
+          throw new Error(`This ${category} can be cancelled normally`);
+        }
+        const tx = await execution.counterIncrement.buildTransaction();
+        const txReceipt = await sendTransactionAsync(tx);
+        return { txReceipt, syncTxHashes: execution.syncTxHashes };
+      }
 
-      const txReceipt = await sendTransactionAsync({
-        to: tx.to,
-        data: tx.data,
-      });
+      // B11: nothing left to cancel is said, not a TypeError on actions[0]
+      const [action, ...more] = execution.actions;
+      if (!action || more.length > 0) {
+        throw new Error(
+          action
+            ? 'Refusing: the cancellation would need several transactions'
+            : execution.refused.length > 0
+              ? execution.refused[0].reason
+              : `This ${category} is already cancelled`,
+        );
+      }
+
+      const tx = await action.buildTransaction();
+
+      const txReceipt = await sendTransactionAsync(tx);
 
       return { txReceipt, syncTxHashes: execution.syncTxHashes };
     },
     onSuccess: async ({ txReceipt, syncTxHashes }) => {
       setIsOpen(false);
 
+      // the order book applies the cancel only after EVENT_POLLER_CONFIRMATIONS
+      // blocks (default 5, about 10 s): say so instead of leaving the user
+      // looking at a listing that seems still active
+      const confirming = toast({
+        title: 'Confirming the cancellation…',
+        description:
+          'The listing disappears once the transaction is confirmed on chain.',
+      });
       try {
-        await syncTxHashes([txReceipt.transactionHash]);
+        await syncUntilApplied({
+          sync: async () =>
+            (
+              (await syncTxHashes([txReceipt.transactionHash])) as unknown[]
+            )[0],
+        });
       } catch (error) {
         console.error(error);
       }
+      confirming.dismiss();
       queryClient.invalidateQueries({ queryKey: ['my-items'] });
       queryClient.invalidateQueries({ queryKey: ['activity'] });
       queryClient.invalidateQueries({ queryKey: ['nfts'] });
@@ -87,20 +128,48 @@ export const CancelListingModal = ({
         </DialogHeader>
 
         <div className="flex flex-col items-start gap-4">
-          <p className="text-gray-600">
-            Are you sure you want to cancel the {category}?
-          </p>
+          {usableCount > 0 && (
+            <p className="text-gray-600">
+              Are you sure you want to cancel the {category}?
+            </p>
+          )}
+          {unusable.length > 0 && (
+            <p className="text-gray-600" data-testid="cancel-unrepaired">
+              {unusable.length === 1 ? 'This' : `${unusable.length} of these`}{' '}
+              {category}
+              {unusable.length === 1 ? ' is an older order whose' : 's are older orders whose'}{' '}
+              signed terms the marketplace could not recover, so{' '}
+              {unusable.length === 1 ? 'it' : 'they'} cannot be cancelled on
+              {unusable.length === 1 ? ' its' : ' their'} own. You can cancel
+              {unusable.length === 1 ? ' it' : ' them'} by incrementing your
+              Seaport counter: this cancels every open listing and offer you
+              have signed on this marketplace, on every collection, and you
+              would have to list or offer again.
+            </p>
+          )}
         </div>
 
         <DialogFooter>
-          <Button
-            variant="destructive"
-            onClick={() => cancelListingMutation.mutate()}
-            isLoading={cancelListingMutation.isPending}
-            className="font-brand"
-          >
-            Cancel {category}
-          </Button>
+          {unusable.length > 0 && (
+            <Button
+              variant="outline"
+              onClick={() => cancelListingMutation.mutate('incrementCounter')}
+              isLoading={cancelListingMutation.isPending}
+              className="font-brand"
+            >
+              Cancel all my open orders
+            </Button>
+          )}
+          {usableCount > 0 && (
+            <Button
+              variant="destructive"
+              onClick={() => cancelListingMutation.mutate('cancel')}
+              isLoading={cancelListingMutation.isPending}
+              className="font-brand"
+            >
+              Cancel {category}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

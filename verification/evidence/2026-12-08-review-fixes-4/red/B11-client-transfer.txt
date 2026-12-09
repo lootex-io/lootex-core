@@ -1,0 +1,19 @@
+# B11 client transfer (own-W5-transfer) — RED on the baseline client copy (.w5-baseline)
+ ❯ src/sdk/asset/b11-batch-transfer.test.ts (3 tests | 3 failed) 7ms
+   × B11: batchTransfer > one item: safeTransferFrom on the asset's own contract 5ms
+     → expected '0x07220000000000000000000000000000000…' to be '0x07210000000000000000000000000000000…' // Object.is equality
+   × B11: batchTransfer > several items: the approval is read and asked for the contract the transfers move 1ms
+     → expected [ Array(1) ] to deeply equal [ Array(1) ]
+   × B11: batchTransfer > the zero address, the sender itself or a non-address is refused 0ms
+     → transferRecipientError is not a function
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ src/sdk/asset/b11-batch-transfer.test.ts:41:33
+ ❯ src/sdk/asset/b11-batch-transfer.test.ts:55:81
+ ❯ src/sdk/asset/b11-batch-transfer.test.ts:63:14
+      Tests  3 failed (3)
+
+# GREEN (current tree)
+ ✓ src/sdk/asset/b11-batch-transfer.test.ts > B11: batchTransfer > one item: safeTransferFrom on the asset's own contract
+ ✓ src/sdk/asset/b11-batch-transfer.test.ts > B11: batchTransfer > several items: the approval is read and asked for the contract the transfers move
+ ✓ src/sdk/asset/b11-batch-transfer.test.ts > B11: batchTransfer > the zero address, the sender itself or a non-address is refused
+      Tests  3 passed (3)

@@ -16,22 +16,23 @@ import {
   HasOne,
   HasMany,
 } from 'sequelize-typescript';
+import { ADDRESS_ATTRIBUTES, addressHooks } from './canonical-address';
 
 @Table({
   tableName: 'contract',
   timestamps: true,
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  hooks: addressHooks(ADDRESS_ATTRIBUTES.Contract),
 })
 export class Contract extends Model {
   @BeforeSave
   static setDefaultTimeWhenSave(instance: Contract) {
     const now = new Date().toISOString();
     instance.updatedAt = now;
-
-    if (instance.address) {
-      instance.address = instance.address.toLowerCase();
-    }
+    // the address is made canonical by addressHooks (canonical-address.ts)
+    // only when it is written: lowercasing it here on every save rewrote a
+    // quarantined duplicate into the unique key it had lost (review 5, V10)
   }
 
   @BeforeUpdate
@@ -194,4 +195,14 @@ export class Contract extends Model {
     as: 'Blockchain',
   })
   Blockchain: Blockchain;
+
+  // review 5, V10: a row a migration kept as it was (202612080042 /
+  // 202612080043); set by migrations only, never written by the application
+  // (canonical-address.ts QUARANTINE_ATTRIBUTE; no default, so an INSERT
+  // leaves it to the database)
+  @Column({
+    field: 'legacy_quarantined',
+    type: DataType.BOOLEAN,
+  })
+  legacyQuarantined: boolean;
 }

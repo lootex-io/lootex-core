@@ -1,0 +1,29 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js
+
+PASS src/core/dao/best-collection-offer.dbtest.ts (5.103 s)
+PASS src/core/dao/asset-extra-dao.dbtest.ts
+PASS src/core/order-state/order-state.service.dbtest.ts
+PASS src/api/v3/order/order-cancel-history.dbtest.ts
+[31m[Nest] 99564  - [39m12/08/2026, 12:27:59 AM [31m  ERROR[39m [38;5;3m[OrderShapeSweepService] [39m[31morder shape sweep ABORTED: no supported currency is configured for chain 1868: every order would fail; nothing checked or changed[39m
+[31m[Nest] 99564  - [39m12/08/2026, 12:27:59 AM [31m  ERROR[39m [38;5;3m[OrderShapeSweepService] [39m[31morder shape sweep ABORTED: 1 of 2 open order(s) fail the shape check (50.00 %; by rule {"zone":1}; legacy rows 1) exceeds ORDER_SHAPE_SWEEP_MAX_SHARE 0.05: share too high, nothing changed; sample:
+  0xf88cb65e730c4e62c12248b55b3e97a3722f5dbf3d10971b4e2c23faa7930eb1 [zone, legacy] zone must be the zero address[39m
+PASS src/core/order-shape/order-shape-sweep.service.dbtest.ts
+[33m[Nest] 99564  - [39m12/08/2026, 12:27:59 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder 0xef21acc1cc71359cf023c9d494e78c597f4de12c5a1557e3e502ccc319d5305b fails the shape check (zone: zone must be the zero address): invalidating it[39m
+[33m[Nest] 99564  - [39m12/08/2026, 12:27:59 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder 0xde1c40f339e579837885b7ed69babce7870db70168976007795ba813d204c394 fails the shape check (zone: zone must be the zero address): invalidating it[39m
+[32m[Nest] 99564  - [39m12/08/2026, 12:27:59 AM [32m    LOG[39m [38;5;3m[OrderShapeSweepService] [39m[32morder shape sweep (enforce): 2 of 3 open order(s) fail the shape check (66.67 %; by rule {"zone":2}; legacy rows 2); 2 order(s) invalidated[39m
+[32m[Nest] 99564  - [39m12/08/2026, 12:27:59 AM [32m    LOG[39m [38;5;3m[OrderShapeSweepService] [39m[32morder shape sweep (enforce): 0 of 1 open order(s) fail the shape check (0.00 %; by rule {}; legacy rows 0)[39m
+[33m[Nest] 99564  - [39m12/08/2026, 12:27:59 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder shape sweep DRY-RUN (ORDER_SHAPE_SWEEP=enforce invalidates them): 1 of 2 open order(s) fail the shape check (50.00 %; by rule {"zone":1}; legacy rows 1); sample:
+  0xca2d1170e37a3e9d61d7abdaffe4dca68a813f05859c051281f2a9bfeafac0ca [zone, legacy] zone must be the zero address[39m
+[33m[Nest] 99564  - [39m12/08/2026, 12:27:59 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder 0x94718c1c3d5af8e86c717442aae7ed1bcac5238c823c0369bc50c2a5944ef99a fails the shape check (quantity-multiple: consideration[0] is not a multiple of the quantity): invalidating it[39m
+[32m[Nest] 99564  - [39m12/08/2026, 12:27:59 AM [32m    LOG[39m [38;5;3m[OrderShapeSweepService] [39m[32morder shape sweep (enforce): 1 of 2 open order(s) fail the shape check (50.00 %; by rule {"quantity-multiple":1}; legacy rows 0); 1 order(s) invalidated[39m
+PASS src/core/order-shape/net-price.dbtest.ts
+PASS src/api/v3/order/order-sort.dbtest.ts
+PASS src/core/dao/poller-dead-letter-dao.dbtest.ts
+
+Test Suites: 8 passed, 8 total
+Tests:       35 passed, 35 total
+Snapshots:   0 total
+Time:        7.753 s, estimated 8 s
+Ran all test suites.

@@ -1,0 +1,43 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/client@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+> vitest run "src/features/collection-browser/creator-fee-form.test.ts"
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ❯ src/features/collection-browser/creator-fee-form.test.ts (8 tests | 1 failed) 5ms
+   × decision 49: the creator fee is never sent to a contract that can not use it > a currency contract, the exchange or the collection contract as recipient is refused 3ms
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/collection-browser/creator-fee-form.test.ts > decision 49: the creator fee is never sent to a contract that can not use it > a currency contract, the exchange or the collection contract as recipient is refused
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/features/collection-browser/creator-fee-form.test.ts:93:28
+     91|     for (const bad of [weth, seaport, '0xFc8E7bDA94874F6Baa591dD70AF0F…
+     92|       const form = creatorFeeForm({ isEnabled: true, recipient: bad, p…
+     93|       expect(form.isValid).toBe(false);
+       |                            ^
+     94|       expect(form.recipientError).toMatch(/a fee sent there is lost/);
+     95|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  05:42:47
+   Duration  379ms (transform 43ms, setup 0ms, collect 186ms, tests 5ms, environment 0ms, prepare 27ms)
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/client@0.0.1 test: `vitest run "src/features/collection-browser/creator-fee-form.test.ts"`
+Exit status 1

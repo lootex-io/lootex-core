@@ -1,0 +1,14 @@
+# RED: throttle-ipv6.spec.ts with throttleBucketOfIp = identity (the old behaviour: bucket = full req.ip)
+    ✕ two addresses of one IPv6 /64 share a bucket; another /64 does not (2 ms)
+    ✕ the forwarded SSR visitor address is bucketed the same way (4 ms)
+    ✕ IPv4 unchanged; IPv4-mapped IPv6 counts as its IPv4 address; text forms are canonical
+    Expected: "2001:db8:1:2:abcd:ef01:2345:6789"
+    Received: "2001:db8:1:2::1"
+    Expected: "2001:db8::ffff:1"
+    Received: "2001:db8::1"
+    Expected: "198.51.100.7"
+    Received: "::ffff:198.51.100.7"
+Tests:       3 failed, 3 total
+
+# GREEN
+Tests:       8 passed, 8 total

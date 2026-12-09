@@ -2,10 +2,16 @@ import { Global, Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { entities } from '@/model/entities';
 import { CacheModule } from '@/common/cache';
-import * as redisStore from 'cache-manager-ioredis';
+import { responseCacheOptionsFrom } from '@/common/cache/response-cache.options';
+import {
+  bullRedisOptions,
+  stateStoreCacheManagerOptions,
+  stateStoreConnection,
+} from '@/core/clients/redis-clients';
+import { sequelizeOptions } from '@/core/clients/postgres-client';
+import { HttpClientModule } from '@/core/clients/http-clients';
 import { ConfigurationModule, ConfigurationService } from '@/configuration';
 import { LoggerModule } from 'nestjs-pino';
-import { HttpModule } from '@nestjs/axios';
 import { AssetDao } from '@/core/dao/asset-dao';
 import { RpcService } from '@/core/third-party-api/rpc/rpc.service';
 import { GatewayService } from '@/core/third-party-api/gateway/gateway.service';
@@ -19,14 +25,17 @@ import { CWLogService } from '@/core/third-party-api/cloudwatch-log/cw-log.servi
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionFilter } from '@/core/exception/all-exception.filter';
 import { AppLogger } from '@/core/log/app-log';
+import { loggerParams } from '@/core/log/pino-options';
 import { SeaportOrderHistoryDao } from '@/core/dao/seaport-order-history-dao';
 import { RpcHandlerService } from '@/core/third-party-api/rpc/rpc-handler.service';
 import { OrderDao } from '@/core/dao/order-dao';
 import { LogService } from '@/core/log/log.service';
+import { OrderStateService } from '@/core/order-state/order-state.service';
 
 import { providers } from '@/model/providers';
 
 import { EventPollerDao } from '@/core/dao/event-poller.dao';
+import { PollerDeadLetterDao } from '@/core/dao/poller-dead-letter-dao';
 import { MoralisNftApiService } from '@/core/third-party-api/moralis/moralis-nft-api.service';
 import { AlchemyNftApiService } from '@/core/third-party-api/alchemy/alchemy-nft-api.service';
 import { NftscanNftApiService } from '@/core/third-party-api/nftscan/nftscan-nft-api.service';
@@ -50,89 +59,52 @@ export class CoreModule {
   constructor() {}
 
   static forRoot(options?: CoreOptions) {
-    options = {
-      dbPoolMax: 16,
-      dbPoolMin: 0,
-      dbPoolAcquire: 60000,
-      dbPoolIdle: 10000,
-      ...options,
-    };
+    // defaults: core/clients/postgres-client.ts (review 8, A1: acquire
+    // 10 s, as found 60 s)
+    options = { ...options };
 
     return {
       module: CoreModule,
       imports: [
         BullModule.forRootAsync({
           inject: [ConfigurationService],
-          useFactory: async (config: ConfigurationService) => {
-            return {
-              prefix: 'LootexQueue',
-              redis: {
-                host: config.get('REDIS_HOST'),
-                port: config.get('REDIS_PORT'),
-                password: config.get('REDIS_PASSWORD'),
-              },
-            };
-          },
+          // review 8, Z1 / A1: fail-fast producer client (core/clients)
+          useFactory: async (config: ConfigurationService) =>
+            bullRedisOptions(stateStoreConnection((key) => config.get(key))),
         }),
         BullQueueModule,
         ConfigurationModule,
+        // Every line of every process is redacted inside the logger (review 4
+        // U21; core/log/pino-options.ts, core/log/redact.ts)
         LoggerModule.forRootAsync({
           inject: [ConfigurationService],
-          useFactory: async (config: ConfigurationService) => {
-            return {
-              ...(config.get('NODE_ENV') !== 'production' && {
-                useExisting: true,
-                pinoHttp: {
-                  level:
-                    config.get('NODE_ENV') !== 'production' ? 'debug' : 'log',
-                  transport: {
-                    target: 'pino-pretty',
-                  },
-                },
-              }),
-            };
+          useFactory: async (config: ConfigurationService) =>
+            loggerParams({ production: config.get('NODE_ENV') === 'production' }),
+        }),
+        // Review 7, Y1: two Redis roles. The STATE store (REDIS_HOST, compose
+        // service `redis`, noeviction): locks, sign-in challenges, queues,
+        // poller bookkeeping. The CACHE store (REDIS_CACHE_HOST, compose
+        // service `redis-cache`, allkeys-lru): cached answers only
+        // (common/cache/response-cache.service.ts).
+        CacheModule.forRootAsync(
+          {
+            inject: [ConfigurationService],
+            // fail within seconds, never hang a request (Y1; core/clients)
+            useFactory: async (config: ConfigurationService) =>
+              stateStoreCacheManagerOptions(stateStoreConnection((key) => config.get(key))),
           },
-        }),
-        CacheModule.forRootAsync({
-          inject: [ConfigurationService],
-          useFactory: async (config: ConfigurationService) => ({
-            store: redisStore,
-            host: config.get('REDIS_HOST'),
-            port: config.get('REDIS_PORT'),
-            password: config.get('REDIS_PASSWORD'),
-          }),
-        }),
-        HttpModule,
+          {
+            inject: [ConfigurationService],
+            useFactory: (config: ConfigurationService) =>
+              responseCacheOptionsFrom((key) => config.get(key)),
+          },
+        ),
+        HttpClientModule,
+        // review 8, A1: connect / pool / statement timeouts (core/clients)
         SequelizeModule.forRootAsync({
           inject: [ConfigurationService],
-          useFactory: async (config: ConfigurationService) => ({
-            dialect: config.get('POSTGRES_DIALECT'),
-            port: config.get('POSTGRES_PORT'),
-            host: config.get('POSTGRES_HOST'),
-            username: config.get('POSTGRES_USERNAME'),
-            password: config.get('POSTGRES_PASSWORD'),
-            database: config.get('POSTGRES_DATABASE'),
-            // benchmark: true, // this one enables tracking execution time
-            // logQueryParameters: true,
-            // replication: {
-            //   read: [
-            //     {
-            //       host: config.get('POSTGRES_READ_1_HOST'),
-            //     },
-            //   ],
-            //   write: {
-            //     host: config.get('POSTGRES_HOST'),
-            //   },
-            // },
-            pool: {
-              max: options.dbPoolMax,
-              min: options.dbPoolMin,
-              acquire: options.dbPoolAcquire,
-              idle: options.dbPoolIdle,
-            },
-            logging: false,
-            models: entities,
-          }),
+          useFactory: async (config: ConfigurationService) =>
+            sequelizeOptions((key) => config.get(key), options, entities) as any,
         }),
         SequelizeModule.forFeature(entities),
       ],
@@ -149,6 +121,7 @@ export class CoreModule {
         CollectionDao,
         SeaportOrderHistoryDao,
         OrderDao,
+        OrderStateService,
         MoralisNftApiService,
         AlchemyNftApiService,
         NftscanNftApiService,
@@ -162,6 +135,7 @@ export class CoreModule {
         LogService,
 
         EventPollerDao,
+        PollerDeadLetterDao,
 
         OrderQueueService,
         // CoreConsumer,
@@ -169,7 +143,7 @@ export class CoreModule {
       ],
       exports: [
         ConfigurationService,
-        HttpModule,
+        HttpClientModule,
         AppLogger,
         LibsDao,
         AssetDao,
@@ -178,6 +152,7 @@ export class CoreModule {
         SeaportOrderHistoryDao,
         TraitDao,
         OrderDao,
+        OrderStateService,
         RpcService,
         RpcHandlerService,
         GatewayService,
@@ -189,6 +164,7 @@ export class CoreModule {
         NftscanNftApiService,
 
         EventPollerDao,
+        PollerDeadLetterDao,
 
         OrderQueueService,
       ],

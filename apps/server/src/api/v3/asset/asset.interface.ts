@@ -47,6 +47,8 @@ export interface AssetResponse {
   collectionContractAddress?: string;
   collectionServiceFee?: number;
   collectionCreatorFee?: number;
+  collectionCreatorFeeAddress?: string;
+  collectionIsCreatorFee?: boolean;
   collectionOwnerAddress?: string;
   collectionLogoImageUrl?: string;
   collectionExternalLinks?: string;
@@ -65,20 +67,6 @@ export interface AssetUpdateQueue {
   queueStatus?: string;
   ownerAddress?: string;
   chainId?: string;
-}
-
-export interface AssetMetadataUpdateQueue {
-  queueStatus: string;
-  contractAddress: string;
-  chainId: string;
-  tokenId: string;
-}
-
-export interface AssetOwnersUpdateQueue {
-  queueStatus: string;
-  contractAddress: string;
-  chainId: string;
-  tokenId: string;
 }
 
 export interface UpdateOwnerAssetsFromQueue {

@@ -1,0 +1,22 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance
+[scenario 28] pollers past the sale after 7565ms
+
+ ✓ tests/28-legacy-live-chain.test.ts (9 tests) 204052ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 6567ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1050ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 9968ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8768ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 10767ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 10813ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 103173ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 15724ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9641ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  09:11:06
+   Duration  204.69s (transform 149ms, setup 16ms, collect 467ms, tests 204.05s, environment 0ms, prepare 24ms)
+

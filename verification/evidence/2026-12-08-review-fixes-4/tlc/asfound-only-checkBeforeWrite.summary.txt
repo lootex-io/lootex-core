@@ -1,0 +1,6 @@
+VIOLATED  JobLock  L5_NoWriteAfterStop  (trace: specs/out/asfound-only-checkBeforeWrite/JobLock.L5_NoWriteAfterStop.trace.out)
+HELD      JobLock  TypeOK  | 3493 states generated, 1299 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 19:06:20)
+HELD      JobLock  L1_NoForeignRelease  | 3493 states generated, 1299 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 19:06:20)
+HELD      JobLock  L2_OverlapOnlyAfterExpiry  | 3493 states generated, 1299 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 19:06:20)
+HELD      JobLock  L3_KeyHasRunningHolder  | 3493 states generated, 1299 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 19:06:20)
+HELD      JobLock.live  L4_HungRunReleasesLock  | 102 states generated, 51 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 19:06:20)

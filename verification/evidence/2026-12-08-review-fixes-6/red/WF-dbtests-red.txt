@@ -1,0 +1,47 @@
+# X9 + X11 red against Postgres / real Bull + Redis on stack B: ORIGINAL order.sync.service.ts, order-queue.service.ts and Order-queue defaults (removeOnFail: 5)
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "order-sync-started|unique-jobs"
+
+FAIL src/tasks/order-sync/order-sync-started.dbtest.ts (9.869 s)
+  ● _checkExtraOrder: an order whose start time has come is ranked (W7 H5) › API host clock 60 s ahead of Postgres: an order that starts in the gap is ranked
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "830a6dd4-b9eb-4f5a-9386-cd29a220a82c"
+    Received array: ["5b1fc3cf-16c3-472b-a52f-803103e30a9b"]
+
+      159 |       ahead.mockRestore();
+      160 |     }
+    > 161 |     expect(queued).toContain(asset.assetId);
+          |                    ^
+      162 |   }, 20_000);
+      163 |
+      164 |   // review 5, V19: the window was kept in memory, so after a restart the
+
+      at Object.<anonymous> (tasks/order-sync/order-sync-started.dbtest.ts:161:20)
+
+FAIL src/core/bull-queue/unique-jobs.dbtest.ts (6.044 s)
+  ● X11: Order queue against Redis - a failed job never blocks its asset › first job fails, the next call for the same asset runs again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      66 |
+      67 |     await service.updateAssetBestOrder('x11-asset', null, UpdateAssetOrderCategory.ListingAndOffer);
+    > 68 |     expect(await waitFor(() => runs.length === 2, 5_000)).toBe(true);
+         |                                                           ^
+      69 |   }, 30_000);
+      70 | });
+      71 |
+
+      at Object.<anonymous> (core/bull-queue/unique-jobs.dbtest.ts:68:59)
+
+Test Suites: 2 failed, 2 total
+Tests:       2 failed, 2 passed, 4 total
+Snapshots:   0 total
+Time:        15.936 s
+Ran all test suites matching /order-sync-started|unique-jobs/i.
+ ELIFECYCLE  Command failed with exit code 1.

@@ -37,6 +37,7 @@ export function DataTable<TData, TValue>({
   cellClassName,
   rowClassName,
   onRowClick,
+  getRowId,
 }: {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
@@ -58,11 +59,14 @@ export function DataTable<TData, TValue>({
   cellClassName?: string;
   rowClassName?: string;
   onRowClick?: (row: TData, event: React.MouseEvent) => void;
+  /** a stable row id (selection keys): default the row's index */
+  getRowId?: (row: TData, index: number) => string;
 }) {
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    ...(getRowId ? { getRowId } : {}),
     ...(rowSelection && setRowSelection
       ? {
           onRowSelectionChange: setRowSelection,

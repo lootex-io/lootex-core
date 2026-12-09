@@ -1,0 +1,25 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/client@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+> vitest run "src/sdk/order"
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ✓ src/sdk/order/order-shape-fee-recipient.test.ts (15 tests) 4ms
+ ✓ src/sdk/order/u2-u14-creator-fee.test.ts (6 tests) 4ms
+ ✓ src/sdk/order/helpers.test.ts (5 tests) 3ms
+ ✓ src/sdk/order/sort-offers.test.ts (3 tests) 5ms
+ ✓ src/sdk/order/b11-units-available.test.ts (2 tests) 6ms
+ ✓ src/sdk/order/trade-intent-shown.test.ts (7 tests) 16ms
+ ✓ src/sdk/order/order-shape.test.ts (8 tests) 34ms
+ ✓ src/sdk/order/shape-check.test.ts (15 tests) 9ms
+ ✓ src/sdk/order/trade-intent.test.ts (13 tests) 27ms
+
+ Test Files  9 passed (9)
+      Tests  74 passed (74)
+   Start at  05:39:10
+   Duration  893ms (transform 480ms, setup 0ms, collect 4.49s, tests 107ms, environment 1ms, prepare 355ms)
+

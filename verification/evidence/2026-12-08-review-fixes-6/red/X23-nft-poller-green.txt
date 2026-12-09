@@ -1,0 +1,18 @@
+# X23 (NFT poller part) green (the existing "restart resumes" case now also expects the run as 5th argument)
+PASS src/microservice/event-poller-nft-transfer/range-sync.spec.ts (9.823 s)
+  whitelist range sync (decision 14)
+    ✓ a token that fails once is imported on the retry and the checkpoint reaches the end (2205 ms)
+    ✓ a token that keeps failing is tried three times, later tokens are imported, the checkpoint stays in front of it (4207 ms)
+    ✓ a restart resumes at the token after the checkpoint (1 ms)
+    ✓ a token that does not exist on chain is skipped, not retried, and does not hold the checkpoint (202 ms)
+    ✓ a batch the RPC endpoint fails to answer is read again, not the end of the range (206 ms)
+    ✓ imports with countFailures: true (203 ms)
+    ✓ an owner row that exists is re-read from chain, not overwritten with the multicall answer (202 ms)
+    ✓ stops writing once its job lock is lost (203 ms)
+    ✓ syncWhitelistRanges hands the run of its job lock to runBatchSync
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        9.844 s, estimated 10 s
+Ran all test suites matching /range-sync/i.

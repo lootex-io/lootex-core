@@ -1,0 +1,9 @@
+# X20 server red: pnpm --filter @lootex-core/server test -- request-bounds-x20 (4 KB value bound), Tue Dec  8 08:53:27 CST 2026
+    ✕ the per-value bound is the query bound (1 ms)
+    ✕ 50 CJK traits (the server maximum) and the rest of a grid query pass (1 ms)
+    ✕ the client cap (10 KB encoded) passes; a value over the query bound is still refused
+    Expected: 12288
+    Received: 4096
+    Received: "query value"
+    Received: "query value"
+Tests:       3 failed, 3 total

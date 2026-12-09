@@ -1,0 +1,126 @@
+# X2 red: pinned-reads.review6.spec.ts against order-state.service.ts / order-state.ts as found (review-fixes-5 state), ts-jest diagnostics off for the swap
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+npm warn Unknown env config "manage-package-manager-versions". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+ts-jest[ts-jest-transformer] (WARN) Define `ts-jest` config under `globals` is deprecated. Please do
+transform: {
+    <transform_regex>: ['ts-jest', { /* ts-jest config goes here in Jest */ }],
+},
+See more at https://kulshekhar.github.io/ts-jest/docs/getting-started/presets#advanced
+FAIL src/core/order-state/pinned-reads.review6.spec.ts
+  X2: a decision read from a node behind the required block is transient, never a verdict
+    ✕ side re-derivation after the transfer in block 100, node at 99: recorded at block 100, the listing not decided "still owned" (9 ms)
+    ✓ ... and the node that has the transfer decides: the seller no longer owns it -> invalidated (3 ms)
+    ✕ the buyer lists right after buying (creation-time reads at block 100), node at 99: transient, not invalidated for good (1 ms)
+    ✕ a read path (GET orders/sync) reads at or past the latest observed block: node behind it -> transient (2 ms)
+    ✕ every eth_call of a re-derivation names a block (no "latest") (1 ms)
+    ✕ the retry of a failed side re-derivation reads at the block stored with it (2 ms)
+    ✓ the node behind is reported as such (TransientError, "behind")
+
+  ● X2: a decision read from a node behind the required block is transient, never a verdict › side re-derivation after the transfer in block 100, node at 99: recorded at block 100, the listing not decided "still owned"
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "o",
+    - ]
+    + Array []
+
+      142 |     );
+      143 |     // the failure is recorded for the retry, with the block it must be read at
+    > 144 |     expect(result.failed.map((f: { id: string }) => f.id)).toEqual(['o']);
+          |                                                            ^
+      145 |     expect(sink).toHaveBeenCalledTimes(1);
+      146 |     const [, error, context] = (sink.mock.calls[0] as unknown[]) as [string, unknown, { blockNumber: number }];
+      147 |     expect(isTransientError(error)).toBe(true);
+
+      at Object.<anonymous> (core/order-state/pinned-reads.review6.spec.ts:144:60)
+
+  ● X2: a decision read from a node behind the required block is transient, never a verdict › the buyer lists right after buying (creation-time reads at block 100), node at 99: transient, not invalidated for good
+
+    expect(received).toBeInstanceOf(expected)
+
+    Expected constructor: Error
+
+    Received value has no prototype
+    Received value: undefined
+
+      163 |     });
+      164 |     const { error } = await outcome(service.revalidate('o', atObserved('after POST orders')));
+    > 165 |     expect(error).toBeInstanceOf(Error);
+          |                   ^
+      166 |     expect(isTransientError(error)).toBe(true);
+      167 |     expect(transition).not.toHaveBeenCalled();
+      168 |   });
+
+      at Object.<anonymous> (core/order-state/pinned-reads.review6.spec.ts:165:19)
+
+  ● X2: a decision read from a node behind the required block is transient, never a verdict › a read path (GET orders/sync) reads at or past the latest observed block: node behind it -> transient
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      175 |     });
+      176 |     const { error } = await outcome(service.revalidate('o', atObserved('GET orders/sync')));
+    > 177 |     expect(isTransientError(error)).toBe(true);
+          |                                     ^
+      178 |     expect(transition).not.toHaveBeenCalled();
+      179 |     // nothing was asked of a node that is behind
+      180 |     expect(calls).toEqual([]);
+
+      at Object.<anonymous> (core/order-state/pinned-reads.review6.spec.ts:177:37)
+
+  ● X2: a decision read from a node behind the required block is transient, never a verdict › every eth_call of a re-derivation names a block (no "latest")
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      186 |     expect(calls.length).toBeGreaterThan(0);
+      187 |     for (const call of calls) {
+    > 188 |       expect(typeof call.blockTag === 'number' || /^0x/.test(`${call.blockTag}`)).toBe(true);
+          |                                                                                   ^
+      189 |       expect(Number(call.blockTag)).toBeGreaterThanOrEqual(TRANSFER_BLOCK);
+      190 |     }
+      191 |   });
+
+      at Object.<anonymous> (core/order-state/pinned-reads.review6.spec.ts:188:83)
+
+  ● X2: a decision read from a node behind the required block is transient, never a verdict › the retry of a failed side re-derivation reads at the block stored with it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   Array [
+    +     "o",
+    +   ],
+    + ]
+
+      210 |     await service.retryFailedRevalidations(1868);
+      211 |     // as found: read at the node's head (99), "the seller owns it", resolved
+    > 212 |     expect(resolved).toEqual([]);
+          |                      ^
+      213 |     expect(recorded).toEqual([{ transient: true }]);
+      214 |     expect(transition).not.toHaveBeenCalled();
+      215 |   });
+
+      at Object.<anonymous> (core/order-state/pinned-reads.review6.spec.ts:212:22)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 2 passed, 7 total
+Snapshots:   0 total
+Time:        3.514 s
+Ran all test suites matching /pinned-reads/i.
+undefined
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: env NODE_ENV=test npx jest --runInBand pinned-reads --globals {"ts-jest":{"diagnostics":false}}

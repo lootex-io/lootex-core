@@ -12,6 +12,7 @@ import { WalletService } from '@/api/v3/wallet/wallet.service';
 import { WalletList } from '@/api/v3/wallet/wallet.interceptor';
 import { AuthJwtGuardOptional } from '../auth/auth.jwt.guard';
 import { CurrentWallet } from '../auth/auth.decorator';
+import { ReadOnly } from '@/common/decorators/http-safety.decorator';
 
 @Controller('api/v3')
 export class WalletController {
@@ -20,6 +21,7 @@ export class WalletController {
   constructor(private readonly walletService: WalletService) {}
 
   @Get('/wallets/current')
+  @ReadOnly()
   @UseGuards(AuthJwtGuardOptional)
   async getCurrentWallet(@CurrentWallet() wallet: any) {
     return {
@@ -28,6 +30,7 @@ export class WalletController {
   }
 
   @Get('/wallets/:username')
+  @ReadOnly()
   @UseInterceptors(WalletList)
   async getWalletsByUsername(
     @Param() params: GetWalletsByUsernameParamDTO,
@@ -39,19 +42,7 @@ export class WalletController {
       );
       return wallets;
     } catch (err) {
-      throw new HttpException(err.message, 400);
-    }
-  }
-
-  @Get('/wallets/:walletAddress')
-  async getWalletBalance(@Param('walletAddress') walletAddress: string) {
-    try {
-      this.logger.debug(walletAddress);
-      const result =
-        await this.walletService.getAddressHoldingUSDBalance(walletAddress);
-      return result;
-    } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 }

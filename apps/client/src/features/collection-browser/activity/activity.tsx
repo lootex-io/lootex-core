@@ -13,6 +13,11 @@ import type { LootexCollection } from '@/sdk/exports/collection';
 import { Loader2, MaximizeIcon, XIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useUiStore } from '../browser-store';
+import {
+  ACTIVITY_TABS,
+  type ActivityTab,
+  activityQueryParams,
+} from '../query-params';
 import { columns } from './columns';
 import { MiniActivityTable } from './mini-activity-table';
 
@@ -33,24 +38,15 @@ export const Activity = ({
   onExpand?: () => void;
   isMiniTable?: boolean;
 }) => {
-  const [category, setCategory] = useState<'all' | 'sales' | 'list' | 'offer'>(
-    'all',
-  );
+  const [category, setCategory] = useState<ActivityTab>('all');
   const { isActivityOpen, setIsActivityOpen } = useUiStore();
 
-  const params = {
+  const params = activityQueryParams({
+    tab: category,
     contractAddress: collection?.contractAddress,
-    chainId: collection?.chainId ?? defaultChain.id,
+    chainId: Number(collection?.chainId ?? defaultChain.id),
     userAddress: accountAddress,
-    ...(category !== 'all'
-      ? {
-          category:
-            category === 'offer' ? ['offer', 'collection_offer'] : [category],
-        }
-      : { category: ['sale', 'list', 'offer', 'collection_offer'] }),
-    limit: 20,
-    page: 1,
-  };
+  });
 
   const itemsQuery = useItemsQuery<
     typeof apiClient.orders.getOrdersHistory,
@@ -103,15 +99,17 @@ export const Activity = ({
       <Tabs
         defaultValue="all"
         value={category}
-        onValueChange={(value) =>
-          setCategory(value as 'all' | 'sales' | 'list' | 'offer')
-        }
+        onValueChange={(value) => {
+          const tab = ACTIVITY_TABS.find((t) => t.value === value);
+          if (tab) setCategory(tab.value);
+        }}
       >
         <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="sale">Sales</TabsTrigger>
-          <TabsTrigger value="list">Listings</TabsTrigger>
-          <TabsTrigger value="offer">Offers</TabsTrigger>
+          {ACTIVITY_TABS.map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
+            </TabsTrigger>
+          ))}
         </TabsList>
       </Tabs>
       {isMiniTable ? (

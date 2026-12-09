@@ -1,0 +1,414 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/log/v4-credential-corpus.spec.ts"
+
+FAIL src/core/log/v4-credential-corpus.spec.ts
+  V4: credential forms are redacted to the end of their value
+    ✕ Basic, JSON header (2 ms)
+    ✕ Basic, header line (1 ms)
+    ✓ Bearer, header line (1 ms)
+    ✓ Bearer, query-style
+    ✕ Bearer, bare in text
+    ✕ cookie header
+    ✕ set-cookie list
+    ✓ x-api-key header
+    ✕ JWT in prose
+    ✕ private key, JSON (1 ms)
+    ✓ private key, env line (1 ms)
+    ✕ PEM block (1 ms)
+    ✕ mnemonic, quoted
+    ✕ mnemonic, env line
+    ✕ seed phrase, JSON
+    ✕ redis, slash and @ in password (1 ms)
+    ✓ postgres
+    ✓ mongodb+srv
+    ✓ amqp
+    ✕ password with spaces, JSON
+    ✕ password with spaces, quoted text (1 ms)
+    ✕ password with spaces, key=value
+    ✕ password with an escaped quote, JSON
+    ✓ client secret
+    ✓ auth token env
+    ✓ query key (1 ms)
+    ✓ apikey in parens
+    ✓ stays readable: our own words, order hashes, a Seaport item token
+    ✓ idempotent (1 ms)
+
+  ● V4: credential forms are redacted to the end of their value › Basic, JSON header
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › Basic, header line
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › Bearer, bare in text
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › cookie header
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › set-cookie list
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › JWT in prose
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › private key, JSON
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "JSON-in-JSON line",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › PEM block
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › mnemonic, quoted
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › mnemonic, env line
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › seed phrase, JSON
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › redis, slash and @ in password
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › password with spaces, JSON
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › password with spaces, quoted text
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › password with spaces, key=value
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+  ● V4: credential forms are redacted to the end of their value › password with an escaped quote, JSON
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "raw",
+    -   false,
+    +   true,
+      ]
+
+      67 |       ] as const) {
+      68 |         for (const secret of secrets) {
+    > 69 |           expect([form, out.includes(secret)]).toEqual([form, false]);
+         |                                                ^
+      70 |         }
+      71 |         // a credential is replaced by the marker; a URL's user info is dropped
+      72 |         if (!text.includes('://')) expect([form, out.includes(REDACTED)]).toEqual([form, true]);
+
+      at Object.<anonymous> (core/log/v4-credential-corpus.spec.ts:69:48)
+
+Test Suites: 1 failed, 1 total
+Tests:       16 failed, 13 passed, 29 total
+Snapshots:   0 total
+Time:        1.851 s, estimated 2 s
+Ran all test suites matching /src\/core\/log\/v4-credential-corpus.spec.ts/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "src/core/log/v4-credential-corpus.spec.ts"`
+Exit status 1

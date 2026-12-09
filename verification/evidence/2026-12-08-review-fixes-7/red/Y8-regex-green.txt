@@ -1,0 +1,8 @@
+# Y8 regex, real run: scripts/upgrade-test.sh that FAILED for another reason (UPGRADE_TEST_SEED=/nonexistent/..., no UPGRADE_PROVE_BREAK) -> red/Y8-upgrade-other-failure.log (exit 1)
+old regex fixture|corrupt|syntax error: matches 1
+new regex FAIL seed fixture seed-legacy\.corrupt\.sql failed: matches 0
+(old: the probe would be green although the break was never applied; new: red)
+FAIL seed fixture seed-legacy.sql failed (see the psql error above) -> rejected
+psql: error: ... fixture database not ready -> rejected
+ERROR:  syntax error at or near "fixture" -> rejected
+FAIL seed fixture seed-legacy.corrupt.sql failed (see the psql error above) -> accepted

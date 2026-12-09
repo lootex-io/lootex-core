@@ -1,0 +1,25 @@
+== e2e 23 run 1 23:07:28
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 28608ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11307ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 17162ms
+      Tests  6 passed (6)
+== e2e 23 run 2 23:07:57
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 28349ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11287ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 16947ms
+      Tests  6 passed (6)
+== e2e 23 run 3 23:08:26
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 21184ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11303ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 9768ms
+      Tests  6 passed (6)
+== e2e 23 run 4 23:08:48
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 17423ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11323ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 5986ms
+      Tests  6 passed (6)
+== e2e 23 run 5 23:09:06
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 21123ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11295ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 9718ms
+      Tests  6 passed (6)

@@ -1,0 +1,9 @@
+# X5 red: src/features/collection-browser/page-owned-filters.test.ts against the old query-params.ts / search-param.ts, Tue Dec  8 08:45:01 CST 2026
+   × X5: URL state never overrides page-owned filters > a collection page strips the collection from ?search= when parsing it 3ms
+     → expected { slug: 'other-collection', …(1) } to be undefined
+   × X5: URL state never overrides page-owned filters > a collection page's grid asks for its own collection whatever the search state says 2ms
+     → expected [ 'other-collection' ] to deeply equal [ 'verified-collection' ]
+   × X5: URL state never overrides page-owned filters > the page-owned keys are the last ones of the query (nothing spread after them) 1ms
+     → expected [ 'walletAddress', 'limit', 'page' ] to deeply equal [ 'collectionSlugs', 'chainId', …(1) ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 1 passed (4)

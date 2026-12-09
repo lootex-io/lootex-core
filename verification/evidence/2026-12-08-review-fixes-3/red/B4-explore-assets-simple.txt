@@ -1,0 +1,13 @@
+# explore/assets/simple (W6 §6 / W4 B4) RED — new spec against BASELINE explore.service.ts
+# (copy of scratchpad/baseline/apps/server; its escape-sql-string import replaced by an inline equivalent since the package is removed)
+$ NODE_ENV=test jest explore.assets-simple
+    ✕ no filter: a well-formed statement (was `where  limit`) (2 ms)
+    ✕ the count is a count, not every id
+    ✕ a sort is applied, with the join it needs
+Tests:       3 failed, 3 total
+
+## GREEN
+    ✓ no filter: a well-formed statement (was `where  limit`) (1 ms)
+    ✓ the count is a count, not every id
+    ✓ a sort is applied, with the join it needs (1 ms)
+Tests:       3 passed, 3 total

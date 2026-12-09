@@ -2,13 +2,16 @@ import type { Asset } from '@/sdk/exports/asset';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-const maxSelectedItems = 20;
+/** Also the most orders one checkout reads (features/cart). */
+export const maxSelectedItems = 20;
 
-type Item = {
+// mapAssetToItem keeps every field of the asset (the transfer / sell modals
+// are given the selection as assets)
+type Item = Asset & {
   orderHash: `0x${string}`;
   perPrice: string;
   priceSymbol: string;
-} & Pick<Asset, 'assetId' | 'assetImageUrl' | 'assetName' | 'assetTokenId'>;
+};
 
 type SelectionStore = {
   selectedItems: Item[]; //assetid
@@ -30,7 +33,12 @@ const mapAssetToItem = (asset: Asset): Item => {
     assetName: asset.assetName,
     assetTokenId: asset.assetTokenId,
     orderHash: asset.order?.listing?.hash ?? '0x',
-    perPrice: asset.order?.listing?.price?.toString() ?? '0',
+    // per unit (the field used to hold the listing's total price): what the
+    // cart shows and the purchase modal compares (U11)
+    perPrice:
+      (
+        asset.order?.listing?.perPrice ?? asset.order?.listing?.price
+      )?.toString() ?? '0',
     priceSymbol: asset.order?.listing?.priceSymbol ?? '',
   };
 };
@@ -46,10 +54,14 @@ export const useSelectionStore = create<SelectionStore>()((set, get) => ({
           ? [...state.selectedItems, mapAssetToItem(asset)]
           : state.selectedItems,
     })),
+  // compared by order and asset (an object made by mapAssetToItem is never
+  // identical to a stored one, so this used to remove nothing)
   removeItem: (asset) =>
     set((state) => ({
       selectedItems: state.selectedItems.filter(
-        (i) => i !== mapAssetToItem(asset),
+        (i) =>
+          i.orderHash !== mapAssetToItem(asset).orderHash ||
+          i.assetId !== asset.assetId,
       ),
     })),
   toggleItem: (asset) =>

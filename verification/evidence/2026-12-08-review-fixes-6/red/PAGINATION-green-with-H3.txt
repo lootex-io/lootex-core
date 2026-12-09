@@ -1,0 +1,11 @@
+# pagination defaults green WITH handoff H3 applied for this run only (python3 apply-query-limit.py; DTO files restored afterwards), Tue Dec  8 08:56:28 CST 2026
+apps/server/src/api/v3/account/account.dto.ts 3
+apps/server/src/api/v3/asset/asset.dto.ts 2
+apps/server/src/api/v3/collection/collection.dto.ts 3
+apps/server/src/api/v3/contract/contract.dto.ts 1
+apps/server/src/api/v3/explore/explore.dto.ts 1
+apps/server/src/api/v3/order/order.dto.ts 3
+blocks 13
+tsc exit done
+  ● route x parameter matrix (B2) › e2e/fixtures/route-matrix.json is up to date
+Tests:       1 failed, 44 passed, 45 total

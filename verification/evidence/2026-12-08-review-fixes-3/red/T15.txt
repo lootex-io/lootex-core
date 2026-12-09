@@ -1,0 +1,16 @@
+# T15 RED (baseline order dir copied next to the current tree: scratchpad/w2/red.sh api/v3/order order.verify-hash.spec.ts)
+    ✕ IS_VERIFY_ORDER=false: an order whose hash is not its parameters' hash is refused (2 ms)
+    ✓ IS_VERIFY_ORDER=true: an order whose hash is not its parameters' hash is refused (1 ms)
+    ✓ IS_VERIFY_ORDER=undefined: an order whose hash is not its parameters' hash is refused
+    ✕ no server source reads IS_VERIFY_ORDER (8 ms)
+    Received promise resolved instead of rejected
+    + Received  + 3
+    +   "api/v3/order-w2red/order.service.ts",
+Tests:       2 failed, 2 passed, 4 total
+
+## GREEN: NODE_ENV=test npx jest --runInBand order.verify-hash
+    ✓ IS_VERIFY_ORDER=false: an order whose hash is not its parameters' hash is refused (1 ms)
+    ✓ IS_VERIFY_ORDER=true: an order whose hash is not its parameters' hash is refused
+    ✓ IS_VERIFY_ORDER=undefined: an order whose hash is not its parameters' hash is refused
+    ✓ no server source reads IS_VERIFY_ORDER (8 ms)
+Tests:       4 passed, 4 total

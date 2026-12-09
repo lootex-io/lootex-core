@@ -1,0 +1,94 @@
+[33m[Nest] 68528  - [39m12/08/2026, 3:17:47 PM [33m   WARN[39m [38;5;3m[AuthService] [39m[33msign-in challenges: 50000 live, cap 50000 reached; 503[39m
+FAIL src/api/v3/auth/auth.challenge-cap.z12.review8.spec.ts (5.893 s)
+  Z12: a global cap on live sign-in challenges
+    ✕ below the cap a challenge is stored and counted (665 ms)
+    ✕ at the cap (current + previous window): 503 with Retry-After, nothing stored (615 ms)
+    ✓ challenges of two windows ago no longer count (632 ms)
+    ✕ the count can not be read (state store down): 503 StateStoreUnavailableError, nothing stored (596 ms)
+    ✓ without a Redis client (in-memory store) the cap is counted in the process (1 ms)
+  A2: the ERC-1271 check of a sign-in
+    ✕ an RPC failure is a 503, not "invalid signature"
+    ✓ a contract that rejects the signature is still "not valid"
+
+  ● Z12: a global cap on live sign-in challenges › below the cap a challenge is stored and counted
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   1,
+    - ]
+    + Array []
+
+      77 |     await auth.getOneTimeChallenge(ethers.Wallet.createRandom().address);
+      78 |     expect(stored.size).toBe(1);
+    > 79 |     expect([...counts.values()]).toEqual([1]);
+         |                                  ^
+      80 |   });
+      81 |
+      82 |   it('at the cap (current + previous window): 503 with Retry-After, nothing stored', async () => {
+
+
+  ● Z12: a global cap on live sign-in challenges › at the cap (current + previous window): 503 with Retry-After, nothing stored
+
+    expect(received).toBeInstanceOf(expected)
+
+    Expected constructor: ChallengeCapacityError
+    Received constructor: Object
+
+      90 |     const auth = authWith(fakeRedis(counts), stored);
+      91 |     const error = await auth.getOneTimeChallenge(ethers.Wallet.createRandom().address).catch((e) => e);
+    > 92 |     expect(error).toBeInstanceOf(ChallengeCapacityError);
+         |                   ^
+      93 |     expect(error.getStatus()).toBe(503);
+      94 |     expect(error.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+      95 |     expect(error.retryAfterSeconds).toBeLessThanOrEqual(180);
+
+
+  ● Z12: a global cap on live sign-in challenges › the count can not be read (state store down): 503 StateStoreUnavailableError, nothing stored
+
+    expect(received).rejects.toBeInstanceOf()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"challenge": "localhost:3000 wants you to sign in with your Ethereum account:
+    0x216638cddae9834d1824028Ba33f032C275D6354·
+    Sign in to NFT Marketplace. This request will not trigger any blockchain transaction or cost any gas fees.·
+    URI: http://localhost:3000
+    Version: 1
+    Chain ID: 1868
+    Nonce: 2062df17e022aa223c69ff9ef38aee53
+    Issued At: 2026-12-08T07:17:47.758Z
+    Expiration Time: 2026-12-08T07:20:47.758Z", "nonce": "2062df17e022aa223c69ff9ef38aee53"}
+
+      108 |   it('the count can not be read (state store down): 503 StateStoreUnavailableError, nothing stored', async () => {
+      109 |     const stored = new Map<string, unknown>();
+    > 110 |     await expect(
+          |           ^
+      111 |       authWith(fakeRedis(new Map(), true), stored).getOneTimeChallenge(ethers.Wallet.createRandom().address),
+      112 |     ).rejects.toBeInstanceOf(StateStoreUnavailableError);
+      113 |     expect(stored.size).toBe(0);
+
+
+  ● A2: the ERC-1271 check of a sign-in › an RPC failure is a 503, not "invalid signature"
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: false
+
+      129 |       },
+      130 |     });
+    > 131 |     await expect(
+          |           ^
+      132 |       auth.verifyChallengeSignatureErc1271('0x' + '1'.repeat(40), 'challenge', '0x00'),
+      133 |     ).rejects.toMatchObject({ status: 503 });
+      134 |   });
+
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 3 passed, 7 total
+Snapshots:   0 total
+Time:        5.92 s, estimated 8 s
+Ran all test suites matching /src\/api\/v3\/auth\/auth.challenge-cap/i.

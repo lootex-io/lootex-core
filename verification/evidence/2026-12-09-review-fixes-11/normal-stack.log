@@ -1,0 +1,175 @@
+ Container conch-frontend-1  Stopping
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-backend-api-1  Stopping
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-backend-api-1  Stopping
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-backend-api-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-frontend-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-backend-api-1  Stopping
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-frontend-1  Stopped
+ Container conch-frontend-config-1  Recreate
+ Container conch-frontend-1  Stopped
+ Container conch-backend-build-1  Stopping
+ Container conch-backend-build-1  Stopped
+ Container conch-deps-1  Recreate
+ Container conch-frontend-config-1  Recreated
+ Container conch-deps-1  Recreated
+ Container conch-backend-api-1  Stopping
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-event-poller-1  Stopped
+ Container conch-event-poller-1  Stopped
+ Container conch-event-poller-1  Stopped
+ Container conch-event-poller-1  Stopped
+ Container conch-event-poller-1  Stopped
+ Container conch-backend-api-1  Stopped
+ Container conch-backend-api-1  Stopped
+ Container conch-redis-cache-1  Recreate
+ Container conch-dev-secrets-1  Recreate
+ Container conch-backend-api-1  Stopped
+ Container conch-backend-api-1  Stopped
+ Container conch-backend-api-1  Stopped
+ Container conch-backend-build-1  Recreate
+ Container conch-redis-1  Recreate
+ Container conch-migrate-1  Stopping
+ Container conch-migrate-1  Stopped
+ Container conch-postgres-1  Recreate
+ Container conch-dev-secrets-1  Recreated
+ Container conch-backend-build-1  Recreated
+ Container conch-redis-cache-1  Recreated
+ Container conch-postgres-1  Recreated
+ Container conch-redis-1  Recreated
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-backend-api-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-backend-api-1  Stopped
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-event-poller-1  Stopped
+ Container conch-migrate-1  Recreate
+ Container conch-migrate-1  Recreated
+ Container conch-event-poller-nft-transfer-1  Recreate
+ Container conch-event-poller-1  Recreate
+ Container conch-event-poller-1  Recreated
+ Container conch-event-poller-nft-transfer-1  Recreated
+ Container conch-frontend-1  Stopping
+ Container conch-frontend-1  Stopped
+ Container conch-backend-api-1  Recreate
+ Container conch-backend-api-1  Recreated
+ Container conch-frontend-1  Recreate
+ Container conch-frontend-1  Recreated
+ Container conch-dev-secrets-1  Starting
+ Container conch-frontend-config-1  Starting
+ Container conch-deps-1  Starting
+ Container conch-redis-cache-1  Starting
+ Container conch-postgres-1  Starting
+ Container conch-redis-1  Starting
+ Container conch-frontend-config-1  Started
+ Container conch-dev-secrets-1  Started
+ Container conch-deps-1  Started
+ Container conch-deps-1  Waiting
+ Container conch-redis-cache-1  Started
+ Container conch-postgres-1  Started
+ Container conch-postgres-1  Waiting
+ Container conch-redis-1  Started
+ Container conch-deps-1  Exited
+ Container conch-backend-build-1  Starting
+ Container conch-backend-build-1  Started
+ Container conch-postgres-1  Healthy
+ Container conch-migrate-1  Starting
+ Container conch-migrate-1  Started
+ Container conch-postgres-1  Waiting
+ Container conch-postgres-1  Waiting
+ Container conch-redis-1  Waiting
+ Container conch-redis-cache-1  Waiting
+ Container conch-migrate-1  Waiting
+ Container conch-backend-build-1  Waiting
+ Container conch-dev-secrets-1  Waiting
+ Container conch-dev-secrets-1  Waiting
+ Container conch-postgres-1  Waiting
+ Container conch-redis-1  Waiting
+ Container conch-redis-1  Waiting
+ Container conch-redis-cache-1  Waiting
+ Container conch-migrate-1  Waiting
+ Container conch-backend-build-1  Waiting
+ Container conch-redis-cache-1  Waiting
+ Container conch-dev-secrets-1  Waiting
+ Container conch-migrate-1  Waiting
+ Container conch-backend-build-1  Waiting
+ Container conch-migrate-1  Exited
+ Container conch-migrate-1  Exited
+ Container conch-dev-secrets-1  Exited
+ Container conch-redis-1  Healthy
+ Container conch-postgres-1  Healthy
+ Container conch-redis-1  Healthy
+ Container conch-redis-cache-1  Healthy
+ Container conch-redis-1  Healthy
+ Container conch-postgres-1  Healthy
+ Container conch-dev-secrets-1  Exited
+ Container conch-postgres-1  Healthy
+ Container conch-migrate-1  Exited
+ Container conch-dev-secrets-1  Exited
+ Container conch-redis-cache-1  Healthy
+ Container conch-redis-cache-1  Healthy
+ Container conch-backend-build-1  Exited
+ Container conch-backend-api-1  Starting
+ Container conch-backend-build-1  Exited
+ Container conch-event-poller-1  Starting
+ Container conch-backend-build-1  Exited
+ Container conch-event-poller-nft-transfer-1  Starting
+ Container conch-event-poller-1  Started
+ Container conch-backend-api-1  Started
+ Container conch-deps-1  Waiting
+ Container conch-frontend-config-1  Waiting
+ Container conch-event-poller-nft-transfer-1  Started
+ Container conch-deps-1  Exited
+ Container conch-frontend-config-1  Exited
+ Container conch-frontend-1  Starting
+ Container conch-frontend-1  Started
+exit 0
+--- Tue Dec  8 19:12:15 UTC 2026
+conch-frontend-1	Up 7 seconds
+conch-backend-api-1	Up 7 seconds
+conch-event-poller-nft-transfer-1	Up 7 seconds
+conch-event-poller-1	Up 7 seconds
+conch-postgres-1	Up 18 seconds (healthy)
+conch-redis-cache-1	Up 18 seconds (healthy)
+conch-redis-1	Up 18 seconds (healthy)
+explore/assets: 200
+frontend: 200
+trustedBurn in built server: 0
+invalidateListingsOfAsset in built server: 0
+ERROR:  column "status" does not exist
+LINE 1: select name, status from startup_job order by 1
+                     ^
+HINT:  Perhaps you meant to reference the column "startup_job.state".
+--- Tue Dec  8 19:13:11 UTC 2026
+conch-frontend-1	Up About a minute
+conch-backend-api-1	Up About a minute
+conch-event-poller-nft-transfer-1	Up About a minute
+conch-event-poller-1	Up About a minute
+conch-postgres-1	Up About a minute (healthy)
+conch-redis-cache-1	Up About a minute (healthy)
+conch-redis-1	Up About a minute (healthy)
+/conch-backend-api-1 restarts=0
+/conch-event-poller-1 restarts=0
+/conch-event-poller-nft-transfer-1 restarts=0
+built server files mentioning revalidateListingsOfAsset: 3
+explore/assets: 200
+collection-offer-targets|done
+counter-check|done
+creator-fee-recipients|done
+quarantined-orders|done
+shape-sweep|done
+signed-item-order-repair|done
+signed-order-hash-check|done

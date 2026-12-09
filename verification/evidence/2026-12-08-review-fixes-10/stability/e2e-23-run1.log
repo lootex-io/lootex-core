@@ -1,0 +1,12 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ✓ tests/23-error-disclosure.test.ts (6 tests) 19210ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11761ms
+   ✓ error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 7311ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  00:50:13
+   Duration  19.82s (transform 132ms, setup 14ms, collect 436ms, tests 19.21s, environment 0ms, prepare 23ms)
+

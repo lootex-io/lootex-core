@@ -1,0 +1,60 @@
+== e2e 28 run 1 23:09:28
+ ✓ tests/28-legacy-live-chain.test.ts (9 tests) 209710ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 5969ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1051ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 17174ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8985ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 10612ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 10771ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 104471ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 13994ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9612ms
+      Tests  9 passed (9)
+== e2e 28 run 2 23:12:59
+ ✓ tests/28-legacy-live-chain.test.ts (9 tests) 209301ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 6026ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1128ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 11949ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8210ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 10730ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 10844ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 113695ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 15158ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9459ms
+      Tests  9 passed (9)
+== e2e 28 run 3 23:16:29
+ ✓ tests/28-legacy-live-chain.test.ts (9 tests) 210011ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 5856ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1090ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 7841ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8532ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 10717ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 9129ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 115705ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 15094ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9489ms
+      Tests  9 passed (9)
+== e2e 28 run 4 23:19:59
+ ✓ tests/28-legacy-live-chain.test.ts (9 tests) 198915ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 5852ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1094ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 11025ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8334ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 10581ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 10970ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 113685ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 5034ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9520ms
+      Tests  9 passed (9)
+== e2e 28 run 5 23:23:19
+ ✓ tests/28-legacy-live-chain.test.ts (9 tests) 220197ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 5929ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1106ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 10089ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8122ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 10617ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 10892ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 122998ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 15215ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 11270ms
+      Tests  9 passed (9)

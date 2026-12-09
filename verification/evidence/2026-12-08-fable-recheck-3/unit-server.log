@@ -1,0 +1,71 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand
+
+PASS src/microservice/event-poller-nft-transfer/range-sync.spec.ts (8.487 s)
+PASS src/api/v3/order/order.service.spec.ts
+PASS src/api/v3/auth/auth.service.spec.ts
+PASS src/public-endpoints.spec.ts
+PASS src/dto-free-form.spec.ts
+PASS src/common/safe-fetch/safe-fetch.spec.ts
+PASS src/common/guards/throttle.spec.ts
+PASS src/core/order-state/order-state.spec.ts
+PASS src/tasks/order-sync/order.sync.service.spec.ts
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95msyncExpiredOrders fired at 1796660800.17[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+PASS src/microservice/event-poller/reached-to-block.spec.ts
+PASS src/common/guards/operator-token.guard.spec.ts
+PASS src/tasks/order-sync/order.sync.overlap.spec.ts
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95msyncExpiredOrders fired at 1796660800.835[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95morder-sync:expired-and-best: previous run still in progress, skipped[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95msyncExpiredOrders fired at 1796660800.837[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95msyncExpiredOrders fired at 1796660800.838[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95morder-sync:expired-and-best: previous run still in progress, skipped[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+PASS src/api/v3/order/order.force-bounds.spec.ts
+PASS src/api/v3/collection/collection.update.spec.ts
+PASS src/api/v3/order/order.create-orders.spec.ts
+PASS src/core/order-shape/order-shape.spec.ts
+PASS src/api/v3/order/order.certification.spec.ts
+PASS src/microservice/event-poller/event-poller.service.spec.ts
+PASS src/api/v3/order/order.sync-redact.spec.ts
+PASS src/api/v3/order/order.public-sync.spec.ts
+PASS src/common/utils/query-limit.spec.ts
+PASS src/api/v3/asset/asset.sync-collection.spec.ts
+PASS src/microservice/event-poller-nft-transfer/apply-transfer.spec.ts
+PASS src/core/dao/asset-dao.spec.ts
+PASS src/common/safe-fetch/metadata-callers.spec.ts
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:43 AM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mfetchMetadata - [{"result":[{"tokenUri":"http://127.0.0.1:54868/batch.json","metadata":""}]}] logRunDuration : 0 s[39m
+PASS src/core/order-state/order-state.service.spec.ts
+PASS src/api/v3/trait/trait.service.spec.ts
+PASS src/api/v3/order/order-sort.spec.ts
+PASS src/tasks/collection-trading-data/collection-trading-data.service.spec.ts
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:43 AM [95m  DEBUG[39m [38;5;3m[CollectionTradingDataService] [39m[95mrecordLastHour - [] logRunDuration : 0 s[39m
+[95m[Nest] 98949  - [39m12/08/2026, 12:26:43 AM [95m  DEBUG[39m [38;5;3m[CollectionTradingDataService] [39m[95mcollection-trading-data:record: running elsewhere, skipped[39m
+PASS src/common/validators/stored-url.spec.ts
+PASS src/core/third-party-api/currency/currency.service.spec.ts
+PASS src/api/v3/auth/auth.jwt.guard.spec.ts
+PASS src/microservice/currency-price/currency.price.service.spec.ts
+PASS src/app.controller.spec.ts
+PASS src/common/utils/poller-retry.spec.ts
+PASS src/configuration/auth-secrets.spec.ts
+PASS src/common/guards/origin.guard.spec.ts
+PASS src/common/decorator/cacheable.decorator.spec.ts
+PASS src/common/utils/nft-whitelist.spec.ts
+PASS src/common/utils/poller-retry.s17.spec.ts
+PASS src/common/validators/query-shapes.spec.ts
+PASS src/core/order-shape/signed-items.spec.ts
+
+Test Suites: 42 passed, 42 total
+Tests:       423 passed, 423 total
+Snapshots:   0 total
+Time:        21.363 s, estimated 26 s
+Ran all test suites.

@@ -1,0 +1,113 @@
+# GAP 1(c) / V1 red - e2e/tests/28-legacy-live-chain.test.ts on stack A (lootex-e2e), 2026-12-08
+# Test run started 21:33:35 UTC on the PRE-CHANGE server code (stack A built 21:22).
+# NOTE: stack A was rebuilt by another worker (WG, `e2e/run.sh rebuild` for its own migration) at 21:35:42 UTC,
+# in the middle of this run; that rebuild picked up WA's V1 code from the shared tree. So:
+#  - the V1 stall is shown by the NFT poller log below (21:34:14 - 21:35:29, pre-change code): the transfer
+#    event at block 31772593 is retried forever as "RPC endpoint / network" (TransientError, not counted,
+#    never parked) because revalidate of the seeded legacy order (counter "1.5", quarantined by 0042) throws
+#    "the RPC node answered counter 0, the order was signed with 1.5"; progress stays before the block.
+#  - after 21:35:42 the new code took over ("recorded for retry, the event goes on"), so the test's own
+#    assertions in this run are a mix; its failures are listed below (sale leg: V11, see notes; transfer leg:
+#    WA's db-test cancelled our seeded order e56e8a43 - WA incident note; expiry leg: test-order bug, fixed).
+# A clean all-red rerun on pre-change code was no longer possible on stack A (not mine to roll back).
+
+== NFT / Seaport poller and API log excerpt (docker compose logs) ==
+event-poller-nft-transfer-1  | [21:22:28.772] INFO (1): NestFactory Starting Nest application...
+event-poller-nft-transfer-1  | [21:22:28.777] INFO (1): EventPollerNftTransferService Starting syncWhitelistRanges...
+event-poller-nft-transfer-1  | [21:22:28.777] INFO (1): NestApplication Nest application successfully started
+event-poller-1               | [21:22:28.771] INFO (1): NestFactory Starting Nest application...
+event-poller-1               | [21:22:28.775] INFO (1): NestApplication Nest application successfully started
+backend-api-1                | [21:22:28.829] INFO (1): NestFactory Starting Nest application...
+event-poller-1               | [21:35:42.677] INFO (1): NestFactory Starting Nest application...
+event-poller-1               | [21:35:42.682] INFO (1): NestApplication Nest application successfully started
+event-poller-1               | [21:40:42.981] ERROR (1): EventPollerService seaport-poller:1868: job lock lost while running (expired or taken over); the run is told to stop
+event-poller-1               | [21:40:43.199] ERROR (1): EventPollerService chainId 1868 poll failed: seaport-poller:1868: job lock lost
+backend-api-1                | [21:22:28.835] INFO (1): NestApplication Nest application successfully started
+backend-api-1                | [21:35:42.732] INFO (1): NestFactory Starting Nest application...
+backend-api-1                | [21:35:42.739] INFO (1): NestApplication Nest application successfully started
+event-poller-nft-transfer-1  | [21:31:55.755] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 3 transfers not applied yet, retrying from block 31772448
+event-poller-nft-transfer-1  | [21:34:14.424] WARN (1): EventPollerNftTransferService NFT transfer poller (chain 1868): event 0x0721000000000000000000000000000000000721:1305395309::@31772593 (block 31772593) failed on the RPC endpoint / network, retried until it recovers (not counted): revalidate 8c05b715-8a4d-41eb-a995-1bb4765d17a3: the RPC node answered counter 0, the order was signed with 1.5 (node behind); retried
+event-poller-nft-transfer-1  | [21:34:14.425] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:34:19.244] WARN (1): EventPollerNftTransferService NFT transfer poller (chain 1868): event 0x0721000000000000000000000000000000000721:1305395309::@31772593 (block 31772593) failed on the RPC endpoint / network, retried until it recovers (not counted): revalidate 8c05b715-8a4d-41eb-a995-1bb4765d17a3: the RPC node answered counter 0, the order was signed with 1.5 (node behind); retried
+event-poller-nft-transfer-1  | [21:34:19.244] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:34:24.229] WARN (1): EventPollerNftTransferService NFT transfer poller (chain 1868): event 0x0721000000000000000000000000000000000721:1305395309::@31772593 (block 31772593) failed on the RPC endpoint / network, retried until it recovers (not counted): revalidate 8c05b715-8a4d-41eb-a995-1bb4765d17a3: the RPC node answered counter 0, the order was signed with 1.5 (node behind); retried
+event-poller-nft-transfer-1  | [21:34:24.229] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:34:29.248] WARN (1): EventPollerNftTransferService NFT transfer poller (chain 1868): event 0x0721000000000000000000000000000000000721:1305395309::@31772593 (block 31772593) failed on the RPC endpoint / network, retried until it recovers (not counted): revalidate 8c05b715-8a4d-41eb-a995-1bb4765d17a3: the RPC node answered counter 0, the order was signed with 1.5 (node behind); retried
+event-poller-nft-transfer-1  | [21:34:29.248] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:34:34.233] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:34:39.260] WARN (1): EventPollerNftTransferService NFT transfer poller (chain 1868): event 0x0721000000000000000000000000000000000721:1305395309::@31772593 (block 31772593) failed on the RPC endpoint / network, retried until it recovers (not counted): revalidate 8c05b715-8a4d-41eb-a995-1bb4765d17a3: the RPC node answered counter 0, the order was signed with 1.5 (node behind); retried
+event-poller-nft-transfer-1  | [21:34:39.260] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:34:44.231] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:34:49.239] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:34:54.241] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:34:59.274] WARN (1): EventPollerNftTransferService NFT transfer poller (chain 1868): event 0x0721000000000000000000000000000000000721:1305395309::@31772593 (block 31772593) failed on the RPC endpoint / network, retried until it recovers (not counted): revalidate 8c05b715-8a4d-41eb-a995-1bb4765d17a3: the RPC node answered counter 0, the order was signed with 1.5 (node behind); retried
+event-poller-nft-transfer-1  | [21:34:59.274] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:35:04.253] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:35:09.247] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:35:14.267] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:35:19.255] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:35:24.257] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:35:29.257] ERROR (1): EventPollerNftTransferService chainId 1868 poll: 1 transfers not applied yet, retrying from block 31772593
+event-poller-nft-transfer-1  | [21:35:42.670] INFO (1): NestFactory Starting Nest application...
+event-poller-nft-transfer-1  | [21:35:42.677] INFO (1): EventPollerNftTransferService Starting syncWhitelistRanges...
+event-poller-nft-transfer-1  | [21:35:42.677] INFO (1): NestApplication Nest application successfully started
+event-poller-nft-transfer-1  | [21:35:48.548] ERROR (1): OrderStateService revalidate e56e8a43-f742-47b0-b6dd-ae54d0aee8cf: could not be re-derived (transient); recorded for retry, the event goes on: revalidate e56e8a43-f742-47b0-b6dd-ae54d0aee8cf: the RPC node answered counter 0, the order was signed with 5 (node behind, or the order is younger than 120 s); retried
+event-poller-nft-transfer-1  | [21:40:43.021] ERROR (1): EventPollerNftTransferService nft-poller:NFT_Transfer_soneium: job lock lost while running (expired or taken over); the run is told to stop
+event-poller-nft-transfer-1  | [21:40:43.090] ERROR (1): EventPollerNftTransferService evmPoll NFT_Transfer_soneium failed: nft-poller:NFT_Transfer_soneium: job lock lost
+
+== vitest output (NOTICE lines of the migrations removed) ==
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/28-legacy-live-chain.test.ts (8 tests | 3 failed) 446770ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 5566ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1089ms
+   × 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 920ms
+     → Order not valid: Order shape not accepted: Refusing order 0x0f91995441c477476a5620b76adf51657c6eaf90ed5ebe8b1a565b614113354f: its shape is not one the marketplace creates (salt is not an unsigned integer)
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 10470ms
+   × 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 129894ms
+     → Timed out after 30000ms waiting for legacy listing e56e8a43-f742-47b0-b6dd-ae54d0aee8cf of B to be invalidated
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 13561ms
+   × 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 255974ms
+     → Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9952ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance
+Error: Order not valid: Order shape not accepted: Refusing order 0x0f91995441c477476a5620b76adf51657c6eaf90ed5ebe8b1a565b614113354f: its shape is not one the marketplace creates (salt is not an unsigned integer)
+ ❯ Module.buy helpers/harness.ts:507:11
+    505|   const invalid = validations.find((validation) => !validation.isValid…
+    506|   if (invalid) {
+    507|     throw new Error(`Order not valid: ${invalid.invalidReasons.join(',…
+       |           ^
+    508|   }
+    509|   return fulfill(w, orders, options);
+ ❯ tests/28-legacy-live-chain.test.ts:315:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated
+Error: Timed out after 30000ms waiting for legacy listing e56e8a43-f742-47b0-b6dd-ae54d0aee8cf of B to be invalidated
+ ❯ Module.waitFor helpers/harness.ts:277:9
+    275|     await sleep(intervalMs);
+    276|   }
+    277|   throw new Error(
+       |         ^
+    278|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    279|   );
+ ❯ tests/28-legacy-live-chain.test.ts:365:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed
+Error: Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+   Start at  05:33:35
+   Duration  447.35s (transform 128ms, setup 12ms, collect 423ms, tests 446.77s, environment 0ms, prepare 22ms)
+

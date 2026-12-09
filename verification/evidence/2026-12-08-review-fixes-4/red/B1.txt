@@ -1,0 +1,17 @@
+# RED, B1: the response guard (e2e/helpers/response-guard.ts) switched on, e2e 23 against the BASELINE stack
+9:23-error-disclosure.test.ts > error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL: POST http://localhost:12999/api/v3/orders/certification -> 201: [0].certification.debug: a "debug" field carries "asset not find, ": expected [ { …(6) } ] to deeply equal []
+75:23-error-disclosure.test.ts > error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL: POST http://localhost:12999/api/v3/orders/certification -> 201: [0].certification.debug: a "debug" field carries "asset not find, ": expected [ { …(6) } ] to deeply equal []
+108:⎯⎯⎯⎯⎯⎯⎯ Startup Error ⎯⎯⎯⎯⎯⎯⎯⎯
+109-Error: 1 API answer(s) disclosed internals (e2e/helpers/response-guard.ts):
+110-23-error-disclosure.test.ts > error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL: POST http://localhost:12999/api/v3/orders/certification -> 201: [0].certification.debug: a "debug" field carries "asset not find, "
+
+# B1 guard switched on, first run on other scenarios (BASELINE stack): e2e/run.sh test tests/18-public-endpoints.test.ts tests/20-api-surface.test.ts tests/01-listing.test.ts
+18-public-endpoints.test.ts > 18. public endpoints: a stranger can not break or flood the server > certification: at most 50 orders, and made-up hashes leave no cache entries: POST http://localhost:12999/api/v3/orders/certification -> 201: [0].certification.debug: a "debug" field carries "order not find, "
+18-public-endpoints.test.ts > 18. public endpoints: a stranger can not break or flood the server > certification: at most 50 orders, and made-up hashes leave no cache entries: POST http://localhost:12999/api/v3/orders/certification -> 201: [1].certification.debug: a "debug" field carries "order not find, "
+18-public-endpoints.test.ts > 18. public endpoints: a stranger can not break or flood the server > certification: at most 50 orders, and made-up hashes leave no cache entries: POST http://localhost:12999/api/v3/orders/certification -> 201: [2].certification.debug: a "debug" field carries "order not find, ": expected [ { …(6) }, { …(6) }, { …(6) } ] to deeply equal []
+(+ false positives of the first allow-list: assetImageUrl / assetTokenUri / collection*ImageUrl and the CORS Access-Control-Allow-Origin header; allow-list fixed by field-name suffix, header skipped)
+
+# after the allow-list fix: e2e/run.sh test tests/01-listing.test.ts tests/20-api-surface.test.ts tests/03-offer.test.ts tests/05-cart.test.ts
+      Tests  11 passed (11)
+
+# lint side (eslint/error-disclosure.cjs + no-console) on the BASELINE order.service.ts (temporary copy): 11 x 'No `debug` field' (getOrderCertification result.debug += …, SimpleException.fail({debug}) at 574), 1 x 'Do not put a caught error' at 2863 (result.debug = e: U1), 2 x no-console (1167, 1300: isValidateSeaportOrdersSignature console.error, U20)

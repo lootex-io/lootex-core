@@ -1,0 +1,11 @@
+# X20 red: trait-limits.test.ts before the client cap existed, Tue Dec  8 08:52:52 CST 2026
+   × X20: trait selections stay within what the API accepts > 50 ASCII or 50 CJK traits are a valid selection 2ms
+     → traitSelectionProblem is not a function
+   × X20: trait selections stay within what the API accepts > a 51st trait, or a value over the encoded budget, is refused with a message 0ms
+     → traitSelectionProblem is not a function
+   × X20: trait selections stay within what the API accepts > a selection the cap admits keeps the whole grid query within 12 KB 0ms
+     → traitSelectionProblem is not a function
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+TypeError: traitSelectionProblem is not a function
+TypeError: traitSelectionProblem is not a function
+TypeError: traitSelectionProblem is not a function

@@ -1,0 +1,60 @@
+== before: dev DB goose versions (V7 operator check)
+202512180084|2026-12-07 08:41:39.197083
+202612070001|2026-12-07 11:42:41.120507
+202612070002|2026-12-07 13:11:40.209471
+202612070003|2026-12-07 13:54:37.382649
+202612070004|2026-12-07 14:57:45.451365
+202612080010|2026-12-07 18:32:33.937187
+202612080020|2026-12-07 18:32:33.948712
+202612080021|2026-12-07 18:32:33.956126
+202612080030|2026-12-07 18:32:33.959512
+202612080040|2026-12-07 20:52:07.731825
+202612080041|2026-12-07 20:52:07.748548
+202612080042|2026-12-07 20:52:07.755094
+202612080043|2026-12-07 20:52:07.763183
+202612080044|2026-12-07 20:52:07.924296
+202612080050|2026-12-07 20:52:07.925381
+== docker compose up -d --force-recreate 2026-12-07T23:57:26Z
+ Container conch-backend-build-1  Exited
+ Container conch-event-poller-nft-transfer-1  Starting
+ Container conch-backend-build-1  Exited
+ Container conch-backend-api-1  Starting
+ Container conch-backend-build-1  Exited
+ Container conch-event-poller-1  Starting
+ Container conch-event-poller-nft-transfer-1  Started
+ Container conch-event-poller-1  Started
+ Container conch-backend-api-1  Started
+ Container conch-frontend-config-1  Waiting
+ Container conch-deps-1  Waiting
+ Container conch-deps-1  Exited
+ Container conch-frontend-config-1  Exited
+ Container conch-frontend-1  Starting
+ Container conch-frontend-1  Started
+== migrate output
+migrate-1  | 2026/12/07 23:57:34 OK   202612080051_legacy_quarantine_review5.sql (37.81ms)
+migrate-1  | 2026/12/07 23:57:34 OK   202612080052_address_checks_validate.sql (4.31ms)
+migrate-1  | 2026/12/07 23:57:34 OK   202612080070_order_sync_cursor.sql (6.07ms)
+migrate-1  | 2026/12/07 23:57:34 goose: successfully migrated database to version: 202612080070
+== after: goose versions
+202612080051|2026-12-07 23:57:34.169377
+202612080052|2026-12-07 23:57:34.211742
+202612080070|2026-12-07 23:57:34.212644
+== migration_quarantine rows by reason (review 5)
+0
+== NOT VALID constraints
+0
+== health 2026-12-07T23:58:50Z
+API 200
+frontend 200
+conch-frontend-1 Up About a minute
+conch-backend-api-1 Up About a minute
+conch-event-poller-nft-transfer-1 Up About a minute
+conch-event-poller-1 Up About a minute
+conch-postgres-1 Up About a minute (healthy)
+conch-redis-1 Up About a minute (healthy)
+backend-api restarts=0
+event-poller restarts=0
+event-poller-nft-transfer restarts=0
+frontend restarts=0
+== start-up checks in API log
+backend-api-1  | [23:57:41.985] INFO (1): OrderShapeSweepService order shape sweep (dry-run): 0 of 0 open order(s) fail the shape check (0.00 %; by rule {}; legacy rows 0); 0 shape_failing mark(s) changed

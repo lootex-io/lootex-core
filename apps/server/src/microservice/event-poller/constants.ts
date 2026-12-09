@@ -45,10 +45,6 @@ export const SeaportAddresses: {
   [ActiveChainConfig.name]: ActiveChainConfig.contracts.seaport,
 };
 
-export const AggregatorAddresses: Record<number, `0x${string}`> = {
-  [ActiveChainConfig.id]: ActiveChainConfig.contracts.aggregator as `0x${string}`,
-};
-
 
 
 
@@ -57,8 +53,9 @@ export const ORDER_FULFILLED_SIGNATURE =
   'OrderFulfilled(bytes32,address,address,address,(uint8,address,uint256,uint256)[],(uint8,address,uint256,uint256,address)[])';
 export const ORDER_CANCELLED_SIGNATURE =
   'OrderCancelled(bytes32,address,address)';
+// Seaport 1.2+ (incl. 1.6): OrderValidated(bytes32 orderHash, OrderParameters orderParameters)
 export const ORDER_VALIDATED_SIGNATURE =
-  'OrderValidated(bytes32,address,address)';
+  'OrderValidated(bytes32,(address,address,(uint8,address,uint256,uint256,uint256)[],(uint8,address,uint256,uint256,uint256,address)[],uint8,uint256,uint256,bytes32,uint256,bytes32,uint256))';
 export const COUNTER_INCREMENTED_SIGNATURE =
   'CounterIncremented(uint256,address)';
 export const SEAPORT_ABI = [
@@ -590,6 +587,7 @@ export const SEAPORT_ABI = [
     type: 'event',
   },
   {
+    // Seaport 1.2+ (incl. 1.6): the order parameters replaced the indexed offerer / zone
     anonymous: false,
     inputs: [
       {
@@ -599,16 +597,62 @@ export const SEAPORT_ABI = [
         type: 'bytes32',
       },
       {
-        indexed: true,
-        internalType: 'address',
-        name: 'offerer',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'zone',
-        type: 'address',
+        components: [
+          { internalType: 'address', name: 'offerer', type: 'address' },
+          { internalType: 'address', name: 'zone', type: 'address' },
+          {
+            components: [
+              { internalType: 'enum ItemType', name: 'itemType', type: 'uint8' },
+              { internalType: 'address', name: 'token', type: 'address' },
+              {
+                internalType: 'uint256',
+                name: 'identifierOrCriteria',
+                type: 'uint256',
+              },
+              { internalType: 'uint256', name: 'startAmount', type: 'uint256' },
+              { internalType: 'uint256', name: 'endAmount', type: 'uint256' },
+            ],
+            internalType: 'struct OfferItem[]',
+            name: 'offer',
+            type: 'tuple[]',
+          },
+          {
+            components: [
+              { internalType: 'enum ItemType', name: 'itemType', type: 'uint8' },
+              { internalType: 'address', name: 'token', type: 'address' },
+              {
+                internalType: 'uint256',
+                name: 'identifierOrCriteria',
+                type: 'uint256',
+              },
+              { internalType: 'uint256', name: 'startAmount', type: 'uint256' },
+              { internalType: 'uint256', name: 'endAmount', type: 'uint256' },
+              {
+                internalType: 'address payable',
+                name: 'recipient',
+                type: 'address',
+              },
+            ],
+            internalType: 'struct ConsiderationItem[]',
+            name: 'consideration',
+            type: 'tuple[]',
+          },
+          { internalType: 'enum OrderType', name: 'orderType', type: 'uint8' },
+          { internalType: 'uint256', name: 'startTime', type: 'uint256' },
+          { internalType: 'uint256', name: 'endTime', type: 'uint256' },
+          { internalType: 'bytes32', name: 'zoneHash', type: 'bytes32' },
+          { internalType: 'uint256', name: 'salt', type: 'uint256' },
+          { internalType: 'bytes32', name: 'conduitKey', type: 'bytes32' },
+          {
+            internalType: 'uint256',
+            name: 'totalOriginalConsiderationItems',
+            type: 'uint256',
+          },
+        ],
+        indexed: false,
+        internalType: 'struct OrderParameters',
+        name: 'orderParameters',
+        type: 'tuple',
       },
     ],
     name: 'OrderValidated',

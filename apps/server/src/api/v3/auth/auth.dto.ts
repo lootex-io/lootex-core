@@ -1,70 +1,67 @@
 import {
-  IsEmail,
   IsNotEmpty,
-  Length,
-  IsUUID,
   IsEnum,
   IsOptional,
   IsNumber,
   IsString,
   IsBoolean,
-  IsArray,
-  Matches,
-  MinLength,
+  IsEthereumAddress,
   MaxLength,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { lowerCaseString } from '@/common/validators/safe-transforms';
 import {
   AuthSupportedChainFamily,
   AuthSupportedAddress,
   AuthSupportedWalletProviderEnum,
   AuthSupportedWalletTransport,
 } from './auth.interface';
-import { EMAIL_BLACKLIST } from '@/common/utils';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotProfanity } from './auth.decorator';
-import { normaliseTorusVerifier } from '@/common/utils/utils.pure';
+
+// U12: one lower-casing helper for every DTO (a non-string is a 400)
+const toLowerCaseAddress = lowerCaseString;
 
 export class AccountAuthBaseDto {
-  // @dev chainFamily: mandatory field
-  @ApiProperty({
+  // @dev chainFamily: only ETH (EVM) is supported
+  @ApiPropertyOptional({
     example: AuthSupportedChainFamily.ETH,
     enum: AuthSupportedChainFamily,
     description: 'Chain family',
   })
-  @IsNotEmpty()
+  @IsOptional()
   @IsEnum(AuthSupportedChainFamily)
-  chainFamily: AuthSupportedChainFamily;
+  chainFamily: AuthSupportedChainFamily = AuthSupportedChainFamily.ETH;
 
-  // @dev address: mandatory field, although optional for some logic
   @ApiProperty({
     example: '0x8DF0bDf72220aa4ac77cef375c2210b134Bd9e56',
     description: 'Wallet address',
   })
-  @Transform(({ value: address }) => {
-    return address.toLowerCase();
-  })
+  @Transform(toLowerCaseAddress)
   @IsNotEmpty()
+  @IsEthereumAddress()
   address: AuthSupportedAddress;
 
-  // @dev provider: mandatory field, detected/selected wallet provider from front-end
-  @ApiProperty({
+  // @dev provider: detected/selected wallet provider from front-end
+  @ApiPropertyOptional({
     example: AuthSupportedWalletProviderEnum.METAMASK_INJECTED,
     enum: AuthSupportedWalletProviderEnum,
   })
-  @IsNotEmpty()
+  @IsOptional()
   @IsEnum(AuthSupportedWalletProviderEnum)
-  provider: AuthSupportedWalletProviderEnum;
+  provider: AuthSupportedWalletProviderEnum =
+    AuthSupportedWalletProviderEnum.COMPATIBLE_INJECTED;
 
-  // @dev transport: mandatory field, detected wallet transport
-  @ApiProperty({
+  // @dev transport: detected wallet transport
+  @ApiPropertyOptional({
     example: AuthSupportedWalletTransport.INJECTED,
     enum: AuthSupportedWalletTransport,
   })
+  @IsOptional()
   @IsEnum(AuthSupportedWalletTransport)
-  transport: AuthSupportedWalletTransport;
+  transport: AuthSupportedWalletTransport =
+    AuthSupportedWalletTransport.INJECTED;
 
-  // @dev chainId: optional field, mandatory for ERC-1271
+  // @dev chainId: accepted for compatibility, the configured chain is always used
   @ApiPropertyOptional({
     example: 1,
     required: false,
@@ -73,121 +70,47 @@ export class AccountAuthBaseDto {
   @IsNumber()
   chainId?: number;
 
-  // @dev signature: signature payload
+  // @dev message: the EIP-4361 challenge from GET challenge/get, exactly as signed
   @ApiProperty({
-    required: false,
+    description:
+      'The `challenge` returned by GET challenge/get, unchanged (EIP-4361 message)',
   })
-  @IsOptional()
+  @IsNotEmpty()
   @IsString()
-  signature?: string;
+  @MaxLength(2000)
+  message: string;
 
-  // @dev message: message payload, message signed by the wallet will be signature
-  @ApiProperty({
-    required: false,
-  })
-  @IsOptional()
+  // @dev signature: personal_sign signature of `message`
+  @ApiProperty()
+  @IsNotEmpty()
   @IsString()
-  message?: string;
+  signature: string;
 
-  // @dev ETH only, if is ERC-1271 contract wallet
-  @ApiProperty({
-    required: false,
+  // @dev isErc1271Wallet: accepted for compatibility, contract wallets are detected
+  @ApiPropertyOptional({
     example: false,
   })
   @IsOptional()
   @IsBoolean()
   isErc1271Wallet?: boolean = false;
-
-  // @dev SOL & APTOS only, public key for BS58 recovery
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  publicKey?: string = '';
-}
-
-export class AccountSignUpDto extends AccountAuthBaseDto {}
-
-export class AccountNewWalletSignUpDto extends AccountAuthBaseDto {
-  // Fields removed
-}
-
-export class AccountPrivySignUpDto {
-  // @dev mandatory, @username
-  @ApiProperty({ example: 'username', description: 'username' })
-  @IsNotEmpty()
-  @IsString()
-  @IsNotProfanity()
-  @MinLength(3)
-  @MaxLength(16)
-  @Matches(/^[a-z0-9-_]+$/)
-  username: string;
 }
 
 export class GetChallengeDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: AuthSupportedChainFamily.ETH,
     enum: AuthSupportedChainFamily,
     description: 'Chain family',
   })
-  @IsNotEmpty()
+  @IsOptional()
   @IsEnum(AuthSupportedChainFamily)
-  chainFamily: AuthSupportedChainFamily;
+  chainFamily: AuthSupportedChainFamily = AuthSupportedChainFamily.ETH;
 
   @ApiProperty({
     example: '0x8DF0bDf72220aa4ac77cef375c2210b134Bd9e56',
     description: 'Wallet address',
   })
-  @Transform(({ value: address }) => {
-    return address.toLowerCase();
-  })
+  @Transform(toLowerCaseAddress)
   @IsNotEmpty()
+  @IsEthereumAddress()
   address: string;
-}
-
-export class GetChallengePlusDto {
-  @ApiProperty({
-    example: '0x8DF0bDf72220aa4ac77cef375c2210b134Bd9e56',
-    description: 'Wallet address',
-  })
-  @Transform(({ value: address }) => {
-    return address.toLowerCase();
-  })
-  @IsNotEmpty()
-  address: string;
-}
-
-export class QueryByAddressBaseDto {
-  @ApiProperty()
-  @Transform(({ value: address }) => {
-    return address.toLowerCase();
-  })
-  @IsNotEmpty()
-  address: AuthSupportedAddress;
-}
-
-export class QueryByUsernameBaseDto {
-  @ApiProperty()
-  @IsNotEmpty()
-  @IsString()
-  username: string;
-}
-
-export class IsWalletBoundDto {
-  @ApiProperty()
-  @Transform(({ value: address }) => {
-    return address.toLowerCase();
-  })
-  @IsNotEmpty()
-  address: string;
-
-  @ApiProperty()
-  @IsNotEmpty()
-  chainFamily: string;
-}
-
-export class QueryByIdBaseDto {
-  @ApiProperty()
-  @IsNotEmpty()
-  @IsUUID()
-  id: string;
 }

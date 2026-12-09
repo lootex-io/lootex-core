@@ -1,0 +1,219 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 41 and seed 8744815974147063605 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 183] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/AssetOwnership.tla
+Parsing file /tmp/tlc-18405115245250363956/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-18405115245250363956/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-18405115245250363956/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module AssetOwnership
+Linting of module AssetOwnership
+Starting... (2026-12-08 11:04:05)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 11:04:05.
+Progress(15) at 2026-12-08 11:04:05: 801 states generated, 460 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 460 total distinct states at (2026-12-08 11:04:05)
+Error: Temporal property L_OwnerConverges was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "idle"
+/\ pBlock = 0
+/\ rpc = "idle"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 2: <PollRead line 82, col 3 to line 85, col 90 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "write"
+/\ pBlock = 0
+/\ rpc = "idle"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 3: <PollCheck line 96, col 3 to line 98, col 105 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "act"
+/\ pBlock = 0
+/\ rpc = "idle"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 4: <Transfer("b") line 74, col 3 to line 78, col 69 of module AssetOwnership>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "act"
+/\ pBlock = 0
+/\ rpc = "idle"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "b"
+/\ tbud = 1
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 1
+
+State 5: <RangeRead line 118, col 3 to line 120, col 99 of module AssetOwnership>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "act"
+/\ pBlock = 0
+/\ rpc = "write"
+/\ rows = {}
+/\ rOwner = "b"
+/\ chainOwner = "b"
+/\ tbud = 1
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 1
+/\ chainBlock = 1
+
+State 6: <RangeCheck line 130, col 3 to line 132, col 105 of module AssetOwnership>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "act"
+/\ pBlock = 0
+/\ rpc = "act"
+/\ rows = {}
+/\ rOwner = "b"
+/\ chainOwner = "b"
+/\ tbud = 1
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 1
+/\ chainBlock = 1
+
+State 7: <Transfer("a") line 74, col 3 to line 78, col 69 of module AssetOwnership>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "act"
+/\ pBlock = 0
+/\ rpc = "act"
+/\ rows = {}
+/\ rOwner = "b"
+/\ chainOwner = "a"
+/\ tbud = 0
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 1
+/\ chainBlock = 2
+
+State 8: <RangeAct line 138, col 3 to line 145, col 100 of module AssetOwnership>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "act"
+/\ pBlock = 0
+/\ rpc = "done"
+/\ rows = {[b |-> 1, o |-> "b"]}
+/\ rOwner = "b"
+/\ chainOwner = "a"
+/\ tbud = 0
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 1
+/\ chainBlock = 2
+
+State 9: <PollAct line 104, col 3 to line 114, col 101 of module AssetOwnership>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "idle"
+/\ pBlock = 0
+/\ rpc = "done"
+/\ rows = {[b |-> 0, o |-> "a"], [b |-> 1, o |-> "b"]}
+/\ rOwner = "b"
+/\ chainOwner = "a"
+/\ tbud = 0
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 1
+/\ chainBlock = 2
+
+State 10: <PollRead line 82, col 3 to line 85, col 90 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "write"
+/\ pBlock = 2
+/\ rpc = "done"
+/\ rows = {[b |-> 0, o |-> "a"], [b |-> 1, o |-> "b"]}
+/\ rOwner = "b"
+/\ chainOwner = "a"
+/\ tbud = 0
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 1
+/\ chainBlock = 2
+
+State 11: <PollCheck line 96, col 3 to line 98, col 105 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "act"
+/\ pBlock = 2
+/\ rpc = "done"
+/\ rows = {[b |-> 0, o |-> "a"], [b |-> 1, o |-> "b"]}
+/\ rOwner = "b"
+/\ chainOwner = "a"
+/\ tbud = 0
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 1
+/\ chainBlock = 2
+
+State 12: <PollAct line 104, col 3 to line 114, col 101 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = TRUE
+/\ ppc = "idle"
+/\ pBlock = 2
+/\ rpc = "done"
+/\ rows = {[b |-> 0, o |-> "a"], [b |-> 1, o |-> "b"]}
+/\ rOwner = "b"
+/\ chainOwner = "a"
+/\ tbud = 0
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 1
+/\ chainBlock = 2
+
+State 13: Stuttering
+Finished checking temporal properties in 00s at 2026-12-08 11:04:05
+801 states generated, 460 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+Finished in 00s at (2026-12-08 11:04:05)

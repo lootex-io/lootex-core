@@ -1,0 +1,49 @@
+# T10 RED — new tests of apps/server/src/api/v3/collection/collection.update.spec.ts run against the BASELINE source
+# (copy of scratchpad/baseline/apps/server with node_modules symlinked; the spec file copied in)
+$ NODE_ENV=test npx jest --runInBand collection.update
+    ✕ takes no identity or marketplace-fee fields from the body (2 ms)
+    ✓ refuses a caller who is not the owner
+    ✕ the owner is read from the contract, not from the stored owner_address
+    ✓ GET collections/:slug does not create a row for an unknown slug
+    ✕ keeps the stored fee fields a body does not carry (1 ms)
+    ✕ stores a supplied fee in canonical fixed-decimal form
+    ✓ refuses a fee above 10 % and keeps the row
+    ✕ the DTO refuses 1e-7, a third decimal, a sign and junk (3 ms)
+    ✕ a former owner is refused at once: the chain is read uncached
+    ✕ nobody owns a contract without owner(): the zero-address wallet is not its owner
+  ● PUT collections/:slug (R10) › takes no identity or marketplace-fee fields from the body
+    Expected: "5"
+    Received: 5
+  ● collection ownership and lookup (R10) › the owner is read from the contract, not from the stored owner_address
+  ● PUT collections/:slug fee fields and owner check (T10) › keeps the stored fee fields a body does not carry
+    Expected: true
+    Received: false
+  ● PUT collections/:slug fee fields and owner check (T10) › stores a supplied fee in canonical fixed-decimal form
+    Expected: "5"
+    Received: 5
+  ● PUT collections/:slug fee fields and owner check (T10) › the DTO refuses 1e-7, a third decimal, a sign and junk
+    - Expected  - 3
+    + Received  + 1
+  ● PUT collections/:slug fee fields and owner check (T10) › a former owner is refused at once: the chain is read uncached
+    Expected: false
+    Received: true
+  ● PUT collections/:slug fee fields and owner check (T10) › nobody owns a contract without owner(): the zero-address wallet is not its owner
+    Expected: false
+    Received: true
+Tests:       7 failed, 3 passed, 10 total
+
+(the R10 tests '...from the body' / '...not from the stored owner_address' fail on baseline only because the spec now expects the canonical text '5' and mocks readContractOwner — both changed with this fix.)
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- collection.update
+    ✓ takes no identity or marketplace-fee fields from the body (2 ms)
+    ✓ refuses a caller who is not the owner (1 ms)
+    ✓ the owner is read from the contract, not from the stored owner_address
+    ✓ GET collections/:slug does not create a row for an unknown slug
+    ✓ keeps the stored fee fields a body does not carry
+    ✓ stores a supplied fee in canonical fixed-decimal form
+    ✓ refuses a fee above 10 % and keeps the row
+    ✓ the DTO refuses 1e-7, a third decimal, a sign and junk (3 ms)
+    ✓ a former owner is refused at once: the chain is read uncached
+    ✓ nobody owns a contract without owner(): the zero-address wallet is not its owner
+Tests:       10 passed, 10 total

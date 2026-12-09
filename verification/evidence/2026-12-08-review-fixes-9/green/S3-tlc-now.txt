@@ -1,0 +1,6 @@
+HELD      AssetOwnership  TypeOK  | 185 states generated, 94 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 11:04:08)
+HELD      AssetOwnership  O5_OneOwnerRow  | 185 states generated, 94 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 11:04:08)
+HELD      AssetOwnership  O6_NoParkedOwnerEvent  | 185 states generated, 94 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 11:04:08)
+HELD      AssetOwnership.live  L_OwnerConverges  | 185 states generated, 94 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 11:04:08)
+
+Summary written to specs/out/now/summary.txt

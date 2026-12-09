@@ -1,0 +1,27 @@
+Review 8: red (as found) -> green (now), per finding. Files under red/ and green/ of this folder;
+the final green of everything is the full verify (summary.md, e2e.log, fault.log, browser.log, tlc.summary.txt).
+
+flake    red/own-paging-ties-psql.txt, red/own-paging-e2e34-red.txt      -> green/own-paging-e2e34.txt (17/17), e2e.log (34), browser.log
+own-1    red/fault-asfound-report.jsonl (GET assets/:id 500)               -> fault.log / fault-report.jsonl (0 violations)
+own-2    red/own-rpccall-unbounded-red.txt, red/fault-asfound-report.jsonl -> unit rpc-call.review8 (4/4), fault-report.jsonl (worst 12.0 s)
+own-3    red/A2-filter-infra-503-red.txt                                  -> unit all-exception.filter.review8 (3/3)
+own-4    (full unit run hung to the 900 s timeout; coordinator notes)      -> unit-server.log (exits, 75 s)
+A3       red/fault-asfound-report.jsonl, red/fault-asfound-run.txt (6/6 tests red on the round-7 build) -> fault.log (6/6)
+Z1       red/Z1-unit-cache-or-queue.txt, red/Z1-asfound-bull-count-latency.txt -> green/Z1-e2e-32-redis-roles.txt, e2e.log (32)
+Z2       red/Z2-secret-exemptions.txt                                     -> green/Z2-secret-exemptions.txt
+Z3       red/Z3-client-unrepaired-order-red.txt, red/C2-nullability-contract-red.txt -> green/Z3-30-client-contract.txt, unit-client.log
+Z4       red/Z4-owner-flip.txt, red/Z4-guard-*-as-found.txt                -> green/Z4-owner-flip-and-guard.txt
+Z5       red/Z5-tlc-asfound-*.txt, red/Z5-dbtest-asfound-bootstrap.txt     -> green/Z5-tlc-now.txt, green/Z5-Z9-dbtests.txt, green/Z5-e2e-35-kill-restart.txt, e2e.log (35)
+Z6       red/Z6-unit-bulk-bounds.txt, red/Z6-e2e-36-bulk-create-bounds.txt -> green/Z6-e2e-36-bulk-create-bounds.txt, e2e.log (36)
+Z7       (property test runs the as-found accessor and finds the overflow) -> red/Z7-castable-dbtest-green.txt, db-tests.log
+Z8       red/Z8-0-*, red/Z8-1-*                                            -> green/Z8-report.jsonl, green/Z8-route-matrix-full.txt, e2e.log (27)
+Z9       red/Z9-dbtest-no-refreshDerived.txt                               -> green/Z5-Z9-dbtests.txt, upgrade-test.log
+Z10      red/Z10-tlc-asfound-*, red/Z10-unit-progress-ahead.txt, red/Z10-put-sync-strict-red.txt -> green/Z10-tlc-now-ReadSession.txt, unit-server.log
+Z11      red/Z11-dbtest-best-collection-offer.txt, red/A2-tlc-asfound-*    -> green/Z11-dbtest-best-collection-offer.txt, tlc.summary.txt
+Z12      red/Z12a-unit-force-throttle.txt, red/Z12-unit-challenge-cap.txt, red/Z12b-take-cache.txt -> unit-server.log
+Z13      red/Z13-server-put.txt, red/Z13-client-creator-fee-form.txt       -> green/Z13-*.txt, browser.log (review8-creator-fee-off)
+Z14      red/Z14-provider-limits.txt                                       -> green/W1-unit.txt
+Z15      red/Z15-unit-revert-classify.txt, red/Z15-boundary-poller-retry-red.txt -> unit-server.log
+Z16      red/Z16-fetch-open-offers-red.txt                                 -> unit-client.log
+Z17      red/Z17-compose-maxmemory-0.txt, red/Z17-redis-errors-misconf.txt -> prod-profile.log (78/0), unit-server.log; verify.sh items: ci-workflow.log, prove-gates.md (25)
+verify attempt 1 (failed at e2e 15, RpcCall turned a revert into an outage): red/verify-attempt-1/

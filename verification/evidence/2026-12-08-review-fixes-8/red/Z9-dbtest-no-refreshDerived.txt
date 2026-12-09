@@ -1,0 +1,9 @@
+    ✕ Z9: the cron cleared the best-listing pointer of a legacy listing while it was unrepaired; the repair brings it back (refreshDerived), restart-safe (71 ms)
+    ✕ Z9: a repair that stopped between item_index and the recompute (no server: order-hashes.cjs / legacy-seed) is finished by the next run (45 ms)
+  ● signed item order repair and hash check against Postgres (review 6, X7) › Z9: the cron cleared the best-listing pointer of a legacy listing while it was unrepaired; the repair brings it back (refreshDerived), restart-safe
+    - Expected  - 1
+    + Received  + 1
+  ● signed item order repair and hash check against Postgres (review 6, X7) › Z9: a repair that stopped between item_index and the recompute (no server: order-hashes.cjs / legacy-seed) is finished by the next run
+    - Expected  - 1
+    + Received  + 1
+Tests:       2 failed, 10 skipped, 12 total

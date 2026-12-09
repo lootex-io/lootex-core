@@ -1,0 +1,27 @@
+== RED: read-session.review7.spec.ts against the read path as found (shim: the old callAt/call/getCounterAt/getErc721OwnerAt/readChain/revalidate copied from order-state.service.ts as it was at the start of this round; kept at scratchpad/asfound/asfound-reads.shim.ts, copied next to this file; loaded with --setupFilesAfterEnv, nothing under src/) ==
+    ✕ behind a round-robin balancer (backend b a block behind, first request to 0): decided, no transient error, one block (5 ms)
+    ✕ behind a round-robin balancer (backend b a block behind, first request to 1): decided, no transient error, one block (1 ms)
+    ✕ RPC calls of one derivation of a listing on a healthy node: 1 head + 4 calls (as found: 4 heads + 4 calls) (3 ms)
+    ✓ a node that is behind the required block for every attempt: transient (never a verdict) (1 ms)
+    ✕ ownerOf of a burned token behind the balancer: the zero address, not transient
+    ✕ a burned listing is invalidated by its derivation, not left transient (1 ms)
+    ✕ is "behind" at first, clamped to the highest head after OBSERVED_AHEAD_CLAMP_MS, logged loudly (1 ms)
+    ✓ never lowers the caller's block or the order's own last read
+    ✕ a head that reaches the saved progress ends the clamp
+    ✕ a row without its creation-time counter read gets the block and timestamp of the first derivation that finds its counter current, once (1 ms)
+    ✓ a row that has it is not written (the no-op derivation stays a no-op) (1 ms)
+Tests:       8 failed, 3 passed, 11 total
+
+== GREEN: the same spec on the code now ==
+    ✓ behind a round-robin balancer (backend b a block behind, first request to 0): decided, no transient error, one block (7 ms)
+    ✓ behind a round-robin balancer (backend b a block behind, first request to 1): decided, no transient error, one block (2 ms)
+    ✓ RPC calls of one derivation of a listing on a healthy node: 1 head + 4 calls (as found: 4 heads + 4 calls) (1 ms)
+    ✓ a node that is behind the required block for every attempt: transient (never a verdict) (1 ms)
+    ✓ ownerOf of a burned token behind the balancer: the zero address, not transient (1 ms)
+    ✓ a burned listing is invalidated by its derivation, not left transient (1 ms)
+    ✓ is "behind" at first, clamped to the highest head after OBSERVED_AHEAD_CLAMP_MS, logged loudly (1 ms)
+    ✓ never lowers the caller's block or the order's own last read
+    ✓ a head that reaches the saved progress ends the clamp
+    ✓ a row without its creation-time counter read gets the block and timestamp of the first derivation that finds its counter current, once (2 ms)
+    ✓ a row that has it is not written (the no-op derivation stays a no-op) (1 ms)
+Tests:       11 passed, 11 total

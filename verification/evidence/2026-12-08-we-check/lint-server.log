@@ -1,0 +1,66 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 lint /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> eslint "src/**/*.ts" --max-warnings 0
+
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/api/v3/collection/collection.service.ts
+  1000:32  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1000:32  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/api/v3/explore/explore.service.ts
+    48:73  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+    48:87  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+    53:44  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+   763:27  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1130:25  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1141:88  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1141:88  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1191:25  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1203:86  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1203:86  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/api/v3/order/order.service.ts
+  762:11  error  Order state is changed only through core/order-state (OrderStateService); the database trigger seaport_order_status_guard refuses the rest  no-restricted-syntax
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/configuration/marketplace-contracts.ts
+  51:15  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  51:15  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  70:15  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  70:15  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/dao/collection-dao.ts
+  430:22  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  430:22  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  479:22  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  479:22  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  531:26  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  531:26  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/dao/floor-price.ts
+  70:12  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  70:12  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  81:12  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  81:12  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/order-state/order-state.service.ts
+  1155:18  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1155:18  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1156:21  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1156:21  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1157:21  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1157:21  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1160:37  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1160:37  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1161:69  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+  1161:69  error  No request data in SQL text (R7, G1): pass values as :replacements, take identifiers from an UPPER_CASE constant map, and build fragments in *Sql / *Clauses bindings. See R7 in apps/server/.eslintrc.cjs  no-restricted-syntax
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/third-party-api/gateway/provider-fetch.ts
+  47:9  error  No raw HTTP calls: fetch a contract- or metadata-supplied URL with safeFetch / safeFetchJson (common/safe-fetch). A fixed, configured endpoint needs a per-file exception in .eslintrc.cjs overrides with its reason  no-restricted-syntax
+
+✖ 38 problems (38 errors, 0 warnings)
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 lint: `eslint "src/**/*.ts" --max-warnings 0`
+Exit status 1

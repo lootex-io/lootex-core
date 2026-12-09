@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { safeUrl } from '@/utils/safe-url';
 import NextLink, { type LinkProps } from 'next/link';
 import { forwardRef } from 'react';
 
@@ -9,7 +10,23 @@ export const Link = forwardRef<
     children?: React.ReactNode;
   }
 >(({ href, className, children, ...props }, ref) => {
-  const _href = href || '#';
+  // S14: every link this component renders passes safeUrl (https, loopback
+  // http or an internal /route); anything else becomes '#'. An object href
+  // is taken only as an internal route: a pathname, no scheme/host/href.
+  const _href: LinkProps['href'] =
+    typeof href === 'string'
+      ? (safeUrl(href) ?? '#')
+      : href &&
+          typeof href === 'object' &&
+          !href.protocol &&
+          !href.host &&
+          !href.hostname &&
+          !href.href &&
+          typeof href.pathname === 'string' &&
+          href.pathname.startsWith('/') &&
+          safeUrl(href.pathname)
+        ? href
+        : '#';
 
   const isExternal =
     typeof _href === 'string'

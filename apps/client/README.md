@@ -2,8 +2,8 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Configuration
 
-- The main app config is stored in `/src/lib/config.ts`.
-- Supported networks are stored in `/src/lib/wagmi.ts`.
+- Chain, Seaport address, API URL and branding come from environment variables; see `.env.example`.
+- Logo, social links and navigation links are stored in `/src/lib/config.ts`.
 - Supported tokens are stored in `/src/lib/tokens.ts`.
 - Styling and theme follow Tailwind CSS configuration in `tailwind.config.ts` and `/src/app/globals.css`.
 

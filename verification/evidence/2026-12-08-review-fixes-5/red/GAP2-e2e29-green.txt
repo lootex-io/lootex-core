@@ -1,0 +1,10 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ✓ tests/29-size-bounds.test.ts (4 tests) 317ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  05:43:02
+   Duration  1000ms (transform 147ms, setup 16ms, collect 458ms, tests 317ms, environment 0ms, prepare 25ms)
+

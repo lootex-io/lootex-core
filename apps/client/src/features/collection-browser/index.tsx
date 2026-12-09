@@ -22,7 +22,7 @@ import { Header } from './header';
 import { MyItems } from './my-items/my-items';
 import { NftList } from './nfts';
 import { Offers } from './offers';
-import { SearchProvider } from './search';
+import { COLLECTION_PAGE_OWNS, SearchProvider } from './search';
 import { useSelectionStore } from './selection-store';
 import { Sidebar } from './sidebar';
 import { useGetMyItems } from './use-get-my-items';
@@ -66,10 +66,11 @@ export default function CollectionBrowser({
   const { activeTab, setActiveTab } = useActiveTab({
     defaultTab: 'items',
     syncWithUrl: true,
+    tabs: ['items', 'offers', 'activity', 'my-items'],
   });
 
   return (
-    <SearchProvider>
+    <SearchProvider pageOwns={COLLECTION_PAGE_OWNS}>
       <PageContainer className="flex flex-col gap-2 overflow-hidden flex-1">
         <Header data={collection} />
         <Tabs

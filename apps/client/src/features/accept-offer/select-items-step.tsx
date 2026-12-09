@@ -12,10 +12,15 @@ import { defaultChain } from '@/lib/wagmi';
 import { useItemsQuery } from '@/lib/use-items-query';
 import type { RowSelectionState } from '@tanstack/react-table';
 import type { Asset } from '@/sdk/exports/asset';
-import type { LootexOrder } from '@/sdk/exports/order';
+import {
+  type LootexOrder,
+  getOrderShape,
+  orderUnits,
+} from '@/sdk/exports/order';
 import { useMemo, useState } from 'react';
 import { useConnection } from 'wagmi';
 import { columns } from './columns';
+import { offerPerUnit, selectedAssets, selectionKey } from './offer-breakdown';
 
 export const SelectItemsStep = ({
   order,
@@ -30,11 +35,9 @@ export const SelectItemsStep = ({
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const handleSelectAsset = () => {
-    const selectedIds = Object.keys(rowSelection);
-    const selectedItems = itemsQuery.items?.filter((item, index) =>
-      selectedIds.includes(index.toString()),
-    );
-    onSubmit(selectedItems ?? []);
+    // row ids are contract/token id (U15): a refetch that reorders or
+    // replaces rows between ticking and Sell can not swap the items sold
+    onSubmit(selectedAssets(items, rowSelection));
   };
 
   const params = {
@@ -58,15 +61,45 @@ export const SelectItemsStep = ({
     params,
   });
 
+  // the contract and per-unit offer from the order's own Seaport parameters:
+  // the list is fetched by the order book's collection slug, which may name
+  // another contract (T7) — such items are not offered for selection
+  const offered = useMemo(() => {
+    try {
+      if (!order) return undefined;
+      const shape = getOrderShape(order);
+      const perUnit = offerPerUnit(order);
+      if (shape.kind !== 'collection-offer' || !perUnit) return undefined;
+      // what the seller receives per item: the offer less the fee items it
+      // carries (U15: the gross "each for" overstated it)
+      return {
+        contract: shape.nft.token,
+        perUnit: perUnit.net,
+        symbol: perUnit.symbol,
+      };
+    } catch {
+      return undefined;
+    }
+  }, [order]);
+
+  const items = useMemo(
+    () =>
+      (itemsQuery.items ?? []).filter(
+        (item) =>
+          !!offered &&
+          `${item.contractAddress}`.toLowerCase() === offered.contract,
+      ),
+    [itemsQuery.items, offered],
+  );
+
   const maxSelection = useMemo(() => {
     if (!order) {
       return 0;
     }
 
-    return Math.min(
-      Number(order.seaportOrder.parameters.consideration[0].availableAmount),
-      10,
-    );
+    // unfilled units from the checked shape (S2), at most 10 per accept
+    const available = orderUnits(order)?.available ?? 0n;
+    return available < 10n ? Number(available) : 10;
   }, [order]);
 
   return (
@@ -75,10 +108,10 @@ export const SelectItemsStep = ({
         <DialogTitle>Select Items to Sell</DialogTitle>
         <DialogDescription>
           Select up to <span className="font-bold">{maxSelection}</span> items
-          to sell instantly, each for{' '}
+          to sell instantly; you receive, for each,{' '}
           <PriceCell
-            price={order?.perPrice.toString() ?? ''}
-            symbol={order?.priceSymbol ?? ''}
+            price={offered?.perUnit ?? ''}
+            symbol={offered?.symbol ?? ''}
             exact
             className="inline"
           />
@@ -92,10 +125,10 @@ export const SelectItemsStep = ({
             {
               header: 'Price',
               cell: ({ row }) => {
-                return order ? (
+                return offered ? (
                   <PriceCell
-                    price={order?.perPrice.toString() ?? ''}
-                    symbol={order?.priceSymbol ?? ''}
+                    price={offered.perUnit}
+                    symbol={offered.symbol}
                     exact
                   />
                 ) : (
@@ -104,14 +137,13 @@ export const SelectItemsStep = ({
               },
             },
           ]}
-          data={
-            itemsQuery.items?.map((item) => ({
-              ...item,
-              maxSelected: maxSelection,
-            })) ?? []
-          }
+          data={items.map((item) => ({
+            ...item,
+            maxSelected: maxSelection,
+          }))}
           rowSelection={rowSelection}
           setRowSelection={setRowSelection}
+          getRowId={selectionKey}
           infiniteScrollProps={{
             hasNextPage: itemsQuery.hasNextPage,
             isFetching: itemsQuery.isFetching,
@@ -123,10 +155,10 @@ export const SelectItemsStep = ({
       <DialogFooter>
         <Button
           className="font-brand"
-          disabled={Object.keys(rowSelection).length === 0}
+          disabled={selectedAssets(items, rowSelection).length === 0}
           onClick={handleSelectAsset}
         >
-          Sell {Object.keys(rowSelection).length} items
+          Sell {selectedAssets(items, rowSelection).length} items
         </Button>
       </DialogFooter>
     </>

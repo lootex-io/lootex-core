@@ -1,0 +1,54 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/37-side-work-bounds.test.ts > 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > refuses more than 20 open listings of one token by one maker (400, nothing stored)
+S1 cap: 21 listings in one bulk -> 400, stored 0
+
+stderr | tests/37-side-work-bounds.test.ts > 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > refuses more than 20 open listings of one token by one maker (400, nothing stored)
+ApiResponseError: At most 20 open listings per maker for one item: list several units as one listing with a quantity, or cancel some first
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:160:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Object.createOrders (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/marketplace/marketplace.ts:220:28)
+    at Module.listMany (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:380:28)
+    at Module.statusOf (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:642:5)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/tests/37-side-work-bounds.test.ts:75:20
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5
+    at runTest (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1056:11)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15) {
+  status: 400,
+  url: 'http://localhost:12999/api/v3/orders/bulk'
+}
+
+stderr | tests/37-side-work-bounds.test.ts > 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > refuses more than 20 open listings of one token by one maker (400, nothing stored)
+ApiResponseError: At most 20 open listings per maker for one item: list several units as one listing with a quantity, or cancel some first
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:160:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Object.createOrders (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/marketplace/marketplace.ts:222:29)
+    at Module.listMany (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:380:28)
+    at Module.statusOf (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:642:5)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/tests/37-side-work-bounds.test.ts:83:12
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5
+    at runTest (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1056:11)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15) {
+  status: 400,
+  url: 'http://localhost:12999/api/v3/orders'
+}
+
+stdout | tests/37-side-work-bounds.test.ts > 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > one fill of a token with 20 open listings: the event is applied at once, the rest deferred and re-derived by the retry path
+S1 fill at block 31797223: Seaport poller past it 5040 ms after the receipt, NFT poller by 5407 ms (6874 ms incl. the purchase)
+S1 deferred to the retry path: 15 of 19
+
+stdout | tests/37-side-work-bounds.test.ts > 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > one fill of a token with 20 open listings: the event is applied at once, the rest deferred and re-derived by the retry path
+S1 all deferred re-derivations resolved after 8478 ms
+
+ ✓ tests/37-side-work-bounds.test.ts (2 tests) 35927ms
+   ✓ 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > refuses more than 20 open listings of one token by one maker (400, nothing stored) 12457ms
+   ✓ 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > one fill of a token with 20 open listings: the event is applied at once, the rest deferred and re-derived by the retry path 23469ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  19:09:08
+   Duration  36.67s (transform 136ms, setup 14ms, collect 569ms, tests 35.93s, environment 0ms, prepare 28ms)
+

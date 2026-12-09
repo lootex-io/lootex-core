@@ -1,0 +1,6 @@
+PASS S2: b2 (a2) is the quarantined duplicate of a1's address, b7 (a2) an ordinary wallet
+PASS S2: a2's session through its ordinary wallet b7 is accepted and disables nothing (200 []; a1 had 8 open orders)
+PASS S2: a session naming the quarantined wallet b2 is refused (401)
+PASS S2: no order of a1's address was disabled
+PASS S2: the check had something to disable: a1's address had 8 open orders
+upgrade-test: 65 passed, 0 failed

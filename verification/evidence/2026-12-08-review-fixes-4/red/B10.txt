@@ -1,0 +1,18 @@
+# B10 guard (apps/server/src/microservice/event-poller/poller-writes.b10.spec.ts) run over the baseline4 sources (copied tree): what it found when first switched on
+    ✕ every confirmRanges call passes check (the run lock) (3 ms)
+    ✕ every checkpoint / range record write of a poller service is behind run.check() (1 ms)
+    ✕ a re-selecting loop in core/order-state keeps a skip set
+    +   "microservice/event-poller/event-poller.service.ts:388",
+    +   "microservice/event-poller-nft-transfer/event-poller-nft-transfer.service.ts:476",
+    +   "microservice/event-poller/event-poller.service.ts:319: await this.saveProgress(chainId, toBlock);",
+    +   "microservice/event-poller/event-poller.service.ts:359: await this.saveProgress(chainId, done);",
+    +   "microservice/event-poller-nft-transfer/event-poller-nft-transfer.service.ts:367: await this.saveProgress(project, toBlock);",
+    +   "microservice/event-poller-nft-transfer/event-poller-nft-transfer.service.ts:437: await this.saveProgress(project, done);",
+    +   "core/order-state/order-state.service.ts:547",
+Tests:       3 failed, 3 total
+
+# B10 on the current tree
+    ✓ every confirmRanges call passes check (the run lock) (9 ms)
+    ✓ every checkpoint / range record write of a poller service is behind run.check() (1 ms)
+    ✓ a re-selecting loop in core/order-state keeps a skip set
+Tests:       3 passed, 3 total

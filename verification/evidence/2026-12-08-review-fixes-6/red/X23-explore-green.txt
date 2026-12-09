@@ -1,0 +1,10 @@
+PASS src/api/v3/explore/explore-best-order-guard.dbtest.ts
+  explore lists sorted by a best order use only offerable orders (X23)
+    ✓ sortBy=bestListPrice: the asset is not ranked by its ended listing (6 ms)
+    ✓ every best-order sort of every explore list runs on PostgreSQL (87 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        2.369 s, estimated 5 s
+Ran all test suites matching /explore-best-order-guard/i.

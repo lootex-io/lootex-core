@@ -1,0 +1,18 @@
+# own-C2 green: migration 202612080095 Up re-applied on the W4 e2e stack DB
+$ e2e/run.sh db-test src/core/dao/best-order-pointer.dbtest.ts
+
+PASS src/core/dao/best-order-pointer.dbtest.ts
+  best-order pointers never name a missing order (own-C2)
+    ✓ a recompute between "clear the pointers" and "delete the order" leaves no pointer to the deleted row (79 ms)
+    ✓ a pointer to a row that does not exist can not be written (foreign key) (34 ms)
+    ✓ deleting an order clears a collection best-offer pointer and an asset best-offer pointer to it (50 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        4.52 s
+Ran all test suites matching /src\/core\/dao\/best-order-pointer.dbtest.ts/i.
+# dangling pointers:
+asset_extra.best_listing|0
+asset_extra.best_offer|0
+collections.best_collection_offer|0

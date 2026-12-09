@@ -1,0 +1,57 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ❯ src/sdk/api/nullability-contract.test.ts (4 tests | 2 failed) 602ms
+   × C(ii): fields the server returns as null are nullable in the client types > OrderResponse -> LootexOrder 576ms
+     → expected [ Array(1) ] to deeply equal []
+   × C(ii): fields the server returns as null are nullable in the client types > the check finds a mismatch (seaportOrder declared null on the server) 1ms
+     → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/api/nullability-contract.test.ts > C(ii): fields the server returns as null are nullable in the client types > OrderResponse -> LootexOrder
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   "LootexOrder.seaportOrder: the server's OrderResponse.seaportOrder can be null",
++ ]
+
+ ❯ src/sdk/api/nullability-contract.test.ts:123:41
+    121|     const shared = [...serverFields(...pair.server).keys()].filter((f)…
+    122|     expect(shared.length).toBeGreaterThan(0);
+    123|     expect(nullabilityMismatches(pair)).toEqual([]);
+       |                                         ^
+    124|   });
+    125| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/api/nullability-contract.test.ts > C(ii): fields the server returns as null are nullable in the client types > the check finds a mismatch (seaportOrder declared null on the server)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/api/nullability-contract.test.ts:128:66
+    126|   it('the check finds a mismatch (seaportOrder declared null on the se…
+    127|     expect(serverFields(...PAIRS[0].server).get('seaportOrder')).toBe(…
+    128|     expect(clientFields(...PAIRS[0].client).get('seaportOrder')).toBe(…
+       |                                                                  ^
+    129|   });
+    130| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  15:10:50
+   Duration  1.23s (transform 47ms, setup 0ms, collect 246ms, tests 602ms, environment 0ms, prepare 85ms)
+

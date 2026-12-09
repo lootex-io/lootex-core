@@ -1,0 +1,8 @@
+# RED (currency-price-redact.spec.ts against the unchanged service)
+    ✕ names the host of the RPC endpoint, never its path / key (2 ms)
+    Expected substring: not "SECRETKEY123"
+    Received string:        "Price feed update failed, USD prices will be stale or 0 until it recovers (check PRICE_FEED_RPC_URL): missing response (requestBody=\"{}\", requestMethod=\"POST\", serverError={}, url=\"https://eth-mainnet.example.io/v2/SECRETKEY123\", code=SERVER_ERROR, version=web/5.7.1)"
+Tests:       1 failed, 1 total
+
+# GREEN
+Tests:       4 passed, 4 total

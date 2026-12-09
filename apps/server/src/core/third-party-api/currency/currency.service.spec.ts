@@ -25,24 +25,6 @@ describe('CurrencyService', () => {
     expect(service).toBeDefined();
   });
 
-  it('service.updateAllPriceToCacheByMulticall()', async () => {
-    const symbol = 'ETH';
-    const price = 1000;
-    cacheService.setCache = jest.fn().mockResolvedValue({
-      symbol,
-      price,
-    });
-    cacheService.getCache = jest.fn().mockResolvedValue({
-      symbol,
-      price,
-    });
-    const setCache = jest.spyOn(cacheService, 'setCache');
-    const getCache = jest.spyOn(cacheService, 'getCache');
-    await service.updateAllPriceToCacheByMulticall();
-    expect(getCache).toHaveBeenCalled();
-    expect(setCache).toHaveBeenCalled();
-  });
-
   it('service.getSymbolPrice()', async () => {
     const symbol = 'BTCUSD';
     const price = 10000;

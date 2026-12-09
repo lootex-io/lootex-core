@@ -1,0 +1,52 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/client@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+> vitest run "src/sdk/order/order-shape-fee-recipient.test.ts"
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ❯ src/sdk/order/order-shape-fee-recipient.test.ts (15 tests | 2 failed) 5ms
+   × deniedFeeRecipient (client, decision 49) > denies the exchange, every currency contract and the collection contract (checksummed or not) 2ms
+     → deniedFeeRecipient is not a function
+   × deniedFeeRecipient (client, decision 49) > does not deny a wallet 0ms
+     → deniedFeeRecipient is not a function
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/order/order-shape-fee-recipient.test.ts > deniedFeeRecipient (client, decision 49) > denies the exchange, every currency contract and the collection contract (checksummed or not)
+TypeError: deniedFeeRecipient is not a function
+ ❯ denied src/sdk/order/order-shape-fee-recipient.test.ts:70:8
+     68|   const denied = (value: unknown) =>
+     69|     (shape as unknown as { deniedFeeRecipient: (v: unknown, d: typeof …
+     70|       .deniedFeeRecipient(value, deny);
+       |        ^
+     71| 
+     72|   it('denies the exchange, every currency contract and the collection …
+ ❯ src/sdk/order/order-shape-fee-recipient.test.ts:73:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/order/order-shape-fee-recipient.test.ts > deniedFeeRecipient (client, decision 49) > does not deny a wallet
+TypeError: deniedFeeRecipient is not a function
+ ❯ denied src/sdk/order/order-shape-fee-recipient.test.ts:70:8
+     68|   const denied = (value: unknown) =>
+     69|     (shape as unknown as { deniedFeeRecipient: (v: unknown, d: typeof …
+     70|       .deniedFeeRecipient(value, deny);
+       |        ^
+     71| 
+     72|   it('denies the exchange, every currency contract and the collection …
+ ❯ src/sdk/order/order-shape-fee-recipient.test.ts:80:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  05:38:28
+   Duration  328ms (transform 25ms, setup 0ms, collect 90ms, tests 5ms, environment 0ms, prepare 32ms)
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/client@0.0.1 test: `vitest run "src/sdk/order/order-shape-fee-recipient.test.ts"`
+Exit status 1

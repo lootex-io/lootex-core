@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   Asset,
   AssetExtra,
@@ -13,12 +13,15 @@ import { OrderService } from '@/api/v3/order/order.service';
 import { CollectionService } from '../collection/collection.service';
 import { CollectionDao } from '@/core/dao/collection-dao';
 import { InjectModel } from '@nestjs/sequelize';
+import { offerableWhere } from '@/core/dao/offerable-order';
 
 /**
  * 放explore相关公用的方法
  */
 @Injectable()
 export class ExploreCoreService {
+  private readonly logger = new Logger(ExploreCoreService.name);
+
   constructor(
     @InjectModel(AssetExtra)
     private assetExtraRepository: typeof AssetExtra,
@@ -40,9 +43,11 @@ export class ExploreCoreService {
           required: false,
           model: SeaportOrder,
           as: 'bestOfferOrder',
+          // U4: a stored pointer may lag the order's state (30 s cron)
+          where: offerableWhere({}, 'bestOfferOrder'),
           include: [
             {
-              attributes: ['id', 'startAmount', 'availableAmount'],
+              attributes: ['id', 'itemType', 'startAmount', 'availableAmount'],
               model: SeaportOrderAsset,
               where: {
                 itemType: { [Op.in]: [2, 3, 4, 5] },
@@ -54,9 +59,10 @@ export class ExploreCoreService {
           required: false,
           model: SeaportOrder,
           as: 'bestListingOrder',
+          where: offerableWhere({}, 'bestListingOrder'),
           include: [
             {
-              attributes: ['id', 'startAmount', 'availableAmount', 'recipient'],
+              attributes: ['id', 'itemType', 'startAmount', 'availableAmount', 'recipient'],
               model: SeaportOrderAsset,
               // where: {
               //   itemType: { [Op.in]: [2, 3, 4, 5] },
@@ -97,9 +103,8 @@ export class ExploreCoreService {
             cId: c.id,
           };
         } catch (error) {
-          console.error(
-            `Error fetching bestCollectionOfferOrder for collection ${c.chainId} ${c.contractAddress}:`,
-            error,
+          this.logger.error(
+            `Error fetching bestCollectionOfferOrder for collection ${c.chainId} ${c.contractAddress}: ${error?.message ?? error}`,
           );
           return null;
         }
@@ -132,7 +137,8 @@ export class ExploreCoreService {
 
   async findAssetsSimpleByIds(ids: string[]) {
     const assets = await this.assetExtraRepository.findAll({
-      attributes: ['id'],
+      // assetId: only to keep the order of `ids` (dropped from the answer)
+      attributes: ['id', 'assetId'],
       where: {
         assetId: ids,
       },
@@ -147,6 +153,15 @@ export class ExploreCoreService {
       ],
     });
 
-    return assets;
+    // review 8 (e2e 34): in the order of `ids` - the page's sort (as found
+    // the rows came back in whatever order Postgres read them, so a page of
+    // `explore/assets/simple` was not the sorted page)
+    const position = new Map(ids.map((id, i) => [id, i]));
+    return [...assets]
+      .sort((a, b) => (position.get(a.assetId) ?? 0) - (position.get(b.assetId) ?? 0))
+      .map((asset) => {
+        const { assetId: _assetId, ...row } = asset.toJSON() as Record<string, unknown>;
+        return row;
+      });
   }
 }

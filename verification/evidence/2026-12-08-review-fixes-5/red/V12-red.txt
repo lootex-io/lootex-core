@@ -1,0 +1,80 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/configuration/cookie-site.spec.ts"
+
+FAIL src/configuration/cookie-site.spec.ts
+  isSameSite (configured APP_URL vs API_PUBLIC_URL)
+    ✓ https://example.com + https://example.com/api -> true (1 ms)
+    ✓ https://app.example.com:8443 + https://app.example.com/api -> true
+    ✓ https://app.example.com + https://api.example.com/api -> true
+    ✓ https://www.shop.example.com + https://api.example.com -> true
+    ✓ https://example.com + https://api.example.com/api -> true
+    ✓ https://api.example.com + https://example.com -> true
+    ✓ https://app.example.com + https://api.other.com/api -> false
+    ✓ https://example.com + https://example.org -> false
+    ✓ https://app.example.com + https://api.example.org -> false
+    ✓ https://foo.com + https://bar.com -> false
+    ✓ http://app.example.com + https://api.example.com -> false
+    ✓ http://localhost:3000 + http://localhost:2999/api -> true
+    ✓ http://127.0.0.1:3000 + http://127.0.0.1:2999 -> true
+    ✓ http://127.0.0.1:3000 + http://127.0.0.2:2999 -> false
+    ✓ http://10.0.0.1 + http://10.0.0.1.example.com -> false
+    ✓ http://localhost:3000 + http://api.localhost:2999 -> false
+    ✓ http://[::1]:3000 + http://[::1]:2999 -> true (1 ms)
+    ✓ https://APP.Example.COM + https://api.example.com. -> true
+    ✓ https://app.example.com +  -> null
+    ✓ https://app.example.com + api.example.com -> null
+    ✓ ftp://example.com + https://example.com -> null
+  productionCookieSameSite
+    ✓ Lax when same-site, None when cross-site
+    ✓ None when API_PUBLIC_URL is unset or garbage (cannot tell; the old default)
+    ✓ AUTH_COOKIE_SAMESITE=lax|none overrides; anything else is ignored
+  V12: sibling hosts under a public suffix
+    ✕ foo.co.uk + bar.co.uk, a.github.io + b.github.io: None, never Lax (1 ms)
+    ✕ production boot refuses sibling hosts it cannot decide without AUTH_COOKIE_SAMESITE (194 ms)
+
+  ● V12: sibling hosts under a public suffix › foo.co.uk + bar.co.uk, a.github.io + b.github.io: None, never Lax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "none"
+    Received: "lax"
+
+      68 | describe('V12: sibling hosts under a public suffix', () => {
+      69 |   it('foo.co.uk + bar.co.uk, a.github.io + b.github.io: None, never Lax', () => {
+    > 70 |     expect(productionCookieSameSite('https://foo.co.uk', 'https://bar.co.uk')).toBe('none');
+         |                                                                                ^
+      71 |     expect(productionCookieSameSite('https://a.github.io', 'https://b.github.io/api')).toBe('none');
+      72 |     expect(productionCookieSameSite('https://shop-a.co.uk', 'https://api.shop-b.co.uk')).toBe('none');
+      73 |   });
+
+      at Object.<anonymous> (configuration/cookie-site.spec.ts:70:80)
+
+  ● V12: sibling hosts under a public suffix › production boot refuses sibling hosts it cannot decide without AUTH_COOKIE_SAMESITE
+
+    expect(received).toThrow(expected)
+
+    Expected pattern: /Refusing to start in production.*AUTH_COOKIE_SAMESITE/
+
+    Received function did not throw
+
+      84 |       API_PUBLIC_URL: 'https://api.example.com/api',
+      85 |     };
+    > 86 |     expect(() => validateConfig({ ...base })).toThrow(/Refusing to start in production.*AUTH_COOKIE_SAMESITE/);
+         |                                               ^
+      87 |     expect(() => validateConfig({ ...base, AUTH_COOKIE_SAMESITE: 'lax' })).not.toThrow();
+      88 |     expect(() => validateConfig({ ...base, AUTH_COOKIE_SAMESITE: 'none' })).not.toThrow();
+      89 |     expect(() => validateConfig({ ...base, AUTH_COOKIE_SAMESITE: 'strict' })).toThrow(/AUTH_COOKIE_SAMESITE/);
+
+      at Object.<anonymous> (configuration/cookie-site.spec.ts:86:47)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 24 passed, 26 total
+Snapshots:   0 total
+Time:        2.374 s
+Ran all test suites matching /src\/configuration\/cookie-site.spec.ts/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "src/configuration/cookie-site.spec.ts"`
+Exit status 1

@@ -1,0 +1,3 @@
+    ✕ an RPC node failure (TransientError): 503 with Retry-After, no node text (3 ms)
+    ✕ Postgres unreachable (ConnectionRefusedError): 503 with Retry-After
+Tests:       2 failed, 1 passed, 3 total

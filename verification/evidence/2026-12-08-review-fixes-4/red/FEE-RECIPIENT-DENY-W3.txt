@@ -1,0 +1,19 @@
+Fee recipient deny-list (orchestrator default, not confirmed by the product owner) — jest collection.update.spec
+## RED (collection.controller.ts as before this change: U2 check only)
+    ✕ refuses Seaport, the wrapped native token and the collection contract as recipient (1 ms)
+Tests:       1 failed, 12 passed, 13 total
+## GREEN
+    ✓ takes no identity or marketplace-fee fields from the body (1 ms)
+    ✓ refuses a caller who is not the owner
+    ✓ the owner is read from the contract, not from the stored owner_address
+    ✓ GET collections/:slug does not create a row for an unknown slug
+    ✓ keeps the stored fee fields a body does not carry
+    ✓ stores a supplied fee in canonical fixed-decimal form (1 ms)
+    ✓ refuses a fee above 10 % and keeps the row
+    ✓ refuses a zero / invalid creatorFeeAddress and keeps the row (U2)
+    ✓ a stored zero recipient is no recipient: an enabled fee is refused until one is set (U2) (1 ms)
+    ✓ refuses Seaport, the wrapped native token and the collection contract as recipient
+    ✓ the DTO refuses 1e-7, a third decimal, a sign and junk (3 ms)
+    ✓ a former owner is refused at once: the chain is read uncached (2 ms)
+    ✓ nobody owns a contract without owner(): the zero-address wallet is not its owner
+Tests:       13 passed, 13 total

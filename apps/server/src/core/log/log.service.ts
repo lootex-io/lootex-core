@@ -2,16 +2,16 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class LogService {
-  constructor() { }
-  async log(type: string, action: string, args?: { [key: string]: any }) {
-    if (type === LOG_TYPE.COMMON) {
-      // await this.smallLogService.log(type, action, args);
-    }
-  }
+  /**
+   * Structured activity log. The hosted log sink it used to feed was removed;
+   * the call sites are kept as markers of what is worth logging. Synchronous
+   * on purpose: callers never wait for, or lose an error from, logging.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  log(type: string, action: string, args?: { [key: string]: any }): void {}
 
-  async common(action: string, args?: { [key: string]: any }) {
-    // await this.smallLogService.log(LOG_TYPE.COMMON, action, args);
-  }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  common(action: string, args?: { [key: string]: any }): void {}
 }
 
 export enum LOG_TYPE {

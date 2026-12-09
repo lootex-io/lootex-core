@@ -1,0 +1,44 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ✓ tests/19-pollers.test.ts (2 tests) 78079ms
+   ✓ 19. pollers > G12: CounterIncremented cancels the orders of the old counter, not one already signed with the new counter 4415ms
+   ✓ 19. pollers > R13: an RPC outage longer than the attempt budget > parks nothing; the cancel is applied once the RPC endpoint is back 51851ms
+ ✓ tests/20-poller-lag.test.ts (2 tests) 24069ms
+   ✓ 20. poller and a lagging RPC node > S11: blocks served by a node behind them are read again, the cancel in them is applied 21166ms
+   ✓ 20b. X2: an API node behind the order decides nothing > GET orders/sync from a node behind the listing leaves it active 2903ms
+stdout | tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance
+[scenario 28] pollers past the sale after 7307ms
+
+ ❯ tests/28-legacy-live-chain.test.ts (9 tests | 1 failed) 220177ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > the migrations bring the legacy rows to their post-upgrade state 6400ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > quarantined orders are hidden; sign-in finds the kept wallet and merges nothing 1068ms
+   × 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance 130207ms
+     → Timed out after 120000ms waiting for the counter-ahead listing of A to be invalidated
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > cancel of a legacy listing (offerer / recipients in another case, no item_index): applied 8302ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > V11: a legacy listing whose hex salt had more than 64 digits is still buyable after 0042 10008ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > transfer of an NFT with counter-ahead and quarantined listings: applied, those listings invalidated 11129ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > expiry: the legacy listing with a decimal salt expires; a quarantined one past its end is closed 2969ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > CounterIncremented voids the legacy listing stored with counter "-0" 17066ms
+   ✓ 28. legacy data on a live chain (GAP 1c, V1) > no event of this scenario was dead-lettered or left retrying; pollers still advancing 9323ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1) > sale of a legacy listing whose NFT also has a counter-ahead listing: applied, pollers advance
+Error: Timed out after 120000ms waiting for the counter-ahead listing of A to be invalidated
+ ❯ Module.waitFor helpers/harness.ts:277:9
+    275|     await sleep(intervalMs);
+    276|   }
+    277|   throw new Error(
+       |         ^
+    278|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    279|   );
+ ❯ tests/28-legacy-live-chain.test.ts:357:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 12 passed (13)
+   Start at  09:05:07
+   Duration  323.83s (transform 151ms, setup 21ms, collect 1.08s, tests 322.33s, environment 0ms, prepare 70ms)
+

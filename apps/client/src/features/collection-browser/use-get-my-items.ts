@@ -1,6 +1,7 @@
 import { apiClient } from '@/lib/lootex';
 import { useItemsQuery } from '@/lib/use-items-query';
 import type { Asset } from '@/sdk/exports/asset';
+import { myItemsQueryParams } from './query-params';
 
 export const useGetMyItems = ({
   chainId,
@@ -11,15 +12,7 @@ export const useGetMyItems = ({
   collectionSlug?: string;
   walletAddress?: string;
 }) => {
-  const params = {
-    isCount: true,
-    sortBy: 'bestListPrice',
-    chainId,
-    collectionSlugs: [collectionSlug],
-    limit: 20,
-    page: 1,
-    walletAddress,
-  };
+  const params = myItemsQueryParams({ chainId, collectionSlug, walletAddress });
 
   const itemsQuery = useItemsQuery<
     typeof apiClient.explore.assets,

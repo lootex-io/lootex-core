@@ -1,0 +1,54 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped)
+T1 burn at block 31802715, stored read block 31802718: owner row before the chain passes it [["0x0000000000000000000000000000000000000000","31802719"]]
+
+stdout | tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T2: a deferral made by the NFT poller while the Seaport poller retries the listing survives the retry; the listing ends invalidated
+T2 X deferred at 31802726; retry held after 4273 ms; deferred again at 31802738 (sale 31802736) 5810 ms into the hold
+
+ ❯ tests/38-stale-observations.test.ts (2 tests | 2 failed) 128201ms
+   × 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped) 16958ms
+     → Number "-1" is not in safe integer range (0 to 9007199254740991)
+
+Version: viem@2.41.2
+   × 38 review 10: older / unknown-age observations never override a newer chain fact > T2: a deferral made by the NFT poller while the Seaport poller retries the listing survives the retry; the listing ends invalidated 111241ms
+     → Timed out after 90000ms waiting for X to be invalidated
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped)
+IntegerOutOfRangeError: Number "-1" is not in safe integer range (0 to 9007199254740991)
+
+Version: viem@2.41.2
+ ❯ numberToHex ../node_modules/.pnpm/viem@2.41.2_bufferutil@4.0.9_typescript@5.9.2_utf-8-validate@5.0.10_zod@3.25.76/node_modules/viem/utils/encoding/toHex.ts:202:11
+ ❯ mine ../node_modules/.pnpm/viem@2.41.2_bufferutil@4.0.9_typescript@5.9.2_utf-8-validate@5.0.10_zod@3.25.76/node_modules/viem/actions/test/mine.ts:56:16
+ ❯ Object.mine ../node_modules/.pnpm/viem@2.41.2_bufferutil@4.0.9_typescript@5.9.2_utf-8-validate@5.0.10_zod@3.25.76/node_modules/viem/clients/decorators/test.ts:750:23
+ ❯ tests/38-stale-observations.test.ts:96:22
+     94|     console.log(`T1 burn at block ${burnBlock}, stored read block ${st…
+     95|     // the chain is mined past the stored block (the removed branch's …
+     96|     await testClient.mine({ blocks: stored - Number(await publicClient…
+       |                      ^
+     97|     const after = await waitFor('the owner row to record the burn', as…
+     98|       const row = ownerRow(assetId.value);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T2: a deferral made by the NFT poller while the Seaport poller retries the listing survives the retry; the listing ends invalidated
+Error: Timed out after 90000ms waiting for X to be invalidated
+ ❯ Module.waitFor helpers/harness.ts:277:9
+    275|     await sleep(intervalMs);
+    276|   }
+    277|   throw new Error(
+       |         ^
+    278|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    279|   );
+ ❯ tests/38-stale-observations.test.ts:154:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  22:23:57
+   Duration  129.04s (transform 128ms, setup 12ms, collect 632ms, tests 128.20s, environment 0ms, prepare 27ms)
+

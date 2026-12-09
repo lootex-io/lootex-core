@@ -12,6 +12,7 @@ import {
   HasOne,
   BelongsTo,
 } from 'sequelize-typescript';
+import { ADDRESS_ATTRIBUTES, addressHooks } from './canonical-address';
 import { IsEnum } from 'class-validator';
 import { BlockStatus } from '@/model/entities/constant-model';
 
@@ -41,18 +42,17 @@ export enum ChainShortNameEnum {
   timestamps: true,
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  hooks: addressHooks(ADDRESS_ATTRIBUTES.Collection),
 })
 export class Collection extends Model {
   @BeforeSave
   static setDefaultTimeWhenSave(instance: Collection) {
     const now = new Date().toISOString();
     instance.updatedAt = now;
-    if (instance.contractAddress) {
-      instance.contractAddress = instance.contractAddress.toLowerCase();
-    }
-    if (instance.ownerAddress) {
-      instance.ownerAddress = instance.ownerAddress.toLowerCase();
-    }
+    // addresses are made canonical by addressHooks (canonical-address.ts)
+    // only when they are written: lowercasing them here on every save
+    // rewrote a quarantined duplicate into the unique key it had lost
+    // (review 5, V10)
   }
 
   @BeforeUpdate
@@ -197,9 +197,10 @@ export class Collection extends Model {
   isVerified: boolean;
 
   /**
-   * 目前主要是 moralis 返回
+   * 目前主要是 moralis 返回. Not verified unless someone says so (decided
+   * default (f), review 4; DB default since migration 202612080044).
    */
-  @Default(true)
+  @Default(false)
   @Column({
     field: 'verified_collection',
     type: DataType.BOOLEAN,
@@ -224,16 +225,20 @@ export class Collection extends Model {
   })
   serviceFee: number;
 
-  @Default(0)
+  // numeric column, at most two decimals (migration 202612080010): read as
+  // the exact decimal text ("2.5"), written as the canonical text of
+  // core/order-shape/fee-percent.ts (review 3, T10); never a JS float.
+  // 0-10 % (CHECK collections_creator_fee_range, migration 202612080041)
+  @Default('0')
   @Column({
     field: 'creator_fee',
-    type: DataType.FLOAT,
+    type: DataType.DECIMAL,
     validate: {
       min: 0,
-      max: 100,
+      max: 10,
     },
   })
-  creatorFee: number;
+  creatorFee: string;
 
   @Default(false)
   @Column({
@@ -318,4 +323,14 @@ export class Collection extends Model {
     field: 'best_collection_offer_order_id',
   })
   bestCollectionOfferOrderId: string;
+
+  // review 5, V10: a row a migration kept as it was (202612080042 /
+  // 202612080043); set by migrations only, never written by the application
+  // (canonical-address.ts QUARANTINE_ATTRIBUTE; no default, so an INSERT
+  // leaves it to the database)
+  @Column({
+    field: 'legacy_quarantined',
+    type: DataType.BOOLEAN,
+  })
+  legacyQuarantined: boolean;
 }

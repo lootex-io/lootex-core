@@ -1,0 +1,12 @@
+lint-config     ok    1s  {}
+lint-server     ok    9s  {"files":520}
+lint-client     ok    0s  {"files":327}
+types-server    ok    4s  {}
+types-client    ok    2s  {}
+ci-workflow     ok    0s  {}
+prod-config     ok    1s  {"passed":4,"failed":0}
+prove-rules     ok    203s  {"rules":45}
+prove-gates     ok    93s  {"gates":25}
+unit-server     FAIL  74s  (exit 1, see verification/evidence/2026-12-08-review-fixes-10/unit-server.log)
+
+verify FAILED at stage unit-server; evidence in verification/evidence/2026-12-08-review-fixes-10/

@@ -1,0 +1,25 @@
+[32m[Nest] 72554  - [39m12/08/2026, 3:20:27 PM [32m    LOG[39m [38;5;3m[OrderShapeSweepService] [39m[32msigned item order repair: 1 order(s) without item_index looked at, 1 recovered from the order hash (1 not in the order read), 0 not recoverable (0 open), 0 deferred (0 retried by the start-up job, 0 at the alert limit); 1 repaired order(s) had their best-order pointers recomputed; 0 open unrecoverable order(s) in the log, 0 invalidated; SELECT * FROM order_signed_item_repair WHERE outcome <> 'matched'[39m
+[95m[Nest] 72554  - [39m12/08/2026, 3:20:28 PM [95m  DEBUG[39m [38;5;3m[OrderShapeSweepService] [39m[95msigned-item-order-repair: running elsewhere, skipped[39m
+[32m[Nest] 72554  - [39m12/08/2026, 3:20:28 PM [32m    LOG[39m [38;5;3m[OrderShapeSweepService] [39m[32msigned item order repair: job lock held or not taken (see the job lock line); not run here[39m
+FAIL ../../verification/evidence/2026-12-08-review-fixes-8-work/notes/W3-asfound/z5-asfound-bootstrap.dbtest.ts (17.966 s)
+  Z5: start-up repair after a restart within the lock TTL (the job runner)
+    ✓ killed mid-repair, restarted within the lock TTL: the legacy order is repaired without a further restart (3257 ms)
+  Z5 AS FOUND: start-up repair after a restart within the lock TTL (once per start)
+    ✕ killed mid-repair, restarted within the lock TTL: the legacy order is repaired without a further restart (12203 ms)
+  ● Z5 AS FOUND: start-up repair after a restart within the lock TTL (once per start) › killed mid-repair, restarted within the lock TTL: the legacy order is repaired without a further restart
+    expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+      192 |         logged = row?.outcome === 'matched';
+      193 |       }
+    > 194 |       expect(logged).toBe(true);
+          |                      ^
+      195 |       const unindexed = (await sequelize.query(
+      196 |         `SELECT count(*)::int AS n FROM seaport_order_asset WHERE seaport_order_id = :id AND item_index IS NULL`,
+      197 |         { replacements: { id: order.id }, type: QueryTypes.SELECT },
+      at Object.<anonymous> (core/order-shape/order-shape-sweep.startup.dbtest.ts:194:22)
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        17.991 s, estimated 20 s
+Ran all test suites matching /z5-asfound-bootstrap/i.

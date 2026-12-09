@@ -19,9 +19,28 @@ import {
   ERC_1155_ABI,
 } from '../microservice/event-poller-nft-transfer/constants';
 import { BigNumber } from 'bignumber.js';
+import { ZERO_ADDRESS } from '@/common/utils/constants';
+import { RedactingConsoleLogger, redactedErrorText } from '@/core/log/process-logging';
+import { enforceRedactionSelfTest } from '@/core/log/redaction-self-test';
+import { AppLogger } from '@/core/log/app-log';
+
+// Review 5, V18: a run that lost data exits non-zero (an operator or a job
+// runner must see it): a critical error, and every batch / range / index read
+// that failed and was skipped, are counted here.
+let failures = 0;
+const recordFailure = (logger: Logger, message: string) => {
+  failures += 1;
+  logger.error(message);
+};
 
 async function bootstrap() {
-  const app = await NestFactory.createApplicationContext(AppModule);
+  // review 6 (WB-handoff H1): no secret reaches the log unredacted
+  enforceRedactionSelfTest('backfill');
+  const app = await NestFactory.createApplicationContext(AppModule, {
+    bufferLogs: true,
+    logger: new RedactingConsoleLogger(),
+  });
+  app.useLogger(app.get(AppLogger));
   const logger = new Logger('SmartBackfill');
 
   // Services
@@ -149,10 +168,16 @@ async function bootstrap() {
       }
     }
   } catch (e) {
-    logger.error(`Critical Error: ${e.message}`);
+    recordFailure(logger, `Critical Error: ${e.message}`);
   }
 
   await app.close();
+  if (failures > 0) {
+    logger.error(
+      `backfill FAILED: ${failures} error(s) above; the backfill is incomplete (exit 1)`,
+    );
+    process.exit(1);
+  }
   process.exit(0);
 }
 
@@ -259,8 +284,10 @@ async function runHistoryBackfill(
         totalEvents += events.length;
       }
     } catch (e) {
-      logger.error(`History Scan Error at ${currentBlock}: ${e.message}`);
-      // throw e;
+      recordFailure(
+        logger,
+        `History Scan Error at ${currentBlock}-${toBlock}: ${e.message}`,
+      );
     }
 
     currentBlock = toBlock + 1;
@@ -347,7 +374,10 @@ async function runEnumerableBackfill(
           });
         }
       } catch (e) {
-        logger.error(`Error fetching indices ${batchIndices[0]}...`);
+        recordFailure(
+          logger,
+          `Error fetching indices ${batchIndices[0]}...: ${e.message}`,
+        );
       }
     },
     { concurrency: 5 },
@@ -404,6 +434,10 @@ async function processIdsInBatches(
         const batchResults = res[0]?.value;
         if (!batchResults) {
           failCount += batchIds.length;
+          recordFailure(
+            logger,
+            `${tag}: no result for the batch starting at token ${batchIds[0]}`,
+          );
           return;
         }
 
@@ -413,11 +447,11 @@ async function processIdsInBatches(
             const tokenId = batchIds[index].toString();
             if (item.success) {
               const ownerAddress = item.returnValues[0];
-              await assetDao.transferAssetOwnershipOnchain({
+              await assetDao.syncOwnershipFromChain({
                 chainId: chainId,
                 contractAddress: contractAddress,
                 tokenId: tokenId,
-                fromAddress: '0x0000000000000000000000000000000000000000',
+                fromAddress: ZERO_ADDRESS,
                 toAddress: ownerAddress,
               });
               successCount++;
@@ -431,7 +465,7 @@ async function processIdsInBatches(
         logger.log(`${tag}: Processed batch ${successCount}/${ids.length}`);
       } catch (e) {
         failCount += batchIds.length;
-        logger.error(`${tag}: Batch failed ${e.message}`);
+        recordFailure(logger, `${tag}: Batch failed ${e.message}`);
       }
     },
     { concurrency: 2 },
@@ -448,4 +482,7 @@ function chunkArray(myArray, chunk_size) {
   return results;
 }
 
-bootstrap();
+bootstrap().catch((err) => {
+  new Logger('bootstrap').error(`backfill failed to start: ${redactedErrorText(err)}`);
+  process.exit(1);
+});

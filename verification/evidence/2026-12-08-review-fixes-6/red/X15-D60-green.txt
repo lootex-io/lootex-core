@@ -1,0 +1,23 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/api/v3/collection/collection.review6"
+
+PASS src/api/v3/collection/collection.review6.spec.ts
+  X15: the effective creator fee recipient is checked whenever the fee is active
+    ✓ re-enabling the fee with a stored currency contract as recipient is a 400 (1 ms)
+    ✓ raising the fee with a stored currency contract as recipient is a 400
+    ✓ an unrelated edit while the fee is active with a stored currency contract as recipient is a 400
+    ✓ the collection contract stored as recipient is refused the same way
+    ✓ switching the fee off, or sending a new recipient, is accepted (1 ms)
+    ✓ an inactive fee with a denied stored recipient does not block other edits
+    ✓ a sent denied recipient is still refused, fee on or off
+  decision 60: editing a collection one does not own
+    ✓ is answered 403 and changes nothing
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        1.772 s
+Ran all test suites matching /src\/api\/v3\/collection\/collection.review6/i.

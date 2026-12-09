@@ -1,0 +1,12 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "order-sync-started|unique-jobs"
+
+PASS src/tasks/order-sync/order-sync-started.dbtest.ts (10.235 s)
+PASS src/core/bull-queue/unique-jobs.dbtest.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        12.671 s, estimated 16 s
+Ran all test suites matching /order-sync-started|unique-jobs/i.

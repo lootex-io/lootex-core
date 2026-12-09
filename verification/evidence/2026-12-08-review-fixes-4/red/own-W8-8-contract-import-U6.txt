@@ -1,0 +1,15 @@
+# RED (contract-import-bounds.spec.ts, first 3 tests, against the unchanged contract.service.ts / trait.service.ts)
+    ✕ normalizeTraits keeps at most METADATA_LIMITS.traits of 250k attributes (103 ms)
+    ✕ updateAssetsTraits writes at most METADATA_LIMITS.traits rows and never logs the traits (166 ms)
+    ✕ bounded columns and traits, owner rows written as an array (247 ms)
+    Expected: <= 200
+    Received:    250000
+    Expected: <= 200
+    Received:    250000
+    Expected: <= 256
+    Received:    100000
+Tests:       3 failed, 3 total
+# (the 4th test, on-chain fallback path, was added after the fix: no red seen for it)
+
+# GREEN
+Tests:       13 passed, 13 total

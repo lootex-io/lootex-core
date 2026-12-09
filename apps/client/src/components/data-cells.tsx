@@ -27,6 +27,7 @@ export const PriceCell = ({
   showTooltip = true,
   threshold = 0.000001,
   symbolClassName,
+  perUnit,
 }: {
   price?: string;
   symbol?: string;
@@ -37,8 +38,20 @@ export const PriceCell = ({
   threshold?: number;
   showTooltip?: boolean;
   symbolClassName?: string;
+  /** the price of one unit of a multi-unit (ERC-1155) item: labelled "/ unit" (V15) */
+  perUnit?: boolean;
 }) => {
   if (!price) return null;
+  const unitLabel = perUnit ? (
+    <span
+      className={cn(
+        'font-normal text-muted-foreground text-[0.8em] whitespace-nowrap',
+        symbolClassName,
+      )}
+    >
+      / unit
+    </span>
+  ) : null;
 
   let fraction: Fraction;
 
@@ -77,6 +90,7 @@ export const PriceCell = ({
       >
         {symbol}
       </span>
+      {unitLabel}
     </span>
   ) : (
     <TooltipProvider>
@@ -97,12 +111,14 @@ export const PriceCell = ({
                 {symbol}
               </span>
             )}
+            {unitLabel && <> {unitLabel}</>}
           </span>
         </TooltipTrigger>
         <TooltipContent>
           <span>
             {negative ? '-' : ''}
             {exactPrice} {symbol}
+            {perUnit ? ' per unit' : ''}
           </span>
         </TooltipContent>
       </Tooltip>

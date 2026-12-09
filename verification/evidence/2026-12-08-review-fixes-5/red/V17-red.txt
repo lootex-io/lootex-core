@@ -1,0 +1,13 @@
+# V17 red/green: the prod-profile assertions evaluated with the lootex-prodcheck project NOT running (every compose exec fails)
+## old expressions (a PASS here is a false pass)
+PASS  JWT_SECRET_FILE empty
+PASS  redis cmdline clean
+PASS  frontend env clean
+PASS  bundle has no secret
+PASS  backend-api non-root
+## new expressions (scripts/prod-profile-check.sh)
+FAIL  JWT_SECRET_FILE empty
+FAIL  redis cmdline clean
+FAIL  frontend env clean
+FAIL  bundle has no secret
+FAIL  backend-api non-root

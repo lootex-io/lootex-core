@@ -1,0 +1,242 @@
+FAIL src/common/guards/x14-embedded-ipv4.spec.ts
+  X14: embedded IPv4 addresses
+    ✓ ::ffff:198.51.100.7 counts as 198.51.100.7 (1 ms)
+    ✕ ::ffff:c633:6407 counts as 198.51.100.7 (4 ms)
+    ✕ ::FFFF:C633:6407 counts as 198.51.100.7 (2 ms)
+    ✕ 0:0:0:0:0:ffff:c633:6407 counts as 198.51.100.7
+    ✕ 0000:0000:0000:0000:0000:ffff:c633:6407 counts as 198.51.100.7
+    ✕ 0:0:0:0:0:ffff:198.51.100.7 counts as 198.51.100.7 (1 ms)
+    ✕ ::ffff:0:198.51.100.7 counts as 198.51.100.7
+    ✕ ::ffff:0:c633:6407 counts as 198.51.100.7
+    ✕ 64:ff9b::198.51.100.7 counts as 198.51.100.7
+    ✕ 64:ff9b::c633:6407 counts as 198.51.100.7 (1 ms)
+    ✕ 0064:ff9b:0000:0000:0000:0000:c633:6407 counts as 198.51.100.7
+    ✕ two different NAT64 clients do not share a bucket
+    ✕ a hex-mapped client does not share the bucket of ::1 (4 ms)
+    ✕ the forwarded SSR visitor address is normalised the same way
+    ✓ other addresses keep their /64 (not mistaken for embedded IPv4)
+
+  ● X14: embedded IPv4 addresses › ::ffff:c633:6407 counts as 198.51.100.7
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "0:0:0:0::/64"
+
+      32 |     ['0064:ff9b:0000:0000:0000:0000:c633:6407', '198.51.100.7'],
+      33 |   ])('%s counts as %s', (ip: string, v4: string) => {
+    > 34 |     expect(throttleBucketOfIp(ip)).toBe(v4);
+         |                                    ^
+      35 |     expect(parseVisitorIp(ip)).toBe(v4);
+      36 |   });
+      37 |
+
+      at common/guards/x14-embedded-ipv4.spec.ts:34:36
+
+  ● X14: embedded IPv4 addresses › ::FFFF:C633:6407 counts as 198.51.100.7
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "0:0:0:0::/64"
+
+      32 |     ['0064:ff9b:0000:0000:0000:0000:c633:6407', '198.51.100.7'],
+      33 |   ])('%s counts as %s', (ip: string, v4: string) => {
+    > 34 |     expect(throttleBucketOfIp(ip)).toBe(v4);
+         |                                    ^
+      35 |     expect(parseVisitorIp(ip)).toBe(v4);
+      36 |   });
+      37 |
+
+      at common/guards/x14-embedded-ipv4.spec.ts:34:36
+
+  ● X14: embedded IPv4 addresses › 0:0:0:0:0:ffff:c633:6407 counts as 198.51.100.7
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "0:0:0:0::/64"
+
+      32 |     ['0064:ff9b:0000:0000:0000:0000:c633:6407', '198.51.100.7'],
+      33 |   ])('%s counts as %s', (ip: string, v4: string) => {
+    > 34 |     expect(throttleBucketOfIp(ip)).toBe(v4);
+         |                                    ^
+      35 |     expect(parseVisitorIp(ip)).toBe(v4);
+      36 |   });
+      37 |
+
+      at common/guards/x14-embedded-ipv4.spec.ts:34:36
+
+  ● X14: embedded IPv4 addresses › 0000:0000:0000:0000:0000:ffff:c633:6407 counts as 198.51.100.7
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "0:0:0:0::/64"
+
+      32 |     ['0064:ff9b:0000:0000:0000:0000:c633:6407', '198.51.100.7'],
+      33 |   ])('%s counts as %s', (ip: string, v4: string) => {
+    > 34 |     expect(throttleBucketOfIp(ip)).toBe(v4);
+         |                                    ^
+      35 |     expect(parseVisitorIp(ip)).toBe(v4);
+      36 |   });
+      37 |
+
+      at common/guards/x14-embedded-ipv4.spec.ts:34:36
+
+  ● X14: embedded IPv4 addresses › 0:0:0:0:0:ffff:198.51.100.7 counts as 198.51.100.7
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "0:0:0:0::/64"
+
+      32 |     ['0064:ff9b:0000:0000:0000:0000:c633:6407', '198.51.100.7'],
+      33 |   ])('%s counts as %s', (ip: string, v4: string) => {
+    > 34 |     expect(throttleBucketOfIp(ip)).toBe(v4);
+         |                                    ^
+      35 |     expect(parseVisitorIp(ip)).toBe(v4);
+      36 |   });
+      37 |
+
+      at common/guards/x14-embedded-ipv4.spec.ts:34:36
+
+  ● X14: embedded IPv4 addresses › ::ffff:0:198.51.100.7 counts as 198.51.100.7
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "0:0:0:0::/64"
+
+      32 |     ['0064:ff9b:0000:0000:0000:0000:c633:6407', '198.51.100.7'],
+      33 |   ])('%s counts as %s', (ip: string, v4: string) => {
+    > 34 |     expect(throttleBucketOfIp(ip)).toBe(v4);
+         |                                    ^
+      35 |     expect(parseVisitorIp(ip)).toBe(v4);
+      36 |   });
+      37 |
+
+      at common/guards/x14-embedded-ipv4.spec.ts:34:36
+
+  ● X14: embedded IPv4 addresses › ::ffff:0:c633:6407 counts as 198.51.100.7
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "0:0:0:0::/64"
+
+      32 |     ['0064:ff9b:0000:0000:0000:0000:c633:6407', '198.51.100.7'],
+      33 |   ])('%s counts as %s', (ip: string, v4: string) => {
+    > 34 |     expect(throttleBucketOfIp(ip)).toBe(v4);
+         |                                    ^
+      35 |     expect(parseVisitorIp(ip)).toBe(v4);
+      36 |   });
+      37 |
+
+      at common/guards/x14-embedded-ipv4.spec.ts:34:36
+
+  ● X14: embedded IPv4 addresses › 64:ff9b::198.51.100.7 counts as 198.51.100.7
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "64:ff9b:0:0::/64"
+
+      32 |     ['0064:ff9b:0000:0000:0000:0000:c633:6407', '198.51.100.7'],
+      33 |   ])('%s counts as %s', (ip: string, v4: string) => {
+    > 34 |     expect(throttleBucketOfIp(ip)).toBe(v4);
+         |                                    ^
+      35 |     expect(parseVisitorIp(ip)).toBe(v4);
+      36 |   });
+      37 |
+
+      at common/guards/x14-embedded-ipv4.spec.ts:34:36
+
+  ● X14: embedded IPv4 addresses › 64:ff9b::c633:6407 counts as 198.51.100.7
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "64:ff9b:0:0::/64"
+
+      32 |     ['0064:ff9b:0000:0000:0000:0000:c633:6407', '198.51.100.7'],
+      33 |   ])('%s counts as %s', (ip: string, v4: string) => {
+    > 34 |     expect(throttleBucketOfIp(ip)).toBe(v4);
+         |                                    ^
+      35 |     expect(parseVisitorIp(ip)).toBe(v4);
+      36 |   });
+      37 |
+
+      at common/guards/x14-embedded-ipv4.spec.ts:34:36
+
+  ● X14: embedded IPv4 addresses › 0064:ff9b:0000:0000:0000:0000:c633:6407 counts as 198.51.100.7
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "64:ff9b:0:0::/64"
+
+      32 |     ['0064:ff9b:0000:0000:0000:0000:c633:6407', '198.51.100.7'],
+      33 |   ])('%s counts as %s', (ip: string, v4: string) => {
+    > 34 |     expect(throttleBucketOfIp(ip)).toBe(v4);
+         |                                    ^
+      35 |     expect(parseVisitorIp(ip)).toBe(v4);
+      36 |   });
+      37 |
+
+      at common/guards/x14-embedded-ipv4.spec.ts:34:36
+
+  ● X14: embedded IPv4 addresses › two different NAT64 clients do not share a bucket
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "64:ff9b:0:0::/64"
+
+      37 |
+      38 |   it('two different NAT64 clients do not share a bucket', () => {
+    > 39 |     expect(throttleBucketOfIp('64:ff9b::c633:6407')).not.toBe(throttleBucketOfIp('64:ff9b::cb00:7101'));
+         |                                                          ^
+      40 |   });
+      41 |
+      42 |   it('a hex-mapped client does not share the bucket of ::1', () => {
+
+      at Object.<anonymous> (common/guards/x14-embedded-ipv4.spec.ts:39:58)
+
+  ● X14: embedded IPv4 addresses › a hex-mapped client does not share the bucket of ::1
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "0:0:0:0::/64"
+
+      41 |
+      42 |   it('a hex-mapped client does not share the bucket of ::1', () => {
+    > 43 |     expect(throttleBucketOfIp('::ffff:c633:6407')).not.toBe(throttleBucketOfIp('::1'));
+         |                                                        ^
+      44 |   });
+      45 |
+      46 |   it('the forwarded SSR visitor address is normalised the same way', () => {
+
+      at Object.<anonymous> (common/guards/x14-embedded-ipv4.spec.ts:43:56)
+
+  ● X14: embedded IPv4 addresses › the forwarded SSR visitor address is normalised the same way
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "198.51.100.7"
+    Received: "64:ff9b:0:0::/64"
+
+      46 |   it('the forwarded SSR visitor address is normalised the same way', () => {
+      47 |     const req = (visitor: string) => ({ ip: '172.18.0.9', headers: { 'x-visitor-ip': visitor, 'x-ssr-auth': SECRET } });
+    > 48 |     expect(throttleTracker(req('64:ff9b::c633:6407'), SECRET)).toBe('198.51.100.7');
+         |                                                                ^
+      49 |     expect(throttleTracker(req('::ffff:c633:6407'), SECRET)).toBe('198.51.100.7');
+      50 |   });
+      51 |
+
+      at Object.<anonymous> (common/guards/x14-embedded-ipv4.spec.ts:48:64)
+
+Test Suites: 1 failed, 1 total
+Tests:       13 failed, 2 passed, 15 total
+Snapshots:   0 total
+Time:        2.338 s
+Ran all test suites matching /x14-embedded/i.

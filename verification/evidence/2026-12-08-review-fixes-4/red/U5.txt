@@ -1,0 +1,14 @@
+U5 — pnpm --filter @lootex-core/server test -- core/dao/asset-dao.spec
+## RED (baseline core/dao/asset-dao.ts swapped in temporarily)
+    ✓ ten failures suspend a collection that is not whitelisted, never one that is (1 ms)
+    ✕ public requests for missing tokens never suspend a collection; the poller's failures do (1 ms)
+    ✓ does not import assets of contracts outside the whitelist
+  ● AssetDao collection suspension (decision 12) › public requests for missing tokens never suspend a collection; the poller's failures do
+    Expected: false
+    Received: true
+Tests:       1 failed, 2 passed, 3 total
+## GREEN
+    ✓ ten failures suspend a collection that is not whitelisted, never one that is (1 ms)
+    ✓ public requests for missing tokens never suspend a collection; the poller's failures do (1 ms)
+    ✓ does not import assets of contracts outside the whitelist
+Tests:       3 passed, 3 total

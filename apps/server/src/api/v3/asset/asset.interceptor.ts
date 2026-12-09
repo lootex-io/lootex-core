@@ -2,6 +2,7 @@ import {
   CallHandler,
   ExecutionContext,
   Injectable,
+  Logger,
   NestInterceptor,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
@@ -12,6 +13,7 @@ import {
   AssetResponse,
 } from '@/api/v3/asset/asset.interface';
 import { pagination, parseLimit } from '@/common/utils/pagination';
+import { SERVICE_FEE_ADDRESS } from '@/common/utils/constants';
 
 @Injectable()
 export class AssetList implements NestInterceptor {
@@ -57,7 +59,11 @@ export class AssetList implements NestInterceptor {
                 collectionName: asset.Collection?.name,
                 collectionContractAddress: asset.Collection?.contractAddress,
                 collectionServiceFee: asset.Collection?.serviceFee,
+                // U14: the full fee triple, as the single-asset shape: a
+                // client builds orders from list rows too
                 collectionCreatorFee: asset.Collection?.creatorFee,
+                collectionCreatorFeeAddress: asset.Collection?.creatorFeeAddress,
+                collectionIsCreatorFee: asset.Collection?.isCreatorFee,
                 collectionOwnerAddress: asset.Collection?.ownerAddress,
                 collectionLogoImageUrl: asset.Collection?.logoImageUrl,
                 collectionExternalLinks: asset.Collection?.externalLinks,
@@ -83,6 +89,8 @@ export class AssetList implements NestInterceptor {
 
 @Injectable()
 export class NewAssetList implements NestInterceptor {
+  private readonly logger = new Logger(NewAssetList.name);
+
   intercept(
     context: ExecutionContext,
     next: CallHandler,
@@ -102,16 +110,9 @@ export class NewAssetList implements NestInterceptor {
                 const collection = extra.Collection;
                 // 防呆：asset 或 asset.id 為 null 時 log
                 if (!asset || !asset.id) {
-                  // eslint-disable-next-line no-console
-                  console.warn('[防呆] asset 或 asset.id 為 null', {
-                    extraId: extra.id,
-                    asset: asset,
-                    contractId: contract?.id,
-                    contractAddress: contract?.address,
-                    assetTokenId: asset?.tokenId,
-                    collectionId: collection?.id,
-                    collectionContractAddress: collection?.contractAddress,
-                  });
+                  this.logger.warn(
+                    `asset_extra ${extra.id} without its asset (contract ${contract?.id ?? '-'}, collection ${collection?.id ?? '-'})`,
+                  );
                   return null;
                 }
                 const order =
@@ -126,12 +127,14 @@ export class NewAssetList implements NestInterceptor {
                               price: extra.bestListingOrder.price,
                               perPrice: extra.bestListingOrder.perPrice,
                               priceSymbol: extra.bestListingSymbol,
+                              // the LISTING's NFT item (review 4, W5 H4:
+                              // was read from the best offer's items)
                               startAmount:
-                                extra.bestOfferOrder?.SeaportOrderAssets?.find(
+                                extra.bestListingOrder?.SeaportOrderAssets?.find(
                                   (asset) => asset.itemType > 1,
                                 )?.startAmount,
                               availableAmount:
-                                extra.bestOfferOrder?.SeaportOrderAssets?.find(
+                                extra.bestListingOrder?.SeaportOrderAssets?.find(
                                   (asset) => asset.itemType > 1,
                                 )?.availableAmount,
                               hash: extra.bestListingOrder?.hash,
@@ -148,17 +151,17 @@ export class NewAssetList implements NestInterceptor {
                                 extra.bestListingOrder?.exchangeAddress,
                               is0PlatformFee: !!(
                                 (extra.bestListingOrder?.SeaportOrderAssets?.find(
-                                  // 分潤地址 0
+                                  // the operator's fee item is 0
                                   (asset) =>
-                                    asset.recipient ===
-                                      '0x44bC1E612e11d0Acd2c43218Ea55717aC28e3a40' &&
+                                    asset.recipient?.toLowerCase() ===
+                                      SERVICE_FEE_ADDRESS &&
                                     asset.startAmount == '0',
                                 ) ||
                                   !extra.bestListingOrder?.SeaportOrderAssets?.find(
-                                    // 或沒有分潤地址
+                                    // or there is no operator's fee item
                                     (asset) =>
-                                      asset.recipient ===
-                                      '0x44bC1E612e11d0Acd2c43218Ea55717aC28e3a40',
+                                      asset.recipient?.toLowerCase() ===
+                                      SERVICE_FEE_ADDRESS,
                                   )) &&
                                 extra.bestListingOrder?.platformType == 0
                               ),

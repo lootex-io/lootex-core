@@ -1,0 +1,26 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "counter-ahead.review5"
+
+PASS src/core/order-state/counter-ahead.review5.spec.ts
+  decideOpenState: a stored counter above the chain counter (review 5 V1)
+    ✓ a lower counter read at a settled block invalidates the order (1 ms)
+    ✓ a lower counter not read at a settled block decides nothing (decision 37)
+    ✓ a higher counter cancels, an equal one is decided as before
+    ✓ a counter no Seaport order can carry (quarantined "1.5", "-1", "abc") is invalidated (1 ms)
+  revalidate: a counter-ahead order converges (review 5 V1)
+    ✓ still lower at a settled head: invalidated (no transient error for ever) (1 ms)
+    ✓ a head younger than the order + margin: still "node behind", transient, nothing written
+    ✓ the head caught up (counter equal): decided as usual, nothing invalidated
+  revalidateListingsOfAsset: one order that can not be re-derived does not fail the event (review 5 V1)
+    ✓ in a poller round: a failing order (transient for ever, or deterministic) is recorded, the others are re-derived (2 ms)
+    ✓ outside a poller round (a GET): only logged, nothing recorded, nothing thrown
+    ✓ a failure that can not be recorded fails the event (it is retried: the safe direction) (7 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        2.215 s
+Ran all test suites matching /counter-ahead.review5/i.

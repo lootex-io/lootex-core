@@ -1,0 +1,62 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "castable" "-t" "API start|decision 58"
+
+FAIL src/core/dao/castable.dbtest.ts
+  X8: castable accessors against Postgres
+    the helpers never raise
+      ○ skipped byteaText
+      ○ skipped addressOf (not UTF-8)
+      ○ skipped addressOf (an address in capitals)
+      ○ skipped addressIs (not UTF-8)
+      ○ skipped addressIs (the address)
+      ○ skipped addressIn
+      ○ skipped uintOfText (abc)
+      ○ skipped uintOfText (1.5)
+      ○ skipped uintOfText (-0)
+      ○ skipped uintOfText (79 digits)
+      ○ skipped uintOfText (42)
+      ○ skipped uintOfBytea (not UTF-8)
+      ○ skipped uintOfBytea (7)
+      ○ skipped decimalOfText (abc)
+      ○ skipped decimalOfText (1e5)
+      ○ skipped decimalOfText (62 integer digits into numeric(78,17))
+      ○ skipped decimalOfText (300 digits into numeric)
+      ○ skipped decimalOfText (-1.25)
+      ○ skipped a literal is folded by the planner (why the tests above use a column)
+      ○ skipped the CASE guard holds where a WHERE condition would not: casting a column of junk rows
+    API start: a quarantined currency row that is not UTF-8
+      ✓ the former statement raises on it (the start-up check crashed the API) (19 ms)
+      ✕ currencyContractAddresses skips it; the service-fee boot check and the floor do not raise (6 ms)
+    collection statistics: an order item whose token is not UTF-8
+      ○ skipped the counts, floor and best offer of the collection do not raise
+    CounterIncremented: a quarantined order whose counter is 'abc'
+      ○ skipped OPEN (before the start sweep invalidates it): the former statement raises
+      ○ skipped CLOSED: the plan Postgres chose here tests the status first (recorded; not promised by Postgres)
+      ○ skipped cancelAllOf cancels the maker's valid orders and leaves the junk row to the start sweep (no error)
+    decision 58: a stored creator fee recipient the deny-list refuses
+      ✓ is switched off and reported once (slug, recipient, reason); a usable one and a switched-off one are left alone (11 ms)
+
+  ● X8: castable accessors against Postgres › API start: a quarantined currency row that is not UTF-8 › currencyContractAddresses skips it; the service-fee boot check and the floor do not raise
+
+
+
+      67 |   chainId: number = ActiveChainConfig.id,
+      68 | ): Promise<string[]> => {
+    > 69 |   const rows = (await sequelize.query(
+         |                 ^
+      70 |     `SELECT lower(convert_from(c.address, 'utf8')) AS address
+      71 |        FROM currency c
+      72 |        JOIN blockchain b ON b.id = c.blockchain_id
+
+      at Query.run (../../../node_modules/.pnpm/sequelize@6.37.7_pg@8.16.3/node_modules/sequelize/src/dialects/postgres/query.js:76:25)
+      at ../../../node_modules/.pnpm/sequelize@6.37.7_pg@8.16.3/node_modules/sequelize/src/sequelize.js:650:28
+      at currencyContractAddresses (configuration/marketplace-contracts.ts:69:17)
+      at Object.<anonymous> (core/dao/castable.dbtest.ts:216:22)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 24 skipped, 2 passed, 27 total
+Snapshots:   0 total
+Time:        1.985 s, estimated 2 s
+Ran all test suites matching /castable/i with tests matching "API start|decision 58".
+ ELIFECYCLE  Command failed with exit code 1.

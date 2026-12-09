@@ -1,0 +1,21 @@
+# V3 green (e2e 30 price samples + server unit)
+      Tests  128 passed (128)
+passed explore.assets: collection grid: min 0.5 -> 200
+passed explore.assets: account grid: min 0.5 -> 200
+passed explore.assets: collection grid: max 2.25 -> 200
+passed explore.assets: account grid: max 2.25 -> 200
+passed explore.assets: collection grid: min 0.001 max 10 -> 200
+passed explore.assets: account grid: min 0.001 max 10 -> 200
+passed explore.assets: collection grid: min 0 (integer) -> 200
+passed explore.assets: account grid: min 0 (integer) -> 200
+passed explore.assets: collection grid: min .5 as typed -> 200
+passed explore.assets: account grid: min .5 as typed -> 200
+passed explore.assets: collection grid: every filter at once -> 200
+passed explore.assets: account grid: every filter at once -> 200
+    ✓ keywordsAssetsQueryDTO: priceMin / priceMax accept the client's decimals (3 ms)
+    ✓ keywordsAssetsQueryDTO: anything else is a 400 (1 ms)
+    ✓ collectionQueryDTO: priceMin / priceMax accept the client's decimals
+    ✓ collectionQueryDTO: anything else is a 400
+    ✓ GetOrderDTO price filters take the same values (1 ms)
+    ✓ guard: every price field of a request DTO uses PRICE / PRICE_RANGE and nothing else numeric (445 ms)
+Tests:       6 passed, 6 total

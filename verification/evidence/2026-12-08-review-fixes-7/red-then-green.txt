@@ -1,0 +1,26 @@
+Review fixes 7: red then green, per finding (files in red/; worker detail in notes/W2.md, W3.md, W4.md)
+
+Y1  red  red/Y1-e2e32-red.txt (e2e 32: 3/3 red on the as-found server), red/Y1-cache-down-slow-red.txt, red/Y1-state-down-red.txt
+    green red/Y1-e2e32-green.txt; final verify e2e stage (32 included, 329 passed)
+Y2  red  red/Y2-tlc-asfound-* (TLC), red/Y2-Y5-dbtest-red.txt, red/Y2-offerable-red.txt, red/Y2-serve-red-then-green.txt (as-found serving shim)
+    green red/Y2-tlc-now-summary.txt, red/Y2-Y5-dbtest-green.txt, red/Y2-serve-red-then-green.txt; final verify db-tests 185, tlc 293/2
+Y3  red  red/Y3-Y4-e2e31-red.txt (pre-fix server: POST orders 503 behind the lagging backend), red/Y3-tlc/ (OrderLifecycle.create as found deriveAtCreate: S5, S6)
+    green red/stability-e2e31-x5.txt (5/5), unit order.creation-read.review7.spec.ts
+Y4  red  red/Y4-Y6-Y9-unit-red-then-green.txt (8 of 11 red on the as-found read path, shim red/asfound-reads.shim.ts.txt), red/Y4-tlc/oneHead (R2, R4), red/Y3-Y4-e2e31-red.txt
+    green same file (11/11), red/stability-e2e31-x5.txt; RPC calls before red/Y4-rpc-calls-before.txt, after red/stability-e2e31-x5.txt
+Y5  red  red/Y2-Y5-dbtest-red.txt (second replica's step threw on the PK), TLC R4 (red/Y2-tlc-asfound-conflictSafe)
+    green red/Y2-Y5-dbtest-green.txt
+Y6  red  red/Y4-Y6-Y9-unit-red-then-green.txt (2 Y6 cases), red/Y4-tlc/clampStale (R5)
+    green same file; unit progress-ahead.spec.ts
+Y7  red  red/Y7-red.txt   green red/Y7-green.txt
+Y8  red  red/Y8-orphan-red.txt, red/Y8-regex-red.txt, red/Y8-upgrade-other-failure.log
+    green red/Y8-orphan-green.txt, red/Y8-regex-green.txt; final verify prove-gates 23
+Y9  red  red/Y4-Y6-Y9-unit-red-then-green.txt (2 Y9 cases), red/Y4-tlc/revertFinal (R3)
+    green same file
+open: prove-gates stage breaks   red/W4-prove-gates-final.md (first run 5/7 of the new rows behaved: probe bugs) -> 23/23
+open: canary in prod profile     no red possible (no such check existed); green: final verify prod-profile 70/0
+open: counter-read backfill      red/Y4-Y6-Y9-unit-red-then-green.txt ("a row without its creation-time counter read ..." red on the as-found path)
+open: own-C2                     red/open-C2-red.txt -> red/open-C2-green.txt
+open: requeued()                 red/open-requeued-red.txt -> red/open-requeued-green.txt
+own-Z1 (coordinator)             e2e 31 first green attempt failed: an offer stored 'unfunded' behind the lagging backend (approval in the block it lacked); fixed by the confirmation at a newer block; unit order.creation-read.review7.spec.ts
+final verify attempt 1           red/verify-attempt-1-stages.txt: db-tests 6 failed (order-state.review5/6 dbtests stubbed readChain, which revalidate no longer calls) -> stubs moved to the session -> attempt 2 passed all 19 stages

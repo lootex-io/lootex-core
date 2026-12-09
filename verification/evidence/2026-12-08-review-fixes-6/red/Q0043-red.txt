@@ -1,0 +1,40 @@
+# 0043 quarantine red: order-state.review6.dbtest.ts "0043" against order-state.service.ts as found
+ts-jest[ts-jest-transformer] (WARN) Define `ts-jest` config under `globals` is deprecated. Please do
+transform: {
+    <transform_regex>: ['ts-jest', { /* ts-jest config goes here in Jest */ }],
+},
+See more at https://kulshekhar.github.io/ts-jest/docs/getting-started/presets#advanced
+FAIL src/core/order-state/order-state.review6.dbtest.ts
+  review 6: pinned reads, chain-time settle, parked = hidden, junk-address quarantine (Postgres)
+    ✕ 0043: an open order quarantined for an address that is not an address is invalidated at start, once (20 ms)
+    ○ skipped X2: the re-derivation reads at or past the creation-time reads; a node behind them decides nothing
+    ○ skipped X17: settled is counted in chain time from the creation-time counter read, not from created_at
+    ○ skipped X18: an order whose side re-derivation is parked is not offerable while parked, offerable again once resolved
+
+  ● review 6: pinned reads, chain-time settle, parked = hidden, junk-address quarantine (Postgres) › 0043: an open order quarantined for an address that is not an address is invalidated at start, once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "729c4210-d095-4723-bc83-3c16343ba9b8",
+    - ]
+    + Array []
+
+      227 |
+      228 |     const ids = { orderIds: [junkExchange.id, otherReason.id] };
+    > 229 |     expect(await orderState.invalidateQuarantinedOrders(ids)).toEqual([junkExchange.id]);
+          |                                                               ^
+      230 |     expect((await row(junkExchange.id)).status).toBe('invalidated');
+      231 |     expect((await row(otherReason.id)).status).toBe('active');
+      232 |     expect(await orderState.invalidateQuarantinedOrders(ids)).toEqual([]);
+
+      at Object.<anonymous> (core/order-state/order-state.review6.dbtest.ts:229:63)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 3 skipped, 4 total
+Snapshots:   0 total
+Time:        1.813 s, estimated 3 s
+Ran all test suites matching /order-state.review6/i with tests matching "0043".

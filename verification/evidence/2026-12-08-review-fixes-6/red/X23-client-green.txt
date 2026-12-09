@@ -1,0 +1,6 @@
+# X23 client (WG H7) green, Tue Dec  8 08:59:31 CST 2026
+ ✓ src/features/purchase/purchase-steps.test.ts (3 tests) 2ms
+ ✓ src/features/transfer/transfer-amounts.test.ts (4 tests) 1ms
+ ✓ src/features/purchase/x23-invalid-quantity.test.ts (2 tests) 2ms
+ ✓ src/features/purchase/quantity.test.ts (7 tests) 4ms
+      Tests  16 passed (16)

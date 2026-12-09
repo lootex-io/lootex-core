@@ -1,0 +1,4 @@
+    ✕ a node that never answers: TransientError within the budget (60000 ms), not undefined after 60 s (3 ms)
+    ✕ a node that fails every try: TransientError after RPC_CALL_ATTEMPTS tries, the endpoint switched
+    > 45 |       expect(outcome.error).toBeInstanceOf(TransientError);
+Tests:       2 failed, 1 passed, 3 total

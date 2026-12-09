@@ -1,0 +1,33 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/12-findings.test.ts (11 tests | 1 failed | 10 skipped) 950ms
+   × 12. findings of the model-checking pass > F10: one signature signs in once, however many requests carry it 934ms
+     → expected [ 201, 201, 201, 201, 201, 201 ] to have a length of 1 but got 6
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/12-findings.test.ts > 12. findings of the model-checking pass > F10: one signature signs in once, however many requests carry it
+AssertionError: expected [ 201, 201, 201, 201, 201, 201 ] to have a length of 1 but got 6
+
+- Expected
++ Received
+
+- 1
++ 6
+
+ ❯ tests/12-findings.test.ts:418:55
+    416|       }),
+    417|     );
+    418|     expect(statuses.filter((status) => status < 300)).toHaveLength(1);
+       |                                                       ^
+    419|     expect(statuses.filter((status) => status === 401)).toHaveLength(7…
+    420|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  18:17:55
+   Duration  1.47s (transform 98ms, setup 0ms, collect 383ms, tests 950ms, environment 0ms, prepare 21ms)
+

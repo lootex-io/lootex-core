@@ -1,0 +1,45 @@
+own-C2: @Cacheable cached a failed chain read (undefined from @RpcCall) for its lifetime; PUT orders/sync/:chainId/:txHash answered 'not found' for 120 s after one failed receipt read.
+Found by running e2e 23 ten times in a row (U21 stability check): runs 2,4,6,8,10 failed, each started < 120 s after the previous run's outage:
+=== run 1 04:10:51
+      Tests  6 passed (6)
+=== run 2 04:11:16
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+=== run 3 04:13:03
+      Tests  6 passed (6)
+=== run 4 04:13:25
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+=== run 5 04:15:09
+      Tests  6 passed (6)
+=== run 6 04:15:35
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+=== run 7 04:17:20
+      Tests  6 passed (6)
+=== run 8 04:17:44
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+=== run 9 04:19:29
+      Tests  6 passed (6)
+=== run 10 04:19:55
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+
+Detail of the failure (run 11):
+ FAIL  tests/23-error-disclosure.test.ts > error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL
+AssertionError: expected { …(2) } to deeply equal { notRun: [], leaks: [] }
+
+- Expected
++ Received
+
+  Object {
+    "leaks": Array [],
+-   "notRun": Array [],
++   "notRun": Array [
++     "order sync by transaction hash (lootex-e2e-backend-api-1: /RpcService getTransactionReceipt|PUT orders\\/sync\\/:chainId\\/:txHash|syncSeaportOrderByTxHash/)",
++   ],
+  }
+
+Unit red: the new cacheable.decorator.spec.ts against the baseline decorator does not compile (no cacheUndefined option): 'Tests: 0 total'.
+GREEN: cacheable.decorator.spec.ts 5 passed (incl. guard: every @Cacheable of rpc.service / gateway.service passes cacheUndefined: false). e2e 23 x10 after the fix: see e2e23-x10-after.txt

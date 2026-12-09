@@ -1,0 +1,22 @@
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "order.sync" "order-queue" "unique-jobs" "refresh-queue" "provider-clients" "alchemy-fetch" "gateway-log-redact"
+
+PASS src/tasks/order-sync/order.sync.clock.spec.ts
+PASS src/api/v3/order/order.sync-redact.spec.ts
+PASS src/api/v3/order/order.sync-bounds.spec.ts
+PASS src/tasks/order-sync/order.sync.overlap.spec.ts
+PASS src/tasks/order-sync/order.sync.service.spec.ts
+PASS src/tasks/order-sync/order.sync.started.spec.ts
+PASS src/core/bull-queue/refresh-queue.spec.ts
+PASS src/core/third-party-api/gateway/provider-clients.spec.ts
+PASS src/core/third-party-api/gateway/gateway-log-redact.spec.ts
+PASS src/core/bull-queue/queue/order-queue.spec.ts
+PASS src/core/bull-queue/unique-jobs.spec.ts
+PASS src/core/third-party-api/alchemy/alchemy-fetch.spec.ts
+
+Test Suites: 12 passed, 12 total
+Tests:       61 passed, 61 total
+Snapshots:   0 total
+Time:        8.172 s
+Ran all test suites matching /order.sync|order-queue|unique-jobs|refresh-queue|provider-clients|alchemy-fetch|gateway-log-redact/i.

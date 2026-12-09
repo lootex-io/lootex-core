@@ -1,0 +1,10 @@
+    ✓ recovers the signed item order of a legacy listing with equal fees to mixed-case recipients, persists it, and the hash check passes (65 ms)
+    ✓ an open legacy order no item order of which hashes to its stored hash is reported and invalidated; a closed one only reported (89 ms)
+    ✓ nothing is invalidated when the unrecoverable orders exceed the share limit (the reconstruction is suspect, not the orders) (51 ms)
+    ✓ hash check: an indexed open order whose stored parameters hash to another hash is reported in dry-run and invalidated in enforce (79 ms)
+    ✓ a stored order with a recipient swapped between two equal fees (what the old guess served) fails the hash check (34 ms)
+    ✓ Y2: a crash after the log rows and before the invalidation: the next start invalidates the unrecoverable open order (log-driven, restart-safe) (41 ms)
+    ✓ Y2: an order with an item without item_index is not offerable - before the repair ran, and after a share-abort left it open (73 ms)
+    ✓ Y5: two replicas repairing the same orders at the same time: neither step fails, the unrecoverable order is invalidated, the recoverable one indexed (86 ms)
+    ✓ Y5: the start-up step runs under the job lock: a second concurrent call on the same process is skipped, not run twice (37 ms)
+Tests:       9 passed, 9 total

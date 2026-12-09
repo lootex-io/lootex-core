@@ -1,0 +1,132 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 114 and seed 3077717182130059224 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 18] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/AssetOwnership.tla
+Parsing file /tmp/tlc-2244651399761653484/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-2244651399761653484/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-2244651399761653484/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module AssetOwnership
+Linting of module AssetOwnership
+Starting... (2026-12-08 11:04:04)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 11:04:04.
+Error: Invariant O6_NoParkedOwnerEvent is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "idle"
+/\ pBlock = 0
+/\ rpc = "idle"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 2: <RangeRead line 118, col 3 to line 120, col 99 of module AssetOwnership>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "idle"
+/\ pBlock = 0
+/\ rpc = "write"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 3: <PollRead line 82, col 3 to line 85, col 90 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "write"
+/\ pBlock = 0
+/\ rpc = "write"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 4: <RangeCheck line 130, col 3 to line 132, col 105 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "write"
+/\ pBlock = 0
+/\ rpc = "act"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 5: <PollCheck line 96, col 3 to line 98, col 105 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "act"
+/\ pBlock = 0
+/\ rpc = "act"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 6: <RangeAct line 138, col 3 to line 145, col 100 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "act"
+/\ pBlock = 0
+/\ rpc = "done"
+/\ rows = {[b |-> 0, o |-> "a"]}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 7: <PollAct line 104, col 3 to line 114, col 101 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = TRUE
+/\ ppc = "idle"
+/\ pBlock = 0
+/\ rpc = "done"
+/\ rows = {[b |-> 0, o |-> "a"]}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = TRUE
+/\ pOwner = "a"
+/\ rSawNone = TRUE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+422 states generated, 280 distinct states found, 65 states left on queue.
+The depth of the complete state graph search is 9.
+Finished in 00s at (2026-12-08 11:04:04)

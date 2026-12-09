@@ -1,0 +1,49 @@
+# V3 red: e2e/tests/30-client-contract.test.ts on stack B (before the fix)
+FAIL explore.assets: collection grid: min 0.5 -> 200 => AssertionError: answered 400: priceMin must be a number string: expected 400 to be 200 // Object.is equality
+FAIL explore.assets: account grid: min 0.5 -> 200 => AssertionError: answered 400: priceMin must be a number string: expected 400 to be 200 // Object.is equality
+FAIL explore.assets: collection grid: max 2.25 -> 200 => AssertionError: answered 400: priceMax must be a number string: expected 400 to be 200 // Object.is equality
+FAIL explore.assets: account grid: max 2.25 -> 200 => AssertionError: answered 400: priceMax must be a number string: expected 400 to be 200 // Object.is equality
+FAIL explore.assets: collection grid: min 0.001 max 10 -> 200 => AssertionError: answered 400: priceMin must be a number string: expected 400 to be 200 // Object.is equality
+FAIL explore.assets: account grid: min 0.001 max 10 -> 200 => AssertionError: answered 400: priceMin must be a number string: expected 400 to be 200 // Object.is equality
+FAIL explore.assets: collection grid: min .5 as typed -> 200 => AssertionError: answered 400: priceMin must be a number string: expected 400 to be 200 // Object.is equality
+FAIL explore.assets: account grid: min .5 as typed -> 200 => AssertionError: answered 400: priceMin must be a number string: expected 400 to be 200 // Object.is equality
+FAIL explore.assets: collection grid: every filter at once -> 200 => AssertionError: answered 400: priceMin must be a number string,priceMax must be a number string: expected 400 to be 200 // Object.is equality
+FAIL explore.assets: account grid: every filter at once -> 200 => AssertionError: answered 400: priceMin must be a number string,priceMax must be a number string: expected 400 to be 200 // Object.is equality
+FAIL explore.assets: every parameter of the SDK type -> 200 => AssertionError: answered 400: property contractAddress should not exist,priceMin must be a number string,priceMax must be a number string: expected 400 to be 200 // Object.is equality
+
+# direct:
+{"statusCode":400,"code":"BAD_REQUEST","correlationId":"27ed75fa-10ba-4677-8ff4-e9d17666dcb2","message":["priceMin must be a number string"],"error":"Bad Request"}
+
+# server unit spec apps/server/src/api/v3/request-price-fields.spec.ts with the old explore.dto.ts priceMin/priceMax validators restored for the run:
+    ✕ keywordsAssetsQueryDTO: priceMin / priceMax accept the client's decimals (4 ms)
+    ✓ keywordsAssetsQueryDTO: anything else is a 400 (1 ms)
+    ✕ collectionQueryDTO: priceMin / priceMax accept the client's decimals (1 ms)
+    ✓ collectionQueryDTO: anything else is a 400 (1 ms)
+    ✓ GetOrderDTO price filters take the same values (1 ms)
+    ✕ guard: every price field of a request DTO uses PRICE / PRICE_RANGE and nothing else numeric (646 ms)
+    - Expected  - 1
+    + Received  + 4
+    - Array []
+    + Array [
+    +   "priceMin",
+    +   "priceMax",
+    + ]
+    - Expected  - 1
+    + Received  + 4
+    - Array []
+    + Array [
+    +   "priceMin",
+    +   "priceMax",
+    + ]
+    - Expected  - 1
+    + Received  + 8
+    - Array []
+    + Array [
+    +   "keywordsBaseQueryDTO.priceMax: maxLength, isNumberString, isOptional",
+    +   "keywordsBaseQueryDTO.priceMin: maxLength, isNumberString, isOptional",
+    +   "collectionQueryDTO.priceMax: maxLength, isNumberString, isOptional",
+    +   "collectionQueryDTO.priceMin: maxLength, isNumberString, isOptional",
+    +   "keywordsAssetsQueryDTO.priceMax: maxLength, isNumberString, isOptional",
+    +   "keywordsAssetsQueryDTO.priceMin: maxLength, isNumberString, isOptional",
+    + ]
+Tests:       3 failed, 3 passed, 6 total

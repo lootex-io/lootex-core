@@ -2,7 +2,7 @@ import { getCloudfrontUrl } from '@/lib/image';
 import type { Metadata } from 'next';
 import { config } from '@/lib/config';
 
-const origin = process.env.NEXT_PUBLIC_DEPLOY_ORIGIN || config.appUrl;
+const origin = config.appUrl;
 const titleSuffix = ` | ${config.appName}`;
 const defaultTitle = config.appName;
 const defaultDescription = config.appDescription;
@@ -49,6 +49,7 @@ export const populateMetadata = ({
   }
 
   return {
+    metadataBase: new URL(origin),
     title: _title,
     description: _description,
     openGraph: {

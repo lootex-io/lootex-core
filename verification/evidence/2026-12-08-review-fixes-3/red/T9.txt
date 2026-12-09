@@ -1,0 +1,24 @@
+$ e2e/run.sh db-test -- run-exclusive   (run-exclusive.ts = baseline, real Redis of the e2e stack on 16379)
+    ✕ a run longer than its TTL keeps its lock: a second replica does not start (2205 ms)
+    ✕ a holder whose lock expired never deletes the next holder's lock (and is told to stop) (1606 ms)
+  ● runExclusive against Redis (two contenders, TTL expiry) › a run longer than its TTL keeps its lock: a second replica does not start
+    Expected: false
+    Received: true
+      at Object.<anonymous> (common/utils/run-exclusive.dbtest.ts:65:22)
+  ● runExclusive against Redis (two contenders, TTL expiry) › a holder whose lock expired never deletes the next holder's lock (and is told to stop)
+    Expected: 1
+    Received: 0
+      at Object.<anonymous> (common/utils/run-exclusive.dbtest.ts:93:37)
+Tests:       2 failed, 2 total
+
+GREEN
+$ e2e/run.sh db-test -- run-exclusive   (new run-exclusive.ts; run 3 times)
+    ✓ a run longer than its TTL keeps its lock: a second replica does not start (2212 ms)
+    ✓ a holder whose lock expired never deletes the next holder's lock (and is told to stop) (1615 ms)
+Tests:       2 passed, 2 total
+
+TLC: specs/run-tlc.sh --as-found-only ownerToken JobLock.cfg
+VIOLATED  JobLock  L1_NoForeignRelease  (trace: specs/out/asfound-only-ownerToken/JobLock.L1_NoForeignRelease.trace.out)
+VIOLATED  JobLock  L2_OverlapOnlyAfterExpiry  (trace: specs/out/asfound-only-ownerToken/JobLock.L2_OverlapOnlyAfterExpir
+HELD      JobLock  TypeOK  | 180 states generated, 101 distinct states found, 0 states left on queue. | Finished in 00s 
+HELD      JobLock  L3_KeyHasRunningHolder  | 180 states generated, 101 distinct states found, 0 states left on queue. | 

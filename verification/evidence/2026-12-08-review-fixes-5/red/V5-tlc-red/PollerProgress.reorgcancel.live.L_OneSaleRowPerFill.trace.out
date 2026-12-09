@@ -1,0 +1,380 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 92 and seed -6583900653293487236 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 192] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/PollerProgress.tla
+Parsing file /tmp/tlc-7966260375139377995/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module PollerProgress
+Linting of module PollerProgress
+Starting... (2026-12-07 21:31:51)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 21:31:51.
+Progress(18) at 2026-12-07 21:31:52: 3,410 states generated, 1,537 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 1537 total distinct states at (2026-12-07 21:31:52)
+Error: Temporal property L_OneSaleRowPerFill was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ prog = 0
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<0, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<FALSE, FALSE>>
+/\ chainv = <<"v1", "v1">>
+/\ rd = <<"none", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 1]
+/\ tg = <<{}, {}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 2: <Poll line 213, col 3 to line 229, col 22 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 1
+/\ pc = "keyset"
+/\ tfails = <<0, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<FALSE, FALSE>>
+/\ chainv = <<"v1", "v1">>
+/\ rd = <<"v1", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 1]
+/\ tg = <<{"v1"}, {}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 3: <HandleFails line 290, col 3 to line 302, col 22 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<FALSE, FALSE>>
+/\ chainv = <<"v1", "v1">>
+/\ rd = <<"v1", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 1]
+/\ tg = <<{"v1"}, {}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 4: <Poll line 213, col 3 to line 229, col 22 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 1
+/\ pc = "keyset"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<FALSE, FALSE>>
+/\ chainv = <<"v1", "v1">>
+/\ rd = <<"v1", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 1]
+/\ tg = <<{"v1"}, {}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 5: <Handle line 233, col 3 to line 242, col 109 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 1
+/\ pc = "save"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, FALSE>>
+/\ chainv = <<"v1", "v1">>
+/\ rd = <<"v1", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 1]
+/\ tg = <<{"v1"}, {}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{"v1"}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<TRUE, FALSE>>
+
+State 6: <Crash line 335, col 3 to line 340, col 22 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, FALSE>>
+/\ chainv = <<"v1", "v1">>
+/\ rd = <<"v1", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 1]
+/\ tg = <<{"v1"}, {}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{"v1"}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<TRUE, FALSE>>
+
+State 7: <Reorg(1) line 425, col 3 to line 431, col 22 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, FALSE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v1", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{"v1"}, {}>>
+/\ stale = {<<1, "v1">>}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{"v1"}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 8: <Poll line 213, col 3 to line 229, col 22 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 1
+/\ pc = "keyset"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, FALSE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v2", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{"v1", "v2"}, {}>>
+/\ stale = {<<1, "v1">>}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{"v1"}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 9: <Handle line 233, col 3 to line 242, col 109 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 1
+/\ pc = "save"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, FALSE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v2", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{"v1", "v2"}, {}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{"v1"}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<TRUE, FALSE>>
+
+State 10: <Save line 319, col 3 to line 331, col 22 of module PollerProgress>
+/\ prog = 1
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, FALSE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v2", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{"v1", "v2"}, {}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<TRUE, FALSE>>
+
+State 11: <KeyExpires(1) line 359, col 3 to line 363, col 22 of module PollerProgress>
+/\ prog = 1
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, FALSE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v2", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{"v1", "v2"}, {}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 12: <Poll line 213, col 3 to line 229, col 22 of module PollerProgress>
+/\ prog = 1
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 2
+/\ pc = "keyset"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, FALSE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v2", "v1">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{"v1", "v2"}, {"v1"}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{}, {}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 13: <Handle line 233, col 3 to line 242, col 109 of module PollerProgress>
+/\ prog = 1
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 2
+/\ pc = "save"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, TRUE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v2", "v1">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{"v1", "v2"}, {"v1"}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{}, {"v1"}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, TRUE>>
+
+State 14: <Save line 319, col 3 to line 331, col 22 of module PollerProgress>
+/\ prog = 2
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, TRUE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v2", "v1">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{"v1", "v2"}, {"v1"}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{}, {"v1"}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, TRUE>>
+
+State 15: <KeyExpires(2) line 359, col 3 to line 363, col 22 of module PollerProgress>
+/\ prog = 2
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, TRUE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v2", "v1">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{"v1", "v2"}, {"v1"}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ rows = <<{}, {"v1"}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 16: <Recheck line 440, col 3 to line 451, col 22 of module PollerProgress>
+/\ prog = 2
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, TRUE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v2", "v1">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{}, {"v1"}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 1
+/\ rows = <<{}, {"v1"}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 17: <Recheck line 440, col 3 to line 451, col 22 of module PollerProgress>
+/\ prog = 2
+/\ stalled = <<TRUE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<1, 0>>
+/\ flagged = <<FALSE, FALSE>>
+/\ applied = <<TRUE, TRUE>>
+/\ chainv = <<"v2", "v1">>
+/\ rd = <<"v2", "v1">>
+/\ poisoned = {}
+/\ bud = [fail |-> 0, crash |-> 0, requeue |-> 0, lag |-> 0, split |-> 0, reorg |-> 0]
+/\ tg = <<{}, {}>>
+/\ stale = {}
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 2
+/\ rows = <<{}, {"v1"}>>
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 18: Stuttering
+Finished checking temporal properties in 00s at 2026-12-07 21:31:52
+3410 states generated, 1537 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 18.
+Finished in 00s at (2026-12-07 21:31:52)

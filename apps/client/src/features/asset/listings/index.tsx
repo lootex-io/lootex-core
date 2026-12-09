@@ -62,7 +62,11 @@ export const Listings = ({
     >
       <DataTable
         columns={columns}
-        data={itemsQuery.items ?? []}
+        data={(itemsQuery.items ?? []).map((item) => ({
+          ...item,
+          // the page's asset: what the row's buy button is clicked for (U11)
+          listingAsset: asset,
+        }))}
         className="flex-1 min-h-0"
         isLoading={itemsQuery.isLoading}
         skeletonClassName="my-2"

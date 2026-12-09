@@ -1,0 +1,85 @@
+# X19 (+X11 for CacheOrQueue) red: core/bull-queue/refresh-queue.spec.ts against the ORIGINAL cache-or-queue.decorator.ts
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "refresh-queue" "--verbose"
+
+FAIL src/core/bull-queue/refresh-queue.spec.ts
+  V13: CacheOrQueue bounds the refresh queue
+    ✓ queues one job per argument set, with the cache key as job id (a pending duplicate is not queued twice) (1 ms)
+    ✓ queues nothing when the queue already holds REFRESH_QUEUE_MAX_PENDING jobs; the cached answer is still served (1 ms)
+    ✕ a full queue: no per-key lock is written either (1 ms)
+    ✕ a stored failed refresh job of the key is replaced by a new one (1 ms)
+  X19: cached answers expire; a refused refresh never fails the request
+    ✓ a cache miss stores the answer with a TTL; WaitAndCache (the refresh job) too (1 ms)
+    ✕ Redis refusing the refresh job (memory limit): the cached answer is still served
+  V13: every Bull consumer handler declares its writes
+    ✓ each @Process(...) method also carries @JobWrites(...) (7 ms)
+  V13: @JobWrites runs the job under the read-only guard
+    ✓ a declared write passes; an undeclared table fails the job (READ_ONLY_GUARD=throw) (3 ms)
+
+  ● V13: CacheOrQueue bounds the refresh queue › a full queue: no per-key lock is written either
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "CacheOrQueue:Q:job:8921399a72becf1550cc8e6b6371b4e2:lock",
+    +   "CacheOrQueue:Q:job:30c92797aa4c6e8d21dff22fd6065ffd:lock",
+    +   "CacheOrQueue:Q:job:8b75170305e10520e4595fd5ac3b0b4d:lock",
+    +   "CacheOrQueue:Q:job:dd5d6143a8e6f9df6082b1ed257e5a68:lock",
+    +   "CacheOrQueue:Q:job:09885c9b4de9513910db616ee0b31dd5:lock",
+    + ]
+
+      78 |     const proxy = new Proxy(cache, { get: async () => queue });
+      79 |     for (let i = 0; i < 5; i += 1) await proxy.get({ page: i });
+    > 80 |     expect(cache.writes).toEqual([]);
+         |                          ^
+      81 |   });
+      82 |
+      83 |   // review 6, X11: a failed refresh job of a key never blocks that key
+
+      at Object.<anonymous> (core/bull-queue/refresh-queue.spec.ts:80:26)
+
+  ● V13: CacheOrQueue bounds the refresh queue › a stored failed refresh job of the key is replaced by a new one
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"jobId": "CacheOrQueue:Q:job:d0c4cf1d99bf5afc8dcfcbeb30e25786", "name": "job", "opts": {"jobId": "CacheOrQueue:Q:job:d0c4cf1d99bf5afc8dcfcbeb30e25786", "removeOnComplete": true, "removeOnFail": 5}}]
+
+      94 |     expect(queue.jobs.get(first.jobId).state).toBe('failed');
+      95 |     await proxy.get({ a: 2 });
+    > 96 |     expect(queue.added).toHaveLength(2);
+         |                         ^
+      97 |     expect(queue.jobs.get(first.jobId).state).toBe('waiting');
+      98 |   });
+      99 | });
+
+      at Object.<anonymous> (core/bull-queue/refresh-queue.spec.ts:96:25)
+
+  ● X19: cached answers expire; a refused refresh never fails the request › Redis refusing the refresh job (memory limit): the cached answer is still served
+
+    OOM command not allowed when used memory > 'maxmemory'.
+
+      143 |     const { queue } = queueWith(0);
+      144 |     queue.add = async () => {
+    > 145 |       throw new Error("OOM command not allowed when used memory > 'maxmemory'.");
+          |             ^
+      146 |     };
+      147 |     const proxy = new Proxy(hitWithoutLock(), { get: async () => queue });
+      148 |     expect(await proxy.get({ c: 1 })).toEqual({ cached: true });
+
+      at Object.queue.add (core/bull-queue/refresh-queue.spec.ts:145:13)
+      at Proxy.descriptor.value (core/bull-queue/cache/cache-or-queue.decorator.ts:55:25)
+      at Object.<anonymous> (core/bull-queue/refresh-queue.spec.ts:148:12)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 5 passed, 8 total
+Snapshots:   0 total
+Time:        2.071 s
+Ran all test suites matching /refresh-queue/i.
+ ELIFECYCLE  Test failed. See above for more details.

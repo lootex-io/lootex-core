@@ -1,0 +1,36 @@
+# T8 (shape part: counter / salt canonical) — worker W5
+
+## RED — order-shape-fees.spec.ts 'T8' block against the BASELINE order-shape.ts
+$ pnpm --filter @lootex-core/server test -- zz-baseline-w5/order-shape-fees   # new spec next to the BASELINE order-shape.ts
+    ✓ counter 0 is accepted
+    ✓ counter 7 is accepted
+    ✓ counter 115792089237316195423570985008687907853269984665640564039457584007913129639935 is accepted
+    ✕ counter "-0" is refused (1 ms)
+    ✕ counter "+0" is refused
+    ✕ counter "00" is refused
+    ✕ counter "01" is refused
+    ✕ counter "1e3" is refused
+    ✕ counter " 1" is refused
+    ✕ counter "1 " is refused
+    ✕ counter "0x1" is refused
+    ✕ counter "" is refused
+    ✕ counter "115792089237316195423570985008687907853269984665640564039457584007913129639936" is refused
+    ✕ counter null is refused
+    ✕ counter -1 is refused
+    ✕ counter 1.5 is refused
+    ✓ salt 0x0000000000000000000000000000000000000000000000000000000000000000 is accepted
+    ✓ salt 0xAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAb is accepted
+    ✓ salt 123 is accepted
+    ✓ salt 0 is accepted
+    ✕ salt "-0" is refused
+    ✕ salt "+1" is refused (1 ms)
+    ✕ salt "0x12" is refused
+    ✕ salt "0x00000000000000000000000000000000000000000000000000000000000000000" is refused
+    ✕ salt "0xgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg" is refused
+    ✕ salt "01" is refused
+    ✕ salt "" is refused
+    ✕ salt null is refused
+    ✕ property: any non-canonical decimal spelling of a counter is refused (2 ms)
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- order-shape-fees

@@ -1,0 +1,54 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/37-side-work-bounds.test.ts > 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > refuses more than 20 open listings of one token by one maker (400, nothing stored)
+S1 cap: 21 listings in one bulk -> 200, stored 21
+
+stdout | tests/37-side-work-bounds.test.ts > 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > one fill of a token with 20 open listings: the event is applied at once, the rest deferred and re-derived by the retry path
+S1 fill at block 31796678: Seaport poller past it 2574 ms after the receipt, NFT poller by 7395 ms (7818 ms incl. the purchase)
+S1 deferred to the retry path: 0 of 19
+
+ ❯ tests/37-side-work-bounds.test.ts (2 tests | 2 failed) 23980ms
+   × 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > refuses more than 20 open listings of one token by one maker (400, nothing stored) 9308ms
+     → expected 200 to be 400 // Object.is equality
+   × 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > one fill of a token with 20 open listings: the event is applied at once, the rest deferred and re-derived by the retry path 14671ms
+     → expected 0 to be greater than or equal to 14
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/37-side-work-bounds.test.ts > 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > refuses more than 20 open listings of one token by one maker (400, nothing stored)
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/37-side-work-bounds.test.ts:78:20
+     76|     const stored = openListingIds(addressOf(maker as never), tokenId).…
+     77|     console.log(`S1 cap: ${CAP + 1} listings in one bulk -> ${status},…
+     78|     expect(status).toBe(400);
+       |                    ^
+     79|     expect(stored).toBe(0);
+     80|     // up to the cap is fine, one more in a later request is refused
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/37-side-work-bounds.test.ts > 37 review 9 S1: side re-derivations are bounded; no set of stored orders stalls the pollers > one fill of a token with 20 open listings: the event is applied at once, the rest deferred and re-derived by the retry path
+AssertionError: expected 0 to be greater than or equal to 14
+ ❯ tests/37-side-work-bounds.test.ts:120:29
+    118|     );
+    119|     console.log(`S1 deferred to the retry path: ${deferred.length} of …
+    120|     expect(deferred.length).toBeGreaterThanOrEqual(rest.length - PER_E…
+       |                             ^
+    121|     for (const [, attempts] of deferred) expect(Number(attempts)).toBe…
+    122| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  19:00:07
+   Duration  24.80s (transform 145ms, setup 18ms, collect 628ms, tests 23.98s, environment 0ms, prepare 26ms)
+

@@ -5,7 +5,7 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { QueueOrder } from '@/core/bull-queue/bull-queue.constant';
 import { getCacheKey } from '@/common/decorator/cacheable.decorator';
-import { sleep } from 'typescript-retry-decorator/dist/utils';
+import { enqueueUnique } from '@/core/bull-queue/enqueue-unique';
 
 @Injectable()
 export class OrderQueueService {
@@ -13,25 +13,6 @@ export class OrderQueueService {
   constructor(
     @InjectQueue(QueueOrder.name) private readonly orderQueue: Queue,
   ) {}
-
-  /**
-   * test
-   */
-  async testUpdateAssetBestOrder() {
-    for (let i = 0; i < 4; i++) {
-      if (i != 3) {
-        await sleep(0);
-      } else {
-        // 最后一条
-        await sleep(10000);
-      }
-      this.updateAssetBestOrder(
-        '76da38be-273e-4ebe-8317-480712a90bd9',
-        null,
-        UpdateAssetOrderCategory.Listing,
-      );
-    }
-  }
 
   async updateAssetBestOrder(
     assetId: string,
@@ -44,35 +25,21 @@ export class OrderQueueService {
       [assetId, order, type],
       true,
     );
-    // this.logger.log(`updateAssetBestOrder job ${jobId}`);
-    const job = await this.orderQueue.getJob(jobId);
-
-    const sendQueueJob = () => {
-      const data = {
-        assetId: assetId,
-        order: order?.toJSON(),
-        updateCategory: type,
-        exeDate: new Date().toLocaleString(),
-      };
-      this.orderQueue.add(QueueOrder.process.updateBestOrder, data, {
-        jobId: jobId,
-      });
+    const data = {
+      assetId: assetId,
+      order: order?.toJSON(),
+      updateCategory: type,
+      exeDate: new Date().toLocaleString(),
     };
-
-    if (job) {
-      const state = await job.getState();
-      if (state === 'waiting' || state === 'delayed') {
-        // job 还未执行，直接跳过 skip
-        // this.logger.log(`skip job ${jobId} `);
-        return;
-      }
-      job.finished().then((res) => {
-        // this.logger.log(`wait finished and add job ${jobId} `);
-        sendQueueJob();
-      });
-    } else {
-      // this.logger.log(`add job ${jobId}`);
-      sendQueueJob();
-    }
+    // review 6, X11: a failed recompute of this asset no longer blocks the
+    // next ones (core/bull-queue/enqueue-unique.ts); one running now is
+    // followed by a new one, the data may have changed after it read it
+    await enqueueUnique(
+      this.orderQueue,
+      QueueOrder.process.updateBestOrder,
+      data,
+      jobId,
+      'requeue',
+    );
   }
 }

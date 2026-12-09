@@ -1,0 +1,23 @@
+# Y1 red: e2e/tests/32-redis-roles.test.ts against the server AS FOUND (the compiled dist of the round-6 code, copied read-only from the normal stack's server_dist volume into the W2 e2e stack), 2026-12-08T03:42:47Z
+   × 32 the two Redis roles (Y1) > A: the cache store full evicts; answers, sign-in and pollers are unaffected, no answer in the state store 14735ms
+     → expected [ …(50) ] to deeply equal []
+   × 32 the two Redis roles (Y1) > B: the cache store down is a miss: answers from the database, quickly; sign-in and pollers unaffected 40644ms
+     → Timed out after 30000ms waiting for an answer cached again
+   × 32 the two Redis roles (Y1) > C: the state store full: sign-in 503 + Retry-After, poller rounds skipped loudly; both recover 1635ms
+     → expected 200 to be 503 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/32-redis-roles.test.ts > 32 the two Redis roles (Y1) > A: the cache store full evicts; answers, sign-in and pollers are unaffected, no answer in the state store
+AssertionError: expected [ …(50) ] to deeply equal []
+- Expected
++ Received
+ FAIL  tests/32-redis-roles.test.ts > 32 the two Redis roles (Y1) > B: the cache store down is a miss: answers from the database, quickly; sign-in and pollers unaffected
+Error: Timed out after 30000ms waiting for an answer cached again
+    278|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+ FAIL  tests/32-redis-roles.test.ts > 32 the two Redis roles (Y1) > C: the state store full: sign-in 503 + Retry-After, poller rounds skipped loudly; both recover
+AssertionError: expected 200 to be 503 // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+AS FOUND, state store full (maxmemory below used): POST auth/challenge/get -> HTTP 200, nonce 85be2e6e..., keys stored for that nonce:        0 (the challenge handed out was never stored: its sign-in fails as 'unknown, used or expired challenge')
+(scenario C on the as-found server stopped at its first assertion - the challenge answered 200 although nothing could be stored; the lines above show it)

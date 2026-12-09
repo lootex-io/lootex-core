@@ -1,0 +1,19 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "src/core/order-state/order-state.review9.dbtest.ts"
+
+PASS src/core/order-state/order-state.review9.dbtest.ts
+  review 9: bounded side work, per-asset cap count, abandoned runs stop, activity on first active (Postgres)
+    ✓ S1 (i): one event re-derives at most its budget; the rest is deferred (no attempt) and re-derived by the retry path (68 ms)
+    ✓ S1 (i): the time budget of the round counts across events (149 ms)
+    ✓ S1 (i): outside a bounded round (an API request, a read path) nothing is deferred (29 ms)
+    ✓ S1 (iii): a run the watchdog abandoned stops inside the re-derivation loop (1492 ms)
+    ✓ S1 (ii): open orders of one maker, token and side are counted for the creation cap (50 ms)
+    ✓ R1: an order stored unfunded gets its LIST row on its first transition to active, once (45 ms)
+    ✓ R1: an order stored active (its row written at creation) gets no second row (20 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        3.804 s, estimated 4 s
+Ran all test suites matching /src\/core\/order-state\/order-state.review9.dbtest.ts/i.

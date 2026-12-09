@@ -1,0 +1,13 @@
+# W5-H2 applied by W6: SERVICE_FEE_RATE through parseFeePercent
+$ pnpm --filter @lootex-core/server test -- configuration/service-fee   (before the env.ts / constants.ts change)
+RED:
+    ✕ refuses at start what the shape check cannot accept (192 ms)
+    ✓ serves a valid rate canonically and treats unset / 0 / 100 / no address as no fee (225 ms)
+  ● SERVICE_FEE_RATE (W5-H2) › refuses at start what the shape check cannot accept
+    Received function did not throw
+Tests:       1 failed, 1 passed, 2 total
+
+GREEN (same command):
+    ✓ refuses at start what the shape check cannot accept (1291 ms)
+    ✓ serves a valid rate canonically and treats unset / 0 / 100 / no address as no fee (706 ms)
+Tests:       2 passed, 2 total

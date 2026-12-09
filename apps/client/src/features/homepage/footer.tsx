@@ -8,7 +8,7 @@ import { config } from '@/lib/config';
 export const Footer = () => {
   const renderTagline = () => (
     <div className="flex flex-col gap-4 md:max-w-[480px]">
-      <Image src={config.appLogo} alt={config.appName} width={120} height={40} />
+      <Image src={config.appLogo} alt={config.appName} width={40} height={40} />
       <p className="text-[#4D4D4D]">
         {config.appDescription}
       </p>

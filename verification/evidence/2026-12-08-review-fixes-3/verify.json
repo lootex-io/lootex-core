@@ -1,0 +1,124 @@
+{
+  "ok": true,
+  "startedAt": "2026-12-07T18:14:43Z",
+  "finishedAt": "2026-12-07T18:31:50Z",
+  "commit": "7791f4c4c3d769204d5b70aee6374d02bb2f2db5",
+  "uncommittedFiles": 479,
+  "mode": {
+    "quick": false,
+    "tlc": true,
+    "e2e": true,
+    "browser": true,
+    "prodProfile": true
+  },
+  "totalSeconds": 1005,
+  "stages": [
+    {
+      "stage": "lint-server",
+      "exitCode": 0,
+      "seconds": 5,
+      "counts": {
+        "files": 340
+      },
+      "log": "lint-server.log"
+    },
+    {
+      "stage": "lint-client",
+      "exitCode": 0,
+      "seconds": 1,
+      "counts": {
+        "files": 286
+      },
+      "log": "lint-client.log"
+    },
+    {
+      "stage": "types-server",
+      "exitCode": 0,
+      "seconds": 3,
+      "counts": {},
+      "log": "types-server.log"
+    },
+    {
+      "stage": "types-client",
+      "exitCode": 0,
+      "seconds": 2,
+      "counts": {},
+      "log": "types-client.log"
+    },
+    {
+      "stage": "unit-server",
+      "exitCode": 0,
+      "seconds": 30,
+      "counts": {
+        "passed": 761,
+        "total": 761
+      },
+      "log": "unit-server.log"
+    },
+    {
+      "stage": "unit-client",
+      "exitCode": 0,
+      "seconds": 2,
+      "counts": {
+        "passed": 269
+      },
+      "log": "unit-client.log"
+    },
+    {
+      "stage": "tlc",
+      "exitCode": 0,
+      "seconds": 19,
+      "counts": {
+        "held": 170,
+        "violated": 2,
+        "expectedViolations": 2
+      },
+      "log": "tlc.log"
+    },
+    {
+      "stage": "e2e-stack-up",
+      "exitCode": 0,
+      "seconds": 48,
+      "counts": {},
+      "log": "e2e-stack-up.log"
+    },
+    {
+      "stage": "db-tests",
+      "exitCode": 0,
+      "seconds": 14,
+      "counts": {
+        "passed": 87,
+        "total": 87
+      },
+      "log": "db-tests.log"
+    },
+    {
+      "stage": "e2e",
+      "exitCode": 0,
+      "seconds": 762,
+      "counts": {
+        "passed": 127
+      },
+      "log": "e2e.log"
+    },
+    {
+      "stage": "browser",
+      "exitCode": 0,
+      "seconds": 31,
+      "counts": {
+        "passed": 4
+      },
+      "log": "browser.log"
+    },
+    {
+      "stage": "prod-profile",
+      "exitCode": 0,
+      "seconds": 88,
+      "counts": {
+        "passed": 54,
+        "failed": 0
+      },
+      "log": "prod-profile.log"
+    }
+  ]
+}

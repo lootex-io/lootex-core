@@ -1,0 +1,22 @@
+# V8 red: verify.sh ci_workflow_check against the uses:/if:/run: lines of the previous .github/workflows/verify.yml (excerpt, verbatim lines)
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+      - uses: actions/setup-node@v4.4.0
+        uses: actions/upload-artifact@v4.6.2
+      - uses: actions/cache@v4.2.3
+^ actions not pinned by a 40-hex commit SHA
+the full job does not run 'scripts/verify.sh --label ci'
+14:    if: vars.E2E_DISABLED != 'true'
+^ a stage is switched off or a failure tolerated in CI
+rc=1
+
+# V8 green: the new workflow
+CI workflow: actions pinned, full verify.sh, no stage switched off
+rc=0
+
+# V8 red/green: tlc_gate with run-tlc.sh producing an EMPTY summary and no expected violations
+## old gate (CI's inline copy, same logic as verify.sh before):
+exit 0 (passes on an empty summary)
+## new verify.sh tlc_gate:
+TLC summary specs/out/now/summary.txt is missing or has no HELD / VIOLATED line
+exit 1

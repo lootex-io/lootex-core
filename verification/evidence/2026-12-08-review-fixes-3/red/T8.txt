@@ -1,0 +1,27 @@
+# T8 RED
+## 1. DTO (baseline order dir copied next to the current tree: scratchpad/w2/red.sh api/v3/order order.dto-uint.spec.ts)
+Tests:       15 failed, 16 passed, 31 total
+
+## 2. cancelAllOf on Postgres (baseline core/order-state copied next to the current tree, e2e DB: scratchpad/w2/red-db.sh core/order-state order-counter.dbtest.ts)
+    ✓ an order whose counter is written "00" does not stay active after CounterIncremented(1) (9 ms)
+    ✕ an order whose counter is written " 0" does not stay active after CounterIncremented(1) (4 ms)
+    ✓ migration 202612080020 rewrites integer spellings, then refuses every non-canonical counter and salt (26 ms)
+    Expected: "cancelled"
+    Received: "active"
+    Expected: "cancelled"
+    Received: "active"
+    Expected: "cancelled"
+    Received: "active"
+Tests:       3 failed, 2 passed, 5 total
+
+# GREEN
+## 1. NODE_ENV=test npx jest --runInBand order.dto-uint
+Tests:       31 passed, 31 total
+## 2. e2e/run.sh db-test -- order-counter
+    ✓ an order whose counter is written "-0" does not stay active after CounterIncremented(1) (16 ms)
+    ✓ an order whose counter is written "+0" does not stay active after CounterIncremented(1) (8 ms)
+    ✓ an order whose counter is written "00" does not stay active after CounterIncremented(1) (7 ms)
+    ✓ an order whose counter is written " 0" does not stay active after CounterIncremented(1) (6 ms)
+    ✓ migration 202612080020 rewrites integer spellings, then refuses every non-canonical counter and salt (27 ms)
+Tests:       5 passed, 5 total
+(the CHECK constraints themselves are exercised inside a rolled-back transaction by the migration test; on the e2e DB after the coordinator rebuild the four "-0" cases are refused by the DB instead)

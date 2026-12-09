@@ -1,0 +1,35 @@
+# X5 browser red: e2e/run.sh browser review6-url-state (stack B) with the old assetsQueryParams + parse without pageOwns put back for this run, Tue Dec  8 08:47:36 CST 2026
+# the crafted link shows the OTHER collection's grid (here: none, so no card) instead of the page's own
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/browser/review6-url-state.spec.ts:41:5 › X5: a crafted ?search= can not change which collection the collection page shows (1.0m)
+
+
+  1) e2e/browser/review6-url-state.spec.ts:41:5 › X5: a crafted ?search= can not change which collection the collection page shows 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('asset-card').first()
+    Expected: visible
+    Timeout: 60000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 60000ms
+      - waiting for getByTestId('asset-card').first()
+
+
+      64 |     const search = encodeURIComponent(JSON.stringify(crafted));
+      65 |     await page.goto(`/collections/${encodeURIComponent(slug)}?search=${search}`);
+    > 66 |     await expect(page.getByTestId('asset-card').first()).toBeVisible();
+         |                                                          ^
+      67 |     await expect.poll(() => seen.length).toBeGreaterThan(0);
+      68 |     expect(await resultsCount(page)).toBe(plainCount);
+      69 |     for (const url of seen) {
+        at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/browser/review6-url-state.spec.ts:66:58
+
+    Error Context: node_modules/.cache/e2e-browser-results/review6-url-state-X5-a-cra-3ee6e-n-the-collection-page-shows/error-context.md
+
+  1 failed
+    e2e/browser/review6-url-state.spec.ts:41:5 › X5: a crafted ?search= can not change which collection the collection page shows 

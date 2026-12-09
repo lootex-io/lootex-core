@@ -1,0 +1,53 @@
+# X9 red: order.sync.clock.spec.ts against the ORIGINAL order.sync.service.ts (Date.now() bound)
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "order.sync.clock"
+
+FAIL src/tasks/order-sync/order.sync.clock.spec.ts
+  X9: recomputeStartedOrders uses the database clock only
+    ✕ API host clock 60 s ahead of Postgres: an order starting in the gap is ranked once it starts (2 ms)
+    ✕ a run reads no clock of its own (Date.now is not called)
+
+  ● X9: recomputeStartedOrders uses the database clock only › API host clock 60 s ahead of Postgres: an order starting in the gap is ranked once it starts
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "gap-asset", null, Anything
+
+    Number of calls: 0
+
+      84 |       clock.db += 30;
+      85 |     }
+    > 86 |     expect(orderQueueService.updateAssetBestOrder).toHaveBeenCalledWith('gap-asset', null, expect.anything());
+         |                                                    ^
+      87 |     // and the stored position never runs ahead of the database clock
+      88 |     expect(db.cursor.get('started-orders')!.startTime).toBeLessThanOrEqual(clock.db);
+      89 |   });
+
+      at Object.<anonymous> (tasks/order-sync/order.sync.clock.spec.ts:86:52)
+
+  ● X9: recomputeStartedOrders uses the database clock only › a run reads no clock of its own (Date.now is not called)
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: called with 0 arguments
+
+      94 |     const db = makeDb([], clock);
+      95 |     await make(db).tasks.recomputeStartedOrders();
+    > 96 |     expect(spy).not.toHaveBeenCalled();
+         |                     ^
+      97 |   });
+      98 | });
+      99 |
+
+      at Object.<anonymous> (tasks/order-sync/order.sync.clock.spec.ts:96:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        2.75 s
+Ran all test suites matching /order.sync.clock/i.
+ ELIFECYCLE  Test failed. See above for more details.

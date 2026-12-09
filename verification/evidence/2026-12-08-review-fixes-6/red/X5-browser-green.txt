@@ -1,0 +1,7 @@
+# X5 browser green: e2e/run.sh browser review6-url-state (stack B), Tue Dec  8 08:47:36 CST 2026
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/browser/review6-url-state.spec.ts:41:5 › X5: a crafted ?search= can not change which collection the collection page shows (2.1s)
+
+  1 passed (3.8s)

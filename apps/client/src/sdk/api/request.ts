@@ -1,4 +1,5 @@
 import { ApiResponseError } from "./errors";
+import { InvalidPathSegmentError, unsafePathReason } from "./path";
 
 export type RequestOptions = {
   method: "GET" | "POST" | "PUT" | "DELETE";
@@ -95,6 +96,14 @@ export const createRequest =
       headers.set("authorization", authToken);
     }
 
+    // review 6, X3: no dot segment, escaped dot / slash, query or fragment
+    // in the path; endpoints build theirs with apiPath (./path.ts), this
+    // catches a caller of the exposed `request` that did not
+    const pathProblem = unsafePathReason(path);
+    if (pathProblem) {
+      throw new InvalidPathSegmentError(`request path (${pathProblem})`, path);
+    }
+
     const resolvedBaseUrl = resolveBaseUrl(baseUrl);
     if (!resolvedBaseUrl) {
       throw new Error(
@@ -136,12 +145,14 @@ export const createRequest =
 
       if (!response.ok) {
         // Try to parse error body, but don't crash if it's not JSON
-        let message: any = responseText;
-        let status: any = response.status;
+        let message: string = responseText;
+        let status: number = response.status;
         try {
-          const parsed = responseText ? JSON.parse(responseText) : {};
-          message = parsed.message ?? message;
-          status = parsed.statusCode ?? status;
+          const parsed: { message?: unknown; statusCode?: unknown } =
+            responseText ? JSON.parse(responseText) : {};
+          // Error() stringifies its message anyway (e.g. a validation array)
+          if (parsed.message != null) message = String(parsed.message);
+          if (typeof parsed.statusCode === 'number') status = parsed.statusCode;
         } catch {
           // ignore
         }

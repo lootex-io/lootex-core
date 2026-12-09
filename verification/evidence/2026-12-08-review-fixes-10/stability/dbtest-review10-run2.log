@@ -1,0 +1,57 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "src/core/dao/stale-writes.review10.dbtest.ts"
+
+  console.log
+    T1 sync without head: owner rows [{"id":"3d787672-f32a-11f1-8bc0-0242ac130006","owner":"0x0000000000000000000000000000000000000000","block":150}]
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:194:13)
+
+  console.log
+    T1 reorg: first attempt -> threw: RPC node is behind: at block 260, the read must be valid for block 300; owner rows [{"id":"3d7ba770-f32a-11f1-8bc0-0242ac130006","owner":"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","block":300}]; de-dup keys 0
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:227:13)
+
+  console.log
+    T1 reorg: after the retry owner rows [{"id":"3d7ba770-f32a-11f1-8bc0-0242ac130006","owner":"0x0000000000000000000000000000000000000000","block":310}]
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:235:13)
+
+  console.log
+    T2 defer race: re-derived at 100; row {"status":"retrying","block":200}
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:275:13)
+
+  console.log
+    T2 failure race: row {"status":"retrying","block":200}
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:298:13)
+
+[95m[Nest] 30829  - [39m12/09/2026, 1:10:17 AM [95m  DEBUG[39m [38;5;3m[AssetService] [39m[95mupdateAssetsByQueue - [{"chainId":"1868","ownerAddress":"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}] logRunDuration : 0 s[39m
+  console.log
+    T3 in-place rewrite: owner rows [{"id":"3d8445f6-f32a-11f1-8bc0-0242ac130006","owner":"0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2","block":300}]
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:326:13)
+
+[95m[Nest] 30829  - [39m12/09/2026, 1:10:17 AM [95m  DEBUG[39m [38;5;3m[AssetService] [39m[95mupdateAssetsByQueue - [{"chainId":"1868","ownerAddress":"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}] logRunDuration : 0 s[39m
+  console.log
+    T3 lagging provider: owner rows [{"id":"3d859294-f32a-11f1-8bc0-0242ac130006","owner":"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","block":300}]
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:334:13)
+
+[95m[Nest] 30829  - [39m12/09/2026, 1:10:17 AM [95m  DEBUG[39m [38;5;3m[AssetService] [39m[95mupdateAssetsByQueue - [{"chainId":"1868","ownerAddress":"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}] logRunDuration : 0 s[39m
+PASS src/core/dao/stale-writes.review10.dbtest.ts
+  review 10: older / unknown-age writes never override a newer chain fact (Postgres)
+    ✓ T1: an ownership sync without the poller head records a burn (revert valid for the session head, never block 0) (22 ms)
+    ✓ T1 (shallow reorg): the poller burn with a stored read block above its head is retried until applied, never marked done unapplied (12 ms)
+    ✓ T2: a deferral for a newer block made during the retry is not erased by its resolution (30 ms)
+    ✓ T2: a failure recorded for a newer block during the retry advances the row and survives its resolution (14 ms)
+    ✓ T3: the provider refresh does not delete a row the poller rewrote in place to another owner (7 ms)
+    ✓ T3: a lagging provider does not delete a chain-read owner row of the wallet (5 ms)
+    ✓ T3 (kept): an unknown-age row of the wallet the provider does not list is still deleted (4 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        2.926 s, estimated 3 s
+Ran all test suites matching /src\/core\/dao\/stale-writes.review10.dbtest.ts/i.

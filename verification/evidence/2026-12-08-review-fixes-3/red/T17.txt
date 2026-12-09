@@ -1,0 +1,40 @@
+# T17 RED (baseline core/order-shape copied next to the current tree, e2e DB: scratchpad/w2/red-db.sh core/order-shape order-shape-sweep.service.dbtest.ts; `.marked` read through `as any` because the baseline SweepReport has no such field)
+    ✓ invalidates a stored open order the shape check refuses, keeps a good one, and is idempotent (55 ms)
+    ✓ dry-run (the default) changes nothing and reports what it would invalidate (13 ms)
+    ✓ aborts without changes when no supported currency is configured (10 ms)
+    ✓ aborts without changes when more than the allowed share would be invalidated (12 ms)
+    ✓ a legacy row (no signed position) is checked only by the fulfiller-protecting rules (27 ms)
+    ✕ T17: dry-run marks a failing order (state unchanged), unmarks a passing one, every run (12 ms)
+    ✕ T17: an order marked by the dry-run is not the asset best listing (floor) and not offered as fillable (20 ms)
+    Expected: true
+    Received: false
+    Expected: "77d814f9-1748-4ece-9e2a-052738d92ecf"
+    Received: "3ff130f5-3b86-46c0-a36b-842668a0339a"
+Tests:       2 failed, 5 passed, 7 total
+
+## GREEN (partial): e2e/run.sh db-test -- order-shape-sweep
+    ✓ invalidates a stored open order the shape check refuses, keeps a good one, and is idempotent (35 ms)
+    ✓ dry-run (the default) changes nothing and reports what it would invalidate (8 ms)
+    ✓ aborts without changes when no supported currency is configured (4 ms)
+    ✓ aborts without changes when more than the allowed share would be invalidated (14 ms)
+    ✓ a legacy row (no signed position) is checked only by the fulfiller-protecting rules (14 ms)
+    ✓ T17: dry-run marks a failing order (state unchanged), unmarks a passing one, every run (15 ms)
+    ✕ T17: an order marked by the dry-run is not the asset best listing (floor) and not offered as fillable (14 ms)
+    Expected: "fb7bbac4-c617-4019-992f-8a22e9268d7b"
+    Received: "d5c2fd2d-1701-4739-83fa-6e2937df68e9"
+Tests:       1 failed, 6 passed, 7 total
+
+The second T17 test (asset best listing / floor) stays red until the coordinator applies handoff W2-H3 (asset-extra-dao BEST_LISTING_WHERE / BEST_OFFER_WHERE exclude shape_failing). Received = the cheaper, shape-failing listing.
+Note: the dbtest applies the Up of migration 202612080021 (ADD COLUMN IF NOT EXISTS, additive) to the e2e database in beforeAll.
+
+## T17 in GET orders (fillable listings) and B4 filter as sub-select
+### RED: scratchpad/w2/red-db.sh api/v3/order order-list-filter.dbtest.ts (baseline order dir)
+    ✕ the token filter finds the listings of that token only, and leaves out a marked one (28 ms)
+    ✕ a value that is not an address or number is data, never SQL (22 ms)
+    Expected value: not "6d9a73f4-6df4-45fe-95dd-01684ce54c07"
+    Received array:     ["1fd766a7-e06b-4bc0-b7d6-b99bd6ab971d", "6d9a73f4-6df4-45fe-95dd-01684ce54c07"]
+Tests:       2 failed, 2 total
+### GREEN: e2e/run.sh db-test -- order-list-filter
+    ✓ the token filter finds the listings of that token only, and leaves out a marked one (22 ms)
+    ✓ a value that is not an address or number is data, never SQL (6 ms)
+Tests:       2 passed, 2 total

@@ -1,0 +1,40 @@
+  ● AssetExtraDao best listing (F8, decision 8) › a recompute overlapping a new listing does not leave the asset without a best listing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2d0b4954-872a-4cb8-b322-a02c9d8cc346"
+    Received: null
+
+      79 |     await recompute;
+      80 |
+    > 81 |     expect(await storedBestListingId(sequelize, asset.assetId)).toBe(
+         |                                                                 ^
+      82 |       listing.id,
+      83 |     );
+      84 |   });
+
+      at Object.<anonymous> (core/dao/asset-extra-dao.dbtest.ts:81:65)
+
+  ● AssetExtraDao best listing (F8, decision 8) › picks the cheapest active, unexpired listing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "3969138c-e03c-43d9-af44-a8285a3d6668"
+    Received: "3e15f2cc-12db-4137-acf2-a0841b9d7711"
+
+       95 |
+       96 |     await dao.updateAssetExtraBestOrderByAssetId(asset.assetId);
+    >  97 |     expect(await storedBestListingId(sequelize, asset.assetId)).toBe(cheap.id);
+          |                                                                 ^
+       98 |
+       99 |     // the collection floor uses the same definition
+      100 |     const floorId = await dao.findCollectionBestListingId?.(
+
+      at Object.<anonymous> (core/dao/asset-extra-dao.dbtest.ts:97:65)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        2.465 s
+Ran all test suites.
+ ELIFECYCLE  Command failed with exit code 1.

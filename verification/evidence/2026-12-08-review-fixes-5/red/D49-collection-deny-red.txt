@@ -1,0 +1,6 @@
+== H6/decision 49 red: forbiddenFeeRecipients with the review-4 (wrapped-only) query
+    ✕ a non-wrapped currency contract of the chain is denied (2 ms)
+    ✓ the native currency (zero address) is not listed as a contract; the collection contract is
+    Expected: true
+    Received: false
+Tests:       1 failed, 1 passed, 2 total

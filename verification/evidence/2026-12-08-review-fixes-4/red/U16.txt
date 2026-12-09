@@ -1,0 +1,8 @@
+# U16 RED: apps/server/src/common/read-only/u16-read-only-body.spec.ts with the BASELINE read-only.interceptor.ts (temporary copy, removed)
+    ✕ 500 with a constant message and a correlation id; the detail is logged under that id (18 ms)
+  ● U16: the read-only guard answer names no handler or table › 500 with a constant message and a correlation id; the detail is logged under that id
+    Expected: "READ_ONLY_GUARD: this request wrote what its declaration does not allow; see the server log for the correlation id"
+    Received: "READ_ONLY_GUARD: U16Controller.write wrote table collections (INSERT)"
+
+# U16 GREEN (current tree): pnpm --filter @lootex-core/server test -- src/common/read-only/ src/core/exception
+PASS u16-read-only-body.spec.ts, read-only-guard.spec.ts, all-exception.filter(.http).spec.ts — 57 passed

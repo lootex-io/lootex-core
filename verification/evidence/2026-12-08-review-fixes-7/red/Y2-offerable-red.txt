@@ -1,0 +1,5 @@
+    ✕ the definition: active, started, not past its end time, not shape-failing (2 ms)
+    ✓ the scan finds the hand-written filters it is meant to find (5 ms)
+    ✓ no query of seaport_order filters by state by hand (outside the exempt list) (154 ms)
+    ✓ every exemption still matches something (no stale entries) (1 ms)
+Tests:       1 failed, 3 passed, 4 total

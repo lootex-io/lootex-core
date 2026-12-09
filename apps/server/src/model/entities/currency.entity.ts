@@ -15,12 +15,14 @@ import {
   ForeignKey,
   HasMany,
 } from 'sequelize-typescript';
+import { ADDRESS_ATTRIBUTES, addressHooks } from './canonical-address';
 
 @Table({
   tableName: 'currency',
   timestamps: true,
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  hooks: addressHooks(ADDRESS_ATTRIBUTES.Currency),
 })
 export class Currency extends Model {
   @IsUUID('all')
@@ -129,4 +131,14 @@ export class Currency extends Model {
     as: 'SeaportOrderAsset',
   })
   SeaportOrderAssets: SeaportOrderAsset[];
+
+  // review 5, V10: a row a migration kept as it was (202612080042 /
+  // 202612080043); set by migrations only, never written by the application
+  // (canonical-address.ts QUARANTINE_ATTRIBUTE; no default, so an INSERT
+  // leaves it to the database)
+  @Column({
+    field: 'legacy_quarantined',
+    type: DataType.BOOLEAN,
+  })
+  legacyQuarantined: boolean;
 }

@@ -1,4 +1,6 @@
+import { defaultChain } from '@/lib/wagmi';
 import { createContext, useContext, useEffect, useState } from 'react';
+import { type PageOwnedFilter, parseSearchParam } from './search-param';
 
 export type SearchParams = {
   traits?: Trait[];
@@ -71,7 +73,18 @@ export type SearchContextType = {
 
 export const SearchContext = createContext<SearchContextType | null>(null);
 
-export const SearchProvider = ({ children }: { children: React.ReactNode }) => {
+const OWNS_NOTHING: readonly PageOwnedFilter[] = [];
+/** a collection page owns its collection (X5) */
+export const COLLECTION_PAGE_OWNS: readonly PageOwnedFilter[] = ['collection'];
+
+export const SearchProvider = ({
+  children,
+  pageOwns = OWNS_NOTHING,
+}: {
+  children: React.ReactNode;
+  /** filters the page owns (X5): never read from `?search=` */
+  pageOwns?: readonly PageOwnedFilter[];
+}) => {
   const [search, setSearch] = useState<SearchParams>({});
   const [isInitialized, setIsInitialized] = useState(false);
 
@@ -119,7 +132,7 @@ export const SearchProvider = ({ children }: { children: React.ReactNode }) => {
             groupType: 'price',
             min: search.priceMin || '0',
             max: search.priceMax || '∞',
-            symbol: search.priceSymbol || 'ETH',
+            symbol: search.priceSymbol || defaultChain.nativeCurrency.symbol,
             onRemove: () => {
               setSearch({
                 ...search,
@@ -174,11 +187,12 @@ export const SearchProvider = ({ children }: { children: React.ReactNode }) => {
     const initialSearch = searchParams.get('search');
 
     if (initialSearch) {
-      setSearch(JSON.parse(initialSearch));
+      // only the known keys (the assets query refuses any other, W6 H2)
+      setSearch(parseSearchParam(initialSearch, { pageOwns }));
     }
 
     setIsInitialized(true);
-  }, []);
+  }, [pageOwns]);
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search.slice(1));
