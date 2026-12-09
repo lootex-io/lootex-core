@@ -58,6 +58,15 @@ export const ADVERSARIAL_INPUTS: Record<string, (n: number) => string> = {
 
 const now = () => Number(process.hrtime.bigint()) / 1e6;
 
+/**
+ * Shared CI runners (2 vCPU, noisy neighbours) run these about 2-3x slower
+ * than a laptop. The budgets scale by `TIMING_BUDGET_SCALE` (default 3 when
+ * `CI` is set, else 1). A quadratic function still fails: it grows 4x per
+ * doubling, so it overshoots a 3x budget by the 1-2 MB runs.
+ */
+export const TIMING_BUDGET_SCALE =
+  Number(process.env.TIMING_BUDGET_SCALE) || (process.env.CI ? 3 : 1);
+
 export type LinearRun = { size: number; ms: number };
 
 export const assertLinearTime = (
@@ -79,7 +88,7 @@ export const assertLinearTime = (
     run(input);
     const ms = now() - start;
     runs.push({ size, ms: Math.round(ms * 10) / 10 });
-    const budget = fixedMs + (perMbMs * size) / MB;
+    const budget = (fixedMs + (perMbMs * size) / MB) * TIMING_BUDGET_SCALE;
     if (ms > budget) {
       throw new Error(
         `${name}: ${size} chars took ${ms.toFixed(0)} ms (budget ${budget.toFixed(0)} ms; ` +

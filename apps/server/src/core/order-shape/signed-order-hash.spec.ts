@@ -2,6 +2,7 @@ import { ethers } from 'ethers';
 import { EIP_712_ORDER_TYPE } from '@/api/v3/order/constants';
 import {
   SEAPORT_ORDER_TYPES,
+  SEARCH_BUDGET_MS,
   findSignedItemOrder,
   permutations,
   seaportOrderHash,
@@ -256,7 +257,9 @@ describe('Y7: the signed item order search is bounded by tie groups, yields, and
     stop = true;
     expect(found.outcome).toBe('no-match');
     expect(turns).toBeGreaterThan(10);
-  });
+    // 8! = 40,320 hashes: about 2 s on a laptop, more on a 2-vCPU CI runner;
+    // the search's own time box (SEARCH_BUDGET_MS) is the real bound
+  }, SEARCH_BUDGET_MS + 10_000);
 
   it('a search past its time box ends as "deferred" (decided at a later start), never as a no-match', async () => {
     const p = wideListing(8);
