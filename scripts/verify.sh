@@ -273,19 +273,21 @@ lint_config_check() {
     { echo "server: eslint is not installed (pnpm install)"; return 1; }
   cfg="$(cd "$SERVER_DIR" && node "$eslint_js" --print-config src/main.ts 2>&1)" ||
     { echo "server: eslint could not load its config ($SERVER_DIR/.eslintrc.cjs):"; echo "$cfg" | head -5; return 1; }
-  node -e '
-    const c = JSON.parse(process.argv[1]); const rules = c.rules || {};
+  # the config goes in on stdin: as an argument it can exceed Linux's
+  # per-argument limit (128 KiB) and fail with "Argument list too long"
+  printf '%s' "$cfg" | node -e '
+    const c = JSON.parse(require("fs").readFileSync(0, "utf8")); const rules = c.rules || {};
     const sev = (r) => (Array.isArray(r) ? r[0] : r);
     let bad = 0;
-    for (const name of process.argv[2].split(" ")) {
+    for (const name of process.argv[1].split(" ")) {
       if (!(sev(rules[name]) === "error" || sev(rules[name]) === 2)) { console.log("server: lint rule " + name + " is not an error"); bad = 1; }
     }
     const text = JSON.stringify(rules["no-restricted-syntax"] || []);
-    for (const m of process.argv[3].split("|")) {
+    for (const m of process.argv[2].split("|")) {
       if (!text.includes(m)) { console.log("server: boundary rule \"" + m + "\" is not configured"); bad = 1; }
     }
     if (!bad) console.log("server: eslint config loads with every boundary rule as an error");
-    process.exit(bad);' "$cfg" "$LINT_SERVER_RULES" "$LINT_SERVER_MESSAGES" || bad=1
+    process.exit(bad);' "$LINT_SERVER_RULES" "$LINT_SERVER_MESSAGES" || bad=1
   node -e '
     const fs = require("fs"); const f = process.argv[1];
     let c; try { c = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { console.log("client: " + f + " is unreadable or not JSON: " + e.message); process.exit(1); }
