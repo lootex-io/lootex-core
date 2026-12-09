@@ -1,0 +1,9 @@
+# T4 e2e: e2e/run.sh test e2e/tests/24-erc1155-offer-seller.test.ts
+
+RED: NOT CAPTURED. At 01:04 the Docker daemon stopped (no ~/.docker/run/docker.sock, anvil on 18545 unreachable) just before the run; the first attempt failed in global setup ("http://127.0.0.1:18545 is not an anvil node"). The unit red in T4.txt (recorded receipt) shows the defect.
+Expected red on the baseline stack: the sale row from_address = the payment recipient (wallets.stranger) instead of the seller.
+
+GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 24. ERC-1155 item offer accepted, payment sent elsewhere > records the seller and the buyer of the sale, and both balances

@@ -1,0 +1,272 @@
+################ agent A ################
+== A (coordinator): order shape ==
+BEFORE the fix (2026-12-07, e2e stack, file e2e/tests/16x-exploit-tmp.test.ts, kept as 16x-exploit-tmp.test.ts.txt in this folder, then deleted):
+R1 exploit: API status 200; victim accepted through harness acceptOffer (the accept-offer modal's SDK calls):
+  R1 victim WETH delta (wei) -49000000000000000  (offered 0.001 WETH, lost 0.049 WETH net and the NFT)
+R2a exploit: API status 200; buyer bought through harness buy (purchase modal flow): victim NFT 576603019 owner now = attacker 0x90F7...b906
+  (with the consideration items in the order the server re-sorts them into; in the other order the client's Seaport `validate` simulation failed because the server re-sort broke the signature = G13)
+R2b exploit: API status 200; displayed price 0.01 WETH; buyer WETH paid (wei) 980911764705882353
+e2e/tests/16-order-shape.test.ts before the fix: 7 failed | 1 passed (8):
+  R1/R2a/R2b/R7/R6/G4-G16: "AssertionError: expected 200 to be 400"
+  G5: "AssertionError: expected '30000000000000000' to be '10000000000000000'"
+R11 (e2e 16 "R11: an offer its bidder can not pay is stored unfunded"): with the createOrder revalidation commented out and the server rebuilt:
+  "AssertionError: expected 'active' to be 'unfunded'"; restored + rebuilt: passes.
+G5 (e2e 16 "G5: three offers signed in one go"): before: expected '30000000000000000' to be '10000000000000000'; after: passes.
+Sweep (dbtest order-shape-sweep.service.dbtest.ts): new behaviour; on the e2e stack's first start after the fix the sweep invalidated the malicious orders the red runs had stored (API log: "fails the shape check (the fees exceed the offered amount): invalidating it", "... a listing is paid in a currency only ...", etc.).
+
+################ agent B ################
+Agent B red/green log (R3, R4, R5, R15 body limit, G2, G10, G11, challenge-overwrite row, AuthJwtGuard)
+
+== RED (e2e stack running the server as found, before rebuild) ==
+e2e/run.sh test tests/17-auth.test.ts
+  x the challenge is an EIP-4361 message for the frontend and the chain
+      -> expected undefined to be 'localhost:13000'                      (R5/G11: no domain binding)
+  x refuses a signed message with another domain, URI or chain id
+      -> expected 'Welcome to NFT Marketplace!...' not to be 'Welcome to NFT Marketplace!...' (no domain/URI/chain id in the message)
+  x a stranger's challenge request does not replace the victim's pending one
+      -> expected 401 to be less than 300                                 (challenge keyed by address, overwritten)
+  x refuses a cookie-carrying state-changing request from a foreign origin
+      -> expected 200 to be 403                                           (R3/G2: PUT orders/disable with Origin: https://evil.example + cookie succeeded)
+  x refuses a request body over 1 MB
+      -> expected 400 to be 413                                           (R15: 2 MB body accepted by the 50 MB parser)
+  v refuses a replayed signature                                          (S10 already held)
+  Tests  5 failed | 1 passed (6)
+
+R4/G10 boot check, old dist in lootex-e2e-backend-api-1:
+  NODE_ENV=production JWT_SECRET=change-me-jwt-secret AUTH_COOKIE_SECRET=change-me-cookie-secret PORT=4999 node dist/main
+  -> "Nest application successfully started" (booted with placeholder secrets)
+
+AuthJwtGuard (adversarial review), apps/server/src/api/v3/auth/auth.jwt.guard.spec.ts run against the guard as found (git show HEAD:...):
+  x refuses a token without exp (it would never expire)
+  x refuses a soft-deleted wallet
+  x refuses a soft-deleted account
+  x refuses a malformed sub without asking the database      (500 from the DB instead of 401)
+  x the optional guard treats a bad token as anonymous       (token without exp accepted, user attached)
+  Tests: 5 failed, 3 passed, 8 total
+
+== GREEN (after the fix; e2e/run.sh rebuild + API container recreated with APP_URL=http://localhost:13000) ==
+e2e/run.sh test tests/17-auth.test.ts            -> Tests  6 passed (6)
+e2e/run.sh test tests/12-findings.test.ts -t F10 -> Tests  1 passed | 10 skipped (11)
+e2e/run.sh test tests/07-creator-fee.test.ts     -> Tests  6 passed (6)   (signInApiClient with the SIWE message)
+e2e/run.sh browser                               -> 3 passed (flow a signs in from the wallet menu)
+R4: same boot command on the new dist -> exit=1, "Refusing to start in production. Auth secrets are unsafe: JWT_SECRET is a placeholder value; AUTH_COOKIE_SECRET is a placeholder value. ..."
+    with two random 34-char secrets -> "Nest application successfully started"
+    development stack log: exactly 1 "INSECURE DEVELOPMENT SETUP" warning
+jest auth.jwt.guard.spec.ts -> Tests: 8 passed
+jest auth.service.spec.ts   -> Tests: 13 passed (domain / URI / chain id / nonce forgeries, second challenge keeps first, F10 concurrency, replay)
+jest configuration/auth-secrets.spec.ts + common/guards/origin.guard.spec.ts -> 19 passed
+vitest apps/client/src/sdk/api/endpoints/auth.test.ts -> 2 passed
+TLC AuthChallenge.cfg: TypeOK, S10, S10b, S10c HELD; --as-found-only keyByNonce -> S10c VIOLATED; domainBound -> S10b VIOLATED; atomicConsume -> S10 VIOLATED
+Lint rule R9 (CORS origin literal): scripts/prove-rules.sh -> R9 exit 1 with probe, message seen, exit 0 without; "All 26 rules rejected their probe"
+
+################ agent C ################
+Agent C red/green log
+=====================
+
+G1 SQL injection, GET api/v3/collections/trading-board?isAllCollection=true&timeRange=...
+  live probe on the e2e stack BEFORE fix (curl):
+    RED:  timeRange=one_day%3B%20DROP%20TABLE%20e2e_canary_g1%3B%20--  -> HTTP 500
+          backend log: "ERROR (1): syntax error at or near "collections"" (request text reached the Postgres parser)
+  lint rule R7 BEFORE fix (npx eslint 'src/**/*.ts'):
+    RED:  src/api/v3/collection/collection.service.ts:1755:13 No request data in SQL text (R7, G1) ... (${tradingBoardRepository} x12)
+          plus explore.service.ts:138 ('${contractId}'), :238/:553/:983 (${filter.isVerified}), :344, :422, :462; trait.service.ts param names; collection-trading-data.service.ts:87; order.sync.service.ts:55
+    GREEN: npx eslint 'src/**/*.ts' -> no R7 errors after the fixes
+  prove-rules probes R7a/R7b/R7c (manual run of the probe bodies): each probe file -> "No request data in SQL text" error; removed -> clean
+
+R8 / R17 / G15(sync) - jest src/api/v3/order/order.public-sync.spec.ts
+  RED (before fix):
+    x R8: answers an unknown transaction hash with 404 at once (1005 ms)   Expected: 404  Received: "still waiting after 1s"
+    x R8: rejects a malformed hash with 400 (5003 ms)                      (timeout: waitForTransaction never returns)
+    x R17: does not write the caller ip or a block height into history rows (5001 ms timeout)
+    x G15: a transaction with fewer confirmations ... is not applied yet   Expected: {"confirmations": 2, "required": 5, "status": "unconfirmed"} Received: "still waiting after 1s"
+    x G15: with enough confirmations the logs are read (and nothing waits) Expected: ["unknown log"] Received: "still waiting after 1s"
+  GREEN (after fix): Tests: 5 passed, 5 total
+
+G15 @Cacheable void - jest src/common/decorator/cacheable.decorator.spec.ts
+  RED:   x caches a method that returns undefined (one run per key and ttl)   Expected: 1  Received: 2
+  GREEN: Tests: 3 passed (null/false deliberately still not cached; test "does not cache false / null")
+
+R16 limits - jest src/common/utils/query-limit.spec.ts
+  RED:   x GET orders: limit=1000000 ...   Expected: <= 100  Received: 1000000   (queryLimitUpTo first failed to compile: not exported)
+  GREEN: Tests: 7 passed
+
+R10 - jest src/api/v3/collection/collection.update.spec.ts
+  RED:   x takes no identity or marketplace-fee fields from the body   Expected value: not "chainId"  Received array: ["chainShortName","chainId","contractAddress",...,"slug",...,"serviceFee","officialAddress",...]
+         x the owner is read from the contract, not from the stored owner_address   Expected: false Received: true
+         x GET collections/:slug does not create a row for an unknown slug   Received: {...created row...}
+  GREEN: Tests: 4 passed
+
+Certification - jest src/api/v3/order/order.certification.spec.ts (red run against the service with the old getOrdersCertification body)
+  RED:   x does not run (and cache) the certification of an order the server does not have   Expected number of calls: 1  Received number of calls: 3
+         x refuses more than 50 orders   Received promise resolved instead of rejected
+  GREEN: Tests: 2 passed
+
+R21 force bounds / G16 collection offer - jest src/api/v3/order/order.force-bounds.spec.ts
+  written after the fix; red NOT observed by a run (before: updateCollectionBestListingToCache always passed force=true, getBestCollectionOffer had no endTime predicate). GREEN: 3 passed
+
+R20 - jest src/public-endpoints.spec.ts
+  RED (clean-repeat still present):  x removed debug routes stay removed (R20)
+  probe: temporary unguarded POST api/v3/probe/wipe controller -> x every route ... listed / x an unguarded route that writes is allow-listed  ("POST api/v3/probe/wipe")
+  GREEN: 5 passed; scripts/prove-rules.sh probe R20 rejected / passed without it
+
+e2e tests/18-public-endpoints.test.ts (after e2e/run.sh rebuild): 8 passed
+  red for G1 = the curl above (HTTP 500, Postgres syntax error); other cases not run red on the stack.
+
+################ agent D ################
+Agent D - R9 / G8 (SSRF half): metadata fetch SSRF
+
+File: apps/server/src/common/safe-fetch/metadata-callers.spec.ts
+(local http server on 127.0.0.1 stands in for 169.254.169.254 / postgres:5432)
+
+RED (before rpc.service.ts / libs.service.ts were routed through safe-fetch):
+  x RpcService.getMetadata refuses a tokenURI on 127.0.0.1
+      Received: {"image": "https://x/y.png", "name": "secret"}
+  x RpcService.fetchMetadata (batch) refuses a tokenURI on 127.0.0.1
+      Expected: ""  Received: {"image": "https://x/y.png", "name": "secret"}
+  x LibsService.parseAnimationType does not HEAD an animation_url on 127.0.0.1
+      (server recorded a HEAD /anim)
+  Tests: 3 failed, 2 passed, 5 total
+
+GREEN (after):
+  v RpcService.getMetadata refuses a tokenURI on 127.0.0.1
+  v RpcService.fetchMetadata (batch) refuses a tokenURI on 127.0.0.1
+  v LibsService.parseAnimationType does not HEAD an animation_url on 127.0.0.1
+  v getMetadata still decodes a data: tokenURI (the e2e fixtures use one)
+  v an explicitly allowed host is still fetched and parsed (the allowed path works)
+  Tests: 5 passed, 5 total
+
+File: apps/server/src/common/safe-fetch/safe-fetch.spec.ts (new module; red = module absent)
+  76 tests pass: address table (v4 private/loopback/link-local/CGNAT/0/8/multicast/reserved,
+  v6 ::1 :: fc00::/7 fe80::/10 ff00::/8, ::ffff:127.0.0.1, ::ffff:7f00:1, 64:ff9b::a9fe:a9fe,
+  2002:7f00:1::, literals 2130706433 / 0x7f.1), host names resolving to private addresses
+  (injected resolver), mixed answers, redirects to https://127.0.0.1 / https://169.254.169.254 /
+  a name resolving to 10.0.0.7 (BLOCKED_ADDRESS, server saw only the first hop), redirect to
+  http: and file: (BLOCKED_SCHEME), redirect loop (TOO_MANY_REDIRECTS), chunked 6.4 MB body and
+  declared content-length 10 MB (TOO_LARGE), hanging server and hanging resolver (TIMEOUT),
+  resolver called once (pinned), ipfs:// rewritten to the configured gateway, data: base64 /
+  utf8 / percent-encoded and capped, HEAD content type, HTTP_STATUS with status.
+
+Lint R8 (no raw HTTP): scripts/prove-rules.sh
+  | R8a | no raw HttpService call on a URL (SSRF, R9) | exit 1 | yes: No raw HTTP calls ... | exit 0 |
+  | R8b | no raw axios / fetch                         | exit 1 | yes: No raw HTTP calls ... | exit 0 |
+  All 22 rules rejected their probe and passed without it.
+
+################ agent E ################
+Agent E: red/green record (R12, R13, G12, G14, G17, multi-Seaport / range-sync review)
+Red runs were made against the code as it was before my change (copies kept in scratchpad/E-orig/), green after.
+
+MODEL (TLC, specs/run-tlc.sh)
+- G12  OrderLifecycle.counter.cfg / .sync.cfg, `--as-found-only counterFilter`
+  red:   VIOLATED  OrderLifecycle.counter  S8b_CounterCancelsOnlyOlder (also S8_NoPhantomFacts, S9_NoFalseDelisting; same in .sync)
+  green: HELD      OrderLifecycle.counter  S8b_CounterCancelsOnlyOlder | 691012 states generated, 143408 distinct states
+- R13  PollerProgress.outage.cfg / .outage.live.cfg, `--as-found-only transientCounts`
+  red:   VIOLATED  PollerProgress.outage  S7c_OnlyDeterministicFailuresPark ; S7_ProgressOnlyPastApplied ; PollerProgress.outage.live L_TransientOnlyIsApplied
+  green: HELD      PollerProgress.outage  S7c_OnlyDeterministicFailuresPark | 340 states ; HELD PollerProgress.outage.live L_TransientOnlyIsApplied | 1007 states
+
+UNIT / DB TESTS
+- R13  poller-retry.spec.ts "tells an RPC / network failure from a handler failure"
+  red:   ✕ (isTransientError absent; classification all false)   green: ✓
+- R13  poller-retry.spec.ts "an RPC outage longer than the attempt budget parks nothing; the events are applied once it recovers"
+  red:   ✕ - Expected - 1 / + Received + 14 (events parked)       green: ✓
+- R13  poller-dead-letter-dao.dbtest.ts "a failure of the RPC endpoint is retried without counting and never parks"
+  red:   ✕ Expected [300] Received [] (event parked in round 2)   green: ✓
+- R12  order-state.service.spec.ts "applyCancel throws when Seaport does not report the cancel yet"
+  red:   ✕ Expected path: "error" Received value: {"value": null} green: ✓
+- G14  order-state.service.spec.ts "a chain read for an event refuses a node that is behind the event"
+  red:   ✕ Expected pattern: /behind/                              green: ✓
+- G12  order-state.service.dbtest.ts "cancelAllOf cancels only older counters of the emitting Seaport"
+  red:   ✕ Received + 3 ids (all of the offerer's orders cancelled) green: ✓
+- G17  order-state.service.dbtest.ts "the history label is written with the state change, not after it"
+  red:   ✕ Expected: "Fulfilled" Received: "Init"                  green: ✓
+- G17  order-state.service.dbtest.ts "migration 202612070003 turns a wrongly cancelled filled order into filled, nothing else"
+  red (Up section without its UPDATE = the state 202612070001 left): ✕ Expected: "filled" Received: "cancelled"   green: ✓
+- G17  event-poller.service.spec.ts (new API) vs. a red copy against the original service:
+  "re-queued dead letters are tried while caught up"            red: ✕ (requeued never called)   green: ✓
+  "an RPC error on one address holds up nobody"                  red: ✕ Expected "resolved" Received "still waiting after 5 s"   green: ✓
+  "reads every address for the same range and moves the one progress row once"   green: ✓
+- G14  apply-transfer.spec.ts "throws when the minted token could not be imported, and does not mark it synced"
+  red:   ✕ Received promise resolved instead of rejected          green: ✓
+  "reads ownership from a node at the head the logs were read up to"
+  red:   ✕ Received {"trustedBurn": false}                         green: ✓
+- range sync review  range-sync.spec.ts
+  "a batch the RPC endpoint fails to answer is read again, not the end of the range"  red: ✕ (Expected -10/Received +1)  green: ✓
+  "an owner row that exists is re-read from chain, not overwritten with the multicall answer"  red: ✕  green: ✓
+
+E2E (e2e/tests/19-pollers.test.ts) -- green only, not run against the old server
+- G12 "CounterIncremented cancels the orders of the old counter, not one already signed with the new counter"  ✓
+- R13 "parks nothing; the cancel is applied once the RPC endpoint is back"  see final report for its status
+
+################ agent F ################
+=== BEFORE (Mon Dec  7 21:48:30 CST 2026) ===
+$ docker ps --format "{{.Names}}	{{.Ports}}" (conch-*)
+conch-frontend-1	0.0.0.0:3000->3000/tcp
+conch-backend-api-1	0.0.0.0:2999->2999/tcp
+conch-event-poller-1	
+conch-event-poller-nft-transfer-1	
+conch-postgres-1	127.0.0.1:5432->5432/tcp
+conch-redis-1	127.0.0.1:6379->6379/tcp
+$ docker compose exec -T frontend env | grep -c JWT
+4
+$ docker compose exec -T frontend env | grep -c -E "COOKIE_SECRET|POSTGRES_PASSWORD|CHAIN_RPC_URL_MAIN"
+3
+$ curl -s -o /dev/null -w %{http_code} localhost:2999/api/doc
+200
+
+=== PROD PROFILE TEST, project lootex-prodtest (Mon Dec  7 21:53:09 CST 2026) ===
+secrets: random, from scratch file passed via --env-file (values not printed)
+$ docker ps (lootex-prodtest)
+lootex-prodtest-frontend-1	127.0.0.1:23000->3000/tcp
+lootex-prodtest-backend-api-1	127.0.0.1:22999->2999/tcp
+lootex-prodtest-event-poller-nft-transfer-1	
+lootex-prodtest-event-poller-1	
+lootex-prodtest-postgres-1	5432/tcp
+lootex-prodtest-redis-1	6379/tcp
+GET localhost:23000/ -> 200
+GET localhost:22999/api/v3/orders/platform-fee -> 200
+GET localhost:22999/api/doc -> 404
+backend-api NODE_ENV: production
+frontend NODE_ENV: production
+frontend next process: next-server (v14.2.33); log shows "Route (app)" build table then "Ready" (next build && next start)
+$ docker exec frontend env | grep -c -E 'JWT|COOKIE_SECRET|POSTGRES_PASSWORD|REDIS_PASSWORD|CHAIN_RPC_URL'
+0
+frontend sees apps/server/configs: ls: /app/apps/server/configs: No such file or directory
+frontend NEXT_PUBLIC_RPC_URL (as next sees it): NEXT_PUBLIC_RPC_URL=https://rpc.soneium.org
+redis ping without password: NOAUTH Authentication required.
+
+--- refusals ---
+1) compose interpolation, JWT_SECRET unset: docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q
+   -> Error while interpolating x-prod-secrets.JWT_SECRET: required variable JWT_SECRET is missing a value
+2) prod-check with placeholder/short values (scratch file with change-me-jwt-secret, short cookie secret, lootexpassword):
+   prod-check: JWT_SECRET is a placeholder value / AUTH_COOKIE_SECRET is shorter than 32 characters / POSTGRES_PASSWORD is a placeholder value; exit 1
+   up -d -> service "prod-check" didn't complete successfully: exit 1; postgres, redis, api, pollers, frontend stayed in Created
+3) agent B's API boot check (bypassing prod-check: compose run --no-deps -e JWT_SECRET=change-me-jwt-secret backend-api):
+   -> API failed to start: Error: Refusing to start in production. Auth secrets are unsafe: JWT_SECRET is a placeholder value. exit=1
+prod test project torn down with volumes; scratch secret files deleted
+
+=== AFTER: dev stack restarted once with docker compose up -d (pg_data kept) (Mon Dec  7 21:55:06 CST 2026) ===
+$ docker ps --format "{{.Names}}	{{.Ports}}" (conch-*)
+conch-frontend-1	127.0.0.1:3000->3000/tcp
+conch-backend-api-1	127.0.0.1:2999->2999/tcp
+conch-event-poller-nft-transfer-1	
+conch-event-poller-1	
+conch-redis-1	127.0.0.1:6379->6379/tcp
+conch-postgres-1	127.0.0.1:5432->5432/tcp
+$ docker compose exec -T frontend env | grep -c JWT
+0
+$ docker compose exec -T frontend env | grep -c -E "COOKIE_SECRET|POSTGRES_PASSWORD|CHAIN_RPC_URL_MAIN"
+0
+GET localhost:3000/ -> 200
+GET localhost:2999/api/v3/orders/platform-fee -> 200
+GET localhost:2999/api/doc -> 200
+backend-api NODE_ENV: development
+frontend NODE_ENV: development
+frontend next process: next-server (v14.2.33)
+$ docker exec frontend env | grep -c -E 'JWT|COOKIE_SECRET|POSTGRES_PASSWORD|REDIS_PASSWORD|CHAIN_RPC_URL'
+0
+frontend sees apps/server/configs: ls: /app/apps/server/configs: No such file or directory
+frontend NEXT_PUBLIC_RPC_URL (as next sees it): NEXT_PUBLIC_RPC_URL=https://rpc.soneium.org
+redis ping without password: PONG
+(dev: /api/doc 200 and NODE_ENV=development are expected for the dev stack)
+orders in dev DB still present: 0
+pg_data kept: conch_pg_data created 2026-12-07T08:40:55Z (before this change), asset_extra rows 6666 (seaport_order was 0 before too: dev DB has no orders)
+

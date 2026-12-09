@@ -1,0 +1,162 @@
+// @ts-nocheck
+/* eslint-disable */
+// RED ONLY (review 7): puts the read path of OrderStateService back to the
+// code as found before review 7 (callAt / call / getCounterAt /
+// getErc721OwnerAt / readChain / revalidate, copied from the file as it was
+// at the start of this round), so that read-session.review7.spec.ts can be
+// run against it. Lives outside src/; loaded with --setupFilesAfterEnv.
+const { ethers } = require('/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/node_modules/ethers');
+const BigNumber = require('/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/node_modules/bignumber.js');
+import { OrderStateService } from '@/core/order-state/order-state.service';
+import {
+  counterReadIsBehind,
+  counterReadIsSettled,
+  decideOpenState,
+  isOpen,
+  remainingAmount,
+} from '@/core/order-state/order-state';
+import { atBlock, isHeadRead } from '@/core/order-state/read-at';
+import { TransientError, rpcRequest } from '@/common/utils/poller-retry';
+import { assertRunActive } from '@/common/utils/run-exclusive';
+
+const CHAIN_ABI = new ethers.utils.Interface([
+  'function getOrderStatus(bytes32 orderHash) view returns (bool isValidated, bool isCancelled, uint256 totalFilled, uint256 totalSize)',
+  'function getCounter(address offerer) view returns (uint256 counter)',
+  'function ownerOf(uint256 tokenId) view returns (address)',
+  'function isApprovedForAll(address owner, address operator) view returns (bool)',
+  'function balanceOf(address owner, uint256 id) view returns (uint256)',
+  'function allowance(address owner, address spender) view returns (uint256)',
+]);
+const RPC_ATTEMPTS = 3;
+const RPC_TIMEOUT_MS = 10_000;
+const REVALIDATE_ATTEMPTS = 3;
+const ZERO_CONDUIT_KEY = ethers.constants.HashZero;
+const P: any = OrderStateService.prototype;
+const isRevert = (OrderStateService as any).isRevert;
+
+P.callAt = async function (chainId: number, to: string, abi: any, method: string, args: unknown[], at: any) {
+  const required = isHeadRead(at) ? null : await this.requiredBlock(chainId, at);
+  let lastError: any;
+  for (let attempt = 0; attempt < RPC_ATTEMPTS; attempt++) {
+    try {
+      const provider = this.rpcHandlerService.createStaticJsonRpcProvider(chainId);
+      const overrides: { blockTag?: number }[] = [];
+      let block = 0;
+      if (required !== null) {
+        const head = Number(await rpcRequest('eth_blockNumber', () => provider.getBlockNumber(), RPC_TIMEOUT_MS));
+        if (!(head >= required)) {
+          throw new TransientError(`RPC node is behind: at block ${head}, the read must be valid for block ${required} (${at.reason})`);
+        }
+        overrides.push({ blockTag: head });
+        block = head;
+      }
+      const contract = new ethers.Contract(to, abi, provider);
+      const value = await rpcRequest<any>(`eth_call ${method} on ${to}`, () => contract[method](...args, ...overrides), RPC_TIMEOUT_MS);
+      return { value, block };
+    } catch (error) {
+      lastError = error;
+      this.rpcHandlerService.switchRpcIndex(chainId);
+    }
+  }
+  throw Object.assign(new Error(`chain read ${method} on ${to} failed: ${lastError?.message}`), { cause: lastError });
+};
+P.call = async function (chainId: number, to: string, abi: any, method: string, args: unknown[], at: any) {
+  return (await this.callAt(chainId, to, abi, method, args, at)).value;
+};
+P.getErc721OwnerAt = async function (chainId: number, contractAddress: string, tokenId: string, at: any) {
+  try {
+    const { value, block } = await this.callAt(+chainId, contractAddress, CHAIN_ABI, 'ownerOf', [tokenId], at);
+    return { value: `${value}`.toLowerCase(), block };
+  } catch (error) {
+    if (isRevert(error)) return { value: ethers.constants.AddressZero, block: 0 };
+    throw error;
+  }
+};
+P.getCounterAt = async function (offerer: string, chainId: number, exchangeAddress: string, at: any) {
+  const required = await this.requiredBlock(+chainId, at);
+  const provider = this.rpcHandlerService.createStaticJsonRpcProvider(+chainId);
+  const head = Number(await rpcRequest('eth_blockNumber', () => provider.getBlockNumber(), RPC_TIMEOUT_MS));
+  if (!(head >= required)) throw new TransientError(`RPC node is behind: at block ${head}`);
+  const block = await rpcRequest(`eth_getBlockByNumber ${head}`, () => provider.getBlock(head), RPC_TIMEOUT_MS);
+  if (!block || !Number.isFinite(Number(block.timestamp))) throw new TransientError(`no block`);
+  const counter = await this.call(+chainId, exchangeAddress, CHAIN_ABI, 'getCounter', [offerer], atBlock(head, at.reason));
+  return { counter: `${counter}`, block: head, blockTimestamp: Number(block.timestamp) };
+};
+P.readChain = async function (order: any, at: any) {
+  const chainId = +order.chainId;
+  const seaport = order.exchangeAddress;
+  const offerer = order.offerer;
+  const required = await this.requiredBlock(chainId, at);
+  const pinned = atBlock(required, at.reason);
+  const [statusRead, counter] = await Promise.all([
+    this.callAt(chainId, seaport, CHAIN_ABI, 'getOrderStatus', [order.hash], pinned).then((r: any) => r.value),
+    this.call(chainId, seaport, CHAIN_ABI, 'getCounter', [offerer], pinned).then((c: any) => `${c}`),
+  ]);
+  const status = {
+    isValidated: statusRead.isValidated,
+    isCancelled: statusRead.isCancelled,
+    totalFilled: statusRead.totalFilled.toString(),
+    totalSize: statusRead.totalSize.toString(),
+  };
+  const checkApproval = order.conduitKey === ZERO_CONDUIT_KEY;
+  const offerItems = await Promise.all(
+    order.SeaportOrderAssets.filter((item: any) => item.side === 0).map(async (item: any) => {
+      const base = { itemType: item.itemType, startAmount: item.startAmount };
+      const approvedForAll = () =>
+        checkApproval ? this.call(chainId, item.token, CHAIN_ABI, 'isApprovedForAll', [offerer, seaport], pinned) : true;
+      const [owner, approved] = await Promise.all([
+        this.getErc721OwnerAt(chainId, item.token, item.identifierOrCriteria, pinned).then((r: any) => r.value),
+        approvedForAll(),
+      ]);
+      return { ...base, ownsToken: owner === offerer.toLowerCase(), approved: !!approved };
+    }),
+  );
+  return { status, counter, now: Math.floor(Date.now() / 1000), offerItems, readBlock: required };
+};
+P.revalidate = async function (orderId: string, at: any) {
+  for (let attempt = 0; attempt < REVALIDATE_ATTEMPTS; attempt++) {
+    const order = await this.seaportOrderRepository.findOne({ where: { id: orderId } });
+    if (!order) return null;
+    const current = order.status;
+    if (!isOpen(current)) return current;
+    const reads = await this.readsOf(orderId);
+    const required = await this.requiredBlock(+order.chainId, at, reads.chainReadBlock);
+    const pinned = atBlock(required, at.reason);
+    const facts = await this.readChain(order, pinned);
+    let decided = decideOpenState(order, facts);
+    if (decided === null && counterReadIsBehind(order, facts)) {
+      const settled = await this.getCounterAt(order.offerer, +order.chainId, order.exchangeAddress, pinned);
+      facts.counter = settled.counter;
+      facts.counterSettled = counterReadIsSettled(
+        { counterReadBlockTime: reads.counterReadBlockTime, createdAt: order.createdAt },
+        settled.blockTimestamp,
+      );
+      decided = decideOpenState(order, facts);
+    }
+    if (decided === null) throw new TransientError(`revalidate ${orderId}: node behind`);
+    const target = decided;
+    const unchanged =
+      target === current &&
+      (order.SeaportOrderAssets ?? []).every(
+        (item: any) =>
+          item.availableAmount !== null &&
+          new BigNumber(item.availableAmount).lte(remainingAmount(item.startAmount, facts.status)),
+      );
+    if (unchanged) return target;
+    assertRunActive('revalidate');
+    const written = await this.sequelize.transaction(async (transaction: any) => {
+      await this.writeRemaining(orderId, facts.status, transaction);
+      return target === current ? [] : this.transition([orderId], target, { transaction });
+    });
+    if (written.length > 0) await this.afterTransition(written, target);
+    return target;
+  }
+  return null;
+};
+// as found there was no openReadSession: the Y6 cases call it directly; the
+// closest as-found equivalent is a decision read at the required block
+P.openReadSession = async function (chainId: number, at: any, floor?: number) {
+  const required = await this.requiredBlock(chainId, at, floor);
+  const { block } = await this.callAt(chainId, '0x0000000000000068f116a894984e2db1123eb395', CHAIN_ABI, 'getCounter', ['0x00000000000000000000000000000000000000a1'], atBlock(required, at.reason));
+  return { block, chainId };
+};

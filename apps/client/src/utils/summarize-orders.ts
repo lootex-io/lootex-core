@@ -1,39 +1,24 @@
 import type { LootexOrder } from '@/sdk/exports/order';
+import { getFulfillerSummary } from '@/sdk/exports/order';
 import type { Token } from '@/sdk/exports/token';
 import { CurrencyAmount } from '@/sdk/exports/utils';
 
-export const summarizeOrders = (orders: LootexOrder[]) => {
+/**
+ * What the purchase modal shows as "You will pay": for every order, the
+ * currency Seaport will actually take from the buyer, read from the order's
+ * own consideration (sdk/order/shape-check.ts) for the units being bought —
+ * not the price the order book states. An order of any other shape throws
+ * (strictValidateOrders has already filtered those out).
+ */
+export const summarizeOrders = <T extends LootexOrder>(orders: T[]) => {
   const currencyAmountsByOrders = orders.map((order) => {
-    const {
-      seaportOrder: {
-        parameters: { consideration, offer },
-      },
-      chainId,
-      priceSymbol,
-      currencies,
-    } = order;
-
-    const currency = currencies[0] as Token;
-
-    if (!currency) {
-      throw new Error(
-        `Token not found for symbol: ${priceSymbol}, chainId: ${chainId}`,
-      );
+    const summary = getFulfillerSummary(order);
+    // "You will pay" is a buyer's figure: an offer here would hide that its
+    // fulfilment hands over the fulfiller's NFT (S3)
+    if (summary.kind !== 'listing') {
+      throw new Error(`Order ${order.hash} is a ${summary.kind}, not a listing`);
     }
-
-    if (offer[0].itemType === 1) {
-      // Must be an offer
-      // first item is the price
-      return new CurrencyAmount(currency, offer[0].startAmount);
-    }
-    // otherwise it's a listing
-    // suming up all considerations get you the price
-    return consideration.reduce<CurrencyAmount>(
-      (acc, consideration) => {
-        return acc.add(new CurrencyAmount(currency, consideration.startAmount));
-      },
-      new CurrencyAmount(currency, BigInt(0)),
-    );
+    return new CurrencyAmount(summary.currency as Token, summary.pays);
   });
 
   const currencyAmounts = Object.entries(

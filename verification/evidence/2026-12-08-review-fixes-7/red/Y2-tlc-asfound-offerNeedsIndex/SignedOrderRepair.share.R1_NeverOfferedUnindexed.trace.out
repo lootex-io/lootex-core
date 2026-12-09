@@ -1,0 +1,25 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 7 and seed -6750668482425088049 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 124] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/SignedOrderRepair.tla
+Parsing file /tmp/tlc-4414224884159260395/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-4414224884159260395/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-4414224884159260395/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module SignedOrderRepair
+Linting of module SignedOrderRepair
+Starting... (2026-12-08 03:25:13)
+Computing initial states...
+Error: Invariant R1_NeverOfferedUnindexed is violated by the initial state:
+/\ idx = [r |-> FALSE, u |-> FALSE]
+/\ todo = [a |-> {}, b |-> {}]
+/\ aborted = FALSE
+/\ logRow = [r |-> "none", u |-> "none"]
+/\ bud = [start |-> [a |-> 2, b |-> 2], crash |-> 1]
+/\ status = [r |-> "open", u |-> "open"]
+/\ pc = [a |-> "idle", b |-> "idle"]
+/\ problems = [a |-> {}, b |-> {}]
+
+Finished in 00s at (2026-12-08 03:25:13)

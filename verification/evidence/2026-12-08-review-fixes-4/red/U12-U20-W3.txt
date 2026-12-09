@@ -1,0 +1,49 @@
+U12 (W3 part: explore keywords 0x\, collections?holderUsername=) and U20 (W3 part: LIKE escaping)
+DB tests run host-side against the e2e Postgres (jest db config with ts-jest diagnostics off: model/entities type errors of a concurrent W4 edit block the default config at this moment).
+
+## RED on the e2e stack running the BASELINE server (curl, before any rebuild)
+GET /api/v3/explore/assets?keywords=0x%5C&limit=2&page=1 -> 500
+GET /api/v3/explore/assets/test?keywords=0x%5C&limit=2&page=1 -> 500
+GET /api/v3/collections?holderUsername=burn_address&limit=2&page=1 -> 500
+
+## RED: baseline explore.service.ts swapped in -> explore-hostile.dbtest
+    ✓ explore/assets/test with keywords (11 ms)
+    ✕ U12: a 0x keyword that is not an address answers empty, no error (10 ms)
+    ✓ U12: a well-formed address keyword finds its contract in any letter case (2 ms)
+    ✕ U20: % and _ in a keyword are matched literally (3 ms)
+    ✓ explore/assets/simple with isVerified / excludeUsername / username / walletAddress (7 ms)
+    +   "0x\\ threw: invalid input syntax for type bytea",
+    +   "0x\\ threw: invalid input syntax for type bytea",
+    +   "0x\\x threw: invalid input syntax for type bytea",
+    +   "0x\\x threw: invalid input syntax for type bytea",
+Tests:       2 failed, 3 passed, 5 total
+## RED: baseline collection.service.ts swapped in -> collection-holder-filter.dbtest + collection-all-assets.dbtest
+    ✕ a user holding nothing: an empty page, no error (32 ms)
+    ✕ lists the collection of a token the user holds (21 ms)
+    ✕ shows offerable listings only (not shape-failing, not expired) (49 ms)
+    ✓ a page of assets with their holders, no error (21 ms)
+    Expected value: not "5574fae2-85d3-42a4-b0a5-37cbc92b75f5"
+    Received array:     ["0a6e76fa-8b4c-44f3-8f0a-82adc81305f1", "d195d4f3-4d1d-45fe-a73d-2b75d35e5c50", "5574fae2-85d3-42a4-b0a5-37cbc92b75f5"]
+Tests:       3 failed, 1 passed, 4 total
+
+## GREEN (current tree)
+    ✓ explore/assets/test with keywords (13 ms)
+    ✓ U12: a 0x keyword that is not an address answers empty, no error (1 ms)
+    ✓ U12: a well-formed address keyword finds its contract in any letter case (4 ms)
+    ✓ U20: % and _ in a keyword are matched literally (6 ms)
+    ✓ explore/assets/simple with isVerified / excludeUsername / username / walletAddress (7 ms)
+    ✓ a user holding nothing: an empty page, no error (7 ms)
+    ✓ lists the collection of a token the user holds (7 ms)
+    ✓ shows offerable listings only (not shape-failing, not expired) (50 ms)
+    ✓ a page of assets with their holders, no error (13 ms)
+Tests:       9 passed, 9 total
+
+## U20 held-contracts bound — jest collection-held-bound.spec
+### RED (baseline collection.service.ts)
+    ✕ username and walletAddress: at most HELD_CONTRACTS_MAX contracts (2 ms)
+    Expected: 1000
+    Received: undefined
+Tests:       1 failed, 1 total
+### GREEN
+    ✓ username and walletAddress: at most HELD_CONTRACTS_MAX contracts (1 ms)
+Tests:       1 passed, 1 total

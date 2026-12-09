@@ -19,41 +19,12 @@ import { Cart } from '../cart/cart';
 import { AssetCard } from './asset-card';
 import { useUiStore } from './browser-store';
 import { columns } from './nft-columns';
-import { type SearchParams, useSearch } from './search';
+import { assetsQueryParams } from './query-params';
+import { useSearch } from './search';
 import { useSelectionStore } from './selection-store';
 import { Topbar } from './topbar';
 
 const maxSelected = 20;
-
-const filterParamsToApiParams = (params: SearchParams) => {
-  const apiParams: Record<
-    string,
-    | string
-    | number
-    | {
-        traitType: string;
-        value: string;
-      }[]
-    | {
-        slug: string;
-        name?: string;
-      }
-  > = {};
-
-  for (const [key, value] of Object.entries(params)) {
-    if (key === 'collection') {
-      // @ts-ignore
-      apiParams.collectionSlugs = [value?.slug] ?? [];
-    } else if (key === 'traits') {
-      apiParams[key] = JSON.stringify(value);
-    } else {
-      // @ts-ignore
-      apiParams[key] = value;
-    }
-  }
-
-  return apiParams;
-};
 
 export const NftList = ({
   collection,
@@ -70,16 +41,12 @@ export const NftList = ({
   const { isSidebarOpen, isActivityOpen, displayMode, isMyItemsOpen } =
     useUiStore();
 
-  const params = {
-    collectionSlugs: collection?.slug ? [collection.slug] : [],
-    sortBy: 'bestListPrice',
-    ...filterParamsToApiParams(search),
-    isCount: true,
+  const params = assetsQueryParams({
+    search,
     chainId: defaultChain.id,
-    walletAddress: accountAddress,
-    limit: 20,
-    page: 1,
-  };
+    collectionSlug: collection?.slug,
+    accountAddress,
+  });
 
   const itemsQuery = useItemsQuery<typeof apiClient.explore.assets, Asset>({
     queryKey: ['nfts', params],

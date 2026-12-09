@@ -1,0 +1,34 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T2: a deferral made by the NFT poller while the Seaport poller retries the listing survives the retry; the listing ends not offered
+T2 X deferred at 31806123; retry held after 8809 ms; deferred again at 31806145 (sale 31806137) 11087 ms into the hold
+
+stdout | tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T2: a deferral made by the NFT poller while the Seaport poller retries the listing survives the retry; the listing ends not offered
+T2 X unfunded after 9637 ms; row ["resolved","31806145","0"]
+
+ ❯ tests/38-stale-observations.test.ts (2 tests | 1 failed) 114207ms
+   × 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped) 70693ms
+     → Timed out after 60000ms waiting for the listing of the burned token to stop being offered
+   ✓ 38 review 10: older / unknown-age observations never override a newer chain fact > T2: a deferral made by the NFT poller while the Seaport poller retries the listing survives the retry; the listing ends not offered 43513ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped)
+Error: Timed out after 60000ms waiting for the listing of the burned token to stop being offered
+ ❯ Module.waitFor helpers/harness.ts:277:9
+    275|     await sleep(intervalMs);
+    276|   }
+    277|   throw new Error(
+       |         ^
+    278|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    279|   );
+ ❯ tests/38-stale-observations.test.ts:91:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  23:52:19
+   Duration  114.81s (transform 132ms, setup 15ms, collect 435ms, tests 114.21s, environment 0ms, prepare 23ms)
+

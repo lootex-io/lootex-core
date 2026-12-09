@@ -1,0 +1,113 @@
+{
+  "ok": true,
+  "startedAt": "2026-12-07T14:43:17Z",
+  "finishedAt": "2026-12-07T14:55:41Z",
+  "commit": "7791f4c4c3d769204d5b70aee6374d02bb2f2db5",
+  "uncommittedFiles": 347,
+  "mode": {
+    "quick": false,
+    "tlc": true,
+    "e2e": true,
+    "browser": true
+  },
+  "totalSeconds": 721,
+  "stages": [
+    {
+      "stage": "lint-server",
+      "exitCode": 0,
+      "seconds": 3,
+      "counts": {
+        "files": 258
+      },
+      "log": "lint-server.log"
+    },
+    {
+      "stage": "lint-client",
+      "exitCode": 0,
+      "seconds": 1,
+      "counts": {
+        "files": 252
+      },
+      "log": "lint-client.log"
+    },
+    {
+      "stage": "types-server",
+      "exitCode": 0,
+      "seconds": 2,
+      "counts": {},
+      "log": "types-server.log"
+    },
+    {
+      "stage": "types-client",
+      "exitCode": 0,
+      "seconds": 2,
+      "counts": {},
+      "log": "types-client.log"
+    },
+    {
+      "stage": "unit-server",
+      "exitCode": 0,
+      "seconds": 27,
+      "counts": {
+        "passed": 279,
+        "total": 279
+      },
+      "log": "unit-server.log"
+    },
+    {
+      "stage": "unit-client",
+      "exitCode": 0,
+      "seconds": 1,
+      "counts": {
+        "passed": 113
+      },
+      "log": "unit-client.log"
+    },
+    {
+      "stage": "tlc",
+      "exitCode": 0,
+      "seconds": 17,
+      "counts": {
+        "held": 144,
+        "violated": 2,
+        "expectedViolations": 2
+      },
+      "log": "tlc.log"
+    },
+    {
+      "stage": "e2e-stack-up",
+      "exitCode": 0,
+      "seconds": 49,
+      "counts": {},
+      "log": "e2e-stack-up.log"
+    },
+    {
+      "stage": "db-tests",
+      "exitCode": 0,
+      "seconds": 4,
+      "counts": {
+        "passed": 14,
+        "total": 14
+      },
+      "log": "db-tests.log"
+    },
+    {
+      "stage": "e2e",
+      "exitCode": 0,
+      "seconds": 580,
+      "counts": {
+        "passed": 81
+      },
+      "log": "e2e.log"
+    },
+    {
+      "stage": "browser",
+      "exitCode": 0,
+      "seconds": 35,
+      "counts": {
+        "passed": 3
+      },
+      "log": "browser.log"
+    }
+  ]
+}

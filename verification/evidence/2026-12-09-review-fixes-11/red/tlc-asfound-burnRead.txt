@@ -1,0 +1,8 @@
+VIOLATED  AssetOwnership.remint  O10_ValidListingNotClosedByEvent  (trace: specs/out/asfound-only-burnRead/AssetOwnership.remint.O10_ValidListingNotClosedByEvent.trace.out)
+HELD      AssetOwnership.remint  TypeOK  | 11770 states generated, 5401 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 18:09:21)
+HELD      AssetOwnership.remint  O5_OneOwnerRow  | 11770 states generated, 5401 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 18:09:21)
+HELD      AssetOwnership.remint  O6_NoParkedOwnerEvent  | 11770 states generated, 5401 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 18:09:21)
+HELD      AssetOwnership.remint  O8_NoReadLostToOlder  | 11770 states generated, 5401 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 18:09:21)
+VIOLATED  AssetOwnership.remint.live  L_OwnerConverges  (trace: specs/out/asfound-only-burnRead/AssetOwnership.remint.live.L_OwnerConverges.trace.out)
+HELD      AssetOwnership.remint.live  L_BurnConverges  | 11770 states generated, 5401 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 18:09:22)
+HELD      AssetOwnership.remint.live  L_ListingFollowsOwner  | 11770 states generated, 5401 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 18:09:22)

@@ -1,0 +1,62 @@
+# B7 browser flow e2e/browser/b7-list-changes.spec.ts — RED against the pre-fix client (e2e frontend = next dev on the bind-mounted tree, before any W5 client edit), 2026-12-08
+# run with a copy of e2e/{browser,helpers} whose response-guard.ts does not import vitest (see W5-handoff H1)
+Running 1 test using 1 worker
+[b7-2 dialog] Review Purchase Details Items 1 #48 x1 Birunoko 0.02 ETH You will pay 0.02 ETH + Estimated Gas Fee <0.000001 ETH Continue Close
+[b7-3 dialog] Review Purchase Details Items 1 #47 x1 Birunoko 0.03 ETH You will pay 0.03 ETH + Estimated Gas Fee <0.000001 ETH Continue Close
+  ✘  1 e2e-w5tmp/browser/b7-list-changes.spec.ts:109:5 › B7: the listing changes between the click and the confirmation (3.5m)
+  1) e2e-w5tmp/browser/b7-list-changes.spec.ts:109:5 › B7: the listing changes between the click and the confirmation 
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+    Locator: getByRole('dialog').getByText(/not the item you clicked/)
+    Expected: visible
+    Timeout: 60000ms
+    Error: element(s) not found
+      152 |     await shot(page, 'b7-2-substituted-order');
+      153 |     console.log(`[b7-2 dialog] ${(await dialog.innerText()).replace(/\s+/g, ' ')}`);
+    > 154 |     await expect.soft(dialog.getByText(/not the item you clicked/)).toBeVisible();
+          |                                                                     ^
+      155 |     await expect.soft(dialog.getByRole('button', { name: 'Continue' })).toBeDisabled();
+      156 |     await page.keyboard.press('Escape');
+      157 |     await expect(dialog).toBeHidden();
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeDisabled[2m([22m[2m)[22m failed
+    Locator:  getByRole('dialog').getByRole('button', { name: 'Continue' })
+    Expected: disabled
+    Received: enabled
+    Timeout:  60000ms
+      153 |     console.log(`[b7-2 dialog] ${(await dialog.innerText()).replace(/\s+/g, ' ')}`);
+      154 |     await expect.soft(dialog.getByText(/not the item you clicked/)).toBeVisible();
+    > 155 |     await expect.soft(dialog.getByRole('button', { name: 'Continue' })).toBeDisabled();
+          |                                                                         ^
+      156 |     await page.keyboard.press('Escape');
+      157 |     await expect(dialog).toBeHidden();
+      158 |     await page.unrouteAll({ behavior: 'wait' });
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+    Locator: getByRole('dialog').getByRole('alert').filter({ hasText: 'The price changed since you clicked' })
+    Expected: visible
+    Timeout: 60000ms
+    Error: element(s) not found
+      177 |     console.log(`[b7-3 dialog] ${(await dialog.innerText()).replace(/\s+/g, ' ')}`);
+      178 |     const changed = dialog.getByRole('alert').filter({ hasText: 'The price changed since you clicked' });
+    > 179 |     await expect(changed).toBeVisible();
+          |                           ^
+      180 |     await expect(changed).toContainText('0.001');
+      181 |     await expect(changed).toContainText('0.03');
+      182 |     const continueButton = dialog.getByRole('button', { name: 'Continue' });
+    Error Context: node_modules/.cache/e2e-browser-results/b7-list-changes-B7-the-lis-de4ae--click-and-the-confirmation/error-context.md
+  1 failed
+    e2e-w5tmp/browser/b7-list-changes.spec.ts:109:5 › B7: the listing changes between the click and the confirmation 
+
+# GREEN after the W5 client change (same frontend: next dev hot-reloads the bind-mounted apps/client), same copy runner
+Running 1 test using 1 worker
+[b7-2 dialog] Review Purchase Details 1 item(s) refused: the order is not the item you clicked. The order book answered with an order for another item. Nothing is bought for it; reload the page and try again. Items 0 No items You will pay + Estimated Gas Fee <0.000001 ETH Continue Close
+[b7-3 dialog] Review Purchase Details The price changed since you clicked #47: shown 0.001 ETH, now 0.03 ETH each Accept new price Items 1 #47 x1 Birunoko 0.03 ETH You will pay 0.03 ETH + Estimated Gas Fee <0.000001 ETH Continue Close
+[b7-3] seller received 30000000000000000 wei for the 0.03 listing
+  ✓  1 e2e-w5tmp/browser/b7-list-changes.spec.ts:109:5 › B7: the listing changes between the click and the confirmation (28.8s)
+  1 passed (30.7s)
+
+# Final run, after W1 made response-guard.ts vitest-free: `e2e/run.sh browser` (all flows, page responses guarded, W1 H6)
+  ✓  1 e2e/browser/b7-list-changes.spec.ts › B7: the listing changes between the click and the confirmation (40.2s)
+  ✓  2 e2e/browser/flows.spec.ts › browser flows › a. creator fee: the collection owner sets 5% and a new listing pays it (13.6s)
+  ✓  3 e2e/browser/flows.spec.ts › browser flows › b. ERC-1155: the buyer takes 3 of a 10-unit listing (3.3s)
+  ✓  4 e2e/browser/flows.spec.ts › browser flows › c. core trade: list from the asset page, buy from the asset page (8.8s)
+  ✓  5 e2e/browser/flows.spec.ts › browser flows › d. S3: an offer on a profile page never opens the purchase modal; the holder accepts it (10.7s)
+  5 passed (1.3m)

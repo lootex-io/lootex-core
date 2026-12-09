@@ -1,0 +1,5 @@
+# X6 red: src/features/accept-offer/offer-asset.test.ts against assetsToHandOver written with the OLD modal logic verbatim (accept-offer-modal.tsx before X6: 'pick' for a collection offer without assets, else initialAssets ?? order.assets ?? []), Tue Dec  8 08:47:57 CST 2026
+   × X6: an accepted offer hands over the clicked asset, never the order book link > an item offer without a clicked asset is refused 2ms
+     → expected function to throw an error, but it didn't
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 passed (3)

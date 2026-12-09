@@ -1,0 +1,15 @@
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "src/core/dao/poller-dead-letter-dao.dbtest.ts"
+
+PASS src/core/dao/poller-dead-letter-dao.dbtest.ts
+  PollerDeadLetterDao (poller poison pill)
+    ✓ counts attempts, parks after the budget, and a re-queued event is applied and resolved (19 ms)
+    ✓ a failure of the RPC endpoint is retried without counting and never parks (10 ms)
+    ✓ waits out the backoff before the next attempt (3 ms)
+    ✓ offers every due row within a full rotation, even when the caller leaves the lowest ones due (50 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        1.708 s, estimated 2 s
+Ran all test suites matching /src\/core\/dao\/poller-dead-letter-dao.dbtest.ts/i.

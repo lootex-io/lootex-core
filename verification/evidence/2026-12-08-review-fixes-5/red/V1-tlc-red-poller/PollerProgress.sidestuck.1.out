@@ -1,0 +1,19 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 8 and seed 8319568910099166144 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 16] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/PollerProgress.tla
+Parsing file /tmp/tlc-15770667781507451586/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module PollerProgress
+Linting of module PollerProgress
+Starting... (2026-12-07 21:31:56)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 21:31:56.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.6E-15
+587 states generated, 252 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 4 and the 95th percentile is 3).
+Finished in 00s at (2026-12-07 21:31:56)

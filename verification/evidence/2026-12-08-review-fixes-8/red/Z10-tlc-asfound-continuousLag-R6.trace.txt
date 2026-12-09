@@ -1,0 +1,501 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 40 and seed -1463716808733385531 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 18] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/ReadSession.tla
+Parsing file /tmp/tlc-9321334406318750036/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-9321334406318750036/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-9321334406318750036/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module ReadSession
+Linting of module ReadSession
+Starting... (2026-12-08 07:04:00)
+Computing initial states...
+Computed 2 initial states...
+Finished computing initial states: 4 distinct states generated at 2026-12-08 07:04:00.
+Error: Invariant R6_NoClampOnBriefLag is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ phase = "head"
+/\ sep = TRUE
+/\ reads = {}
+/\ sess = 1
+/\ strict = FALSE
+/\ stuck = FALSE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 0
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<>>
+/\ gapsLeft = 1
+/\ stuckAt = 0
+/\ lastErr = "node"
+/\ staleRuns = 0
+/\ clampUsed = FALSE
+/\ stuckLeft = 2
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 0
+/\ obs = 2
+/\ pin = 0
+/\ kinds = <<>>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "b"
+/\ head = 2
+
+State 2: <StuckStart line 154, col 3 to line 159, col 64 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 1
+/\ strict = FALSE
+/\ stuck = TRUE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 0
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<>>
+/\ gapsLeft = 1
+/\ stuckAt = 2
+/\ lastErr = "node"
+/\ staleRuns = 0
+/\ clampUsed = FALSE
+/\ stuckLeft = 1
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 0
+/\ obs = 2
+/\ pin = 0
+/\ kinds = <<>>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "b"
+/\ head = 2
+
+State 3: <Tick line 143, col 3 to line 147, col 76 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 1
+/\ strict = FALSE
+/\ stuck = TRUE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 0
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<>>
+/\ gapsLeft = 1
+/\ stuckAt = 2
+/\ lastErr = "node"
+/\ staleRuns = 0
+/\ clampUsed = FALSE
+/\ stuckLeft = 1
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 0
+/\ obs = 3
+/\ pin = 0
+/\ kinds = <<>>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "b"
+/\ head = 3
+
+State 4: <Request line 304, col 3 to line 323, col 51 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 1
+/\ strict = FALSE
+/\ stuck = TRUE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 2
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<>>
+/\ gapsLeft = 1
+/\ stuckAt = 2
+/\ lastErr = "node"
+/\ staleRuns = 0
+/\ clampUsed = FALSE
+/\ stuckLeft = 1
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 0
+/\ obs = 3
+/\ pin = 0
+/\ kinds = <<>>
+/\ strictLow = FALSE
+/\ tries = 1
+/\ turn = "a"
+/\ head = 3
+
+State 5: <Request line 304, col 3 to line 323, col 51 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 1
+/\ strict = FALSE
+/\ stuck = TRUE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 2
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<>>
+/\ gapsLeft = 1
+/\ stuckAt = 2
+/\ lastErr = "node"
+/\ staleRuns = 0
+/\ clampUsed = FALSE
+/\ stuckLeft = 1
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 0
+/\ obs = 3
+/\ pin = 0
+/\ kinds = <<>>
+/\ strictLow = FALSE
+/\ tries = 2
+/\ turn = "b"
+/\ head = 3
+
+State 6: <Request line 304, col 3 to line 323, col 51 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 2
+/\ strict = FALSE
+/\ stuck = TRUE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 2
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient">>
+/\ gapsLeft = 1
+/\ stuckAt = 2
+/\ lastErr = "node"
+/\ staleRuns = 1
+/\ clampUsed = FALSE
+/\ stuckLeft = 1
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 1
+/\ obs = 3
+/\ pin = 0
+/\ kinds = <<"read">>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "a"
+/\ head = 3
+
+State 7: <StuckEnd line 162, col 3 to line 167, col 39 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 2
+/\ strict = FALSE
+/\ stuck = FALSE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 2
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient">>
+/\ gapsLeft = 1
+/\ stuckAt = 2
+/\ lastErr = "node"
+/\ staleRuns = 1
+/\ clampUsed = FALSE
+/\ stuckLeft = 1
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 1
+/\ obs = 3
+/\ pin = 0
+/\ kinds = <<"read">>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "a"
+/\ head = 3
+
+State 8: <Gap line 175, col 3 to line 183, col 90 of module ReadSession>
+/\ phase = "head"
+/\ sep = TRUE
+/\ reads = {}
+/\ sess = 2
+/\ strict = FALSE
+/\ stuck = FALSE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 2
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient">>
+/\ gapsLeft = 0
+/\ stuckAt = 2
+/\ lastErr = "node"
+/\ staleRuns = 2
+/\ clampUsed = FALSE
+/\ stuckLeft = 1
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 1
+/\ obs = 3
+/\ pin = 0
+/\ kinds = <<"read">>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "a"
+/\ head = 3
+
+State 9: <StuckStart line 154, col 3 to line 159, col 64 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 2
+/\ strict = FALSE
+/\ stuck = TRUE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 2
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient">>
+/\ gapsLeft = 0
+/\ stuckAt = 3
+/\ lastErr = "node"
+/\ staleRuns = 2
+/\ clampUsed = FALSE
+/\ stuckLeft = 0
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 0
+/\ obs = 3
+/\ pin = 0
+/\ kinds = <<"read">>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "a"
+/\ head = 3
+
+State 10: <Tick line 143, col 3 to line 147, col 76 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 2
+/\ strict = FALSE
+/\ stuck = TRUE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 2
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient">>
+/\ gapsLeft = 0
+/\ stuckAt = 3
+/\ lastErr = "node"
+/\ staleRuns = 2
+/\ clampUsed = FALSE
+/\ stuckLeft = 0
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 0
+/\ obs = 4
+/\ pin = 0
+/\ kinds = <<"read">>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "a"
+/\ head = 4
+
+State 11: <Request line 304, col 3 to line 323, col 51 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 2
+/\ strict = FALSE
+/\ stuck = TRUE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 3
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient">>
+/\ gapsLeft = 0
+/\ stuckAt = 3
+/\ lastErr = "node"
+/\ staleRuns = 2
+/\ clampUsed = FALSE
+/\ stuckLeft = 0
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 0
+/\ obs = 4
+/\ pin = 0
+/\ kinds = <<"read">>
+/\ strictLow = FALSE
+/\ tries = 1
+/\ turn = "b"
+/\ head = 4
+
+State 12: <Request line 304, col 3 to line 323, col 51 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 2
+/\ strict = FALSE
+/\ stuck = TRUE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 3
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient">>
+/\ gapsLeft = 0
+/\ stuckAt = 3
+/\ lastErr = "node"
+/\ staleRuns = 2
+/\ clampUsed = FALSE
+/\ stuckLeft = 0
+/\ revertLost = FALSE
+/\ clamped = FALSE
+/\ epFails = 0
+/\ obs = 4
+/\ pin = 0
+/\ kinds = <<"read">>
+/\ strictLow = FALSE
+/\ tries = 2
+/\ turn = "a"
+/\ head = 4
+
+State 13: <Request line 304, col 3 to line 323, col 51 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 3
+/\ strict = FALSE
+/\ stuck = TRUE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 3
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient", "transient">>
+/\ gapsLeft = 0
+/\ stuckAt = 3
+/\ lastErr = "node"
+/\ staleRuns = 3
+/\ clampUsed = FALSE
+/\ stuckLeft = 0
+/\ revertLost = FALSE
+/\ clamped = TRUE
+/\ epFails = 1
+/\ obs = 4
+/\ pin = 0
+/\ kinds = <<"read", "read">>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "b"
+/\ head = 4
+
+State 14: <StuckEnd line 162, col 3 to line 167, col 39 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 3
+/\ strict = FALSE
+/\ stuck = FALSE
+/\ floor = 0
+/\ obsAt = 0
+/\ maxSeen = 3
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient", "transient">>
+/\ gapsLeft = 0
+/\ stuckAt = 3
+/\ lastErr = "node"
+/\ staleRuns = 3
+/\ clampUsed = FALSE
+/\ stuckLeft = 0
+/\ revertLost = FALSE
+/\ clamped = TRUE
+/\ epFails = 1
+/\ obs = 4
+/\ pin = 0
+/\ kinds = <<"read", "read">>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "b"
+/\ head = 4
+
+State 15: <Request line 304, col 3 to line 323, col 51 of module ReadSession>
+/\ phase = "call"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 3
+/\ strict = FALSE
+/\ stuck = FALSE
+/\ floor = 0
+/\ obsAt = 4
+/\ maxSeen = 3
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient", "transient">>
+/\ gapsLeft = 0
+/\ stuckAt = 3
+/\ lastErr = "node"
+/\ staleRuns = 3
+/\ clampUsed = FALSE
+/\ stuckLeft = 0
+/\ revertLost = FALSE
+/\ clamped = TRUE
+/\ epFails = 1
+/\ obs = 4
+/\ pin = 3
+/\ kinds = <<"read", "read">>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "a"
+/\ head = 4
+
+State 16: <Request line 304, col 3 to line 323, col 51 of module ReadSession>
+/\ phase = "head"
+/\ sep = FALSE
+/\ reads = {}
+/\ sess = 4
+/\ strict = FALSE
+/\ stuck = FALSE
+/\ floor = 3
+/\ obsAt = 4
+/\ maxSeen = 3
+/\ low = FALSE
+/\ ci = 1
+/\ results = <<"transient", "transient", "ok">>
+/\ gapsLeft = 0
+/\ stuckAt = 3
+/\ lastErr = "node"
+/\ staleRuns = 3
+/\ clampUsed = TRUE
+/\ stuckLeft = 0
+/\ revertLost = FALSE
+/\ clamped = TRUE
+/\ epFails = 1
+/\ obs = 4
+/\ pin = 3
+/\ kinds = <<"read", "read", "read">>
+/\ strictLow = FALSE
+/\ tries = 0
+/\ turn = "b"
+/\ head = 4
+
+141441 states generated, 76967 distinct states found, 19216 states left on queue.
+The depth of the complete state graph search is 16.
+Finished in 01s at (2026-12-08 07:04:01)

@@ -1,0 +1,50 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/36-bulk-create-bounds.test.ts > 36. POST orders/bulk does bounded work (review 8 Z6) > 12 unfunded offers: one read session, at most creationRpcBound RPC calls, no activity rows
+[scenario 36] 12 unfunded offers: 10874 ms, 159 RPC calls by the API (bound 497) {"eth_call":93,"eth_blockNumber":54,"eth_getBlockByNumber":12}
+
+ ❯ tests/36-bulk-create-bounds.test.ts (2 tests | 2 failed) 32176ms
+   × 36. POST orders/bulk does bounded work (review 8 Z6) > 12 unfunded offers: one read session, at most creationRpcBound RPC calls, no activity rows 13011ms
+     → expected 54 to be less than or equal to 8
+   × 36. POST orders/bulk does bounded work (review 8 Z6) > at most 20 open unfunded orders per maker: past it the request stores nothing (400) 19164ms
+     → expected 200 to be 400 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/36-bulk-create-bounds.test.ts > 36. POST orders/bulk does bounded work (review 8 Z6) > 12 unfunded offers: one read session, at most creationRpcBound RPC calls, no activity rows
+AssertionError: expected 54 to be less than or equal to 8
+ ❯ tests/36-bulk-create-bounds.test.ts:122:55
+    120|     expect(calls).toBeLessThanOrEqual(creationRpcBound(ORDERS));
+    121|     // one session, at most one confirmation: at most 2 x HEAD_ATTEMPT…
+    122|     expect(counts.api?.methods?.eth_blockNumber ?? 0).toBeLessThanOrEq…
+       |                                                       ^
+    123|     expect(took).toBeLessThan(WALL_CLOCK_BOUND_MS);
+    124|     for (const body of bodies) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/36-bulk-create-bounds.test.ts > 36. POST orders/bulk does bounded work (review 8 Z6) > at most 20 open unfunded orders per maker: past it the request stores nothing (400)
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/36-bulk-create-bounds.test.ts:140:84
+    138|     expect(await apiClient.orders.createBulkOrders(first as never)).to…
+    139|     const more = await signOffers(bidder, tokenId, 3);
+    140|     expect(await statusOf(() => apiClient.orders.createBulkOrders(more…
+       |                                                                                    ^
+    141|     for (const body of more) expect(orderStatus(body.hash)).toBeUndefi…
+    142|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:28:32
+   Duration  32.73s (transform 118ms, setup 12ms, collect 403ms, tests 32.18s, environment 0ms, prepare 21ms)
+

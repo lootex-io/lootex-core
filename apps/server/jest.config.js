@@ -7,6 +7,8 @@ module.exports = {
     prefix: '<rootDir>',
   }),
   rootDir: 'src',
+  // tsconfig baseUrl imports such as 'core/...'
+  modulePaths: ['<rootDir>'],
   transform: { '^.+\\.(t|j)s$': 'ts-jest' },
   coverageDirectory: '../coverage',
   testEnvironment: 'node',

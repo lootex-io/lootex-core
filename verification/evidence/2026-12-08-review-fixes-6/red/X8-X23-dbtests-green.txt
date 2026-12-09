@@ -1,0 +1,41 @@
+FAIL src/core/dao/castable.dbtest.ts
+  ● Console
+
+    console.log
+      X8 closed quarantined row, former cancel statement: no error
+
+      at Object.<anonymous> (core/dao/castable.dbtest.ts:319:15)
+
+  ● X8: castable accessors against Postgres › CounterIncremented: a quarantined order whose counter is 'abc' › cancelAllOf cancels the maker's valid orders and leaves the junk row to the start sweep (no error)
+
+    expect(received).toBeNull()
+
+    Received: "invalid input syntax for type numeric: \"abc\""
+
+      328 |       expect(
+      329 |         await errorOf(service.cancelAllOf(offerer, asset.chainId, { newCounter: '1', exchangeAddress: seaport })),
+    > 330 |       ).toBeNull();
+          |         ^
+      331 |       expect(await status(valid)).toBe('cancelled');
+      332 |       expect(await status(junk)).toBe('active');
+      333 |     });
+
+      at Object.<anonymous> (core/dao/castable.dbtest.ts:330:9)
+
+PASS src/core/order-state/order-counter.dbtest.ts
+PASS src/core/dao/best-collection-offer.dbtest.ts
+PASS src/core/dao/collection-order-statistic.dbtest.ts
+PASS src/core/dao/floor-price.dbtest.ts
+PASS src/api/v3/collection/collection-keyword-search.dbtest.ts
+PASS src/api/v3/explore/explore-hostile.dbtest.ts
+PASS src/api/v3/collection/collection-holder-filter.dbtest.ts
+PASS src/core/dao/offerable-includes.dbtest.ts
+PASS src/api/v3/collection/collection-all-assets.dbtest.ts
+PASS src/core/dao/collection-fee-deny.dbtest.ts
+PASS src/api/v3/explore/explore-best-order-guard.dbtest.ts
+
+Test Suites: 1 failed, 11 passed, 12 total
+Tests:       1 failed, 82 passed, 83 total
+Snapshots:   0 total
+Time:        12.563 s
+Ran all test suites matching /castable|floor-price|collection-order-statistic|collection-fee-deny|best-collection-offer|offerable-includes|explore-hostile|explore-best-order|collection-all-assets|collection-holder|collection-keyword|order-counter/i.

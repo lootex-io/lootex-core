@@ -1,0 +1,200 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 18 and seed -6990731065334896263 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 141] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/AssetOwnership.tla
+Parsing file /tmp/tlc-8227370656474274158/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-8227370656474274158/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-8227370656474274158/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module AssetOwnership
+Linting of module AssetOwnership
+Starting... (2026-12-08 14:14:55)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 14:14:55.
+Error: Invariant O9_NoChainRowDeletedByUnknown is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pOwner = "a"
+/\ pBlock = 0
+/\ chainBlock = 0
+/\ pendBurn = FALSE
+/\ sOwner = "a"
+/\ top = 0
+/\ ppc = "idle"
+/\ sHead = 0
+/\ rpc = "idle"
+/\ sBlock = 0
+/\ chainDel = FALSE
+/\ vpc = "idle"
+/\ own = (0 :> "a" @@ 1 :> "a" @@ 2 :> "a" @@ 3 :> "a")
+/\ pending = TRUE
+/\ pSawNone = FALSE
+/\ pHead = 0
+/\ lastEv = 0
+/\ rOwner = "a"
+/\ bud = [transfer |-> 1, burn |-> 1, empty |-> 2, reorg |-> 1, sync |-> 1, prov |-> 1]
+/\ rBlock = 0
+/\ recheck = FALSE
+/\ vOld = FALSE
+/\ parked = FALSE
+/\ lost = FALSE
+/\ rows = {}
+/\ vKept = FALSE
+/\ spc = "idle"
+/\ rSawNone = FALSE
+
+State 2: <PollRead line 224, col 3 to line 237, col 38 of module AssetOwnership>
+/\ pOwner = "a"
+/\ pBlock = 0
+/\ chainBlock = 0
+/\ pendBurn = FALSE
+/\ sOwner = "a"
+/\ top = 0
+/\ ppc = "write"
+/\ sHead = 0
+/\ rpc = "idle"
+/\ sBlock = 0
+/\ chainDel = FALSE
+/\ vpc = "idle"
+/\ own = (0 :> "a" @@ 1 :> "a" @@ 2 :> "a" @@ 3 :> "a")
+/\ pending = FALSE
+/\ pSawNone = FALSE
+/\ pHead = 0
+/\ lastEv = 0
+/\ rOwner = "a"
+/\ bud = [transfer |-> 1, burn |-> 1, empty |-> 2, reorg |-> 1, sync |-> 1, prov |-> 1]
+/\ rBlock = 0
+/\ recheck = FALSE
+/\ vOld = FALSE
+/\ parked = FALSE
+/\ lost = FALSE
+/\ rows = {}
+/\ vKept = FALSE
+/\ spc = "idle"
+/\ rSawNone = FALSE
+
+State 3: <PollUpsert line 248, col 3 to line 253, col 38 of module AssetOwnership>
+/\ pOwner = "a"
+/\ pBlock = 0
+/\ chainBlock = 0
+/\ pendBurn = FALSE
+/\ sOwner = "a"
+/\ top = 0
+/\ ppc = "idle"
+/\ sHead = 0
+/\ rpc = "idle"
+/\ sBlock = 0
+/\ chainDel = FALSE
+/\ vpc = "idle"
+/\ own = (0 :> "a" @@ 1 :> "a" @@ 2 :> "a" @@ 3 :> "a")
+/\ pending = FALSE
+/\ pSawNone = FALSE
+/\ pHead = 0
+/\ lastEv = 0
+/\ rOwner = "a"
+/\ bud = [transfer |-> 1, burn |-> 1, empty |-> 2, reorg |-> 1, sync |-> 1, prov |-> 1]
+/\ rBlock = 0
+/\ recheck = FALSE
+/\ vOld = FALSE
+/\ parked = FALSE
+/\ lost = FALSE
+/\ rows = {[b |-> 0, o |-> "a"]}
+/\ vKept = FALSE
+/\ spc = "idle"
+/\ rSawNone = FALSE
+
+State 4: <ProvStart line 347, col 3 to line 351, col 38 of module AssetOwnership>
+/\ pOwner = "a"
+/\ pBlock = 0
+/\ chainBlock = 0
+/\ pendBurn = FALSE
+/\ sOwner = "a"
+/\ top = 0
+/\ ppc = "idle"
+/\ sHead = 0
+/\ rpc = "idle"
+/\ sBlock = 0
+/\ chainDel = FALSE
+/\ vpc = "list"
+/\ own = (0 :> "a" @@ 1 :> "a" @@ 2 :> "a" @@ 3 :> "a")
+/\ pending = FALSE
+/\ pSawNone = FALSE
+/\ pHead = 0
+/\ lastEv = 0
+/\ rOwner = "a"
+/\ bud = [transfer |-> 1, burn |-> 1, empty |-> 2, reorg |-> 1, sync |-> 1, prov |-> 0]
+/\ rBlock = 0
+/\ recheck = FALSE
+/\ vOld = TRUE
+/\ parked = FALSE
+/\ lost = FALSE
+/\ rows = {[b |-> 0, o |-> "a"]}
+/\ vKept = FALSE
+/\ spc = "idle"
+/\ rSawNone = FALSE
+
+State 5: <ProvList line 356, col 3 to line 364, col 38 of module AssetOwnership>
+/\ pOwner = "a"
+/\ pBlock = 0
+/\ chainBlock = 0
+/\ pendBurn = FALSE
+/\ sOwner = "a"
+/\ top = 0
+/\ ppc = "idle"
+/\ sHead = 0
+/\ rpc = "idle"
+/\ sBlock = 0
+/\ chainDel = FALSE
+/\ vpc = "end"
+/\ own = (0 :> "a" @@ 1 :> "a" @@ 2 :> "a" @@ 3 :> "a")
+/\ pending = FALSE
+/\ pSawNone = FALSE
+/\ pHead = 0
+/\ lastEv = 0
+/\ rOwner = "a"
+/\ bud = [transfer |-> 1, burn |-> 1, empty |-> 2, reorg |-> 1, sync |-> 1, prov |-> 0]
+/\ rBlock = 0
+/\ recheck = FALSE
+/\ vOld = TRUE
+/\ parked = FALSE
+/\ lost = FALSE
+/\ rows = {[b |-> 0, o |-> "a"]}
+/\ vKept = FALSE
+/\ spc = "idle"
+/\ rSawNone = FALSE
+
+State 6: <ProvEnd line 370, col 3 to line 379, col 38 of module AssetOwnership>
+/\ pOwner = "a"
+/\ pBlock = 0
+/\ chainBlock = 0
+/\ pendBurn = FALSE
+/\ sOwner = "a"
+/\ top = 0
+/\ ppc = "idle"
+/\ sHead = 0
+/\ rpc = "idle"
+/\ sBlock = 0
+/\ chainDel = TRUE
+/\ vpc = "done"
+/\ own = (0 :> "a" @@ 1 :> "a" @@ 2 :> "a" @@ 3 :> "a")
+/\ pending = FALSE
+/\ pSawNone = FALSE
+/\ pHead = 0
+/\ lastEv = 0
+/\ rOwner = "a"
+/\ bud = [transfer |-> 1, burn |-> 1, empty |-> 2, reorg |-> 1, sync |-> 1, prov |-> 0]
+/\ rBlock = 0
+/\ recheck = FALSE
+/\ vOld = TRUE
+/\ parked = FALSE
+/\ lost = FALSE
+/\ rows = {}
+/\ vKept = FALSE
+/\ spc = "idle"
+/\ rSawNone = FALSE
+
+2759 states generated, 1763 distinct states found, 1356 states left on queue.
+The depth of the complete state graph search is 6.
+Finished in 00s at (2026-12-08 14:14:55)

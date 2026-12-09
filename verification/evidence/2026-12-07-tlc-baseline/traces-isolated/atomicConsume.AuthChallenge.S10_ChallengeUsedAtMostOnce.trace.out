@@ -1,0 +1,45 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 68 and seed 6538229657311283780 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 1056] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/AuthChallenge.tla
+Parsing file /tmp/tlc-9274106124926610115/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-9274106124926610115/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-9274106124926610115/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module AuthChallenge
+Linting of module AuthChallenge
+Starting... (2026-12-07 09:51:29)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 09:51:29.
+Error: Invariant S10_ChallengeUsedAtMostOnce is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ jwts = 0
+/\ stored = TRUE
+/\ pc = [r1 |-> "start", r2 |-> "start"]
+
+State 2: <Read("r2") line 32, col 3 to line 38, col 19 of module AuthChallenge>
+/\ jwts = 0
+/\ stored = TRUE
+/\ pc = [r1 |-> "start", r2 |-> "verified"]
+
+State 3: <Read("r1") line 32, col 3 to line 38, col 19 of module AuthChallenge>
+/\ jwts = 0
+/\ stored = TRUE
+/\ pc = [r1 |-> "verified", r2 |-> "verified"]
+
+State 4: <Consume("r2") line 42, col 3 to line 45, col 36 of module AuthChallenge>
+/\ jwts = 1
+/\ stored = FALSE
+/\ pc = [r1 |-> "verified", r2 |-> "done"]
+
+State 5: <Consume("r1") line 42, col 3 to line 45, col 36 of module AuthChallenge>
+/\ jwts = 2
+/\ stored = FALSE
+/\ pc = [r1 |-> "done", r2 |-> "done"]
+
+15 states generated, 11 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-07 09:51:29)

@@ -1,0 +1,18 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/31-lagging-backend.test.ts > 31. load-balanced RPC with a backend one block behind > RPC calls of one POST orders and of one re-derivation (GET orders/sync), healthy node
+Y4 RPC calls, healthy node: POST orders (listing) {"total":10,"methods":{"eth_call":8,"eth_blockNumber":1,"eth_getBlockByNumber":1}}; GET orders/sync {"total":5,"methods":{"eth_blockNumber":1,"eth_call":4}}
+
+stdout | tests/31-lagging-backend.test.ts > 31. load-balanced RPC with a backend one block behind > list, offer, buy, accept and cancel: zero 5xx, every order as the chain says, pollers advance
+Y4 RPC calls of one POST orders (listing) behind the lagging backend: {"total":10,"methods":{"eth_call":8,"eth_blockNumber":1,"eth_getBlockByNumber":1}}
+
+ ✓ tests/31-lagging-backend.test.ts (2 tests) 37550ms
+   ✓ 31. load-balanced RPC with a backend one block behind > RPC calls of one POST orders and of one re-derivation (GET orders/sync), healthy node 20244ms
+   ✓ 31. load-balanced RPC with a backend one block behind > list, offer, buy, accept and cancel: zero 5xx, every order as the chain says, pollers advance 16527ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:03:53
+   Duration  38.28s (transform 125ms, setup 13ms, collect 553ms, tests 37.55s, environment 0ms, prepare 26ms)
+

@@ -1,0 +1,76 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ❯ src/sdk/marketplace/z16-fetch-open-offers.test.ts (4 tests | 3 failed) 6ms
+   × Z16: fetchOpenOffers > asks every page for the same endTimeGt (frozen at the first page) 5ms
+     → expected 2 to be 1 // Object.is equality
+   × Z16: fetchOpenOffers > a total that changes between pages is not "all of them" (complete: false) 0ms
+     → expected true to be false // Object.is equality
+   × Z16: fetchOpenOffers > an answer without a total is not "all of them" either 0ms
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/marketplace/z16-fetch-open-offers.test.ts > Z16: fetchOpenOffers > asks every page for the same endTimeGt (frozen at the first page)
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/sdk/marketplace/z16-fetch-open-offers.test.ts:46:34
+     44|     expect(result.offers).toHaveLength(150);
+     45|     const bounds = getOrders.mock.calls.map(([params]) => params.endTi…
+     46|     expect(new Set(bounds).size).toBe(1);
+       |                                  ^
+     47|   });
+     48| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/sdk/marketplace/z16-fetch-open-offers.test.ts > Z16: fetchOpenOffers > a total that changes between pages is not "all of them" (complete: false)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/marketplace/z16-fetch-open-offers.test.ts:55:29
+     53|       .mockResolvedValueOnce(page(101, 49, 149));
+     54|     const result = await fetchOpenOffers({ client, maker: MAKER, chain…
+     55|     expect(result.complete).toBe(false);
+       |                             ^
+     56|   });
+     57| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/sdk/marketplace/z16-fetch-open-offers.test.ts > Z16: fetchOpenOffers > an answer without a total is not "all of them" either
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/marketplace/z16-fetch-open-offers.test.ts:61:29
+     59|     getOrders.mockResolvedValueOnce({ orders: [offer(1)], pagination: …
+     60|     const result = await fetchOpenOffers({ client, maker: MAKER, chain…
+     61|     expect(result.complete).toBe(false);
+       |                             ^
+     62|   });
+     63| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  15:07:40
+   Duration  291ms (transform 36ms, setup 0ms, collect 112ms, tests 6ms, environment 0ms, prepare 31ms)
+

@@ -1,0 +1,31 @@
+=== RED: baseline order-shape-sweep.service.ts, e2e/run.sh db-test (new U3 tests) ===
+    ✕ U3: enforce above the max share marks nothing, changes nothing, and says so (31 ms)
+    ✕ U3: dry-run above the max share marks nothing, changes nothing, and says so (13 ms)
+    ✓ U3: enforce with an empty currency list marks nothing and changes nothing (8 ms)
+    ✓ U3: dry-run with an empty currency list marks nothing and changes nothing (6 ms)
+    ✕ U3: dry-run under the max share marks (state unchanged) and its log says it marked (12 ms)
+    ✕ U3: enforce under the max share marks and invalidates, and its log counts both (16 ms)
+Tests:       4 failed, 8 skipped, 2 passed, 14 total
+    expect(received).toBeUndefined()
+    Received: ["1d92d458-2dc5-4390-b111-d510846116a3", "58a95a0a-97d1-40fe-994f-233804c67a03"]
+      337 |       expect(report.aborted).toMatch(/share/);
+    > 338 |       expect(report.marked).toBeUndefined();
+      339 |       expect(report.invalidated).toEqual([]);
+      340 |       expect(await shapeFailing(bad.id)).toBe(false);
+      341 |       expect(await shapeFailing(good.id)).toBe(true);
+=== GREEN: current tree, e2e/run.sh db-test order-shape-sweep (whole file) ===
+    ✓ invalidates a stored open order the shape check refuses, keeps a good one, and is idempotent (30 ms)
+    ✓ dry-run (the default) changes nothing and reports what it would invalidate (9 ms)
+    ✓ aborts without changes when no supported currency is configured (2 ms)
+    ✓ aborts without changes when more than the allowed share would be invalidated (7 ms)
+    ✓ a legacy row (no signed position) is checked only by the fulfiller-protecting rules (13 ms)
+    ✓ T17: dry-run marks a failing order (state unchanged), unmarks a passing one, every run (12 ms)
+    ✓ U3: enforce above the max share marks nothing, changes nothing, and says so (7 ms)
+    ✓ U3: dry-run above the max share marks nothing, changes nothing, and says so (7 ms)
+    ✓ U3: enforce with an empty currency list marks nothing and changes nothing (4 ms)
+    ✓ U3: dry-run with an empty currency list marks nothing and changes nothing (5 ms)
+    ✓ U3: dry-run under the max share marks (state unchanged) and its log says it marked (10 ms)
+    ✓ U3: enforce under the max share marks and invalidates, and its log counts both (13 ms)
+    ✓ T17: an order marked by the dry-run is not the asset best listing (floor) and not offered as fillable (14 ms)
+    ✓ decision 5: a collection offer on a contract that is no importable NFT collection is invalidated once, through the statechart (16 ms)
+Tests:       14 passed, 14 total

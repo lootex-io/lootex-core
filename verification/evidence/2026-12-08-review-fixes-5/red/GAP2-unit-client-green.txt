@@ -1,0 +1,18 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/client@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+> vitest run "gap2-linear-time"
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ✓ src/sdk/order/order-shape.gap2-linear-time.test.ts (19 tests) 7ms
+ ✓ src/utils/safe-url.gap2-linear-time.test.ts (19 tests) 377ms
+
+ Test Files  2 passed (2)
+      Tests  38 passed (38)
+   Start at  05:41:52
+   Duration  657ms (transform 37ms, setup 0ms, collect 52ms, tests 385ms, environment 0ms, prepare 53ms)
+

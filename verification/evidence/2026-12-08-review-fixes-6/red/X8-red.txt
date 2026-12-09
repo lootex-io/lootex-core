@@ -1,0 +1,66 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "castable"
+
+  console.log
+    X8 closed quarantined row, former cancel statement: no error
+
+      at Object.<anonymous> (core/dao/castable.dbtest.ts:319:15)
+
+FAIL src/core/dao/castable.dbtest.ts
+  X8: castable accessors against Postgres
+    the helpers never raise
+      ✓ byteaText (2 ms)
+      ✓ addressOf (not UTF-8) (1 ms)
+      ✓ addressOf (an address in capitals) (1 ms)
+      ✓ addressIs (not UTF-8)
+      ✓ addressIs (the address) (1 ms)
+      ✓ addressIn
+      ✓ uintOfText (abc) (1 ms)
+      ✓ uintOfText (1.5) (1 ms)
+      ✓ uintOfText (-0)
+      ✓ uintOfText (79 digits) (1 ms)
+      ✓ uintOfText (42)
+      ✓ uintOfBytea (not UTF-8) (1 ms)
+      ✓ uintOfBytea (7)
+      ✓ decimalOfText (abc)
+      ✓ decimalOfText (1e5)
+      ✓ decimalOfText (62 integer digits into numeric(78,17))
+      ✓ decimalOfText (300 digits into numeric) (1 ms)
+      ✓ decimalOfText (-1.25)
+      ✓ a literal is folded by the planner (why the tests above use a column) (7 ms)
+      ✓ the CASE guard holds where a WHERE condition would not: casting a column of junk rows (1 ms)
+    API start: a quarantined currency row that is not UTF-8
+      ✓ the former statement raises on it (the start-up check crashed the API) (6 ms)
+      ✓ currencyContractAddresses skips it; the service-fee boot check and the floor do not raise (15 ms)
+    collection statistics: an order item whose token is not UTF-8
+      ✓ the counts, floor and best offer of the collection do not raise (9 ms)
+    CounterIncremented: a quarantined order whose counter is 'abc'
+      ✓ OPEN (before the start sweep invalidates it): the former statement raises (5 ms)
+      ✓ CLOSED: the plan Postgres chose here tests the status first (recorded; not promised by Postgres) (14 ms)
+      ✕ cancelAllOf cancels the maker's valid orders and leaves the junk row to the start sweep (no error) (12 ms)
+    decision 58: a stored creator fee recipient the deny-list refuses
+      ✓ is switched off and reported once (slug, recipient, reason); a usable one and a switched-off one are left alone (9 ms)
+
+  ● X8: castable accessors against Postgres › CounterIncremented: a quarantined order whose counter is 'abc' › cancelAllOf cancels the maker's valid orders and leaves the junk row to the start sweep (no error)
+
+    expect(received).toBeNull()
+
+    Received: "invalid input syntax for type numeric: \"abc\""
+
+      328 |       expect(
+      329 |         await errorOf(service.cancelAllOf(offerer, asset.chainId, { newCounter: '1', exchangeAddress: seaport })),
+    > 330 |       ).toBeNull();
+          |         ^
+      331 |       expect(await status(valid)).toBe('cancelled');
+      332 |       expect(await status(junk)).toBe('active');
+      333 |     });
+
+      at Object.<anonymous> (core/dao/castable.dbtest.ts:330:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 26 passed, 27 total
+Snapshots:   0 total
+Time:        2 s, estimated 3 s
+Ran all test suites matching /castable/i.
+ ELIFECYCLE  Command failed with exit code 1.

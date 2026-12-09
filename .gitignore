@@ -36,3 +36,10 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# e2e harness state
+e2e/.fork-block
+e2e/.fork-block-*
+
+# Playwright screenshots of the browser flows (e2e/run.sh browser)
+e2e/browser/screenshots/

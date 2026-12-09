@@ -1,0 +1,43 @@
+## before 2026-12-08T02:36:57Z
+ Container conch-postgres-1  Started
+202612080070|2026-12-07 23:57:34.212644
+202612080052|2026-12-07 23:57:34.211742
+202612080051|2026-12-07 23:57:34.169377
+## up --force-recreate
+ Container conch-event-poller-nft-transfer-1  Starting
+ Container conch-backend-build-1  Exited
+ Container conch-backend-api-1  Starting
+ Container conch-event-poller-nft-transfer-1  Started
+ Container conch-backend-api-1  Started
+ Container conch-frontend-config-1  Waiting
+ Container conch-deps-1  Waiting
+ Container conch-event-poller-1  Started
+ Container conch-deps-1  Exited
+ Container conch-frontend-config-1  Exited
+ Container conch-frontend-1  Starting
+ Container conch-frontend-1  Started
+## after 2026-12-08T02:38:22Z
+202612080070
+202612080080
+202612080081
+202612080089
+open orders|0
+repair rows|0
+not valid constraints|0
+conch-backend-api-1 Up About a minute
+conch-event-poller-1 Up About a minute
+conch-event-poller-nft-transfer-1 Up About a minute
+conch-frontend-1 Up About a minute
+conch-postgres-1 Up About a minute (healthy)
+conch-redis-1 Up About a minute (healthy)
+API 200
+frontend 200
+backend-api-1  | [02:37:17.982] INFO (1): OrderShapeSweepService signed item order repair: 0 order(s) without item_index, 0 recovered from the order hash (0 not in the order read), 0 not recoverable (0 open, 0 invalidated); SELECT * FROM order_signed_item_repair WHERE outcome <> 'matched'
+backend-api-1  | [02:37:17.983] INFO (1): OrderShapeSweepService signed order hash check (dry-run): 0 of 0 open order(s) do not reconstruct to their stored hash
+/conch-backend-api-1 restarts=0
+/conch-event-poller-1 restarts=0
+/conch-event-poller-nft-transfer-1 restarts=0
+/conch-frontend-1 restarts=0
+/conch-postgres-1 restarts=0
+/conch-redis-1 restarts=0
+maxmemory-policy noeviction 

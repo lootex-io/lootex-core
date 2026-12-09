@@ -1,11 +1,12 @@
 import { http, createConfig } from 'wagmi';
-import { soneium } from 'viem/chains';
+import { activeChain } from '@/sdk/exports/chains';
 
+// Chain and RPC come from NEXT_PUBLIC_CHAIN_ID / NEXT_PUBLIC_RPC_URL
 export const config = createConfig({
-  chains: [soneium],
+  chains: [activeChain],
   transports: {
-    [soneium.id]: http(),
+    [activeChain.id]: http(),
   },
 });
 
-export const defaultChain = soneium;
+export const defaultChain = activeChain;

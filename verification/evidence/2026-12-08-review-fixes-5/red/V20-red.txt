@@ -1,0 +1,92 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/client@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+> vitest run "src/features/collection-browser/creator-fee-form.test.ts"
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ❯ src/features/collection-browser/creator-fee-form.test.ts (6 tests | 2 failed) 6ms
+   × V20: the creator-fee dialog sends the three fee fields only > the request body is the fee and nothing else (the slug is only the path) 4ms
+     → expected { …(9) } to deeply equal { isCreatorFee: true, …(2) }
+   × V20: the creator-fee dialog sends the three fee fields only > turning the fee off sends the three fields too 0ms
+     → expected { …(9) } to deeply equal { isCreatorFee: false, …(2) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/collection-browser/creator-fee-form.test.ts > V20: the creator-fee dialog sends the three fee fields only > the request body is the fee and nothing else (the slug is only the path)
+AssertionError: expected { …(9) } to deeply equal { isCreatorFee: true, …(2) }
+
+- Expected
++ Received
+
+  Object {
++   "bannerImageUrl": "http://legacy.example/banner.png",
+    "creatorFee": 2.5,
+    "creatorFeeAddress": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
++   "description": "kept by the server",
++   "externalLinks": Array [
++     Object {
++       "name": "x",
++       "url": "http://legacy.example",
++     },
++   ],
+    "isCreatorFee": true,
++   "isSensitive": false,
++   "logoImageUrl": "http://legacy.example/logo.png",
++   "name": "Old",
+  }
+
+ ❯ src/features/collection-browser/creator-fee-form.test.ts:66:42
+     64|     const update = creatorFeeUpdate(stored, settings);
+     65|     expect(update.slug).toBe(stored.slug);
+     66|     expect(collectionUpdateBody(update)).toEqual({
+       |                                          ^
+     67|       isCreatorFee: true,
+     68|       creatorFee: 2.5,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/collection-browser/creator-fee-form.test.ts > V20: the creator-fee dialog sends the three fee fields only > turning the fee off sends the three fields too
+AssertionError: expected { …(9) } to deeply equal { isCreatorFee: false, …(2) }
+
+- Expected
++ Received
+
+  Object {
++   "bannerImageUrl": "http://legacy.example/banner.png",
+    "creatorFee": 0,
+    "creatorFeeAddress": null,
++   "description": "kept by the server",
++   "externalLinks": Array [
++     Object {
++       "name": "x",
++       "url": "http://legacy.example",
++     },
++   ],
+    "isCreatorFee": false,
++   "isSensitive": false,
++   "logoImageUrl": "http://legacy.example/logo.png",
++   "name": "Old",
+  }
+
+ ❯ src/features/collection-browser/creator-fee-form.test.ts:76:65
+     74|     const off = creatorFeeForm({ isEnabled: false, recipient: '', perc…
+     75|     if (!off) throw new Error('form refused valid settings');
+     76|     expect(collectionUpdateBody(creatorFeeUpdate(stored, off))).toEqua…
+       |                                                                 ^
+     77|       isCreatorFee: false,
+     78|       creatorFee: 0,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  05:33:07
+   Duration  441ms (transform 47ms, setup 0ms, collect 192ms, tests 6ms, environment 0ms, prepare 31ms)
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/client@0.0.1 test: `vitest run "src/features/collection-browser/creator-fee-form.test.ts"`
+Exit status 1

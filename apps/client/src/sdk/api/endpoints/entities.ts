@@ -3,7 +3,7 @@ export type Media = {
     avatarUrl: string;
     username: string;
   };
-  Game?: any;
+  Game?: unknown;
   accountId?: string;
   contentType: string;
   cover?: string;

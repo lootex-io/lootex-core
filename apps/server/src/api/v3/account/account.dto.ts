@@ -5,21 +5,28 @@ import {
   IsNumberString,
   IsInt,
   IsNumber,
-  IsBoolean,
 } from 'class-validator';
+import { BooleanField } from '@/common/validators/safe-transforms';
 import { Transform } from 'class-transformer';
+import { StoredUrlField } from '@/common/validators/stored-url';
 import { ChainId } from '@/common/utils/types';
 import { ApiProperty } from '@nestjs/swagger';
-import { queryLimit } from '@/common/utils/utils.pure';
+import {
+  QueryAddress,
+  QueryChainId,
+  QueryLimit,
+  QueryPage,
+  QueryText,
+  QueryUintString,
+} from '@/common/validators/query-fields';
 export class UpdateAccountDTO {
   @ApiProperty()
-  @IsString()
-  @IsOptional()
+  @StoredUrlField('media') // S14
   avatarUrl?: string;
 
   @ApiProperty({ required: false })
-  @IsString()
   @IsOptional()
+  @QueryText(1000)
   introduction?: string;
 }
 
@@ -34,18 +41,11 @@ export class GetAccountAssetsDTO {
   chainId: ChainId;
 
   @ApiProperty()
-  @Transform(({ value: page }) => {
-    return parseInt(page, 10);
-  })
-  @IsInt()
+  @QueryPage()
   page: number;
 
-  @ApiProperty()
-  @Transform(({ value: limit }) => {
-    return parseInt(limit, 10);
-  })
-  @Transform(queryLimit)
-  @IsInt()
+  @ApiProperty({ required: false, default: 20 })
+  @QueryLimit()
   limit: number;
 }
 
@@ -60,73 +60,52 @@ export class GetAccountCollectionsDTO {
   chainShortName: string;
 
   @ApiProperty()
-  @Transform(({ value: page }) => {
-    return parseInt(page, 10);
-  })
-  @IsInt()
+  @QueryPage()
   page: number;
 
-  @ApiProperty()
-  @Transform(({ value: limit }) => {
-    return parseInt(limit, 10);
-  })
-  @Transform(queryLimit)
-  @IsInt()
+  @ApiProperty({ required: false, default: 20 })
+  @QueryLimit()
   limit: number;
 }
 export class GetAccountsQueryDTO {
   @ApiProperty()
-  @Transform(({ value: page }) => {
-    return parseInt(page, 10);
-  })
-  @IsInt()
+  @QueryPage()
   page: number;
 
-  @ApiProperty()
-  @Transform(({ value: limit }) => {
-    return parseInt(limit, 10);
-  })
-  @Transform(queryLimit)
-  @IsInt()
+  @ApiProperty({ required: false, default: 20 })
+  @QueryLimit()
   limit: number;
 
   @ApiProperty()
-  @IsOptional()
-  @IsNumberString()
+  @QueryChainId()
   chainId: ChainId;
 
   @ApiProperty()
   @IsOptional()
-  @IsString()
-  @IsEthereumAddress()
-  @Transform(({ value: contractAddress }) => {
-    return contractAddress.toLowerCase();
-  })
+  @QueryAddress()
   contractAddress: string;
 
   @ApiProperty()
   @IsOptional()
-  @IsNumberString()
+  @QueryUintString()
   tokenId: string;
 }
 
 export class GetAccountQueryDTO {
   @ApiProperty()
   @IsOptional()
-  @IsEthereumAddress()
-  @Transform(({ value: walletAddress }) => {
-    return walletAddress.toLowerCase();
-  })
+  @QueryAddress()
   walletAddress: string;
 
   @ApiProperty()
   @IsOptional()
+  @QueryText(100)
   username: string;
 }
 
 export class UserAccountDTO {
   @ApiProperty()
-  @IsString()
+  @QueryText(100)
   username: string;
 }
 
@@ -160,7 +139,10 @@ export class SyncChainStatsTaskDto {
 
   @ApiProperty({ title: 'day scope' })
   @IsNumber()
-  @Transform(({ value }) => Number(value))
+  // digits only (Number() of an object threw: U12)
+  @Transform(({ value }) =>
+    typeof value === 'string' && /^[0-9]{1,5}$/.test(value) ? Number(value) : value,
+  )
   @IsOptional()
   days?: number;
 
@@ -169,8 +151,6 @@ export class SyncChainStatsTaskDto {
     description: '默认false, 是否取消',
     required: false,
   })
-  @IsBoolean()
-  @Transform(({ value }) => value === 'true')
-  @IsOptional()
+  @BooleanField({ default: false }) // U20
   cancel = false;
 }

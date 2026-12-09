@@ -1,0 +1,9 @@
+W8 H4 (explore assets/test refresh job) — jest explore-queue.spec
+## RED (baseline explore-proxy.service.ts + explore.consumer.ts)
+    ✕ assets and assetsTest each refresh their own answer (3 ms)
+    - Expected  - 1
+    + Received  + 1
+Tests:       1 failed, 1 total
+## GREEN
+    ✓ assets and assetsTest each refresh their own answer (2 ms)
+Tests:       1 passed, 1 total

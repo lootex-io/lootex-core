@@ -1,0 +1,7 @@
+# X23 client (WG H7) red: src/features/purchase/x23-invalid-quantity.test.ts on the old quantity.ts / transfer-amounts.ts, Tue Dec  8 08:58:24 CST 2026
+   × X23: an invalid typed quantity is refused, not bought / sent as 1 > purchase 4ms
+     → expected [ 'abc', 1n ] to deeply equal [ 'abc', null ]
+   × X23: an invalid typed quantity is refused, not bought / sent as 1 > transfer 0ms
+     → expected [ 'abc', [ 1n ] ] to deeply equal [ 'abc', [ null ] ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed (2)

@@ -1,0 +1,30 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/log/v16-url-paths.spec.ts"
+
+PASS src/core/log/v16-url-paths.spec.ts
+  V16: URL paths in log lines
+    ✓ import failed for ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG/1.json (1 ms)
+    ✓ GET https://ipfs.io/ipfs/QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG/7 504
+    ✓ https://meta.example.com/token/1.json?sig=abc#x
+    ✓ https://user:pw@meta.example.com/api/token/12
+    ✓ https://meta.example.com/0xabababababababababababababababababababab/3 (1 ms)
+    ✓ ar://abc123/meta.json
+    ✓ https://rpc.example/v2/E2EKEY0123
+    ✓ https://eth-mainnet.g.alchemy.com/v2/abcdef123456
+    ✓ https://mainnet.infura.io/v3/0123456789abcdef
+    ✓ https://eth-mainnet.example.io/v2/SECRETKEY123
+    ✓ http://rpc-proxy:8545/api
+    ✓ https://node.internal.example/mykey123secret
+    ✓ https://api.provider.io/v1/9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c/x
+    ✓ https://cdn.example.com/a/9f8a7b6c-5d4e-3f2a-1b0c-9d8e7f6a5b4c
+    ✓ wss://ws.example:8546/ws/KEY
+    ✓ postgres://u:p@db:5432/dex
+
+Test Suites: 1 passed, 1 total
+Tests:       16 passed, 16 total
+Snapshots:   0 total
+Time:        1.206 s
+Ran all test suites matching /src\/core\/log\/v16-url-paths.spec.ts/i.

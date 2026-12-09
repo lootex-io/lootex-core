@@ -1,0 +1,80 @@
+== before: goose version on the existing dev DB
+202612080089
+== docker compose up -d --force-recreate (2026-12-08T05:57:44Z)
+ Container conch-redis-cache-1  Healthy
+ Container conch-redis-1  Healthy
+ Container conch-migrate-1  Exited
+ Container conch-postgres-1  Healthy
+ Container conch-postgres-1  Healthy
+ Container conch-dev-secrets-1  Exited
+ Container conch-redis-cache-1  Healthy
+ Container conch-redis-1  Healthy
+ Container conch-redis-cache-1  Healthy
+ Container conch-migrate-1  Exited
+ Container conch-backend-build-1  Exited
+ Container conch-event-poller-1  Starting
+ Container conch-backend-build-1  Exited
+ Container conch-event-poller-nft-transfer-1  Starting
+ Container conch-backend-build-1  Exited
+ Container conch-backend-api-1  Starting
+ Container conch-event-poller-1  Started
+ Container conch-backend-api-1  Started
+ Container conch-deps-1  Waiting
+ Container conch-frontend-config-1  Waiting
+ Container conch-event-poller-nft-transfer-1  Started
+ Container conch-frontend-config-1  Exited
+ Container conch-deps-1  Exited
+ Container conch-frontend-1  Starting
+ Container conch-frontend-1  Started
+exit 0
+== after (2026-12-08T06:02:31Z)
+-- migrate log (new migrations)
+migrate-1  | 2026/12/08 05:58:09 OK   202612080090_order_asset_unindexed_idx.sql (14.69ms)
+migrate-1  | 2026/12/08 05:58:09 OK   202612080095_best_order_pointer_fk.sql (53.93ms)
+migrate-1  | 2026/12/08 05:58:09 goose: successfully migrated database to version: 202612080095
+-- goose version
+202612080095
+202612080090
+202612080089
+-- NOT VALID constraints
+0
+-- best-order FKs
+asset_extra_best_listing_order_fk|n
+asset_extra_best_offer_order_fk|n
+collections_best_collection_offer_order_fk|n
+-- 0095 cleared rows
+0
+-- HTTP
+API health 404
+frontend 200
+-- containers
+backend-api running Up 4 minutes
+event-poller running Up 4 minutes
+event-poller-nft-transfer running Up 4 minutes
+frontend running Up 4 minutes
+postgres running Up 4 minutes (healthy)
+redis running Up 4 minutes (healthy)
+redis-cache running Up 4 minutes (healthy)
+backend-api restarts=0
+event-poller restarts=0
+event-poller-nft-transfer restarts=0
+frontend restarts=0
+redis restarts=0
+redis-cache restarts=0
+postgres restarts=0
+-- redis policies
+AUTH failed: ERR AUTH <password> called without any password configured for the default user. Are you sure your configuration is correct?
+maxmemory-policy noeviction AUTH failed: ERR AUTH <password> called without any password configured for the default user. Are you sure your configuration is correct?
+maxmemory 268435456 
+AUTH failed: ERR AUTH <password> called without any password configured for the default user. Are you sure your configuration is correct?
+maxmemory-policy allkeys-lru AUTH failed: ERR AUTH <password> called without any password configured for the default user. Are you sure your configuration is correct?
+maxmemory 134217728 
+-- API start-up lines
+[05:58:18.771] INFO (1): OrderShapeSweepService signed item order repair: 0 order(s) without item_index looked at, 0 recovered from the order hash (0 not in the order read), 0 not recoverable (0 open), 0 deferred to the next start; 0 open unrecoverable order(s) in the log, 0 invalidated; SELECT * FR
+[05:58:18.772] INFO (1): OrderShapeSweepService signed order hash check (dry-run): 0 of 0 open order(s) do not reconstruct to their stored hash
+[05:58:18.778] INFO (1): OrderShapeSweepService order shape sweep (dry-run): 0 of 0 open order(s) fail the shape check (0.00 %; by rule {}; legacy rows 0); 0 shape_failing mark(s) changed
+-- HTTP (corrected path)
+API GET /health 200 body: {"status":"ok","info":{"sequelize":{"status":"up"},"redis":{"status":"up"}},"error":{},"details":{"sequelize":{"status":"up"},"redis":{"status":"up"}}}
+API GET /api/v3/explore/assets?limit=1 200
+frontend GET / 200
+(the 404 above is a wrong path of mine, /api/v3/health; the health route is /health)

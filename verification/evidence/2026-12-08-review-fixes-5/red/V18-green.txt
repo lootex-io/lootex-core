@@ -1,0 +1,5 @@
+# V18 backfill green
+    ✓ a critical error exits non-zero (163 ms)
+    ✓ a skipped batch exits non-zero (23 ms)
+    ✓ a complete run exits 0 (21 ms)
+Tests:       3 passed, 3 total

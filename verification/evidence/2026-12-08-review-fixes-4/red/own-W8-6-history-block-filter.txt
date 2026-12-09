@@ -1,0 +1,5 @@
+# order.service.ts getOrderHistory WHERE (collections.block != 'Blocked' OR asset_extra.block != 'Blocked')
+# evaluated on the e2e Postgres (block_status enum), not fixed by W8 (file not owned; handoff W8-handoff.md H1):
+blocked collection, normal asset -> shown?|t
+normal collection, blocked (spam) asset -> shown?|t
+no collections row, no asset_extra (empty = NULL = dropped)|

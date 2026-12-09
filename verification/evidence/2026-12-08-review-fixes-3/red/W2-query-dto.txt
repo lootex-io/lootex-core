@@ -1,0 +1,31 @@
+# W1-H5 order query DTOs (hostile input -> 400) RED: scratchpad/w2/red.sh api/v3/order order.query-dto.spec.ts (baseline order dir); failing tests:
+  ● GET orders query fields › endTimeGt: hostile values are a 400
+  ● GET orders query fields › endTimeLt: hostile values are a 400
+  ● GET orders query fields › exchangeAddress: hostile values are a 400
+  ● GET orders query fields › free text: too long or with NUL is a 400
+  ● GET orders query fields › isCancelled: hostile values are a 400
+  ● GET orders query fields › isExpired: hostile values are a 400
+  ● GET orders query fields › isFillable: hostile values are a 400
+  ● GET orders query fields › page: hostile values are a 400
+  ● GET orders query fields › priceBetween: hostile values are a 400
+  ● GET orders query fields › priceGt: hostile values are a 400
+  ● GET orders query fields › priceNotBetween: hostile values are a 400
+  ● GET orders query fields › the values the client sends are accepted and typed
+  ● GET orders query fields › tokenId: hostile values are a 400
+  ● GET orders/account/received-offer query fields › caps the wallets and rejects hostile page / days / username
+  ● GET orders/history query fields › accepts addresses, days, ISO times and a platform type
+  ● GET orders/history query fields › contractAddress: hostile values are a 400
+  ● GET orders/history query fields › fromAddress: hostile values are a 400
+  ● GET orders/history query fields › page: hostile values are a 400
+  ● GET orders/history query fields › platformType: hostile values are a 400
+  ● GET orders/history query fields › recentDays: hostile values are a 400
+  ● GET orders/history query fields › startTimeGt: hostile values are a 400
+  ● GET orders/history query fields › startTimeLt: hostile values are a 400
+  ● GET orders/history query fields › toAddress: hostile values are a 400
+  ● GET orders/history query fields › userAddress: hostile values are a 400
+Tests:       28 failed, 28 total
+Tests:       28 failed, 28 total
+
+## GREEN: NODE_ENV=test npx jest --runInBand order.query-dto
+Tests:       28 passed, 28 total
+e2e/tests/21-hostile-input.test.ts: NOT RUN (e2e stack broken this wave).

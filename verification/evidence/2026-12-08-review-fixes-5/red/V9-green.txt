@@ -1,0 +1,17 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "run-exclusive" "poller-retry"
+
+PASS src/common/utils/run-exclusive.v9.review5.spec.ts
+PASS src/common/utils/run-exclusive.u18.spec.ts
+PASS src/common/utils/run-exclusive.spec.ts
+PASS src/common/utils/poller-retry.spec.ts
+PASS src/common/utils/poller-retry.s17.spec.ts
+
+Test Suites: 5 passed, 5 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        2.936 s
+Ran all test suites matching /run-exclusive|poller-retry/i.

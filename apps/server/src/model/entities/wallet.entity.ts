@@ -18,14 +18,38 @@ import {
   DeletedAt,
   ForeignKey,
   HasOne,
+  DefaultScope,
 } from 'sequelize-typescript';
+import { ADDRESS_ATTRIBUTES, addressHooks } from './canonical-address';
 import { Account } from './account.entity';
 
+/**
+ * Review 9, S2: the ONE accessor of `user_wallets`. A row a migration flagged
+ * `legacy_quarantined` (202612080043: a later duplicate of the address of
+ * another account's wallet, or not an address at all) is, as an address,
+ * another account's: it confers no rights and no identity (no sign-in, no
+ * session, no order or collection rights, not shown). Readers get only the
+ * other rows:
+ *   - the default scope below: every finder, count, update and destroy of
+ *     Wallet, and every `include` of Wallet (Sequelize 6 injects the included
+ *     model's default scope; give each include an explicit `required:`, the
+ *     scope's `where` otherwise makes it an inner join);
+ *   - ACTIVE_USER_WALLETS_SQL for raw SQL (`JOIN ${ACTIVE_USER_WALLETS_SQL} uw`).
+ * Nothing else calls `.unscoped()` / `.scope()` on Wallet, filters on the flag
+ * or names the table (guard: common/guards/wallet-quarantine.review9.spec.ts).
+ * An operator resolves a quarantined row in SQL (README, "Wallet quarantine").
+ */
+export const ACTIVE_USER_WALLETS_SQL =
+  '(SELECT * FROM user_wallets WHERE NOT legacy_quarantined)';
+
+@DefaultScope(() => ({ where: { legacyQuarantined: false } }))
 @Table({
   tableName: 'user_wallets',
   timestamps: true,
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  // only an EVM address matches the pattern; SOL / FLOW / APTOS keep their case
+  hooks: addressHooks(ADDRESS_ATTRIBUTES.Wallet),
 })
 export class Wallet extends Model {
   @IsUUID('all')
@@ -151,4 +175,14 @@ export class Wallet extends Model {
     sourceKey: 'accountId',
   })
   Account: Account;
+
+  // review 5, V10: a row a migration kept as it was (202612080042 /
+  // 202612080043); set by migrations only, never written by the application
+  // (canonical-address.ts QUARANTINE_ATTRIBUTE; no default, so an INSERT
+  // leaves it to the database)
+  @Column({
+    field: 'legacy_quarantined',
+    type: DataType.BOOLEAN,
+  })
+  legacyQuarantined: boolean;
 }

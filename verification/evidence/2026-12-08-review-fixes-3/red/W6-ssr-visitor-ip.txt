@@ -1,0 +1,13 @@
+# Decision 2026-12-08: SSR forwards the visitor IP (W6)
+$ (baseline common/guards/throttle.ts + the new spec copied to src/common/guards/__w6_baseline__/) pnpm --filter @lootex-core/server test -- __w6_baseline__/throttle.ssr
+RED (baseline guard counts every SSR visitor under the frontend server):
+    ✕ two visitors rendered by the same frontend server get separate buckets (2 ms)
+    ✓ a direct caller sending X-Visitor-IP without the secret stays in its own bucket (1 ms)
+    ✓ without a usable SSR_FORWARD_SECRET the headers are ignored, even when they "match"
+    ✓ a malformed visitor address falls back to the caller address (1 ms)
+    Expected: 3
+    Received: 0
+Tests:       1 failed, 3 passed, 4 total
+
+GREEN ($ pnpm --filter @lootex-core/server test -- common/guards/throttle.ssr common/guards/ssr-visitor):
+Tests:       9 passed, 9 total

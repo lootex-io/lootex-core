@@ -1,0 +1,9 @@
+# T5 e2e: e2e/run.sh test e2e/tests/22-order-sync-bounds.test.ts
+
+RED: NOT CAPTURED (Docker daemon down since 01:04, see T4-e2e.txt). On the baseline stack it would fail at rpcCounts.reset(): the running rpc-proxy container loaded the old e2e/helpers/rpc-proxy.mjs without /__control/counts (W2-H10). Red for T5 is the unit test with a mocked provider counting calls (T5.txt).
+
+GREEN: pending coordinator rebuild + rpc-proxy restart
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 22. PUT orders/sync/:chainId/:txHash does bounded work > an airdrop of 100 ERC-1155 mints costs at most 6 chain reads
+   ✓ 22. PUT orders/sync/:chainId/:txHash does bounded work > a marketplace sale is still applied, and reported with its transfer, in at most 30 chain reads

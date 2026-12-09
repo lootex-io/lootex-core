@@ -1,0 +1,124 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/client@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+> vitest run "src/sdk/asset/b11-batch-transfer.test.ts" "src/features/transfer/transfer-amounts.test.ts"
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ❯ src/features/transfer/transfer-amounts.test.ts (0 test)
+ ❯ src/sdk/asset/b11-batch-transfer.test.ts (7 tests | 3 failed) 11ms
+   × ERC-1155 transfer quantity > one item: safeTransferFrom moves the amount asked for 4ms
+     → expected [ …(5) ] to deeply equal [ …(5) ]
+   × ERC-1155 transfer quantity > several items: each transfer item carries its amount 1ms
+     → expected [ [ 5n, 1n ], [ 7n, 1n ] ] to deeply equal [ [ 5n, 4n ], [ 7n, 1n ] ]
+   × ERC-1155 transfer quantity > more than held (read on chain), zero, or more than one ERC-721 is refused 1ms
+     → promise resolved "{ actions: [ { …(4) } ] }" instead of rejecting
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/transfer/transfer-amounts.test.ts [ src/features/transfer/transfer-amounts.test.ts ]
+Error: Failed to load url ./transfer-amounts (resolved id: ./transfer-amounts) in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/features/transfer/transfer-amounts.test.ts. Does the file exist?
+ ❯ loadAndTransform ../../node_modules/.pnpm/vite@5.4.21_@types+node@20.19.26_terser@5.44.1/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/asset/b11-batch-transfer.test.ts > ERC-1155 transfer quantity > one item: safeTransferFrom moves the amount asked for
+AssertionError: expected [ …(5) ] to deeply equal [ …(5) ]
+
+- Expected
++ Received
+
+  Array [
+    "0x1000000000000000000000000000000000000001",
+    "0x2000000000000000000000000000000000000002",
+    5n,
+-   3n,
++   1n,
+    "0x",
+  ]
+
+ ❯ src/sdk/asset/b11-batch-transfer.test.ts:97:26
+     95|     const decoded = decodeFunctionData({ abi: erc1155Abi, data: tx.dat…
+     96|     expect(decoded.functionName).toBe('safeTransferFrom');
+     97|     expect(decoded.args).toEqual([from, to, 5n, 3n, '0x']);
+       |                          ^
+     98|   });
+     99| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/sdk/asset/b11-batch-transfer.test.ts > ERC-1155 transfer quantity > several items: each transfer item carries its amount
+AssertionError: expected [ [ 5n, 1n ], [ 7n, 1n ] ] to deeply equal [ [ 5n, 4n ], [ 7n, 1n ] ]
+
+- Expected
++ Received
+
+  Array [
+    Array [
+      5n,
+-     4n,
++     1n,
+    ],
+    Array [
+      7n,
+      1n,
+    ],
+  ]
+
+ ❯ src/sdk/asset/b11-batch-transfer.test.ts:126:65
+    124|     });
+    125|     const [[{ items }]] = decoded.args as unknown as [[{ items: { iden…
+    126|     expect(items.map((item) => [item.identifier, item.amount])).toEqua…
+       |                                                                 ^
+    127|       [5n, 4n],
+    128|       [7n, 1n],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/sdk/asset/b11-batch-transfer.test.ts > ERC-1155 transfer quantity > more than held (read on chain), zero, or more than one ERC-721 is refused
+AssertionError: promise resolved "{ actions: [ { …(4) } ] }" instead of rejecting
+
+- Expected
++ Received
+
+- [Error: rejected promise]
++ Object {
++   "actions": Array [
++     Object {
++       "assets": Array [
++         Object {
++           "assetTokenId": "5",
++           "contractAddress": "0x1155000000000000000000000000000000001155",
++           "contractType": "ERC1155",
++         },
++       ],
++       "buildTransaction": [Function buildTransaction],
++       "recipient": "0x2000000000000000000000000000000000000002",
++       "type": "batchTransfer",
++     },
++   ],
++ }
+
+ ❯ src/sdk/asset/b11-batch-transfer.test.ts:136:5
+    134|     await expect(
+    135|       batchTransfer({ client, chainId, from, to, assets: [semi('5')], …
+    136|     ).rejects.toThrow(/holds 2/);
+       |     ^
+    137|     await expect(
+    138|       batchTransfer({ client, chainId, from, to, assets: [semi('5')], …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 4 passed (7)
+   Start at  05:35:43
+   Duration  392ms (transform 43ms, setup 0ms, collect 175ms, tests 11ms, environment 0ms, prepare 55ms)
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/client@0.0.1 test: `vitest run "src/sdk/asset/b11-batch-transfer.test.ts" "src/features/transfer/transfer-amounts.test.ts"`
+Exit status 1

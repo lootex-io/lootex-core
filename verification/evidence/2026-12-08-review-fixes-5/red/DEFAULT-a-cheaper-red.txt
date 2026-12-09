@@ -1,0 +1,106 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/client@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+> vitest run "src/sdk/order/trade-intent-shown.test.ts" "src/features/accept-offer/offer-intents.test.ts"
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ❯ src/sdk/order/trade-intent-shown.test.ts (7 tests | 2 failed) 18ms
+   × U11: the checked order is compared with what was clicked > another price, another currency or an unreadable shown price is a difference, with both prices 4ms
+     → expected { …(2) } to deeply equal { …(3) }
+   × U11: the checked order is compared with what was clicked > a better price needs no acceptance; a worse, other-currency or unreadable one does 0ms
+     → expected undefined to be false // Object.is equality
+ ❯ src/features/accept-offer/offer-intents.test.ts (10 tests | 1 failed) 18ms
+   × review 5 default: a cheaper listing than clicked needs no acceptance > cheaper: shown and bought at the checked price without a click; dearer: only once accepted 4ms
+     → expected [ [ …(2) ], [ …(2) ] ] to deeply equal [ [ …(2) ], [ …(2) ] ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/accept-offer/offer-intents.test.ts > review 5 default: a cheaper listing than clicked needs no acceptance > cheaper: shown and bought at the checked price without a click; dearer: only once accepted
+AssertionError: expected [ [ …(2) ], [ …(2) ] ] to deeply equal [ [ …(2) ], [ …(2) ] ]
+
+- Expected
++ Received
+
+  Array [
+    Array [
+      "0x1111111111111111111111111111111111111111111111111111111111111111",
+-     false,
++     undefined,
+    ],
+    Array [
+      "0x2222222222222222222222222222222222222222222222222222222222222222",
+-     true,
++     undefined,
+    ],
+  ]
+
+ ❯ src/features/accept-offer/offer-intents.test.ts:221:78
+    219|     ];
+    220|     const { kept, changed } = reconcileWithShown([cheaper, dearer], sh…
+    221|     expect(changed.map((c) => [c.order.hash, c.difference.needsAccepta…
+       |                                                                              ^
+    222|       [cheaper.hash, false],
+    223|       [dearer.hash, true],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/sdk/order/trade-intent-shown.test.ts > U11: the checked order is compared with what was clicked > another price, another currency or an unreadable shown price is a difference, with both prices
+AssertionError: expected { …(2) } to deeply equal { …(3) }
+
+- Expected
++ Received
+
+  Object {
+    "checked": Object {
+      "amount": 30000000000000000n,
+      "decimals": 18,
+      "symbol": "ETH",
+    },
+-   "needsAcceptance": true,
+    "shown": Object {
+      "price": "0.001",
+      "symbol": "ETH",
+    },
+  }
+
+ ❯ src/sdk/order/trade-intent-shown.test.ts:108:19
+    106|     const symbol = NATIVE[chainId].symbol;
+    107|     const lower = priceDifference(listing, { unitPrice: '0.001', curre…
+    108|     expect(lower).toEqual({
+       |                   ^
+    109|       shown: { price: '0.001', symbol },
+    110|       checked: { amount: 30_000_000_000_000_000n, symbol, decimals: 18…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/sdk/order/trade-intent-shown.test.ts > U11: the checked order is compared with what was clicked > a better price needs no acceptance; a worse, other-currency or unreadable one does
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected: 
+false
+
++ Received: 
+undefined
+
+ ❯ src/sdk/order/trade-intent-shown.test.ts:183:102
+    181|     const listing = built('LISTING', { price: '0.03' });
+    182|     // the listing now costs less than the clicked 0.05
+    183|     expect(priceDifference(listing, { unitPrice: '0.05', currencySymbo…
+       |                                                                                                      ^
+    184|     expect(priceDifference(listing, { unitPrice: 0.05, currencySymbol:…
+    185|     // more than the clicked 0.01
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 14 passed (17)
+   Start at  05:34:23
+   Duration  453ms (transform 89ms, setup 0ms, collect 496ms, tests 36ms, environment 0ms, prepare 51ms)
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/client@0.0.1 test: `vitest run "src/sdk/order/trade-intent-shown.test.ts" "src/features/accept-offer/offer-intents.test.ts"`
+Exit status 1

@@ -15,9 +15,14 @@ import { useItemsQuery } from '@/lib/use-items-query';
 import { cn } from '@/lib/utils';
 import type { Asset } from '@/sdk/exports/asset';
 import type { LootexCollection } from '@/sdk/exports/collection';
-import type { LootexOrder } from '@/sdk/exports/order';
+import { type LootexOrder, sortOffersByNet } from '@/sdk/exports/order';
 import { useState } from 'react';
 import { columns } from './columns';
+import {
+  type ReceivedOfferType,
+  offersMadeQueryParams,
+  receivedOffersQueryParams,
+} from './query-params';
 import { columns as receivedCollectionColumns } from './received/collection-offer-columns';
 import { columns as receivedColumns } from './received/columns';
 
@@ -30,21 +35,11 @@ export const Offers = ({
   accountAddress?: string;
   className?: string;
 }) => {
-  const params = {
+  const params = offersMadeQueryParams({
     chainId: defaultChain.id,
     contractAddress: collection?.contractAddress,
     offerer: accountAddress,
-    category: 'OFFER',
-    isFillable: true,
-    isExpired: false,
-    isCancelled: false,
-    sortBy: [
-      ['price', 'DESC'],
-      ['endTime', 'ASC'],
-    ],
-    limit: 10,
-    page: 1,
-  };
+  });
 
   const itemsQuery = useItemsQuery<
     typeof apiClient.orders.getOrders,
@@ -57,18 +52,14 @@ export const Offers = ({
     params,
   });
 
-  const [selectedOfferType, setSelectedOfferType] = useState<
-    'offer' | 'collection_offer'
-  >('collection_offer');
+  const [selectedOfferType, setSelectedOfferType] =
+    useState<ReceivedOfferType>('collection_offer');
 
-  const receivedAssetOffersParams = {
+  const receivedAssetOffersParams = receivedOffersQueryParams({
     chainId: defaultChain.id,
     walletAddress: accountAddress,
-    orderStatus: [selectedOfferType],
-    limit: 10,
-    page: 1,
-    isCount: true,
-  };
+    offerType: selectedOfferType,
+  });
 
   const receivedQuery = useItemsQuery<
     typeof apiClient.explore.assets,
@@ -94,7 +85,7 @@ export const Offers = ({
           <TabsContent value="made" className="h-full mt-0">
             <DataTable
               columns={columns}
-              data={itemsQuery.items ?? []}
+              data={sortOffersByNet(itemsQuery.items ?? [])}
               isLoading={itemsQuery.isLoading}
               skeletonClassName="my-2"
               infiniteScrollProps={{

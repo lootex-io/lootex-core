@@ -1,0 +1,31 @@
+=== RED (baseline order.service.ts) ===
+    ✕ logs through the logger, never console, with the URL cut, and refuses (4 ms)
+    Expected number of calls: 0
+    Received number of calls: 1
+Tests:       1 failed, 1 total
+=== GREEN ===
+    ✓ logs through the logger, never console, with the URL cut, and refuses (6 ms)
+Tests:       1 passed, 1 total
+=== RED force=false (guard on current controller, before fix) ===
+    ✕ a single @Query(name) typed boolean has QueryBoolPipe (987 ms)
+    - Expected  - 1
+    + Received  + 3
+    - Array []
+    + Array [
+    +   "OrderController.getCollectionOffer(@Query('force'))",
+    + ]
+Tests:       1 failed, 11 passed, 12 total
+=== GREEN ===
+    ✓ "true" -> true
+    ✓ true -> true
+    ✓ "false" -> false
+    ✓ false -> false
+    ✓ undefined -> undefined
+    ✓ "" -> undefined
+    ✓ "1" -> 400 (3 ms)
+    ✓ "yes" -> 400
+    ✓ "FALSE " -> 400
+    ✓ ["true"] -> 400 (1 ms)
+    ✓ {} -> 400
+    ✓ a single @Query(name) typed boolean has QueryBoolPipe (690 ms)
+Tests:       12 passed, 12 total

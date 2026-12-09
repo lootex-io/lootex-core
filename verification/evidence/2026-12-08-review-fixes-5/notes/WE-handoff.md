@@ -1,0 +1,6 @@
+# WE handoff requests
+
+1. Coordinator: I edited apps/client/src/sdk/asset/batch-transfer.ts and sdk/asset/b11-batch-transfer.test.ts (not in my listed areas) for default (b) "the SDK path for transfer must send that amount"; no other worker lists sdk/asset. Please confirm or reassign.
+2. WD (optional): topbar.tsx view-mode tabs (grid/list icons) have no accessible names; an aria-label "Grid view" / "List view" on the two TabsTrigger would let collection-controls.spec.ts also cover list mode. Not required for anything done.
+3. decisions.md (coordinator): record defaults (a) "a cheaper listing / higher offer than clicked is shown and needs no explicit acceptance; worse, other-currency or unreadable needs 'Accept new price'" and (b) "ERC-1155 transfer quantity field, default 1, max = held (on-chain balance), SDK refuses more" as orchestrator defaults, NOT yet confirmed by the product owner.
+4. e2e/README.md (coordinator): browser flows now also include collection-controls.spec.ts (every collection page control, no 4xx/5xx; token ids 42, 45, 49) and review5-trade-defaults.spec.ts (V15, default (a), V20, default (b); anvil account 9 used by (b)). The token-id note "40-49: scenario 15 and the browser flows" still holds.

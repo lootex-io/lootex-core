@@ -14,6 +14,7 @@ import type { LootexCollection } from '@/sdk/exports/collection';
 import { Loader2, SearchIcon, XIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { searchCollectionsQueryParams } from './query-params';
 
 export const SearchBar = ({
   open,
@@ -25,12 +26,10 @@ export const SearchBar = ({
   const [inputValue, setInputValue] = useState('');
   const debouncedValue = useDebounce(inputValue, 300);
 
-  const params = {
-    keywords: debouncedValue?.trim() || undefined,
-    page: 1,
-    limit: 20,
+  const params = searchCollectionsQueryParams({
+    keywords: debouncedValue,
     chainId: defaultChain.id,
-  };
+  });
 
   const itemsQuery = useItemsQuery<
     typeof apiClient.explore.collections,

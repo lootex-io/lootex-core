@@ -1,0 +1,23 @@
+$ pnpm --filter @lootex-core/server test -- range-finality   (before the fix: poller-logs.ts / both pollers as baseline)
+    ✕ Seaport poller: a fill missed by a split batch (lagging logs node) is applied after the second read (2 ms)
+    ✕ NFT poller: a transfer missed by a split batch is synced after the second read
+    ✓ Seaport poller: a range whose second read has the same logs is not read again (1 ms)
+    Expected value: 107
+    Received array: []
+    Expected value: 107
+    Received array: []
+Tests:       2 failed, 1 passed, 3 total
+
+TLC: specs/run-tlc.sh --as-found-only rangeFinality PollerProgress.split.cfg PollerProgress.split.live.cfg
+VIOLATED  PollerProgress.split  S7f_FinalOnlyPastAppliedOrParked  (trace: specs/out/asfound-only-rangeFinality/PollerProgress.split.S7f_FinalOnlyPastAppliedOrParked.trace.out)
+VIOLATED  PollerProgress.split.live  L_EveryEventApplied  (trace: specs/out/asfound-only-rangeFinality/PollerProgress.split.live.L_EveryEventApplied.trace.out)
+
+GREEN
+$ pnpm --filter @lootex-core/server test -- range-finality
+    ✓ Seaport poller: a fill missed by a split batch (lagging logs node) is applied after the second read (3 ms)
+    ✓ NFT poller: a transfer missed by a split batch is synced after the second read (1 ms)
+    ✓ Seaport poller: a range whose second read has the same logs is not read again (1 ms)
+Tests:       3 passed, 3 total
+$ specs/run-tlc.sh PollerProgress.split.cfg PollerProgress.split.live.cfg
+HELD on every property (TypeOK, S7f, S7g, S7b, S7c, S7d; L_EveryEventApplied, L_PollerReachesHead, L_FinalReachesHead);
+full run: verification/evidence/2026-12-08-review-fixes-3/tlc/summary-now.txt

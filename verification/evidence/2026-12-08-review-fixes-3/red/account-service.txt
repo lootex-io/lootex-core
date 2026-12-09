@@ -1,0 +1,15 @@
+# Account service (unreviewed area) RED — new spec against BASELINE source
+$ NODE_ENV=test npx jest --runInBand account.service   # in a copy of scratchpad/baseline/apps/server
+    ✕ an unknown username is a 4xx, not a 500 (1 ms)
+    ✕ owners of an unknown asset: none
+    ✕ owners without chainId / contractAddress / tokenId: a 400
+    TypeError: Cannot read properties of null (reading 'toJSON')
+    TypeError: Cannot read properties of null (reading 'id')
+Tests:       3 failed, 3 total
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- account.service
+    ✓ an unknown username is a 4xx, not a 500 (1 ms)
+    ✓ owners of an unknown asset: none (1 ms)
+    ✓ owners without chainId / contractAddress / tokenId: a 400
+Tests:       3 passed, 3 total

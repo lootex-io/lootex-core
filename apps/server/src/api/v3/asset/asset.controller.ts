@@ -14,7 +14,6 @@ import {
 
 import { AssetService } from '@/api/v3/asset/asset.service';
 import { CacheService } from '@/common/cache/cache.service';
-// import { QueueService } from '@/common/queue/queue.service';
 
 import { LibsService } from '@/common/libs/libs.service';
 import { ConfigService } from '@nestjs/config';
@@ -22,34 +21,33 @@ import {
   AuthJwtGuard,
   AuthJwtGuardOptional,
 } from '@/api/v3/auth/auth.jwt.guard';
-import { CurrentUser, CurrentWallet } from '@/api/v3/auth/auth.decorator';
+import { CurrentUser } from '@/api/v3/auth/auth.decorator';
 
 import {
   QUEUE_STATUS,
   OWNER_UPDATE_ASSETS_QUEUE,
-  ASSET_UPDATE_METADATA_QUEUE_PREFIX,
   QUEUE_ENV,
-  CONTRACT_UPDATE_ASSETS_QUEUE,
-  MAIN_CHAIN_IDS,
+  ETH_ADDRESS_REGEX,
 } from '@/common/utils';
+import { CacheKeys } from '@/common/cache/cache.service';
+import { ActiveChainConfig } from '@/common/utils/chain.config';
+import {
+  getNftWhitelist,
+  isImportableNftContract,
+} from '@/common/utils/nft-whitelist';
 
 import { Account, Wallet } from '@/model/entities';
 
 import {
   AssetUpdateQueue,
   AssetListResponse,
-  AssetMetadataUpdateQueue,
 } from '@/api/v3/asset/asset.interface';
-
-import { ContractCacheFormat } from '@/api/v3/collection/collection.interface';
 
 import {
   AssetListQueryDTO,
-  AssetMeQueryDTO,
   AssetParamsDTO,
   AssetChainFamilyParamsDTO,
   SyncAssetsByContractParamsDTO,
-  AssetMetaDataUpdateQueryDTO,
   GetAssetsByUsernameParamsDTO,
   GetAssetsByUsernameQueryDTO,
   AssetUserHoldingQueryDTO,
@@ -65,6 +63,36 @@ import { AssetDao } from '@/core/dao/asset-dao';
 import { AssetExtraService } from './asset-extra.service';
 import { AssetProxyService } from '@/api/v3/asset/proxy/asset-proxy.service';
 import { ContractService } from '../contract/contract.service';
+import { ReadOnly, Refreshes } from '@/common/decorators/http-safety.decorator';
+import {
+  ASSET_IMPORT,
+  BEST_COLLECTION_OFFER,
+  ORDER_REVALIDATION,
+  queueRefresh,
+  refreshScope,
+  times,
+} from '@/common/read-only/refresh-scopes';
+import { QueueAsset } from '@/core/bull-queue/bull-queue.constant';
+import { REVALIDATE_LISTINGS_MAX } from '@/core/order-state/order-state.service';
+import { StrictThrottle } from '@/common/guards/throttle';
+
+/** wallet refreshes (syncOwnerAssetsInBackground) running at once in one process */
+const OWNER_SYNC_MAX_RUNNING = 4;
+/** Redis keys of the deployment-wide wallet-refresh slots */
+const OWNER_SYNC_SLOT_KEY = 'owner-assets-sync:slot';
+/** without an NFT whitelist: the one contract-wide import allowed at a time */
+const CONTRACT_IMPORT_ANY_LOCK = 'contract-assets-import:any';
+/** one public metadata refresh per token per this many seconds */
+const TOKEN_SYNC_LOCK_SECONDS = 30;
+
+
+/**
+ * Order re-checks one `GET assets/:chain/:contract/:tokenId` may run: the
+ * asset page's best listing / best offer (AssetService.checkAssetOrderStatus,
+ * 5 each) plus, when the asset is imported, the import's revalidation of its
+ * open listings (AssetDao, at most REVALIDATE_LISTINGS_MAX).
+ */
+export const ASSET_PAGE_REVALIDATIONS_MAX = 10 + REVALIDATE_LISTINGS_MAX;
 
 @ApiTags('Asset')
 @ApiCookieAuth()
@@ -85,81 +113,24 @@ export class AssetController {
     private readonly assetDao: AssetDao,
   ) {}
 
-  @Get('assets/test/:chainId/:contractAddress/:tokenId')
-  async test(
-    @Param('chainId') chainId: ChainId,
-    @Param('contractAddress') contractAddress: string,
-    @Param('tokenId') tokenId: string,
-  ) {
-    return await this.assetService.test(chainId, contractAddress, tokenId);
-  }
-
   @Get('assets')
+  @ReadOnly() // review 3: getAssetCollection no longer creates / updates rows
   @UseInterceptors(AssetList)
   async getAssets(
     @Query() query: AssetListQueryDTO,
   ): Promise<AssetListResponse> {
     try {
-      const traitsKey = query.traits
-        ? query.traits
-            .map((trait) => `${trait.traitType}:${trait.value}`)
-            .join('&')
-        : '';
-
-      // get your update assets queue in cache
-      const queueKey = `${OWNER_UPDATE_ASSETS_QUEUE}-${
-        query.ownerAddress
-          ? query.ownerAddress.toLowerCase()
-          : query.ownerAddress
-      }-${traitsKey ? traitsKey + '-' : ''}${query.chainId}`;
-      const assetUpdateQueue: AssetUpdateQueue =
-        await this.cacheService.getCache(queueKey);
-      let queueStatus = assetUpdateQueue?.queueStatus || QUEUE_STATUS.CONFIRM;
-
       // get assets from database
       const { rows: existAssets, count: existAssetsTotal } =
         await this.assetService.find(query);
 
-      // publish to queue
-      if (
-        !assetUpdateQueue &&
-        query.chainId &&
-        query.ownerAddress &&
-        !query.collectionSlug
-      ) {
-        queueStatus = QUEUE_STATUS.PENDING;
-        // Queue removed
-        /*
-        await this.queueService.sendMessageToSqs(
-          this.configService.get('AWS_SQS_OWNER_ASSETS_URL'),
-          {
-            ownerAddress: query.ownerAddress,
-            chainId: query.chainId,
-          },
-        );
-        */
-
-        await this.cacheService.setCache(
-          queueKey,
-          {
-            queueStatus,
-            ownerAddress: query.ownerAddress,
-            chainId: query.chainId,
-          },
-          this.configService.get(QUEUE_ENV.QUEUE_OWNER_ASSETS_EXPIRED),
-        );
-      }
-
-      // TODO: check owner assets exist or not
-
       // just return raw data, and response interceptor will handle it
       return {
-        queueStatus,
         rows: existAssets,
         count: existAssetsTotal,
       };
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 
@@ -169,8 +140,10 @@ export class AssetController {
    * @param dto
    * @returns
    */
+  // POST (second review S5): starts / cancels a metadata sync for the caller
   @UseGuards(AuthJwtGuard)
-  @Get('assets/syncCollection')
+  @Post('assets/syncCollection')
+  @StrictThrottle()
   async syncCollection(
     @CurrentUser() user: Account,
     @Query() dto: SyncCollectionDTO,
@@ -178,8 +151,10 @@ export class AssetController {
     return this.assetService.syncCollection(user, dto);
   }
 
+  // POST (second review S5): starts refreshes of the caller's wallets
   @UseGuards(AuthJwtGuard)
-  @Get('assets/fetch')
+  @Post('assets/fetch')
+  @StrictThrottle()
   async fetchAssets(@CurrentUser() user: Account) {
     try {
       const account = await this.accountRepository.findOne({
@@ -189,6 +164,7 @@ export class AssetController {
         include: [
           {
             model: Wallet,
+            required: false,
           },
         ],
       });
@@ -197,136 +173,132 @@ export class AssetController {
         throw new HttpException('account not found', 404);
       }
 
-      await Promise.all(
-        account.wallets.map(async (wallet) => {
-          await Promise.all(
-            MAIN_CHAIN_IDS.map(async (chainId) => {
-              // get your update assets queue in cache
-              const queueKey = `${OWNER_UPDATE_ASSETS_QUEUE}-${wallet.address.toLowerCase()}-${chainId}`;
-              const assetUpdateQueue: AssetUpdateQueue =
-                await this.cacheService.getCache(queueKey);
-              const queueStatus =
-                assetUpdateQueue?.queueStatus || QUEUE_STATUS.PENDING;
-
-              // Queue removed
-              /*
-              await this.queueService.sendMessageToSqs( ... )
-              */
-
-              await this.cacheService.setCache(
-                queueKey,
-                {
-                  queueStatus,
-                  ownerAddress: wallet.address,
-                  chainId: chainId,
-                },
-                this.configService.get(QUEUE_ENV.QUEUE_OWNER_ASSETS_EXPIRED),
-              );
-            }),
-          );
-        }),
+      // one entry per wallet, one status per chain (single-chain setup)
+      return await Promise.all(
+        account.wallets.map(async (wallet) => [
+          await this.syncOwnerAssetsInBackground(
+            wallet.address.toLowerCase(),
+            ActiveChainConfig.id.toString() as ChainId,
+          ),
+        ]),
       );
-
-      const queueStatus = await Promise.all(
-        account.wallets.map(async (wallet) => {
-          return Promise.all(
-            MAIN_CHAIN_IDS.map(async (chainId) => {
-              return await this.cacheService.getCache(
-                `${OWNER_UPDATE_ASSETS_QUEUE}-${wallet.address.toLowerCase()}-${chainId}`,
-              );
-            }),
-          );
-        }),
-      );
-
-      return queueStatus;
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      // a 4xx we raised keeps its message; anything else is a
+      // generic 500 from the exception filter (never err.message)
+      throw err;
     }
   }
 
+  /**
+   * Refresh the NFTs of one wallet in this process, without blocking the
+   * request. At most one refresh per wallet every QUEUE_OWNER_ASSETS_EXPIRED
+   * seconds (default 300; an atomic Redis SET NX is the lock), and at most
+   * OWNER_SYNC_MAX_RUNNING refreshes at once in this process (G15/R21: the
+   * unguarded PUT assets/fetch takes any wallet address; each refresh reads up
+   * to 50 contracts x 500 tokens over RPC). Beyond that: 429.
+   */
+  private static runningOwnerSyncs = 0;
+
+  private async syncOwnerAssetsInBackground(
+    ownerAddress: string,
+    chainId: ChainId,
+  ): Promise<AssetUpdateQueue> {
+    const queueKey = `${OWNER_UPDATE_ASSETS_QUEUE}-${ownerAddress}-${chainId}`;
+    const status: AssetUpdateQueue = {
+      queueStatus: QUEUE_STATUS.PENDING,
+      ownerAddress,
+      chainId,
+    };
+    const ttl =
+      +this.configService.get(QUEUE_ENV.QUEUE_OWNER_ASSETS_EXPIRED) || 300;
+    const lockKey = `${queueKey}:lock`;
+    if (AssetController.runningOwnerSyncs >= OWNER_SYNC_MAX_RUNNING) {
+      throw new HttpException('too many wallet refreshes running, try again later', 429);
+    }
+    if (!(await this.cacheService.setIfAbsent(lockKey, ttl))) {
+      return (
+        (await this.cacheService.getCache<AssetUpdateQueue>(queueKey)) ?? {
+          ...status,
+          queueStatus: QUEUE_STATUS.RUNNING,
+        }
+      );
+    }
+    // B4 (review 3): the cap is deployment-wide, not per process: one of
+    // OWNER_SYNC_MAX_RUNNING Redis slots (each expires with the refresh's
+    // lock, so a crashed process can not keep one)
+    const slot = await this.takeOwnerSyncSlot(ttl);
+    if (slot === undefined) {
+      await this.cacheService.delCache(lockKey);
+      throw new HttpException('too many wallet refreshes running, try again later', 429);
+    }
+    await this.cacheService.setCache(queueKey, status, ttl);
+
+    AssetController.runningOwnerSyncs++;
+    this.assetService
+      .updateAssetsByQueue({ ownerAddress, chainId })
+      .then(() =>
+        this.cacheService.setCache(
+          queueKey,
+          { ...status, queueStatus: QUEUE_STATUS.CONFIRM },
+          ttl,
+        ),
+      )
+      .catch((err) =>
+        this.logger.error(
+          `sync owner assets ${chainId}/${ownerAddress} failed: ${err.message}`,
+        ),
+      )
+      .finally(() => {
+        AssetController.runningOwnerSyncs--;
+        this.cacheService
+          .delCache(slot)
+          .catch((err) => this.logger.warn(`owner sync slot ${slot}: ${err?.message}`));
+      });
+
+    return status;
+  }
+
+  /** a free deployment-wide wallet-refresh slot (its Redis key), or undefined */
+  private async takeOwnerSyncSlot(ttl: number): Promise<string | undefined> {
+    for (let i = 0; i < OWNER_SYNC_MAX_RUNNING; i++) {
+      const key = `${OWNER_SYNC_SLOT_KEY}:${i}`;
+      if (await this.cacheService.setIfAbsent(key, ttl)) return key;
+    }
+    return undefined;
+  }
+
+  // Public: refreshes the holdings of any wallet, in the background and under
+  // the per-wallet lock and process-wide cap of syncOwnerAssetsInBackground.
   @Put('assets/fetch')
-  @Cacheable({ key: 'asset:fetch:holding', seconds: 300 })
+  @StrictThrottle()
   async fetchHoldingAssets(
     @Query('walletAddress') walletAddress: string,
     @Query('chainId') chainId: ChainId,
-  ) {
-    await this.assetService.updateAssetsByQueue({
-      ownerAddress: walletAddress,
-      chainId: chainId,
-    });
-  }
-
-  // TODO: remove this api
-  @UseGuards(AuthJwtGuard)
-  @Get('assets/me')
-  @UseInterceptors(AssetList)
-  async myAssets(
-    @Query() query: AssetMeQueryDTO,
-    @CurrentUser() user: Account,
-    @CurrentWallet() wallet: Wallet,
-  ): Promise<AssetListResponse> {
-    try {
-      // get your update assets queue in cache
-      const queueKey = `${OWNER_UPDATE_ASSETS_QUEUE}-${wallet.address.toLowerCase()}-${
-        query.chainId
-      }`;
-      const assetUpdateQueue: AssetUpdateQueue =
-        await this.cacheService.getCache(queueKey);
-      const queueStatus = assetUpdateQueue?.queueStatus || QUEUE_STATUS.PENDING;
-
-      // get assets from database
-      const { rows: existAssets, count: existAssetsTotal } =
-        await this.assetService.find({
-          ownerAddress: wallet.address.toLocaleLowerCase(),
-          chainId: query.chainId,
-          limit: query.limit,
-          page: query.page,
-        });
-
-      // publish to queue
-      if (!assetUpdateQueue) {
-        // await this.queueService.publish(QUEUE_OWNER_ASSET_NAME, {
-        //   ownerAddress: wallet.address,
-        //   chainId: query.chainId,
-        // });
-        // Queue removed
-        /*
-        await this.queueService.sendMessageToSqs( ... )
-        */
-
-        await this.cacheService.setCache(
-          queueKey,
-          {
-            queueStatus,
-            ownerAddress: wallet.address,
-            chainId: query.chainId,
-          },
-          this.configService.get(QUEUE_ENV.QUEUE_OWNER_ASSETS_EXPIRED),
-        );
-      }
-
-      // just return raw data, and response interceptor will handle it
-      return {
-        queueStatus,
-        rows: existAssets,
-        count: existAssetsTotal,
-      };
-    } catch (err) {
-      throw new HttpException(err.message, 400);
+  ): Promise<AssetUpdateQueue> {
+    if (!ETH_ADDRESS_REGEX.test(walletAddress || '') || !+chainId) {
+      throw new HttpException('walletAddress and chainId are required', 400);
     }
+    if (+chainId !== ActiveChainConfig.id) {
+      throw new HttpException('chain not supported', 400);
+    }
+    return this.syncOwnerAssetsInBackground(
+      walletAddress.toLowerCase(),
+      ActiveChainConfig.id.toString() as ChainId,
+    );
   }
 
   @Get('/assets/count')
+  @ReadOnly()
   async getAssetCount(@Query() query: AssetCountDTO) {
     try {
       return this.assetService.getAssetCount(query);
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 
   @Get('assets/:id')
+  @ReadOnly() // review 3: getAssetCollection no longer creates / updates rows
   @UseInterceptors(AssetInfo)
   async getAsset(@Param() params: AssetParamsDTO): Promise<any> {
     try {
@@ -334,15 +306,14 @@ export class AssetController {
       const asset = await this.assetService.findById(params.id);
       return asset;
     } catch (err) {
-      if (err instanceof HttpException) {
-        throw err;
-      } else {
-        throw new HttpException(err.message, 400);
-      }
+      // a 4xx we raised keeps its message; anything else is a
+      // generic 500 from the exception filter (never err.message)
+      throw err;
     }
   }
 
   @Get('assets/username/:username')
+  @ReadOnly() // review 3: getAssetCollection no longer creates / updates rows
   @UseInterceptors(AssetList)
   async getAssetsByUsername(
     @Param() params: GetAssetsByUsernameParamsDTO,
@@ -360,36 +331,100 @@ export class AssetController {
         count,
       };
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 
   // 取得 or 更新 contract 所有 assets
+  // Runs in this process, in the background: a whole collection takes far
+  // longer than a request may. Public, so bounded (R21, decision 16):
+  //  - only a contract isImportableNftContract allows (with a whitelist: its
+  //    collections; without one any contract, see below), else 403;
+  //  - one run per contract at a time (atomic Redis SET NX, released at the end,
+  //    expires after QUEUE_CONTRACT_ASSETS_EXPIRED seconds);
+  //  - without a whitelist, one contract import at a time in the whole
+  //    deployment (CONTRACT_IMPORT_ANY_LOCK), so a stranger can not start
+  //    imports of many contracts at once; each import reads at most 20000 NFTs.
   @Post('assets/:chainShortName/:contractAddress/sync')
+  @StrictThrottle()
   async syncContractAssets(
     @Param() params: SyncAssetsByContractParamsDTO,
-  ): Promise<void> {
+  ): Promise<{ queueStatus: QUEUE_STATUS }> {
     try {
       const chainId = (await this.libsService.findChainIdByChainShortName(
         params.chainShortName,
-      )) as any;
-      return await this.contractService.updateAssetsByQueue({
-        contractAddress: params.contractAddress,
-        chainId,
-      });
+      )) as ChainId;
+      if (!+chainId || +chainId !== ActiveChainConfig.id) {
+        throw new HttpException('chain not supported', 400);
+      }
+      const contractAddress = params.contractAddress.toLowerCase();
+      if (!isImportableNftContract(contractAddress)) {
+        throw new HttpException('contract is not indexed by this marketplace', 403);
+      }
+
+      const ttl =
+        +this.configService.get(QUEUE_ENV.QUEUE_CONTRACT_ASSETS_EXPIRED) ||
+        3600;
+      const queueKey = CacheKeys.contractAssetsQueueKey(
+        +chainId,
+        contractAddress,
+      );
+      if (!(await this.cacheService.setIfAbsent(queueKey, ttl))) {
+        return { queueStatus: QUEUE_STATUS.RUNNING };
+      }
+      const anyLock = getNftWhitelist().length === 0;
+      if (
+        anyLock &&
+        !(await this.cacheService.setIfAbsent(CONTRACT_IMPORT_ANY_LOCK, ttl))
+      ) {
+        await this.cacheService.delCache(queueKey);
+        throw new HttpException(
+          'another contract import is running, try again later',
+          429,
+        );
+      }
+
+      this.contractService
+        .updateAssetsByQueue({ contractAddress, chainId })
+        .catch((err) =>
+          this.logger.error(
+            `sync contract assets ${chainId}/${contractAddress} failed: ${err?.message}`,
+          ),
+        )
+        .finally(async () => {
+          await this.cacheService.delCache(queueKey);
+          if (anyLock) await this.cacheService.delCache(CONTRACT_IMPORT_ANY_LOCK);
+        });
+
+      return { queueStatus: QUEUE_STATUS.PENDING };
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      // a 4xx we raised keeps its message; anything else is a
+      // generic 500 from the exception filter (never err.message)
+      throw err;
     }
   }
 
   // 強制更新 token metadata
+  // Public: only for an importable contract (403 otherwise), and at most one
+  // refresh per token every TOKEN_SYNC_LOCK_SECONDS (429 otherwise) (R21).
   @Post('assets/:chainShortName/:contractAddress/:tokenId/sync')
+  @StrictThrottle()
   @UseInterceptors(AssetInfo)
   async syncAsset(@Param() params: AssetChainFamilyParamsDTO): Promise<void> {
     try {
       const chainId = await this.libsService.findChainIdByChainShortName(
         params.chainShortName,
       );
+      if (!+chainId || +chainId !== ActiveChainConfig.id) {
+        throw new HttpException('chain not supported', 400);
+      }
+      if (!isImportableNftContract(params.contractAddress)) {
+        throw new HttpException('contract is not indexed by this marketplace', 403);
+      }
+      const lockKey = `asset-sync-lock:${chainId}:${params.contractAddress.toLowerCase()}:${params.tokenId}`;
+      if (!(await this.cacheService.setIfAbsent(lockKey, TOKEN_SYNC_LOCK_SECONDS))) {
+        throw new HttpException('this token was refreshed a moment ago', 429);
+      }
       // get new asset or update asset into db
       await this.assetDao.syncAssetOnChain({
         contractAddress: params.contractAddress,
@@ -406,15 +441,25 @@ export class AssetController {
 
       return asset;
     } catch (err) {
-      if (err instanceof HttpException) {
-        throw err;
-      } else {
-        throw new HttpException(err.message, 400);
-      }
+      // a 4xx we raised keeps its message; anything else is a
+      // generic 500 from the exception filter (never err.message)
+      throw err;
     }
   }
 
   @Get('assets/:chainShortName/:contractAddress/:tokenId')
+  @Refreshes(
+    'imports a missing asset of an importable contract; re-checks its best orders (throttled)',
+    refreshScope(
+      1,
+      ASSET_IMPORT,
+      // W8 H2 (review 4): ≤ 10 throttled re-checks of the best orders, and
+      // on an import ≤ REVALIDATE_LISTINGS_MAX open listings of the asset
+      times(ASSET_PAGE_REVALIDATIONS_MAX, ORDER_REVALIDATION),
+      BEST_COLLECTION_OFFER,
+      queueRefresh(QueueAsset.name),
+    ),
+  )
   @UseInterceptors(AssetInfo)
   @UseGuards(AuthJwtGuardOptional)
   // @Cacheable({ seconds: 5 })
@@ -428,65 +473,24 @@ export class AssetController {
     return asset;
   }
 
-  @Get('assets/sync')
-  async updateAssetsMetadata(@Query() query: AssetMetaDataUpdateQueryDTO) {
-    try {
-      // get your update assets queue in cache
-      const queueKey = `${ASSET_UPDATE_METADATA_QUEUE_PREFIX}-${query.contractAddress}-${query.tokenId}-${query.chainId}`;
-      const cacheData: AssetMetadataUpdateQueue | null | undefined =
-        await this.cacheService.getCache(queueKey);
-      let queueStatus = cacheData?.queueStatus || QUEUE_STATUS.PENDING;
-
-      if (!cacheData) {
-        queueStatus = QUEUE_STATUS.PENDING;
-
-        // Queue removed
-        /*
-        await this.queueService.sendMessageToSqs(
-          this.configService.get('AWS_SQS_ASSET_METADATA_URL'),
-          {
-            contractAddress: query.contractAddress,
-            tokenId: query.tokenId,
-            chainId: query.chainId,
-          },
-        );
-        */
-        await this.cacheService.setCache(
-          queueKey,
-          {
-            queueStatus,
-            contractAddress: query.contractAddress,
-            tokenId: query.tokenId,
-            chainId: query.chainId,
-          },
-          this.configService.get(QUEUE_ENV.QUEUE_OWNER_ASSETS_EXPIRED),
-        );
-      }
-
-      return {
-        queueStatus,
-      };
-    } catch (err) {
-      throw new HttpException(err.message, 400);
-    }
-  }
-
   @Put('assets/user/holding')
+  @StrictThrottle()
   @Cacheable({ key: 'asset:user:hold:sync', seconds: 30 })
   async syncAssetUserHolding(@Query() query: AssetUserHoldingQueryDTO) {
     try {
       return await this.assetService.syncAssetUserHolding(query);
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 
   @Get('assets/user/holding')
+  @ReadOnly()
   async getAssetUserHolding(@Query() query: AssetUserHoldingQueryDTO) {
     try {
       return await this.assetService.getAssetUserHolding(query);
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 }

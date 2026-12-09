@@ -4,7 +4,7 @@ import { useModal } from '@/components/modal-manager';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import type { Asset } from '@/sdk/exports/asset';
+import { type Asset, isErc1155Asset } from '@/sdk/exports/asset';
 import { PlusIcon } from 'lucide-react';
 import { CheckIcon } from 'lucide-react';
 import { PurchaseButton } from '../purchase/purchase-button';
@@ -29,6 +29,9 @@ export const AssetCard = ({
 
   return (
     <div
+      // the browser flows count and order the grid by these (e2e/browser)
+      data-testid={asset ? 'asset-card' : 'asset-card-loading'}
+      data-token-id={asset?.assetTokenId}
       className={cn(
         'flex flex-col overflow-hidden rounded-lg border cursor-pointer group relative',
         isSelected && 'border-[#FFC64A] border-2',
@@ -98,15 +101,29 @@ export const AssetCard = ({
           (asset?.order?.listing && (
             <div className="flex items-center gap-2">
               {isOwner ? (
+                // per unit, labelled as such for an ERC-1155 item (V15)
                 <PriceCell
-                  price={asset.order.listing?.price?.toString() ?? '0'}
+                  price={
+                    (
+                      asset.order.listing.perPrice ?? asset.order.listing.price
+                    )?.toString() ?? '0'
+                  }
                   symbol={asset.order.listing.priceSymbol}
+                  perUnit={isErc1155Asset(asset)}
                 />
               ) : (
                 <PurchaseButton
                   orderHash={asset.order.listing.hash}
-                  price={asset.order.listing?.price?.toString() ?? '0'}
+                  contract={asset.contractAddress}
+                  tokenId={asset.assetTokenId}
+                  // per unit: what the purchase modal compares (U11)
+                  price={
+                    (
+                      asset.order.listing.perPrice ?? asset.order.listing.price
+                    )?.toString() ?? '0'
+                  }
                   priceSymbol={asset.order.listing.priceSymbol}
+                  perUnit={isErc1155Asset(asset)}
                   className="flex-1"
                 />
               )}
@@ -118,7 +135,7 @@ export const AssetCard = ({
               onClick={(e) => {
                 e.stopPropagation();
                 onOpenSellModal({
-                  assets: [asset],
+                  assets: asset ? [asset] : [],
                 });
               }}
             >

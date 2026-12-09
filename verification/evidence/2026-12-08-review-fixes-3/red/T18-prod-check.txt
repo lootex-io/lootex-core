@@ -1,0 +1,22 @@
+$ python3 scratchpad/w6-shellcheck.py <tree>   (extracts the prod-check command of docker-compose.prod.yml and the redis command of docker-compose.yml, runs them with /bin/sh and /bin/dash; redis-server replaced by cat of the generated config)
+RED (baseline tree):
+/bin/sh   all good                 prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   upper placeholder pg     prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   mixed placeholder redis  prod-check exit=1 'prod-check: REDIS_PASSWORD is shorter than 16 characters' | redis exit=0 'requirepass "LootexPassword"'
+/bin/sh   ChangeMe jwt             prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   quote redis              prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abcdefgh"ijklmnopq"'
+/bin/sh   backslash redis          prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abcdefgh\\ijklmnopq"'
+/bin/sh   newline redis            prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abcdefghijklmnop\nrequirepass x"'
+/bin/sh   tab redis                prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abcdefghij\tklmnop"'
+/bin/sh   dollar/single quote ok   prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abc$def\'ghijklmnop"'
+
+GREEN (current tree):
+/bin/sh   all good                 prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   upper placeholder pg     prod-check exit=1 'prod-check: POSTGRES_PASSWORD is a placeholder value' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   mixed placeholder redis  prod-check exit=1 'prod-check: REDIS_PASSWORD is a placeholder value' | redis exit=0 'requirepass "LootexPassword"'
+/bin/sh   ChangeMe jwt             prod-check exit=1 'prod-check: JWT_SECRET is a placeholder value' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   quote redis              prod-check exit=1 'prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)' | redis exit=1 'redis: REDIS_PASSWORD must not contain a double quote, a backslash or a control character
+/bin/sh   backslash redis          prod-check exit=1 'prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)' | redis exit=1 'redis: REDIS_PASSWORD must not contain a double quote, a backslash or a control character
+/bin/sh   newline redis            prod-check exit=1 'prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)' | redis exit=1 'redis: REDIS_PASSWORD must not contain a double quote, a backslash or a control character
+/bin/sh   tab redis                prod-check exit=1 'prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)' | redis exit=1 'redis: REDIS_PASSWORD must not contain a double quote, a backslash or a control character
+/bin/sh   dollar/single quote ok   prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abc$def\'ghijklmnop"'

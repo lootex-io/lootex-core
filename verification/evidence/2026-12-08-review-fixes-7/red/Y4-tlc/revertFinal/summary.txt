@@ -1,0 +1,4 @@
+VIOLATED  ReadSession.revert  R3_RevertIsVerdict  (trace: specs/out/asfound-only-revertFinal/ReadSession.revert.R3_RevertIsVerdict.trace.out)
+VIOLATED  ReadSession.revert  R4_NoTransientBehindBalancer  (trace: specs/out/asfound-only-revertFinal/ReadSession.revert.R4_NoTransientBehindBalancer.trace.out)
+HELD      ReadSession.revert  TypeOK  | 52 states generated, 39 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 04:05:16)
+HELD      ReadSession.revert  R1_ReadsAtOrPastRequired  | 52 states generated, 39 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 04:05:16)

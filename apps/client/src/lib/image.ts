@@ -1,3 +1,4 @@
+// biome-ignore lint/style/useNodejsImportProtocol: this module is bundled for the browser too; Next 14's webpack polyfills `crypto` but cannot resolve the `node:` scheme
 import crypto from 'crypto';
 
 export type ImageLoaderOptions = {
@@ -7,7 +8,7 @@ export type ImageLoaderOptions = {
   crop?: boolean;
   containerWidth?: number;
   containerHeight?: number;
-  params?: Record<string, any>;
+  params?: Record<string, string | number | boolean | undefined | null>;
 };
 
 const { deviceSizes, imageSizes } = process.env
@@ -95,7 +96,7 @@ const kebabCase = (str: string) =>
 
 const isVideoUrl = (src: string) => /\.(mp4|webm|quicktime)$/i.test(src);
 
-const buildTransformation = (params: Record<string, any>) => {
+const buildTransformation = (params: Record<string, string | number | boolean | undefined | null>) => {
   const order = ['f', 'q', 'c', 'w', 'h'];
   const entries = Object.entries(params).filter(
     ([key, value]) => !!key && value !== undefined && value !== null,
@@ -121,7 +122,7 @@ const buildCloudfrontUrl = (
   isSelfHosted: boolean,
   isExternal: boolean,
   isVideo: boolean,
-  params: Record<string, any>,
+  params: Record<string, string | number | boolean | undefined | null>,
 ) => {
   const transformation = buildTransformation(params);
   const transformationPath = transformation ? `${transformation}/` : '';
@@ -151,9 +152,13 @@ export const getCloudfrontUrl = ({
   baseUrl?: string;
   src: string;
   isVideo?: boolean;
-  params?: Record<string, any>;
+  params?: Record<string, string | number | boolean | undefined | null>;
 }) => {
   const transformedUrl = getImageUrl(src);
+
+  // No image CDN configured: load the image straight from its source
+  // (IPFS URIs already point at the configured gateway).
+  if (!cloudfrontDomain || !cloudfrontSecret) return transformedUrl;
 
   if (!/^https:/.test(transformedUrl)) return '';
 

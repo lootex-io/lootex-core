@@ -1,0 +1,64 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "src/core/order-state/order-state.review9.dbtest.ts"
+
+FAIL src/core/order-state/order-state.review9.dbtest.ts
+  review 9: bounded side work, per-asset cap count, abandoned runs stop, activity on first active (Postgres)
+    ✓ S1 (i): one event re-derives at most its budget; the rest is deferred (no attempt) and re-derived by the retry path (62 ms)
+    ✓ S1 (i): the time budget of the round counts across events (162 ms)
+    ✓ S1 (i): outside a bounded round (an API request, a read path) nothing is deferred (44 ms)
+    ✕ S1 (iii): a run the watchdog abandoned stops inside the re-derivation loop (1522 ms)
+    ✓ S1 (ii): open orders of one maker, token and side are counted for the creation cap (26 ms)
+    ✕ R1: an order stored unfunded gets its LIST row on its first transition to active, once (39 ms)
+    ✓ R1: an order stored active (its row written at creation) gets no second row (14 ms)
+
+  ● review 9: bounded side work, per-asset cap count, abandoned runs stop, activity on first active (Postgres) › S1 (iii): a run the watchdog abandoned stops inside the re-derivation loop
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "JobLockLostError"
+    Received: "finished"
+
+      195 |     // the watchdog let go after 250 ms; the body keeps running until its next check
+      196 |     await sleep(1_200);
+    > 197 |     expect(ended).toBe('JobLockLostError');
+          |                   ^
+      198 |     expect(derived.length).toBeLessThan(8);
+      199 |   });
+      200 |
+
+      at Object.<anonymous> (core/order-state/order-state.review9.dbtest.ts:197:19)
+
+  ● review 9: bounded side work, per-asset cap count, abandoned runs stop, activity on first active (Postgres) › R1: an order stored unfunded gets its LIST row on its first transition to active, once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "list",
+    -     "9",
+    -     "1",
+    -     "0x9999999999999999999999999999999999999991",
+    -   ],
+    - ]
+    + Array []
+
+      245 |     await orderState.transition([id], OrderState.ACTIVE);
+      246 |     const rows = await historyOf(id);
+    > 247 |     expect(rows.map((row) => [row.category, row.tokenId, row.amount, row.from])).toEqual([
+          |                                                                                  ^
+      248 |       ['list', `${asset.tokenId}`, '1', maker],
+      249 |     ]);
+      250 |     // unfunded again and active again: still one row
+
+      at Object.<anonymous> (core/order-state/order-state.review9.dbtest.ts:247:82)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 5 passed, 7 total
+Snapshots:   0 total
+Time:        3.724 s
+Ran all test suites matching /src\/core\/order-state\/order-state.review9.dbtest.ts/i.
+ ELIFECYCLE  Command failed with exit code 1.

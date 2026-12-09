@@ -2,24 +2,11 @@
 
 const nextConfig = {
   reactStrictMode: false,
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'lootex.mypinata.cloud',
-      },
-      {
-        protocol: 'https',
-        hostname: 'lootex-dev.s3.amazonaws.com',
-      },
-    ],
-  },
   logging: {
-    fetched: {
+    fetches: {
       fullUrl: true,
     },
   },
-  transpilePackages: ['lootex'],
 };
 
 export default nextConfig

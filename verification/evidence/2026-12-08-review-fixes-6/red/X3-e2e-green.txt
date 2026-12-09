@@ -1,0 +1,5 @@
+# X3 green e2e: e2e/run.sh test tests/11-frontend.test.ts (stack B, fixed code), Tue Dec  8 08:44:33 CST 2026
+ ✓ tests/11-frontend.test.ts (4 tests) 18317ms
+   ✓ 11. frontend pages that show orders > user page: 200, the seller's NFT shows its listing, offers made and received 1608ms
+   ✓ 11. X3: SSR route values never reach another API route > collection and asset pages: 404 for every payload, and no API request but their own route 5046ms
+      Tests  4 passed (4)

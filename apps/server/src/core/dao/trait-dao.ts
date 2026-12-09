@@ -5,6 +5,7 @@ import { AssetTraits, Collection } from '@/model/entities';
 
 import { InjectModel } from '@nestjs/sequelize';
 import { ThirdPartyAttribute } from '@/api/v3/trait/trait.interface';
+import { capText, capTraits, METADATA_LIMITS } from './metadata-limits';
 
 @Injectable()
 export class TraitDao {
@@ -27,8 +28,7 @@ export class TraitDao {
       traits: ThirdPartyAttribute[];
     }[],
   ) {
-    this.logger.debug(`update asset traits ${JSON.stringify(assets)}`);
-    // [{"value": "Human Pupils", "trait_type": "Eyes"}, {"value": "Human", "trait_type": "DNA"}, {"value": "Light", "trait_type": "Human"}, {"value": "Vibrant Eyeshadow", "trait_type": "Eyes"}, {"value": "Original", "trait_type": "Balaclava"}, {"value": "Gray", "trait_type": "Balaclava Style"}, {"value": "Bandana Tied-Front", "trait_type": "Headwear"}, {"value": "Blue Paisley", "trait_type": "Bandana Front"}, {"value": "Shirt Dress", "trait_type": "Top"}, {"value": "Shirt Dress", "trait_type": "Bottom"}, {"value": "Pink & Plaid", "trait_type": "Shirt Dress"}, {"value": "Pink & Plaid", "trait_type": "Shirt Dress"}, {"value": "Shell-Toe Sneakers", "trait_type": "Footwear"}, {"value": "Black & White", "trait_type": "Shell-Toe Sneakers"}, {"value": "Michelin Markets", "trait_type": "Beasthood"}]
+    this.logger.debug(`update asset traits of ${assets.length} asset(s)`);
     const assetTraitsCreate: {
       assetId: string;
       collectionId: string;
@@ -39,7 +39,14 @@ export class TraitDao {
 
     // TODO: promise.all to concurrency
     assets.map((asset) => {
-      asset.traits.map((trait) => {
+      // U6: at most METADATA_LIMITS.traits rows per asset, each field bounded
+      const rowsBefore = assetTraitsCreate.length;
+      const room = () =>
+        assetTraitsCreate.length - rowsBefore < METADATA_LIMITS.traits;
+      (Array.isArray(asset.traits) ? asset.traits : [])
+        .slice(0, METADATA_LIMITS.traits)
+        .filter((trait) => trait && typeof trait === 'object')
+        .map((trait) => {
         const haveTraitType = Object.keys(trait).some(
           (key) => key === 'trait_type' || key === 'traitType',
         );
@@ -47,23 +54,22 @@ export class TraitDao {
           (key) => key === 'display_type' || key === 'displayType',
         );
         const haveValue = Object.keys(trait).some((key) => key === 'value');
-        const traitType = trait.trait_type ? trait.trait_type : '';
-        const displayType = trait.display_type ? trait.display_type : '';
-        const value = trait.value ? trait.value : '';
-        this.logger.debug(
-          `assetId: ${asset.assetId} haveTraitType: ${haveTraitType} haveDisplayType: ${haveDisplayType} haveValue: ${haveValue} traitType: ${traitType} displayType: ${displayType} value: ${value}`,
-        );
+        const traitType = capText(trait.trait_type, METADATA_LIMITS.traitText) ?? '';
+        const displayType = capText(trait.display_type, METADATA_LIMITS.traitText) ?? '';
+        const value = capText(trait.value, METADATA_LIMITS.traitText) ?? '';
         if (!haveTraitType && !haveDisplayType && !haveValue) {
-          Object.entries(trait).map(([key, value]) =>
+          for (const [key, value] of Object.entries(trait)) {
+            if (!room()) break;
             assetTraitsCreate.push({
               assetId: asset.assetId,
               collectionId: asset.collectionId,
-              traitType: key,
+              traitType: capText(key, METADATA_LIMITS.traitText) ?? '',
               displayType: '',
-              value: value.toString(),
-            }),
-          );
+              value: capText(value, METADATA_LIMITS.traitText) ?? '',
+            });
+          }
         }
+        if (!room()) return;
 
         assetTraitsCreate.push({
           assetId: asset.assetId,
@@ -111,7 +117,7 @@ export class TraitDao {
 
           if (Array.isArray(parsedTraits)) {
             // if key no trait_type, add trait_type
-            parsedTraits = parsedTraits.map((trait) => {
+            parsedTraits = parsedTraits.slice(0, METADATA_LIMITS.traits).map((trait) => {
               const haveTraitType = Object.keys(trait).some(
                 (key) => key === 'trait_type' || key === 'traitType',
               );
@@ -145,7 +151,9 @@ export class TraitDao {
             // {"tld": "hodl","type": "SECOND_LEVEL_DOMAIN"}
             // to this =>
             // [{traitType: 'tld', value: 'hodl'}, {traitType: 'type', value: 'SECOND_LEVEL_DOMAIN'}]
-            parsedTraits = Object.entries(parsedTraits).map(([key, value]) => ({
+            parsedTraits = Object.entries(parsedTraits)
+              .slice(0, METADATA_LIMITS.traits)
+              .map(([key, value]) => ({
               trait_type: key,
               display_type: '',
               value: value as string,
@@ -159,7 +167,7 @@ export class TraitDao {
         try {
           if (Array.isArray(traits)) {
             // if key no trait_type, add trait_type
-            parsedTraits = traits.map((trait) => {
+            parsedTraits = traits.slice(0, METADATA_LIMITS.traits).map((trait) => {
               if (!trait) {
                 return { trait_type: '', display_type: '', value: '' };
               }
@@ -196,7 +204,9 @@ export class TraitDao {
             // {"tld": "hodl","type": "SECOND_LEVEL_DOMAIN"}
             // to this =>
             // [{traitType: 'tld', value: 'hodl'}, {traitType: 'type', value: 'SECOND_LEVEL_DOMAIN'}]
-            parsedTraits = Object.entries(traits).map(([key, value]) => ({
+            parsedTraits = Object.entries(traits)
+              .slice(0, METADATA_LIMITS.traits)
+              .map(([key, value]) => ({
               trait_type: key,
               display_type: '',
               value: value as any as string,
@@ -212,7 +222,8 @@ export class TraitDao {
         break;
     }
 
-    return parsedTraits;
+    // U6: bounded in number and length, whatever the metadata says
+    return capTraits(Array.isArray(parsedTraits) ? parsedTraits : []);
   }
 
   async getAssetTraitCount(assetId) {

@@ -1,105 +1,104 @@
 import { TraitsQuery } from './../asset/asset.dto';
 import { Category } from '@/api/v3/order/order.interface';
 import {
+  ArrayMaxSize,
   IsArray,
   IsInt,
   IsString,
   IsOptional,
-  IsNumberString,
-  IsBoolean,
+  Matches,
+  MaxLength,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 
 import { ChainId } from '@/common/utils/types';
-import { queryLimit } from '@/common/utils/utils.pure';
+import { IsTraitsQueryList, parseJsonQuery } from '@/common/validators/query-shapes';
+import { QueryPrice } from '@/common/validators/price-field';
+import { BooleanField } from '@/common/validators/safe-transforms';
+import {
+  QUERY_TEXT_MAX,
+  QueryAddress,
+  QueryChainId,
+  QueryLimit,
+  QueryPage,
+  QueryText,
+  QueryTextList,
+} from '@/common/validators/query-fields';
 
 export class keywordsBaseQueryDTO {
   @ApiProperty()
   @IsOptional()
-  @Transform(({ value: keywords }) => {
-    keywords = keywords.trim();
-    return keywords === ''
-      ? []
-      : keywords.split(',').map((keyword: string) => {
-          return keyword.trim();
-        });
-  })
-  @IsArray()
+  // `keywords=a,b` or `keywords=a&keywords=b`; T1: at most 10, no NUL
+  @QueryTextList({ maxItems: 10, commaSeparated: true })
   keywords: string[];
 
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsNumberString()
+  // V3 (review 5): the decimal of every request price (common/validators/price-field.ts)
+  @ApiProperty({ required: false, example: '0.5' })
+  @QueryPrice()
   readonly priceMin?: string;
 
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsNumberString()
+  @ApiProperty({ required: false, example: '2.25' })
+  @QueryPrice()
   readonly priceMax?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @IsString()
+  @QueryText(20)
   readonly priceSymbol?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @IsString()
+  @QueryText(20)
   readonly platformType?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  @MaxLength(20, { each: true })
   readonly orderStatus?: Category[];
 
-  @Transform(({ value: traits }) => {
-    return JSON.parse(traits);
-  })
+  @Transform(parseJsonQuery)
   @IsOptional()
+  @IsTraitsQueryList()
   traits: TraitsQuery[];
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @IsString()
+  @QueryText(100)
   readonly username?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @IsString()
+  @QueryText(100)
   readonly excludeUsername?: string;
 
   @ApiProperty()
   @IsOptional()
-  @IsString()
-  @Transform(({ value: walletAddress }) => {
-    return walletAddress ? walletAddress.toLowerCase() : walletAddress;
-  })
+  @QueryAddress()
   readonly walletAddress: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(100) // R16
+  @IsString({ each: true })
+  @MaxLength(QUERY_TEXT_MAX, { each: true })
+  @Matches(/^[^\u0000]*$/, { each: true })
   readonly collectionSlugs?: string[];
 
-  @ApiProperty({ default: 10 })
-  @Transform(({ value: limit }) => {
-    return limit ? parseInt(limit, 10) : 10;
-  })
-  @Transform(queryLimit)
-  @IsInt()
+  @ApiProperty({ required: false, default: 20 })
+  @QueryLimit()
   limit: number;
 
   @ApiProperty({ default: 1 })
-  @Transform(({ value: page }) => {
-    return page ? parseInt(page, 10) : 1;
-  })
-  @IsInt()
+  @QueryPage()
   page: number;
 
-  @IsOptional()
   @ApiProperty()
-  @IsString()
+  @QueryChainId()
   chainId: ChainId;
 
   @ApiProperty({
@@ -114,40 +113,33 @@ export class keywordsBaseQueryDTO {
     ],
     required: false,
   })
-  @IsArray()
-  @Transform(({ value }) => value.toString().split(','))
   @IsOptional()
+  @QueryTextList({ maxItems: 10, max: 50, commaSeparated: true })
   sortBy: [string];
 
   @ApiProperty()
-  @IsOptional()
-  @IsBoolean()
-  @Transform(({ value }) => value === 'true')
+  @BooleanField() // U20: true / false / 1 / 0, else a 400
   isVerified: boolean;
 }
 
 export class collectionQueryDTO extends keywordsBaseQueryDTO {
   @ApiProperty()
   @IsOptional()
-  @IsString()
+  @QueryText(20)
   // alldays, 30days, 7days, today
   tradingDays: string;
 
   @ApiProperty()
-  @IsOptional()
-  @IsBoolean()
-  @Transform(({ value }) => value === 'true')
+  @BooleanField()
   isSimple: boolean;
 }
 
 export class keywordsAssetsQueryDTO extends keywordsBaseQueryDTO {
   @ApiProperty()
-  @IsString()
+  @QueryChainId({ optional: false })
   chainId: ChainId;
 
   @ApiProperty()
-  @IsOptional()
-  @IsBoolean()
-  @Transform(({ value }) => value === 'true')
+  @BooleanField()
   isCount: boolean;
 }

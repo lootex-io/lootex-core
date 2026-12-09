@@ -1,0 +1,11 @@
+W8 H2.1 (declared write bound of GET assets/:chain/:contract/:tokenId) — jest asset-page-refresh-bound.spec
+## RED (baseline asset.controller.ts)
+    ✕ covers the import revalidation cap plus the page re-checks (2 ms)
+    ✓ the import path passes REVALIDATE_LISTINGS_MAX as its cap (1 ms)
+    Expected: >= 1100
+    Received:    632
+Tests:       1 failed, 1 passed, 2 total
+## GREEN
+    ✓ covers the import revalidation cap plus the page re-checks (1 ms)
+    ✓ the import path passes REVALIDATE_LISTINGS_MAX as its cap
+Tests:       2 passed, 2 total

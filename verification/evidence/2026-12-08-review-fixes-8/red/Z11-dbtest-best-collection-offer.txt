@@ -1,0 +1,82 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "best-collection-offer.z11"
+
+FAIL src/core/dao/best-collection-offer.z11.review8.dbtest.ts
+  best collection offer under an infrastructure failure (Z11, A2)
+    ✕ the state store is down (throttle key of the re-check): 503, the pointer is kept, "none" is not cached (237 ms)
+    ✕ the RPC endpoint fails (the re-check could not read the chain): 503, the pointer is kept, "none" is not cached (162 ms)
+    ✕ force=true with the state store down: 503 (as found: 200 with no best offer), the pointer is kept (182 ms)
+    ✕ Z12(a): an unknown slug is 404 and writes no state-store key, also with force=true (22 ms)
+    ✓ a re-check that says "not payable" is still a verdict: the next candidate, or none (198 ms)
+
+  ● best collection offer under an infrastructure failure (Z11, A2) › the state store is down (throttle key of the re-check): 503, the pointer is kept, "none" is not cached
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"bestSeaportOrder": null, "hasBestCollectionOrder": false, "priceSymbol": null}
+
+      174 |       const best = await healthyBest();
+      175 |       const failing = dao({ revalidate: async () => { throw error(); } });
+    > 176 |       await expect(failing.getBestCollectionOffer(slug, false)).rejects.toMatchObject({ status: 503 });
+          |             ^
+      177 |       expect(await pointer()).toBe(best.id);
+      178 |       expect(cache.get(bestCollectionOfferCacheKey(slug))).toBeUndefined();
+      179 |     });
+
+
+  ● best collection offer under an infrastructure failure (Z11, A2) › the RPC endpoint fails (the re-check could not read the chain): 503, the pointer is kept, "none" is not cached
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"bestSeaportOrder": null, "hasBestCollectionOrder": false, "priceSymbol": null}
+
+      174 |       const best = await healthyBest();
+      175 |       const failing = dao({ revalidate: async () => { throw error(); } });
+    > 176 |       await expect(failing.getBestCollectionOffer(slug, false)).rejects.toMatchObject({ status: 503 });
+          |             ^
+      177 |       expect(await pointer()).toBe(best.id);
+      178 |       expect(cache.get(bestCollectionOfferCacheKey(slug))).toBeUndefined();
+      179 |     });
+
+
+  ● best collection offer under an infrastructure failure (Z11, A2) › force=true with the state store down: 503 (as found: 200 with no best offer), the pointer is kept
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"bestSeaportOrder": null, "hasBestCollectionOrder": false, "priceSymbol": null}
+
+      187 |       },
+      188 |     });
+    > 189 |     await expect(failing.getBestCollectionOffer(slug, true)).rejects.toMatchObject({ status: 503 });
+          |           ^
+      190 |     expect(await pointer()).toBe(best.id);
+      191 |     expect(cache.get(bestCollectionOfferCacheKey(slug))).toBeUndefined();
+      192 |   });
+
+
+  ● best collection offer under an infrastructure failure (Z11, A2) › Z12(a): an unknown slug is 404 and writes no state-store key, also with force=true
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"bestSeaportOrder": null, "hasBestCollectionOrder": false, "priceSymbol": null}
+
+      194 |   it('Z12(a): an unknown slug is 404 and writes no state-store key, also with force=true', async () => {
+      195 |     const unknown = `no-such-collection-${randomUUID()}`;
+    > 196 |     await expect(dao({}).getBestCollectionOffer(unknown, true)).rejects.toMatchObject({ status: 404 });
+          |           ^
+      197 |     await expect(dao({}).getBestCollectionOffer(unknown, false)).rejects.toMatchObject({ status: 404 });
+      198 |     expect(stateKeys).toEqual([]);
+      199 |   });
+
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 1 passed, 5 total
+Snapshots:   0 total
+Time:        4.333 s, estimated 6 s
+Ran all test suites matching /best-collection-offer.z11/i.
+ ELIFECYCLE  Command failed with exit code 1.

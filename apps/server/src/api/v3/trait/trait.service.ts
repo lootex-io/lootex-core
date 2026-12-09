@@ -1,4 +1,6 @@
-import { Injectable, Inject, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Inject, Logger } from '@nestjs/common';
+import { isTraitQuery } from '@/common/validators/query-shapes';
+import { sqlParam } from '@/common/utils/sql';
 import { literal, Op, QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { AssetTraits, Collection } from '@/model/entities';
@@ -14,6 +16,25 @@ import { ProviderTokens } from '@/model/providers';
 import { InjectModel } from '@nestjs/sequelize';
 import { Promise as promise } from 'bluebird';
 import * as _ from 'lodash';
+import { TraitDao } from '@/core/dao/trait-dao';
+import { decimalOfTextSql } from '@/core/dao/castable';
+
+// X8 (review 6): trait values are token metadata (anybody's data); a value that
+// is not a number gives NULL instead of failing the collection's query.
+const N17 = { precision: 78, scale: 17 };
+const N0 = { precision: 78, scale: 0 };
+const VALUE_N17_SQL = decimalOfTextSql('value', N17);
+const VALUE_N0_SQL = decimalOfTextSql('value', N0);
+const AT_VALUE_N0_SQL = decimalOfTextSql('at.value', N0);
+const VALUE_NUMERIC_SQL = decimalOfTextSql('value', 'numeric');
+const ATTR_VALUE_N17_SQL = decimalOfTextSql(`(attr->>'value')`, N17);
+
+/**
+ * B4 (review 3): a trait filter loads at most this many asset ids per trait
+ * group (they become an IN list of the paged asset query); a filter that
+ * matches more is cut to these.
+ */
+export const TRAIT_ASSET_IDS_MAX = 5000;
 
 @Injectable()
 export class TraitService {
@@ -28,7 +49,17 @@ export class TraitService {
 
     @InjectModel(Collection)
     private readonly collectionRepository: typeof Collection,
-  ) { }
+  ) {
+    // same dependencies; built here so that every module that provides
+    // TraitService keeps working without also providing TraitDao
+    this.traitDao = new TraitDao(
+      sequelizeInstance,
+      assetTraitsRepository,
+      collectionRepository,
+    );
+  }
+
+  private readonly traitDao: TraitDao;
 
   async updateAssetsTraits(
     assets: {
@@ -37,73 +68,9 @@ export class TraitService {
       traits: ThirdPartyAttribute[];
     }[],
   ) {
-    this.logger.debug(`update asset traits ${JSON.stringify(assets)}`);
-    // [{"value": "Human Pupils", "trait_type": "Eyes"}, {"value": "Human", "trait_type": "DNA"}, {"value": "Light", "trait_type": "Human"}, {"value": "Vibrant Eyeshadow", "trait_type": "Eyes"}, {"value": "Original", "trait_type": "Balaclava"}, {"value": "Gray", "trait_type": "Balaclava Style"}, {"value": "Bandana Tied-Front", "trait_type": "Headwear"}, {"value": "Blue Paisley", "trait_type": "Bandana Front"}, {"value": "Shirt Dress", "trait_type": "Top"}, {"value": "Shirt Dress", "trait_type": "Bottom"}, {"value": "Pink & Plaid", "trait_type": "Shirt Dress"}, {"value": "Pink & Plaid", "trait_type": "Shirt Dress"}, {"value": "Shell-Toe Sneakers", "trait_type": "Footwear"}, {"value": "Black & White", "trait_type": "Shell-Toe Sneakers"}, {"value": "Michelin Markets", "trait_type": "Beasthood"}]
-    const assetTraitsCreate: {
-      assetId: string;
-      collectionId: string;
-      traitType: string;
-      displayType: string;
-      value: string;
-    }[] = [];
-
-    // TODO: promise.all to concurrency
-    assets.map((asset) => {
-      asset.traits.map((trait) => {
-        const haveTraitType = Object.keys(trait).some(
-          (key) => key === 'trait_type' || key === 'traitType',
-        );
-        const haveDisplayType = Object.keys(trait).some(
-          (key) => key === 'display_type' || key === 'displayType',
-        );
-        const haveValue = Object.keys(trait).some((key) => key === 'value');
-        const traitType = trait.trait_type ? trait.trait_type : '';
-        const displayType = trait.display_type ? trait.display_type : '';
-        const value = trait.value ? trait.value : '';
-        this.logger.debug(
-          `assetId: ${asset.assetId} haveTraitType: ${haveTraitType} haveDisplayType: ${haveDisplayType} haveValue: ${haveValue} traitType: ${traitType} displayType: ${displayType} value: ${value}`,
-        );
-        if (!haveTraitType && !haveDisplayType && !haveValue) {
-          Object.entries(trait).map(([key, value]) =>
-            assetTraitsCreate.push({
-              assetId: asset.assetId,
-              collectionId: asset.collectionId,
-              traitType: key,
-              displayType: '',
-              value: value.toString(),
-            }),
-          );
-        }
-
-        assetTraitsCreate.push({
-          assetId: asset.assetId,
-          collectionId: asset.collectionId,
-          traitType,
-          displayType,
-          value,
-        });
-      });
-    });
-
-    // TODO: promise.all to concurrency, and delete old asset traits need change to update
-    try {
-      await this.sequelizeInstance.transaction(async (transaction) => {
-        await this.assetTraitsRepository.destroy({
-          where: {
-            assetId: {
-              [Op.in]: assets.map((asset) => asset.assetId),
-            },
-          },
-          transaction,
-        });
-
-        await this.assetTraitsRepository.bulkCreate(assetTraitsCreate, {
-          transaction,
-        });
-      });
-    } catch (error) {
-      this.logger.error(error);
-    }
+    // review 4, U6 (W3 handoff 7): TraitDao's bounded writer; the copy here
+    // had no cap and logged every trait
+    return this.traitDao.updateAssetsTraits(assets);
   }
 
   async getTraitsByCollection(getCollectionTraitsDto: GetTraitsListDTO) {
@@ -125,7 +92,7 @@ export class TraitService {
             slug: getCollectionTraitsDto.collectionSlug,
           },
         })
-      ).id;
+      )?.id;
     }
 
     if (!collectionId) {
@@ -167,8 +134,8 @@ export class TraitService {
       SELECT
         "trait_type" AS "traitType",
         "display_type" AS "displayType",
-        MIN(value::NUMERIC(78, 17)),
-        MAX(value::NUMERIC(78, 17))
+        MIN(${VALUE_N17_SQL}),
+        MAX(${VALUE_N17_SQL})
       FROM "asset_traits" AS "AssetTraits"
       WHERE "AssetTraits"."collection_id" = :collectionId
         AND "AssetTraits"."trait_type" != ''
@@ -256,9 +223,19 @@ export class TraitService {
   async getTraitsByCollectionUserOwned(
     getCollectionTraitsDto: GetTraitsListDTO,
   ) {
+    // review 4 (W8): owner_address rows are lower case; no owner = nothing
+    // owned (the query used to run with an unbound replacement: a 500)
+    const ownerAddresses = [
+      ...new Set(
+        (getCollectionTraitsDto.ownerAddresses ?? []).map((address) =>
+          `${address}`.toLowerCase(),
+        ),
+      ),
+    ];
     if (
-      !getCollectionTraitsDto.collectionId &&
-      !getCollectionTraitsDto.collectionSlug
+      ownerAddresses.length === 0 ||
+      (!getCollectionTraitsDto.collectionId &&
+        !getCollectionTraitsDto.collectionSlug)
     ) {
       return {
         traits: {},
@@ -274,7 +251,7 @@ export class TraitService {
             slug: getCollectionTraitsDto.collectionSlug,
           },
         })
-      ).id;
+      )?.id;
     }
 
     if (!collectionId) {
@@ -304,7 +281,7 @@ export class TraitService {
       {
         replacements: {
           collectionId,
-          ownerAddresses: getCollectionTraitsDto.ownerAddresses,
+          ownerAddresses,
         },
         type: QueryTypes.SELECT,
       },
@@ -317,7 +294,7 @@ export class TraitService {
 
     const numTraitsList = (await this.sequelizeInstance.query(
       `
-      SELECT "trait_type" AS "traitType", "display_type" AS "displayType", MIN(value::NUMERIC(78, 17)), MAX(value::NUMERIC(78, 17))
+      SELECT "trait_type" AS "traitType", "display_type" AS "displayType", MIN(${VALUE_N17_SQL}), MAX(${VALUE_N17_SQL})
       FROM "asset_traits" AS "AssetTraits"
       LEFT JOIN "asset_as_eth_account" AS "AssetAsEthAccount" ON "AssetTraits"."asset_id" = "AssetAsEthAccount"."asset_id"
       WHERE "AssetTraits"."collection_id" = :collectionId
@@ -331,7 +308,7 @@ export class TraitService {
       {
         replacements: {
           collectionId,
-          ownerAddresses: getCollectionTraitsDto.ownerAddresses,
+          ownerAddresses,
         },
         type: QueryTypes.SELECT,
       },
@@ -425,7 +402,7 @@ export class TraitService {
             slug: query.collectionSlug,
           },
         })
-      ).id;
+      )?.id;
     }
 
     const groupedTraits = groupBy((trait) => {
@@ -466,11 +443,13 @@ export class TraitService {
                 FROM asset_traits
                 WHERE collection_id = :collectionId
                     AND trait_type = :traitType
-                    AND value::NUMERIC(78) >= :minValue
-                    AND value::NUMERIC(78) <= :maxValue
+                    AND ${VALUE_N0_SQL} >= :minValue
+                    AND ${VALUE_N0_SQL} <= :maxValue
+                LIMIT :idLimit
                 `,
                 {
                   replacements: {
+                    idLimit: TRAIT_ASSET_IDS_MAX,
                     collectionId,
                     traitType: groupedTraits[key][0].traitType,
                     minValue: groupedTraits[key][0].value,
@@ -496,23 +475,23 @@ export class TraitService {
 
     if (exactMatchTraits.length > 0) {
       const whereClauses: string[] = [];
-      const replacements: any = { collectionId };
+      const replacements: any = { collectionId, idLimit: TRAIT_ASSET_IDS_MAX };
 
       whereClauses.push('"AssetExtra"."collection_id" = :collectionId');
 
       exactMatchTraits.forEach((traitGroup, index) => {
-        const orConditions: string[] = [];
+        const orClauses: string[] = [];
         traitGroup.values.forEach((val, valIndex) => {
-          const paramName = `trait_${index}_${valIndex}`;
+          const paramSql = sqlParam('trait_', index, valIndex);
           // Construct JSONB containment query
           // traits @> '[{"trait_type": "Type", "value": "Value"}]'
           const jsonValue = JSON.stringify([
             { trait_type: traitGroup.traitType, value: val },
           ]);
-          orConditions.push(`"Asset"."traits" @> :${paramName}`);
-          replacements[paramName] = jsonValue;
+          orClauses.push(`"Asset"."traits" @> :${paramSql}`);
+          replacements[paramSql] = jsonValue;
         });
-        whereClauses.push(`(${orConditions.join(' OR ')})`);
+        whereClauses.push(`(${orClauses.join(' OR ')})`);
       });
 
       const sql = `
@@ -520,6 +499,7 @@ export class TraitService {
         FROM "asset" AS "Asset"
         INNER JOIN "asset_extra" AS "AssetExtra" ON "Asset"."id" = "AssetExtra"."asset_id"
         WHERE ${whereClauses.join(' AND ')}
+        LIMIT :idLimit
       `;
 
       const result = (await this.sequelizeInstance.query(sql, {
@@ -614,35 +594,35 @@ export class TraitService {
             displayType[0].display_type === 'number'
           ) {
             isRangeQuery = true;
-            const traitTypeParam = `traitType_range_${index}`;
-            const minParam = `min_${index}`;
-            const maxParam = `max_${index}`;
-            replacements[traitTypeParam] = groupedTraits[key][0].traitType;
-            replacements[minParam] = groupedTraits[key][0].value;
-            replacements[maxParam] = groupedTraits[key][1].value;
+            const traitTypeSql = sqlParam('traitType_range_', index);
+            const minSql = sqlParam('min_', index);
+            const maxSql = sqlParam('max_', index);
+            replacements[traitTypeSql] = groupedTraits[key][0].traitType;
+            replacements[minSql] = groupedTraits[key][0].value;
+            replacements[maxSql] = groupedTraits[key][1].value;
 
             whereClauses.push(`
               EXISTS (
                 SELECT 1 FROM asset_traits at
                 WHERE at.asset_id = ae.asset_id
                   AND at.collection_id = :traitCollectionId
-                  AND at.trait_type = :${traitTypeParam}
-                  AND at.value::NUMERIC(78) >= :${minParam}
-                  AND at.value::NUMERIC(78) <= :${maxParam}
+                  AND at.trait_type = :${traitTypeSql}
+                  AND ${AT_VALUE_N0_SQL} >= :${minSql}
+                  AND ${AT_VALUE_N0_SQL} <= :${maxSql}
               )
             `);
           }
         }
 
         if (!isRangeQuery) {
-          const traitTypeParam = `traitType_${index}_exact`;
-          replacements[traitTypeParam] = groupedTraits[key][0].traitType;
+          const traitTypeSql = sqlParam('traitType_exact_', index);
+          replacements[traitTypeSql] = groupedTraits[key][0].traitType;
 
-          const orConditions: string[] = [];
+          const orClauses: string[] = [];
           groupedTraits[key].forEach((trait, valIndex) => {
-            const paramName = `val_${index}_${valIndex}`;
-            orConditions.push(`at2.value = :${paramName}`);
-            replacements[paramName] = trait.value;
+            const paramSql = sqlParam('val_', index, valIndex);
+            orClauses.push(`at2.value = :${paramSql}`);
+            replacements[paramSql] = trait.value;
           });
 
           whereClauses.push(`
@@ -650,8 +630,8 @@ export class TraitService {
                 SELECT 1 FROM asset_traits at2
                 WHERE at2.asset_id = ae.asset_id
                   AND at2.collection_id = :traitCollectionId
-                  AND at2.trait_type = :${traitTypeParam}
-                  AND (${orConditions.join(' OR ')})
+                  AND at2.trait_type = :${traitTypeSql}
+                  AND (${orClauses.join(' OR ')})
               )
             `);
         }
@@ -664,114 +644,9 @@ export class TraitService {
     return { whereClauses, replacements, joins };
   }
 
+  /** TraitDao.normalizeTraits (bounded, U6); this used to be an unbounded copy */
   normalizeTraits(traits: any): ThirdPartyAttribute[] {
-    if (traits === null) {
-      return [];
-    }
-
-    const traitsType = typeof traits;
-    let parsedTraits: ThirdPartyAttribute[] = [];
-
-    switch (traitsType) {
-      case 'string':
-        try {
-          parsedTraits = JSON.parse(traits);
-
-          if (Array.isArray(parsedTraits)) {
-            // if key no trait_type, add trait_type
-            parsedTraits = parsedTraits.map((trait) => {
-              const haveTraitType = Object.keys(trait).some(
-                (key) => key === 'trait_type' || key === 'traitType',
-              );
-              const haveDisplayType = Object.keys(trait).some(
-                (key) => key === 'display_type' || key === 'displayType',
-              );
-              const haveValue = Object.keys(trait).some(
-                (key) => key === 'value',
-              );
-              const traitType = trait.trait_type ? trait.trait_type : '';
-              const displayType = trait.display_type ? trait.display_type : '';
-              const value = trait.value ? trait.value : '';
-              if (!haveTraitType && !haveValue) {
-                // [{"id": "1499486589898170373","author": "@anfer37288944","signer": "0x6E3eb8BDCfBcC8043B4AB0E05C5cd3E4c7AD3DEC",
-                // to this =>
-                // [{traitType: 'id', value: '1499486589898170373'}, {traitType: 'author', value: '@anfer37288944'}, {traitType: 'signer', value: '0x6E3eb8BDCfBcC8043B4AB0E05C5cd3E4c7AD3DEC'}]
-                return {
-                  trait_type: Object.keys(trait)[0],
-                  display_type: '',
-                  value: Object.values(trait)[0],
-                };
-              } else {
-                return {
-                  trait_type: traitType,
-                  display_type: displayType,
-                  value,
-                };
-              }
-            });
-          } else {
-            // {"tld": "hodl","type": "SECOND_LEVEL_DOMAIN"}
-            // to this =>
-            // [{traitType: 'tld', value: 'hodl'}, {traitType: 'type', value: 'SECOND_LEVEL_DOMAIN'}]
-            parsedTraits = Object.entries(parsedTraits).map(([key, value]) => ({
-              trait_type: key,
-              display_type: '',
-              value: value as string,
-            }));
-          }
-        } catch (error) {
-          parsedTraits = [{ trait_type: '', display_type: '', value: traits }];
-        }
-        break;
-      case 'object':
-        if (Array.isArray(traits)) {
-          // if key no trait_type, add trait_type
-          parsedTraits = traits.map((trait) => {
-            const haveTraitType = Object.keys(trait).some(
-              (key) => key === 'trait_type' || key === 'traitType',
-            );
-            const haveDisplayType = Object.keys(trait).some(
-              (key) => key === 'display_type' || key === 'displayType',
-            );
-            const haveValue = Object.keys(trait).some((key) => key === 'value');
-            const traitType = trait.trait_type ? trait.trait_type : '';
-            const displayType = trait.display_type ? trait.display_type : '';
-            const value = trait.value ? trait.value : '';
-            if (!haveTraitType && !haveValue) {
-              // [{"id": "1499486589898170373","author": "@anfer37288944","signer": "0x6E3eb8BDCfBcC8043B4AB0E05C5cd3E4c7AD3DEC",
-              // to this =>
-              // [{traitType: 'id', value: '1499486589898170373'}, {traitType: 'author', value: '@anfer37288944'}, {traitType: 'signer', value: '0x6E3eb8BDCfBcC8043B4AB0E05C5cd3E4c7AD3DEC'}]
-              return {
-                trait_type: Object.keys(trait)[0],
-                display_type: '',
-                value: Object.values(trait)[0],
-              };
-            } else {
-              return {
-                trait_type: traitType,
-                display_type: displayType,
-                value,
-              };
-            }
-          });
-        } else {
-          // {"tld": "hodl","type": "SECOND_LEVEL_DOMAIN"}
-          // to this =>
-          // [{traitType: 'tld', value: 'hodl'}, {traitType: 'type', value: 'SECOND_LEVEL_DOMAIN'}]
-          parsedTraits = Object.entries(traits).map(([key, value]) => ({
-            trait_type: key,
-            display_type: '',
-            value: value as any as string,
-          }));
-        }
-
-        break;
-      default:
-        parsedTraits = [{ trait_type: '', display_type: '', value: traits }];
-        break;
-    }
-
-    return parsedTraits;
+    return this.traitDao.normalizeTraits(traits);
   }
 
   // TODO: no longer use
@@ -784,39 +659,39 @@ export class TraitService {
 
     if (query.length == 0) return [];
 
-    const unions = [];
+    const unionSql: string[] = [];
     for (const [key, value] of Object.entries(traitsGroup)) {
       let loop = value.length;
-      const tmp = [];
+      const tmpSql: string[] = [];
       while (loop) {
         if (value[loop - 1].collectionSlug && value[loop - 1].traitType) {
           // reason: https://dba.stackexchange.com/questions/25138/index-max-row-size-error
-          tmp.push(
+          tmpSql.push(
             `SELECT UNNEST(asset_id) AS total FROM traits_tf WHERE collection_Slug = ? AND trait_type = ? AND LEFT(value,500) = ? AND value = ?`,
           );
         } else if (
           !value[loop - 1].collectionSlug &&
           value[loop - 1].traitType
         ) {
-          tmp.push(
+          tmpSql.push(
             `SELECT UNNEST(asset_id) AS total FROM traits_tf WHERE trait_type = ? AND LEFT(value,500) = ? AND value = ?`,
           );
         } else if (
           value[loop - 1].collectionSlug &&
           !value[loop - 1].traitType
         ) {
-          tmp.push(
+          tmpSql.push(
             `SELECT UNNEST(asset_id) AS total FROM traits_tf WHERE collection_Slug = ?`,
           );
         }
         loop--;
       }
 
-      unions.push(`(${tmp.join(' UNION ')})`);
+      unionSql.push(`(${tmpSql.join(' UNION ')})`);
     }
-    const subQuery = unions.join(' INTERSECT ');
+    const subSql = unionSql.join(' INTERSECT ');
 
-    this.logger.debug(`subQuery: ${subQuery}`);
+    this.logger.debug(`subSql: ${subSql}`);
 
     const params = [];
     query.map((q) => {
@@ -827,11 +702,11 @@ export class TraitService {
       q.traitType && params.push(q.value || '');
     });
 
-    const wholeQuery = `SELECT total FROM (${subQuery}) t `;
+    const wholeSql = `SELECT total FROM (${subSql}) t `;
 
-    this.logger.debug(`wholeQuery: ${wholeQuery}`);
+    this.logger.debug(`wholeSql: ${wholeSql}`);
 
-    const tmp = await this.sequelizeInstance.query(wholeQuery, {
+    const tmp = await this.sequelizeInstance.query(wholeSql, {
       replacements: params,
       model: AssetTraits,
       mapToModel: true,
@@ -870,7 +745,8 @@ export class TraitService {
       `,
         {
           replacements: {
-            ownerAddress: query.ownerAddress,
+            // addresses are stored lowercase (migration 202612080043)
+            ownerAddress: `${query.ownerAddress}`.toLowerCase(),
           },
           model: Collection,
           mapToModel: true,
@@ -951,7 +827,7 @@ export class TraitService {
 
     const integertype = await this.sequelizeInstance.query(
       `
-      SELECT trait_type AS "traitType", MAX(value::decimal) as _max_, MIN(value::decimal) AS _min_
+      SELECT trait_type AS "traitType", MAX(${VALUE_NUMERIC_SQL}) as _max_, MIN(${VALUE_NUMERIC_SQL}) AS _min_
       FROM traits_tf
       WHERE collection_slug IN (:collectionSlug) AND NOT trait_type = '' AND NOT value = '' AND display_type = ANY('{number,boost_number}')
       GROUP BY trait_type
@@ -1047,8 +923,8 @@ export class TraitService {
           SELECT
           attr->>'traitType' AS "traitType",
           attr->>'displayType' AS "displayType",
-          MIN((attr->>'value')::numeric(78,17))::numeric(78,17) AS "valueMin",
-          MAX((attr->>'value')::numeric(78,17))::numeric(78,17) AS "valueMax",
+          MIN(${ATTR_VALUE_N17_SQL}) AS "valueMin",
+          MAX(${ATTR_VALUE_N17_SQL}) AS "valueMax",
           COUNT(attr->>'value') AS "valueCount"
           FROM asset a
           CROSS JOIN jsonb_array_elements(a.traits || a.x_traits) AS attr
@@ -1198,6 +1074,7 @@ export class TraitService {
   // TODO: no longer use
   getParameter(query: TraitQuery): Record<string, string[]> {
     if (!query) return {};
+    assertTraitQuery(query);
 
     let stringTraitLength = 0;
     const stringParamArray = query.stringTraits
@@ -1261,49 +1138,30 @@ export class TraitService {
   // TODO: no longer use
   getTraitLiteral(query: TraitQuery): Literal {
     if (!query) return literal('');
+    assertTraitQuery(query);
 
-    let stringTraitLength = 0;
     // select id from string_traits
     // where traitType = :stringTraitKey0
     // and value in (:stringTraitValue0)
     // intersect
-    // select id from string_traits
-    // where traitType = :stringTraitKey1
-    const stringTrait = query.stringTraits
-      ? Object.keys(query.stringTraits)
-        .map(() => {
-          const str = `
-            select id from string_traits
-            where traitType = :stringTraitKey${stringTraitLength}
-            and value in (:stringTraitValue${stringTraitLength})`;
-          stringTraitLength++;
-          return str;
-        })
-        .join(' intersect')
-      : '';
-
-    let numberTraitLength = 0;
     // select id from number_traits
     // where traitType = :numberTraitKey0
     // and value between :numberTraitMin0 and :numberTraitMax0
-    const numberTraits = query.numberTraits
-      ? Object.keys(query.numberTraits)
-        .map(() => {
-          const str = `
+    // (the values are bound by getParameter under the same names)
+    const traitClauses: string[] = [];
+    Object.keys(query.stringTraits ?? {}).forEach((_, n) => {
+      traitClauses.push(`
+            select id from string_traits
+            where traitType = :${sqlParam('stringTraitKey', n)}
+            and value in (:${sqlParam('stringTraitValue', n)})`);
+    });
+    Object.keys(query.numberTraits ?? {}).forEach((_, n) => {
+      traitClauses.push(`
             select id from number_traits
-            where traitType = :numberTraitKey${numberTraitLength}
-            and value between :numberTraitMin${numberTraitLength} and :numberTraitMax${numberTraitLength}`;
-          numberTraitLength++;
-          return str;
-        })
-        .join(' intersect')
-      : '';
-
-    const traits = [stringTrait, numberTraits]
-      .filter((e) => {
-        return e !== '';
-      })
-      .join(' intersect');
+            where traitType = :${sqlParam('numberTraitKey', n)}
+            and value between :${sqlParam('numberTraitMin', n)} and :${sqlParam('numberTraitMax', n)}`);
+    });
+    const traitsSql = traitClauses.join(' intersect');
 
     return literal(`
       (
@@ -1318,15 +1176,27 @@ export class TraitService {
           where c.address = :contractAddress
           and c.chain_id = :chainId
         ), number_traits as (
-          select id, traitType, displayType, value::numeric
+          select id, traitType, displayType, ${VALUE_NUMERIC_SQL} AS value
           from asset_trait
           where displayType = ANY('{number,boost_number}')
         ), string_traits as (
           select * from asset_trait
           where NOT displayType = ANY('{number,boost_number}')
         )
-        ${traits}
+        ${traitsSql}
       )
       `);
   }
 }
+
+/**
+ * Review 8 (Z8): the SQL above is valid only for a filter of the validated
+ * shape (a non-empty filter, non-empty value lists for `IN (...)`, exactly
+ * [min, max] for `BETWEEN`). The DTO validates it (IsTraitQuery); a caller
+ * that skipped the DTO gets a 400 here, never invalid SQL (a 500).
+ */
+const assertTraitQuery = (query: TraitQuery) => {
+  if (!isTraitQuery(query)) {
+    throw new BadRequestException('traits must be a non-empty trait filter');
+  }
+};

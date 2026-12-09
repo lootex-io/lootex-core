@@ -14,6 +14,7 @@ import {
   Blockchain,
   Collection,
   Contract,
+  SeaportOrder,
   SeaportOrderAsset,
 } from '@/model/entities';
 import { CollectionDao } from '@/core/dao/collection-dao';
@@ -26,8 +27,21 @@ import { ChainId } from '@/common/utils/types';
 import { Cacheable } from '@/common/decorator/cacheable.decorator';
 import { RefreshBlacklist } from '@/api/v3/asset/constants';
 import { RpcEnd } from '@/core/third-party-api/rpc/interfaces';
-
-
+import { CONTRACT_ADDRESS_UNKNOWN } from '@/common/utils/constants';
+import {
+  isImportableNftContract,
+  isWhitelistedNftContract,
+} from '@/common/utils/nft-whitelist';
+import {
+  OrderStateService,
+  REVALIDATE_LISTINGS_MAX,
+} from '@/core/order-state/order-state.service';
+import { inBackground } from '@/common/utils/background';
+import { isTransientError } from '@/common/utils/poller-retry';
+import { assertRunActive } from '@/common/utils/run-exclusive';
+import { atBlock, atObserved, strictly } from '@/core/order-state/read-at';
+import { QueryTypes } from 'sequelize';
+import { boundedAssetMetadata } from './metadata-limits';
 
 @Injectable()
 export class AssetDao {
@@ -44,8 +58,8 @@ export class AssetDao {
     private collectionRepository: typeof Collection,
     @InjectModel(Blockchain)
     private blockchainRepository: typeof Blockchain,
-    @InjectModel(SeaportOrderAsset)
-    private seaportOrderRepository: typeof SeaportOrderAsset,
+    @InjectModel(SeaportOrder)
+    private seaportOrderRepository: typeof SeaportOrder,
 
     private readonly extraDao: AssetExtraDao,
     private readonly collectionDao: CollectionDao,
@@ -54,18 +68,8 @@ export class AssetDao {
     private readonly libsService: LibsService,
     private readonly config: ConfigurationService,
     private readonly cacheService: CacheService,
-  ) {
-    // const contract = '0xA9f2CC05B1B39c9171C380C064BEBfE4B5e15eAD'.toLowerCase();
-    // const token = '29';
-    // this.syncAssetOnChain(
-    //   {
-    //     contractAddress: contract,
-    //     tokenId: token,
-    //     chainId: '1868',
-    //   },
-    //   // { rpcEnd: RpcEnd.ankr },
-    // ).then((data) => {
-  }
+    private readonly orderStateService: OrderStateService,
+  ) {}
 
   // Metadata Optimization Helpers
 
@@ -111,6 +115,12 @@ export class AssetDao {
     error: Error,
     metadataUrl?: string,
   ): Promise<void> {
+    // The operator chose the whitelisted collections: an RPC outage or a
+    // metadata host that is down must not stop their ownership sync for a day
+    // (decision 12).
+    if (isWhitelistedNftContract(contractAddress)) {
+      return;
+    }
     // 2. Increment Collection Failure Count (Redis)
     const collectionFailKey = this.getCollectionFailCountKey(
       chainId,
@@ -147,6 +157,21 @@ export class AssetDao {
       syncOwnerShip?: boolean;
       fromAddress?: string;
       toAddress?: string;
+      /**
+       * A failure of the RPC endpoint / network is thrown instead of being
+       * returned as null (and counted as a metadata failure of the asset):
+       * the NFT poller retries it (G14, R13).
+       */
+      rethrowTransient?: boolean;
+      /**
+       * U5 (review 4): a failure counts towards suspending the collection's
+       * imports only when the caller is trusted — the NFT poller, which
+       * reads tokens named by Transfer logs of the configured chain. A
+       * public request names any token id it likes: ten requests for ids
+       * that do not exist suspended a collection for 24 h. Default: counted
+       * when `rethrowTransient` (only the poller passes it), else not.
+       */
+      countFailures?: boolean;
     },
   ): Promise<Asset> {
     optionsExtra = {
@@ -155,6 +180,8 @@ export class AssetDao {
       syncOwnerShip: true,
       ...optionsExtra,
     };
+    const countFailures =
+      optionsExtra.countFailures ?? optionsExtra.rethrowTransient === true;
     try {
       const blockchain = await this._findCacheBlockChain(options.chainId);
 
@@ -176,11 +203,21 @@ export class AssetDao {
         return null;
       }
 
+      // Asset rows are only created for the collections the operator indexes
+      if (!isImportableNftContract(options.contractAddress)) {
+        this.logger.debug(
+          `asset ${options.chainId}/${options.contractAddress}/${options.tokenId} is not of a whitelisted collection`,
+        );
+        return null;
+      }
+
       // Check Collection Suspension
-      const isCollectionSuspended = await this.isCollectionSuspended(
-        options.chainId,
-        options.contractAddress,
-      );
+      const isCollectionSuspended =
+        !isWhitelistedNftContract(options.contractAddress) &&
+        (await this.isCollectionSuspended(
+          options.chainId,
+          options.contractAddress,
+        ));
       if (isCollectionSuspended) {
         this.logger.warn(
           `Collection ${options.chainId}/${options.contractAddress} is suspended due to high failure rate.`,
@@ -213,8 +250,8 @@ export class AssetDao {
         this.logger.warn(
           `asset ${options.chainId}/${options.contractAddress}/${options.tokenId} can not be found on chain`,
         );
-        // Track Failure
-        await this.trackMetadataFailure(
+        // Track Failure (trusted callers only, U5)
+        if (countFailures) await this.trackMetadataFailure(
           options.chainId,
           options.contractAddress,
           options.tokenId,
@@ -275,27 +312,23 @@ export class AssetDao {
         // contractType为erc1155时 RpcService.getNftByTokenIdByContract 的 owner.ownerAddress
         // 为 null, 所以只需要考虑erc721情况
         if (nft?.contract.contractType === ContractType.ERC721) {
-          const quantity = '1';
-          await this.updateOrCreateAssetEthAccount(
-            { assetId: asset.id },
-            {
-              quantity: quantity,
-              ownerAddress: nft.owner.ownerAddress,
-              contractId: contract.id,
-            },
-            {
-              assetId: asset.id,
-              ownerAddress: nft.owner.ownerAddress,
-              quantity: quantity,
-              contractId: contract.id,
-            },
+          // review 9 S3: one owner row; the block of this read is not known
+          // (it replaces only a row of unknown age)
+          await this.replaceErc721Owner(asset.id, nft.owner.ownerAddress, contract.id, null);
+          // a plain transfer (no Seaport event) reaches the order book only here
+          // B4: a read path (asset import); capped and throttled per order
+          await this.orderStateService.revalidateListingsOfAsset(
+            asset.id,
+            undefined,
+            { max: REVALIDATE_LISTINGS_MAX },
+            atObserved('asset import'),
           );
         }
       }
 
       // 主要用在 1155 的 ownerShip 轉移
       if (optionsExtra.fromAddress && optionsExtra.toAddress) {
-        await this.transferAssetOwnershipOnchain({
+        await this.syncOwnershipFromChain({
           contractAddress: options.contractAddress,
           tokenId: options.tokenId,
           chainId: options.chainId,
@@ -306,9 +339,13 @@ export class AssetDao {
 
       return asset;
     } catch (err) {
+      if (optionsExtra.rethrowTransient && isTransientError(err)) {
+        throw err;
+      }
       this.logger.error(err);
-      // Track Failure on Error (e.g. 404/410/500 from RPC/Gateway)
-      await this.trackMetadataFailure(
+      // Track Failure on Error (e.g. 404/410/500 from RPC/Gateway);
+      // trusted callers only (U5)
+      if (countFailures) await this.trackMetadataFailure(
         options.chainId,
         options.contractAddress,
         options.tokenId,
@@ -430,53 +467,51 @@ export class AssetDao {
       },
     });
 
+    // U6: every column taken from the token's metadata is bounded
+    const meta = boundedAssetMetadata(nft.metadata as any, nft.tokenUri);
     if (!asset) {
       asset = await this.assetRepository.create({
         contractId: options.contractId,
         tokenId: nft.tokenId,
         chainId: options.chainId,
         data: null,
-        name: nft.metadata?.name ? nft.metadata?.name : `#${nft.tokenId}`,
-        description: nft.metadata?.description,
-        imageUrl:
-          nft.metadata?.image?.trim() || nft.metadata?.image_url?.trim(),
-        imageData: nft.metadata?.image_data || null,
-        externalUrl: nft.metadata?.external_url?.trim(),
-        backgroundColor: nft.metadata?.background_color,
+        name: meta.name ?? `#${nft.tokenId}`,
+        description: meta.description,
+        imageUrl: meta.imageUrl,
+        imageData: meta.imageData,
+        externalUrl: meta.externalUrl,
+        backgroundColor: meta.backgroundColor,
         traits: this.traitDao.normalizeTraits(
           nft.metadata?.attributes,
         ) as any as string,
-        animationUrl: nft.metadata?.animation_url?.trim(),
+        animationUrl: meta.animationUrl,
         animationType: await this.libsService.parseAnimationType(
-          nft.metadata?.animation_url?.trim(),
+          meta.animationUrl,
         ),
-        tokenUri: nft.tokenUri?.trim() ?? '',
+        tokenUri: meta.tokenUri,
         totalOwners: totalOwners || '1',
       });
 
-      this._updateAssetTraits({
+      inBackground(this.logger, '_updateAssetTraits', this._updateAssetTraits({
         asset,
         collectionId: options.collectionId,
         nft,
-      });
+      }));
     } else {
-      const assetName = nft.metadata?.name
-        ? nft.metadata?.name
-        : `#${asset.tokenId}`;
-      const assetDesc = nft.metadata?.description;
-      const assetImageUrl =
-        nft.metadata?.image?.trim() || nft.metadata?.image_url?.trim();
-      const assetExternalUrl = nft.metadata?.external_url?.trim();
-      const assetImageData = nft.metadata?.image_data || null;
-      const assetBackgroundColor = nft.metadata?.background_color;
+      const assetName = meta.name ?? `#${asset.tokenId}`;
+      const assetDesc = meta.description;
+      const assetImageUrl = meta.imageUrl;
+      const assetExternalUrl = meta.externalUrl;
+      const assetImageData = meta.imageData;
+      const assetBackgroundColor = meta.backgroundColor;
       const assetTraits = this.traitDao.normalizeTraits(
         nft.metadata?.attributes,
       ) as any as string;
-      const assetAnimationUrl = nft.metadata?.animation_url?.trim();
+      const assetAnimationUrl = meta.animationUrl;
       const assetAnimationType = (await this.libsService.parseAnimationType(
-        nft.metadata?.animation_url?.trim(),
+        meta.animationUrl,
       )) as string;
-      const assetTokenUri = nft.tokenUri?.trim() ?? '';
+      const assetTokenUri = meta.tokenUri;
 
       const roughValue = (v) => {
         if (v === null || v === undefined || v === '') {
@@ -501,11 +536,11 @@ export class AssetDao {
       //   );
       // };
 
-      this._updateAssetTraits({
+      inBackground(this.logger, '_updateAssetTraits', this._updateAssetTraits({
         asset,
         collectionId: options.collectionId,
         nft,
-      });
+      }));
 
       const roughCompare = (x, y) => roughValue(x) == roughValue(y);
       if (
@@ -555,13 +590,13 @@ export class AssetDao {
     if (
       JSON.stringify(normalizeDbTraits) != JSON.stringify(normalizeThirdTraits)
     ) {
-      this.traitDao.updateAssetsTraits([
+      inBackground(this.logger, 'updateAssetsTraits', this.traitDao.updateAssetsTraits([
         {
           assetId,
           collectionId,
           traits: normalizeThirdTraits,
         },
-      ]);
+      ]));
 
       isUpdated = true;
     }
@@ -571,13 +606,13 @@ export class AssetDao {
       options.asset.id,
     );
     if (assetTraitCount == 0 && JSON.stringify(normalizeThirdTraits)) {
-      this.traitDao.updateAssetsTraits([
+      inBackground(this.logger, 'updateAssetsTraits', this.traitDao.updateAssetsTraits([
         {
           assetId,
           collectionId,
           traits: normalizeThirdTraits,
         },
-      ]);
+      ]));
 
       isUpdated = true;
     }
@@ -659,288 +694,233 @@ export class AssetDao {
     }
   }
 
-  async updateOrCreateAssetEthAccount(
-    where,
-    updateValues,
-    createValues: {
-      assetId: string;
-      quantity: string;
-      ownerAddress: string;
-      contractId?: string;
-    },
-  ): Promise<AssetAsEthAccount> {
-    let obj = await this.assetAsEthAccountRepository.findOne({
-      where: where,
-    });
-    if (obj) {
-      // const isEqual =
-      //   obj.assetId === createValues.assetId &&
-      //   obj.ethAccountId === createValues.ethAccountId &&
-      //   obj.quantity === createValues.quantity &&
-      //   obj.ownerAddress === createValues.ownerAddress;
-      // // if (!isEqual) {
-      obj = await obj.update(updateValues);
-      // Ensure contractId is backfilled if missing during update
-      if (!obj.contractId && createValues.contractId) {
-        await obj.update({ contractId: createValues.contractId });
-      }
-    } else {
-      obj = await this.assetAsEthAccountRepository.create(createValues);
+  /**
+   * Review 9 S3: THE writer of an ERC-721 owner row. One statement: inserts
+   * the row, or replaces the owner of the one row the asset has (partial
+   * unique index `asset_as_eth_account_erc721_one_owner` on asset_id WHERE
+   * erc721, migration 202612090010) - never a second row. `readBlock`: the
+   * block the owner was read from chain at (null: unknown); the stored owner
+   * is replaced only by a read at least as new (a stored NULL is the
+   * oldest; an unknown read replaces only an unknown one). Returns whether
+   * the row now holds this owner from this write. Model:
+   * specs/AssetOwnership.tla ("ownerOneRow", "ownerNewerRead"), O5 / S58.
+   */
+  async replaceErc721Owner(
+    assetId: string,
+    ownerAddress: string,
+    contractId: string | null | undefined,
+    readBlock: number | null,
+  ): Promise<boolean> {
+    // review 10 T1: a chain read is valid for a real block; "unknown" is
+    // null, never 0 (as found a reverting read came here as block 0 and
+    // lost against every stored read)
+    if (readBlock !== null && !(Number.isSafeInteger(readBlock) && readBlock > 0)) {
+      throw new Error(`owner row of ${assetId}: ${readBlock} is not the block of a chain read (null = unknown age)`);
     }
-    return obj;
+    // V9 (review 5): a poller run told to stop writes no owner
+    assertRunActive('owner row');
+    const [rows] = await this.assetAsEthAccountRepository.sequelize.query(
+      `INSERT INTO asset_as_eth_account AS t
+              (id, asset_id, owner_address, quantity, contract_id, owner_read_block, created_at, updated_at)
+       VALUES (uuid_generate_v1(), :assetId, :ownerAddress, '1', :contractId, :readBlock, now(), now())
+       ON CONFLICT (asset_id) WHERE erc721 DO UPDATE
+          SET owner_address = EXCLUDED.owner_address,
+              quantity = '1',
+              contract_id = COALESCE(EXCLUDED.contract_id, t.contract_id),
+              owner_read_block = EXCLUDED.owner_read_block,
+              updated_at = now()
+        WHERE t.owner_read_block IS NULL
+           OR (EXCLUDED.owner_read_block IS NOT NULL AND EXCLUDED.owner_read_block >= t.owner_read_block)
+       RETURNING t.id`,
+      {
+        replacements: {
+          assetId,
+          ownerAddress: `${ownerAddress}`.toLowerCase(),
+          contractId: contractId ?? null,
+          readBlock: readBlock ?? null,
+        },
+      },
+    );
+    const written = (rows as unknown[]).length > 0;
+    if (!written) {
+      this.logger.debug(
+        `owner row of ${assetId}: kept, it was read at a newer block than ${readBlock ?? 'an unknown block'}`,
+      );
+    }
+    return written;
   }
 
-  async transferAssetOwnershipOnchain(
+  /** Review 10 T1: the block the stored ERC-721 owner was read at (null: none / unknown). */
+  async erc721OwnerReadBlock(assetId: string): Promise<number | null> {
+    const [row] = (await this.assetAsEthAccountRepository.sequelize.query(
+      `SELECT max(owner_read_block) AS block FROM asset_as_eth_account WHERE asset_id = :assetId`,
+      { replacements: { assetId }, type: QueryTypes.SELECT },
+    )) as { block: string | null }[];
+    return row?.block == null ? null : Number(row.block);
+  }
+
+  /**
+   * Review 10 T3: the end of a provider wallet refresh - its owner rows of
+   * `ownerAddress` that the provider did not list (`ids`, recorded at its
+   * start). The provider's answer has no block (unknown age), so only a
+   * row that still names that wallet AND whose owner is of unknown age is
+   * deleted: never one the NFT poller rewrote in place to another owner
+   * meanwhile, never an owner read from chain (a lagging provider). ERC-1155
+   * balance rows carry no read block and are deleted as before. One
+   * statement (compare-and-delete). Model: specs/AssetOwnership.tla
+   * "provDeleteGuard".
+   */
+  async deleteUnlistedOwnerRows(ids: string[], ownerAddress: string): Promise<number> {
+    if (ids.length === 0) return 0;
+    const [, result] = (await this.assetAsEthAccountRepository.sequelize.query(
+      `DELETE FROM asset_as_eth_account
+        WHERE id IN (:ids) AND lower(owner_address) = lower(:ownerAddress) AND owner_read_block IS NULL`,
+      { replacements: { ids, ownerAddress } },
+    )) as [unknown, { rowCount?: number }];
+    return result?.rowCount ?? 0;
+  }
+
+  /**
+   * Brings the stored owner(s) of a token in line with the chain and
+   * re-derives the listings that depend on them.
+   *
+   * `fromAddress` / `toAddress` only say *whose* ERC-1155 balances to look at;
+   * every value written is read from the chain, never taken from the caller
+   * (an old or foreign transaction can be handed to the public sync route),
+   * a burn log the NFT poller read itself included (review 11 U1: a
+   * contract may re-mint a burned id; the log proves only its own block).
+   *
+   * Throws when the chain can not be read; returns false when there is no
+   * asset row to keep in sync (and none could be imported).
+   *
+   * `atLeastBlock` (the NFT poller: the head it read the logs up to; the
+   * Seaport poller and PUT orders/sync: the log's block): owner and balances
+   * are read from a node that has reached that block, never an older state
+   * (G14); a node behind it is a transient error. Without it (an operator
+   * resync, the range sync) the reads are made at or past the latest block
+   * the server has observed (review 6 X2: every read that decides an
+   * order's state is pinned; core/order-state/read-at.ts), and so are the
+   * re-derivations of the token's listings.
+   */
+  async syncOwnershipFromChain(
     param: TransferAssetOwnershipOnchain,
-    option?: { rpcEnd?: RpcEnd },
-  ) {
+    option?: {
+      rpcEnd?: RpcEnd;
+      atLeastBlock?: number;
+      rethrowTransient?: boolean;
+      // review 8 Z10: a sync decision (PUT orders/sync) - never clamped
+      strict?: boolean;
+    },
+  ): Promise<boolean> {
     const chainId = param.chainId as ChainId;
-    const contractAddress = param.contractAddress;
+    const contractAddress = param.contractAddress.toLowerCase();
     const tokenId = param.tokenId;
-    const toAddress = param.toAddress.toLowerCase();
-    const fromAddress = param.fromAddress.toLowerCase();
+    option = { rpcEnd: RpcEnd.default, ...option };
 
-    option = {
-      rpcEnd: RpcEnd.default,
-      ...option,
-    };
-
-    this.logger.debug(
-      `[transferAssetOwnership] param ${JSON.stringify(param)}`,
-    );
-    let asset = await this.assetRepository.findOne({
-      attributes: ['id', 'contractId'],
-      where: {
-        chainId,
-        tokenId,
-      },
-      include: [
-        {
-          attributes: ['schemaName'],
-          model: Contract,
-          where: {
-            address: contractAddress,
-            chainId,
-          },
-        },
-      ],
-    });
-
-    if (!asset) {
-      const onchainAsset = await this.syncAssetOnChain(
-        {
-          contractAddress,
-          chainId,
-          tokenId,
-        },
-        { rpcEnd: option.rpcEnd },
-      );
-      if (!onchainAsset) {
-        this.logger.debug(
-          `[transferAssetOwnership] asset not found on-chain${JSON.stringify(param)}`,
-        );
-        return false;
-      }
-
-      asset = await this.assetRepository.findOne({
+    const findAsset = () =>
+      this.assetRepository.findOne({
         attributes: ['id', 'contractId'],
-        where: {
-          chainId,
-          tokenId,
-        },
+        where: { chainId, tokenId },
         include: [
           {
             attributes: ['schemaName'],
             model: Contract,
-            where: {
-              address: contractAddress,
-              chainId,
-            },
+            where: { address: contractAddress, chainId },
           },
         ],
       });
-    }
-
-    if (asset.Contract.schemaName == ContractType.UNKNOWN) {
-      this.logger.debug(
-        `[transferAssetOwnership] asset schemaName is unknown ${JSON.stringify(
-          param,
-        )}`,
+    let asset = await findAsset();
+    if (!asset) {
+      // the import reads the ERC721 owner from chain itself
+      const imported = await this.syncAssetOnChain(
+        { contractAddress, chainId, tokenId },
+        { rpcEnd: option.rpcEnd, rethrowTransient: option.rethrowTransient },
       );
-      return false;
+      if (!imported) {
+        return false;
+      }
+      asset = await findAsset();
     }
-
     const assetId = asset.id;
+    const plainAt =
+      option.atLeastBlock === undefined
+        ? atObserved('ownership sync')
+        : atBlock(option.atLeastBlock, 'ownership sync');
+    const at = option.strict ? strictly(plainAt) : plainAt;
 
-    // ERC721
     if (asset.Contract.schemaName == ContractType.ERC721) {
-      const assetAsEthAccount = await this.assetAsEthAccountRepository.findOne({
-        attributes: ['id'],
-        where: {
-          assetId,
-        },
-      });
-
-      if (assetAsEthAccount) {
-        await this.assetAsEthAccountRepository.update(
-          {
-            ownerAddress: toAddress,
-            contractId: asset.contractId,
-          },
-          {
-            where: {
-              id: assetAsEthAccount.id,
-            },
-          },
-        );
-      } else {
-        await this.assetAsEthAccountRepository.create({
-          assetId,
-          ownerAddress: toAddress,
-          quantity: '1',
-          contractId: asset.contractId,
-        });
-      }
-
-      const needUpdateFillable = await this.seaportOrderRepository.findAll({
-        attributes: ['id', 'isFillable'],
-        where: {
-          isFillable: true,
-        },
-        include: [
-          {
-            attributes: ['id'],
-            model: SeaportOrderAsset,
-            where: {
-              assetId,
-            },
-          },
-        ],
-      });
-
-      // ERC721 需要把訂單 isFillable 設為 false
-      if (needUpdateFillable?.length > 0) {
-        await this.seaportOrderRepository.update(
-          {
-            isFillable: false,
-          },
-          {
-            where: {
-              id: needUpdateFillable.map((item) => {
-                return item.id;
-              }),
-            },
-          },
-        );
-      }
-
+      // review 9 S3 / review 10 T1 / review 11 U1: the owner with the
+      // block it is valid for, never 0, read from a node at or past both
+      // the required block and the stored read block (`floor`; a node below
+      // it is "behind": transient, the event is retried and not marked
+      // done) - a burn log too (a re-minted id has an owner again). A
+      // reverting ownerOf is the zero address at the session's block. So
+      // the write is never older than the stored owner; one that still
+      // loses lost to a NEWER chain read written meanwhile (superseded,
+      // not dropped). Model: specs/AssetOwnership.tla "revertBlock",
+      // "readAtStored", "burnRead".
+      const stored = await this.erc721OwnerReadBlock(assetId);
+      const read = await this.orderStateService.getErc721OwnerAt(+chainId, contractAddress, tokenId, at, stored);
+      await this.replaceErc721Owner(assetId, read.value, asset.contractId, read.block);
+      // review 5 V1: each listing on its own; a failure is recorded and
+      // retried, it does not fail this sync (the owner row is written).
+      // Review 11 U1: also after a burn - each listing is re-derived from
+      // the chain (invalidated when its maker does not own the token
+      // there), never closed without a read.
+      await this.orderStateService.revalidateListingsOfAsset(assetId, undefined, undefined, at);
       return true;
     }
 
-    // ERC1155
     if (asset.Contract.schemaName == ContractType.ERC1155) {
-      const fromAddressAmount = await this.gatewayService.get1155BalanceOf(
-        chainId,
-        contractAddress,
-        fromAddress,
-        tokenId,
-        option.rpcEnd,
-      );
-      const toAddressAmount = await this.gatewayService.get1155BalanceOf(
-        chainId,
-        contractAddress,
-        toAddress,
-        tokenId,
-        option.rpcEnd,
-      );
-
-      const fromAssetAsEthAccount =
-        await this.assetAsEthAccountRepository.findOne({
-          attributes: ['id', 'quantity'],
-          where: {
-            assetId,
-            ownerAddress: fromAddress,
-          },
+      const holders = [
+        ...new Set(
+          [param.fromAddress, param.toAddress]
+            .filter((address) => !!address)
+            .map((address) => address.toLowerCase())
+            // mint / burn: the zero address holds nothing
+            .filter((address) => address !== CONTRACT_ADDRESS_UNKNOWN),
+        ),
+      ];
+      for (const ownerAddress of holders) {
+        const quantity = await this.orderStateService.getErc1155BalanceOnChain(
+          +chainId,
+          contractAddress,
+          ownerAddress,
+          tokenId,
+          at,
+        );
+        assertRunActive('balance row');
+        const row = await this.assetAsEthAccountRepository.findOne({
+          attributes: ['id'],
+          where: { assetId, ownerAddress },
         });
-      const toAssetAsEthAccount =
-        await this.assetAsEthAccountRepository.findOne({
-          attributes: ['id', 'quantity'],
-          where: {
-            assetId,
-            ownerAddress: toAddress,
-          },
-        });
-
-      //                  | 沒找到資料 | 有找到資料
-      // new quantity =0  |   無視    |    刪除
-      // new quantity >0  |   新增    |    更新
-      if (fromAssetAsEthAccount) {
-        if (
-          fromAssetAsEthAccount.quantity !== fromAddressAmount &&
-          fromAddressAmount !== '0'
-        ) {
+        if (quantity === '0') {
+          if (row) {
+            await this.assetAsEthAccountRepository.destroy({
+              where: { id: row.id },
+            });
+          }
+        } else if (row) {
           await this.assetAsEthAccountRepository.update(
-            {
-              ownerAddress: fromAddress,
-              quantity: fromAddressAmount,
-              contractId: asset.contractId,
-            },
-            {
-              where: {
-                id: fromAssetAsEthAccount.id,
-              },
-            },
+            { quantity, contractId: asset.contractId },
+            { where: { id: row.id } },
           );
         } else {
-          await this.assetAsEthAccountRepository.destroy({
-            where: {
-              id: fromAssetAsEthAccount.id,
-            },
+          await this.assetAsEthAccountRepository.create({
+            assetId,
+            ownerAddress,
+            quantity,
+            contractId: asset.contractId,
           });
         }
-      } else if (fromAddressAmount !== '0') {
-        await this.assetAsEthAccountRepository.create({
-          assetId,
-          ownerAddress: fromAddress,
-          quantity: fromAddressAmount,
-          contractId: asset.contractId,
-        });
       }
-
-      if (toAssetAsEthAccount) {
-        if (
-          toAssetAsEthAccount.quantity !== toAddressAmount &&
-          toAddressAmount !== '0'
-        ) {
-          await this.assetAsEthAccountRepository.update(
-            {
-              ownerAddress: toAddress,
-              quantity: toAddressAmount,
-              contractId: asset.contractId,
-            },
-            {
-              where: {
-                id: toAssetAsEthAccount.id,
-              },
-            },
-          );
-        } else {
-          await this.assetAsEthAccountRepository.destroy({
-            where: {
-              id: toAssetAsEthAccount.id,
-            },
-          });
-        }
-      } else if (toAddressAmount !== '0') {
-        await this.assetAsEthAccountRepository.create({
-          assetId,
-          ownerAddress: toAddress,
-          quantity: toAddressAmount,
-          contractId: asset.contractId,
-        });
-      }
-
+      // too few units left -> not offered; enough again -> offered again
+      // (review 5 V1: each listing on its own, a failure recorded and retried)
+      assertRunActive('balance rows');
+      await this.orderStateService.revalidateListingsOfAsset(assetId, holders, undefined, at);
       return true;
     }
+
+    return false;
   }
 }

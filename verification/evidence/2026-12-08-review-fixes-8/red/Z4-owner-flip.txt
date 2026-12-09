@@ -1,0 +1,80 @@
+    ✕ each permission check asks the chain (no answer is reused)
+    ✓ the display read (getContractOwner) may still be cached (1 ms)
+
+  ● Z4: owner() for a permission is read now, never from a cache › isAccountContractOwner follows a transferOwnership at once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      159 |     expect(await dao.isAccountContractOwner('account-b', CONTRACT)).toBe(false);
+      160 |     chain.owner = B;
+    > 161 |     expect(await dao.isAccountContractOwner('account-a', CONTRACT)).toBe(false);
+          |                                                                     ^
+      162 |     expect(await dao.isAccountContractOwner('account-b', CONTRACT)).toBe(true);
+      163 |   });
+      164 |
+
+      at Object.<anonymous> (core/dao/contract-owner-flip.review8.spec.ts:161:69)
+
+  ● Z4: owner() for a permission is read now, never from a cache › POST assets/syncCollection: A refused and B accepted right after the transfer
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "403"
+    Received: "accepted"
+
+      168 |     expect(await status(syncCollection(B))).toBe('403');
+      169 |     chain.owner = B;
+    > 170 |     expect(await status(syncCollection(A))).toBe('403');
+          |                                             ^
+      171 |     expect(await status(syncCollection(B))).toBe('accepted');
+      172 |   });
+      173 |
+
+      at Object.<anonymous> (core/dao/contract-owner-flip.review8.spec.ts:170:45)
+
+  ● Z4: owner() for a permission is read now, never from a cache › PUT collections/:slug (creator fee): A refused and B accepted right after the transfer
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: true
+
+      177 |     await expect(updateCollection(B)).rejects.toMatchObject({ status: 403 });
+      178 |     chain.owner = B;
+    > 179 |     await expect(updateCollection(A)).rejects.toMatchObject({ status: 403 });
+          |           ^
+      180 |     expect(await updateCollection(B)).toBe(true);
+      181 |   });
+      182 |
+
+      at expect (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (core/dao/contract-owner-flip.review8.spec.ts:179:11)
+
+  ● Z4: owner() for a permission is read now, never from a cache › each permission check asks the chain (no answer is reused)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      185 |     await dao.isAccountContractOwner('account-a', CONTRACT);
+      186 |     await dao.isAccountContractOwner('account-a', CONTRACT);
+    > 187 |     expect(chain.ownerReads).toBe(2);
+          |                              ^
+      188 |   });
+      189 |
+      190 |   it('the display read (getContractOwner) may still be cached', async () => {
+
+      at Object.<anonymous> (core/dao/contract-owner-flip.review8.spec.ts:187:30)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 1 passed, 5 total
+Snapshots:   0 total
+Time:        2.766 s, estimated 4 s
+Ran all test suites matching /contract-owner-flip/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "contract-owner-flip"`
+Exit status 1

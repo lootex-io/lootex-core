@@ -1,0 +1,35 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/30-client-contract.test.ts (135 tests | 1 failed) 14298ms
+   ✓ 30. client contract: the server accepts every request the client can send > a null-parameters order: the API answers seaportOrder null, the SDK refuses it per order 2091ms
+   × 30. client contract: the server accepts every request the client can send > assets.syncAsset: refresh metadata -> 200 9ms
+     → answered 429: this token was refreshed a moment ago: expected 429 to be 200 // Object.is equality
+   ✓ 30. client contract: the server accepts every request the client can send > orders.createBulkOrders: sell modal, two NFTs -> 200 491ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/30-client-contract.test.ts > 30. client contract: the server accepts every request the client can send > assets.syncAsset: refresh metadata -> 200
+AssertionError: answered 429: this token was refreshed a moment ago: expected 429 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 429
+
+ ❯ tests/30-client-contract.test.ts:224:58
+    222|       it(`${name}: ${sample.label} -> ${expected}${sample.expect ? ` (…
+    223|         const { status, message } = await sendSample(sample);
+    224|         expect(status, `answered ${status}: ${message}`).toBe(expected…
+       |                                                          ^
+    225|       });
+    226|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 134 passed (135)
+   Start at  15:13:38
+   Duration  14.99s (transform 178ms, setup 23ms, collect 525ms, tests 14.30s, environment 0ms, prepare 28ms)
+

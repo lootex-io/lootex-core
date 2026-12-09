@@ -1,0 +1,22 @@
+== now+AbsoluteFill-FALSE
+VIOLATED  OrderLifecycle.erc1155  S4_FilledWithinAmount  (trace: specs/out/now+AbsoluteFill-FALSE/OrderLifecycle.erc1155.S4_FilledWithinAmount.trace.out)
+VIOLATED  OrderLifecycle.erc1155  L1_EventsReflected_Quiescent  (trace: specs/out/now+AbsoluteFill-FALSE/OrderLifecycle.erc1155.L1_EventsReflected_Quiescent.trace.out)
+held: 11
+== now+CreateChecksOwner-FALSE
+VIOLATED  OrderLifecycle  S5_BestListingValid_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.S5_BestListingValid_Quiescent.trace.out)
+VIOLATED  OrderLifecycle  S6_NoUnbuyableOffered_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.S6_NoUnbuyableOffered_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.transfer  S5_BestListingValid_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.transfer.S5_BestListingValid_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.transfer  S6_NoUnbuyableOffered_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.transfer.S6_NoUnbuyableOffered_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.replay  S5_BestListingValid_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.replay.S5_BestListingValid_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.replay  S6_NoUnbuyableOffered_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.replay.S6_NoUnbuyableOffered_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.best  S5_BestListingValid_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.best.S5_BestListingValid_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.best  S6_NoUnbuyableOffered_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.best.S6_NoUnbuyableOffered_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.erc1155x  S5_BestListingValid_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.erc1155x.S5_BestListingValid_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.erc1155x  S6_NoUnbuyableOffered_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.erc1155x.S6_NoUnbuyableOffered_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.live  L_EventuallyConsistent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.live.L_EventuallyConsistent.trace.out)
+VIOLATED  OrderLifecycle.product  P2_OnceDeadStaysDead_Quiescent  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.product.P2_OnceDeadStaysDead_Quiescent.trace.out)
+VIOLATED  OrderLifecycle.strict  S5_BestListingValid_Strict  (trace: specs/out/now+CreateChecksOwner-FALSE/OrderLifecycle.strict.S5_BestListingValid_Strict.trace.out)
+held: 103
+== now+HasUniqueIndex-FALSE
+VIOLATED  OrderLifecycle  S2_NoDoubleFillRecord  (trace: specs/out/now+HasUniqueIndex-FALSE/OrderLifecycle.S2_NoDoubleFillRecord.trace.out)
+held: 12

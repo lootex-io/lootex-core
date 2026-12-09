@@ -1,0 +1,197 @@
+{
+  "ok": true,
+  "startedAt": "2026-12-08T08:59:40Z",
+  "finishedAt": "2026-12-08T09:39:29Z",
+  "commit": "7791f4c4c3d769204d5b70aee6374d02bb2f2db5",
+  "uncommittedFiles": 704,
+  "mode": {
+    "quick": false,
+    "tlc": true,
+    "e2e": true,
+    "browser": true,
+    "prodProfile": true,
+    "upgradeTest": true,
+    "proveRules": true,
+    "proveGates": true,
+    "fault": true
+  },
+  "totalSeconds": 2366,
+  "stages": [
+    {
+      "stage": "lint-config",
+      "exitCode": 0,
+      "seconds": 0,
+      "counts": {},
+      "log": "lint-config.log"
+    },
+    {
+      "stage": "lint-server",
+      "exitCode": 0,
+      "seconds": 8,
+      "counts": {
+        "files": 513
+      },
+      "log": "lint-server.log"
+    },
+    {
+      "stage": "lint-client",
+      "exitCode": 0,
+      "seconds": 0,
+      "counts": {
+        "files": 326
+      },
+      "log": "lint-client.log"
+    },
+    {
+      "stage": "types-server",
+      "exitCode": 0,
+      "seconds": 3,
+      "counts": {},
+      "log": "types-server.log"
+    },
+    {
+      "stage": "types-client",
+      "exitCode": 0,
+      "seconds": 2,
+      "counts": {},
+      "log": "types-client.log"
+    },
+    {
+      "stage": "ci-workflow",
+      "exitCode": 0,
+      "seconds": 0,
+      "counts": {},
+      "log": "ci-workflow.log"
+    },
+    {
+      "stage": "prod-config",
+      "exitCode": 0,
+      "seconds": 1,
+      "counts": {
+        "passed": 4,
+        "failed": 0
+      },
+      "log": "prod-config.log"
+    },
+    {
+      "stage": "prove-rules",
+      "exitCode": 0,
+      "seconds": 183,
+      "counts": {
+        "rules": 45
+      },
+      "log": "prove-rules.log"
+    },
+    {
+      "stage": "prove-gates",
+      "exitCode": 0,
+      "seconds": 90,
+      "counts": {
+        "gates": 25
+      },
+      "log": "prove-gates.log"
+    },
+    {
+      "stage": "unit-server",
+      "exitCode": 0,
+      "seconds": 75,
+      "counts": {
+        "passed": 1651,
+        "total": 1651
+      },
+      "log": "unit-server.log"
+    },
+    {
+      "stage": "unit-client",
+      "exitCode": 0,
+      "seconds": 3,
+      "counts": {
+        "passed": 773
+      },
+      "log": "unit-client.log"
+    },
+    {
+      "stage": "tlc",
+      "exitCode": 0,
+      "seconds": 36,
+      "counts": {
+        "held": 323,
+        "violated": 2,
+        "expectedViolations": 2
+      },
+      "log": "tlc.log"
+    },
+    {
+      "stage": "fork-rpc",
+      "exitCode": 0,
+      "seconds": 2,
+      "counts": {},
+      "log": "fork-rpc.log"
+    },
+    {
+      "stage": "e2e-stack-up",
+      "exitCode": 0,
+      "seconds": 54,
+      "counts": {},
+      "log": "e2e-stack-up.log"
+    },
+    {
+      "stage": "db-tests",
+      "exitCode": 0,
+      "seconds": 47,
+      "counts": {
+        "passed": 212,
+        "total": 212
+      },
+      "log": "db-tests.log"
+    },
+    {
+      "stage": "e2e",
+      "exitCode": 0,
+      "seconds": 1272,
+      "counts": {
+        "passed": 360
+      },
+      "log": "e2e.log"
+    },
+    {
+      "stage": "browser",
+      "exitCode": 0,
+      "seconds": 193,
+      "counts": {
+        "passed": 12
+      },
+      "log": "browser.log"
+    },
+    {
+      "stage": "fault",
+      "exitCode": 0,
+      "seconds": 167,
+      "counts": {
+        "passed": 6
+      },
+      "log": "fault.log"
+    },
+    {
+      "stage": "upgrade-test",
+      "exitCode": 0,
+      "seconds": 124,
+      "counts": {
+        "passed": 59,
+        "failed": 0,
+        "reportedRows": 79
+      },
+      "log": "upgrade-test.log"
+    },
+    {
+      "stage": "prod-profile",
+      "exitCode": 0,
+      "seconds": 106,
+      "counts": {
+        "passed": 78,
+        "failed": 0
+      },
+      "log": "prod-profile.log"
+    }
+  ]
+}

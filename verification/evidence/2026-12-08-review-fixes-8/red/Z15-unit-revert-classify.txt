@@ -1,0 +1,52 @@
+FAIL src/core/order-state/revert-classify.z15.review8.spec.ts
+  Z15: a revert is only what is unmistakably one
+    ✕ a gateway error that mentions "revert" is the node's failure: no owner verdict, an error (2 ms)
+    ✕ a revert (code 3, revert data, "execution reverted" prefix) is the contract's answer: no owner (1 ms)
+    ✓ the classifier: gateway texts are not reverts; past the RPC boundary they are infrastructure errors (1 ms)
+
+  ● Z15: a revert is only what is unmistakably one › a gateway error that mentions "revert" is the node's failure: no owner verdict, an error
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: "0x0000000000000000000000000000000000000000"
+
+      62 |   it('a gateway error that mentions "revert" is the node\'s failure: no owner verdict, an error', async () => {
+      63 |     for (const error of gatewayErrors) {
+    > 64 |       await expect(
+         |             ^
+      65 |         serviceWith(error).getErc721OwnerOnChain(1868, '0xabc', '1', atBlock(1, 'test')),
+      66 |       ).rejects.toThrow();
+      67 |     }
+
+
+  ● Z15: a revert is only what is unmistakably one › a revert (code 3, revert data, "execution reverted" prefix) is the contract's answer: no owner
+
+    chain read
+
+      17 |   Object.assign(Object.create(OrderStateService.prototype), {
+      18 |     logger: { warn: jest.fn(), error: jest.fn() },
+    > 19 |     callAt: jest.fn().mockRejectedValue(Object.assign(new Error('chain read'), { cause: error })),
+         |                                                       ^
+      20 |   });
+      21 |
+      22 | // what ethers v5 gives for a failed eth_call that a GATEWAY answered
+
+
+    Cause:
+    execution reverted
+
+      55 |     error: { body: '{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"execution reverted"}}' },
+      56 |   },
+    > 57 |   Object.assign(new Error('execution reverted'), { code: -32000 }),
+         |                 ^
+      58 |   Object.assign(new Error('x'), { code: 3, data: '0x' }),
+      59 | ];
+      60 |
+
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 1 passed, 3 total
+Snapshots:   0 total
+Time:        2.67 s, estimated 3 s
+Ran all test suites matching /src\/core\/order-state\/revert-classify.z15/i.

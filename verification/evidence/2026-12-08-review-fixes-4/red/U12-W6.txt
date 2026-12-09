@@ -1,0 +1,84 @@
+U12 (W6 part: DTO transforms, unknown query fields / GET accounts?foo=1, object-shaped query values, W8 H3, W2 handoff 3)
+jest run with ts-jest diagnostics off (scratch config extending apps/server/jest.config.js): model/entities type errors of a concurrent edit by another worker block the default config at this moment.
+
+== dto-wrong-types.spec.ts RED: baseline order.dto.ts + query-fields.ts swapped in through moduleNameMapper ==
+    ✓ finds the request DTOs (including list items and nested DTOs) (2 ms)
+    ✕ every field of every request DTO, every shape (383 ms)
+    ✓ the check catches the U12 shape (a transform that lower-cases whatever it gets) (1 ms)
+    ✓ an unknown field is a 400 (GET accounts?foo=1 answered the first account) (1 ms)
+Tests:       1 failed, 3 passed, 4 total
+crashes (count x DTO.field (location) :: error):
+  40     +   "CreateOrderDTO.offerer (body) :: TypeError: offerer.toLowerCase is not a function
+  40     +   "CreateOrderDTO.exchangeAddress (body) :: TypeError: exchangeAddress.toLowerCase is not a function
+  20     +   "SyncOrderDTO.exchangeAddress (query) :: TypeError: exchangeAddress.toLowerCase is not a function
+  20     +   "SyncOrderDTO.exchangeAddress (body) :: TypeError: exchangeAddress.toLowerCase is not a function
+   3     +   "GetAccountOrderReceiveDTO.userAddress (query) :: TypeError: address.toLowerCase is not a function
+   2     +   "CreateOrderDTO.offerer (body) :: TypeError: Cannot read properties of null (reading 'toLowerCase')
+   2     +   "CreateOrderDTO.exchangeAddress (body) :: TypeError: Cannot read properties of null (reading 'toLowerCase')
+   1     +   "SyncOrderDTO.exchangeAddress (query) :: TypeError: Cannot read properties of null (reading 'toLowerCase')
+   1     +   "SyncOrderDTO.exchangeAddress (body) :: TypeError: Cannot read properties of null (reading 'toLowerCase')
+   1     +   "GetAccountOrderReceiveDTO.userAddress (query) :: TypeError: Cannot read properties of null (reading 'toLowerCase')
+
+== dto-wrong-types.spec.ts GREEN (current tree) ==
+    ✓ finds the request DTOs (including list items and nested DTOs) (1 ms)
+    ✓ every field of every request DTO, every shape (371 ms)
+    ✓ the check catches the U12 shape (a transform that lower-cases whatever it gets) (1 ms)
+    ✓ PUT orders/disable takes an address as contractAddress (W2 handoff)
+    ✓ an unknown field is a 400 (GET accounts?foo=1 answered the first account)
+Tests:       5 passed, 5 total
+
+== account.service.spec.ts RED (current tree before the account.service.ts fix) ==
+    ✓ getUserInfo by username still looks the account up
+
+  ● AccountService: a lookup without a username or wallet finds nobody (fourth review U12) › getUserInfo without username / walletAddress is a 400 and reads nothing
+
+    expect(received).toBeInstanceOf(expected)
+
+    Expected constructor: HttpException
+    Received constructor: Object
+
+      63 |     for (const query of [{ foo: '1' }, { username: '' }, { walletAddress: '' }, { username: ['a'] }, {}]) {
+      64 |       const error = await service.getUserInfo(query as any).catch((e) => e);
+    > 65 |       expect(error).toBeInstanceOf(HttpException);
+         |                     ^
+      66 |       expect((error as HttpException).getStatus()).toBe(400);
+      67 |     }
+      68 |     expect(findOne).not.toHaveBeenCalled();
+
+      at Object.<anonymous> (api/v3/account/account.service.spec.ts:65:21)
+
+  ● AccountService: a lookup without a username or wallet finds nobody (fourth review U12) › getSimpleAccountByQuery without username / walletAddress is null and reads nothing
+
+    expect(received).toBeNull()
+
+    Received: {"username": "first-in-table"}
+
+      72 |     const findOne = jest.fn(async () => anyAccount);
+      73 |     const service = serviceWith({ accountRepository: { findOne } });
+    > 74 |     expect(await service.getSimpleAccountByQuery({ walletAddress: undefined })).toBeNull();
+         |                                                                                 ^
+      75 |     expect(await service.getSimpleAccountByQuery({ username: '' })).toBeNull();
+      76 |     expect(findOne).not.toHaveBeenCalled();
+      77 |   });
+
+== account.service.spec.ts GREEN ==
+    ✓ an unknown username is a 4xx, not a 500 (2 ms)
+    ✓ owners of an unknown asset: none (1 ms)
+    ✓ owners without chainId / contractAddress / tokenId: a 400
+    ✓ getUserInfo without username / walletAddress is a 400 and reads nothing (1 ms)
+    ✓ getSimpleAccountByQuery without username / walletAddress is null and reads nothing
+    ✓ getUserInfo by username still looks the account up
+Tests:       6 passed, 6 total
+
+== query-fields.spec.ts (W8 H3, QueryUintString leading zeros) RED / GREEN ==
+    ✕ tokenId is the canonical decimal: no leading zeros (W8 H3: `07` missed the stored `7`) (1 ms)
+    - Expected  - 1
+    + Received  + 1
+    -   false,
+    +   true,
+Tests:       1 failed, 9 passed, 10 total
+    ✓ tokenId: every hostile value is a 400 or a value of the field's shape (1 ms)
+    ✓ tokenId is the canonical decimal: no leading zeros (W8 H3: `07` missed the stored `7`)
+Tests:       10 passed, 10 total
+
+== http-input.http.spec.ts: the RED is inside the test: Express's default parser + the real OrderList interceptor answers GET ?limit[toString]=1 with 500; createHttpServer() (main.ts) answers 400 ==

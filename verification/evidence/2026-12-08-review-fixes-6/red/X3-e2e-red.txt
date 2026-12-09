@@ -1,0 +1,49 @@
+# X3 e2e with the OLD pages + endpoints put back for this run (Next.js 14.2.33 dev server of stack B), Tue Dec  8 08:43:47 CST 2026
+# e2e/run.sh test tests/11-frontend.test.ts -t X3
+   × 11. X3: SSR route values never reach another API route > collection and asset pages: 404 for every payload, and no API request but their own route 6903ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: every invalid route value is a 404 (not a 500, not a page): expected [ '/collections/%2e%2e -> 200', …(4) ] to deeply equal []
++ Received
++ Array [
++   "/collections/%2e%2e -> 200",
++   "/collections/%2E%2E -> 200",
++   "/collections/.%2e -> 200",
++   "/collections/%2e. -> 200",
++   "/assets/soneium/%2e%2e/%2e%2e -> 200",
++ ]
+      Tests  1 failed | 3 skipped (4)
+
+# The 200s above are the HOME page: node's fetch normalises /collections/%2e%2e to / before sending (client side). The SSR API requests logged by the frontend during that run that are NOT the page's own route:
+   6  │ GET http://backend-api:2999/api/v3/explore/collections?page=1&limit=12 200
+  (only the home page's own explore/collections)
+
+# raw paths (curl --path-as-is), old code:
+/collections/%2e%2e -> 404
+/assets/%2e%2e/orders/platform-fee -> 404
+/assets/soneium/%2e%2e/%2e%2e -> 404
+/assets/%2e%2e/%2e%2e/orders -> 404
+/collections/..%2Forders%2Fplatform-fee -> 404
+# frontend log for those:
+ GET /collections/%2e%2e 404
+ GET /assets/%2e%2e/orders/platform-fee 404
+ GET /assets/soneium/%2e%2e/%2e%2e 404
+ GET /assets/%2e%2e/%2e%2e/orders 404
+ApiResponseError: collection not found
+    at eval (webpack-internal:///(rsc)/./src/sdk/api/request.ts:100:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async CollectionPage (webpack-internal:///(rsc)/./src/app/collections/[slug]/page.tsx:37:22) {
+  status: 400,
+  url: 'http://backend-api:2999/api/v3/collections/..%2Forders%2Fplatform-fee'
+}
+ApiResponseError: collection not found
+    at eval (webpack-internal:///(rsc)/./src/sdk/api/request.ts:100:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Module.generateMetadata (webpack-internal:///(rsc)/./src/app/collections/[slug]/page.tsx:21:22) {
+  status: 400,
+  url: 'http://backend-api:2999/api/v3/collections/..%2Forders%2Fplatform-fee'
+}
+ GET /collections/..%2Forders%2Fplatform-fee 404
+ │ GET http://backend-api:2999/api/v3/collections/..%2Forders%2Fplatform-fee 400
+ │ │ Cache skipped reason: (auto cache)
+
+MEASURED: on Next.js 14.2.33 route params reach the page still percent-encoded (..%2F stays one segment, the API answers 400 'collections/:slug') and dot segments never reach the page (404 before render). The traversal of X3 is NOT reachable on this version; it is reachable on a Next.js version or route that hands the page decoded params (not checked which versions do) or by any caller passing a decoded value - shown by the unit red (X3-red.txt: getCollection('../orders/platform-fee') requested /api/v3/orders/platform-fee). Severity as measured: LOW now (latent), MED where params arrive decoded. Fixed by design anyway.

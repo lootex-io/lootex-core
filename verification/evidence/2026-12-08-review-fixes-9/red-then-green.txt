@@ -1,0 +1,21 @@
+Review 9: red (as found) -> green (now), per item. Files under red/ and green/ of this folder;
+the final green of everything is the full verify (summary.md, e2e.log, db-tests.log, tlc.summary.txt, upgrade-test.log).
+
+S1 (i)(ii) red/S1-e2e-37-asfound.txt (e2e stack running the as-found build: 21 stored, 0 of 19 deferred)
+           red/S1-tlc-asfound-sideBudget.txt, red/tlc-traces/PollerProgress.sideflood.live.*
+           -> green/S1-e2e-37.txt (400 / nothing stored; 15 of 19 deferred, resolved in 8.5 s), green/S1-tlc-now-sideflood.txt,
+              green/S1-R1-dbtest-green.txt, e2e.log (37), tlc.summary.txt
+S1 (iii)   red/S1-iii-R1-dbtest-red.txt (stop check removed: the abandoned run "finished" all 8),
+           red/S1-tlc-asfound-stopInSideLoop.txt, red/tlc-traces/stopInSideLoop.*
+           -> green/S1-R1-dbtest-green.txt, db-tests.log
+S2         red/S2-dbtest.txt (5/5), red/S2-upgrade-test.txt (8 of a1's orders disabled by a2; b2 session 200), red/S2-guard.txt (25 sites)
+           -> green/S2-dbtest.txt, green/S2-guard.txt, green/S2-unit.txt, green/S2-upgrade-test.txt, upgrade-test.log
+S3         red/S3-dbtest-asfound-schema.txt (two owner rows), red/S3-tlc-asfound-*.txt, red/tlc-traces/AssetOwnership.*, red/tlc-traces/owner*,
+           red/S3-upgrade-test-asfound-migrations.txt
+           -> green/S3-dbtest-green.txt (second insert 23505), green/S3-tlc-now.txt, green/S3-upgrade-test.txt (65/0, both paths), upgrade-test.log
+S4         red/S4-client-units-red.txt (expected 10n to be 3n, x3) -> green/S4-client-units-green.txt, unit-client.log
+R1         red/S1-iii-R1-dbtest-red.txt (no LIST row after unfunded -> active) -> green/S1-R1-dbtest-green.txt
+R2         red/R2-unit-classifier-red.txt (57014 / Query read timeout not transient) -> green/R2-unit-classifier-green.txt, unit-server.log
+verify attempt 1 failed at prod-config (new env vars not in the expected table): red/verify-attempt-1/
+verify attempt 2 failed at db-tests (collection-holder-filter fixture added a 2nd ERC-721 owner row): red/verify-attempt-2/
+verify attempt 3 failed at e2e (28: legacy seed wrote a 2nd ERC-721 owner row into the new index): red/verify-attempt-3/

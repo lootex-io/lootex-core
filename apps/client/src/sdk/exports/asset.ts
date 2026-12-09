@@ -11,5 +11,5 @@ export type {
   BatchTransferApproveAction,
   BatchTransferAction,
 } from '../asset/batch-transfer';
-export { batchTransfer } from '../asset/batch-transfer';
-export { batchTransferConfigs } from '../asset/constants';
+export { batchTransfer, transferRecipientError } from '../asset/batch-transfer';
+export { BURN_ADDRESS, batchTransferConfigs } from '../asset/constants';

@@ -1,0 +1,17 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/35-startup-jobs.test.ts > scenario 35: a start-up step killed mid-run completes after a restart within the lock TTL (Z5, A4) > kill -9 in the middle of the repair, start again at once: lock held -> pending (info), retried, done without a further restart
+[scenario 35] 2 of 40 orders repaired before the kill; held lock seen 1860 ms after the start
+
+stdout | tests/35-startup-jobs.test.ts > scenario 35: a start-up step killed mid-run completes after a restart within the lock TTL (Z5, A4) > kill -9 in the middle of the repair, start again at once: lock held -> pending (info), retried, done without a further restart
+[scenario 35] repair done 85451 ms after the held lock
+
+ ✓ tests/35-startup-jobs.test.ts (1 test) 144928ms
+   ✓ scenario 35: a start-up step killed mid-run completes after a restart within the lock TTL (Z5, A4) > kill -9 in the middle of the repair, start again at once: lock held -> pending (info), retried, done without a further restart 144605ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:24:25
+   Duration  145.64s (transform 173ms, setup 16ms, collect 520ms, tests 144.93s, environment 0ms, prepare 24ms)
+

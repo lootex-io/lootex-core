@@ -1,0 +1,84 @@
+  console.log
+    U1 log order: after the burn log {"rows":[{"owner":"0x0000000000000000000000000000000000000000","block":130}],"status":"invalidated"}; after the mint log {"rows":[{"owner":"0xb4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4","block":130}],"status":"invalidated"}
+
+      at Object.<anonymous> (core/dao/burn-remint.review11.dbtest.ts:217:13)
+
+  console.log
+    U1 mint first: after the mint log {"rows":[{"owner":"0xb4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4","block":130}],"status":"active"}; after the burn log {"rows":[{"owner":"0x0000000000000000000000000000000000000000","block":130}],"status":"invalidated"}
+
+      at Object.<anonymous> (core/dao/burn-remint.review11.dbtest.ts:232:13)
+
+  console.log
+    U1 plain burn: {"rows":[{"owner":"0x0000000000000000000000000000000000000000","block":130}],"status":"invalidated"}
+
+      at Object.<anonymous> (core/dao/burn-remint.review11.dbtest.ts:245:13)
+
+FAIL src/core/dao/burn-remint.review11.dbtest.ts
+  review 11 U1: a late burn log never closes the listing of a re-minted token (Postgres)
+    ✕ log order: burn (110), re-mint to B (120), B lists, the burn log applied at head 130 -> B owns, listing active (45 ms)
+    ✕ re-mint applied first, then the burn log at the same head (equal-height tie) -> B owns, listing active (20 ms)
+    ✓ plain burn (no re-mint): owner zero at the read block, the former owner A's listing invalidated (13 ms)
+
+  ● review 11 U1: a late burn log never closes the listing of a re-minted token (Postgres) › log order: burn (110), re-mint to B (120), B lists, the burn log applied at head 130 -> B owns, listing active
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "rows": Array [
+          Object {
+            "block": 130,
+    -       "owner": "0xb4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4",
+    +       "owner": "0x0000000000000000000000000000000000000000",
+          },
+        ],
+    -   "status": "active",
+    +   "status": "invalidated",
+      }
+
+      216 |     const afterMint = { rows: await ownerRow(), status: await statusOf(listing) };
+      217 |     console.log(`U1 log order: after the burn log ${JSON.stringify(afterBurn)}; after the mint log ${JSON.stringify(afterMint)}`);
+    > 218 |     expect(afterBurn).toEqual({ rows: [{ owner: B, block: 130 }], status: 'active' });
+          |                       ^
+      219 |     expect(afterMint).toEqual({ rows: [{ owner: B, block: 130 }], status: 'active' });
+      220 |   });
+      221 |
+
+      at Object.<anonymous> (core/dao/burn-remint.review11.dbtest.ts:218:23)
+
+  ● review 11 U1: a late burn log never closes the listing of a re-minted token (Postgres) › re-mint applied first, then the burn log at the same head (equal-height tie) -> B owns, listing active
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "rows": Array [
+          Object {
+            "block": 130,
+    -       "owner": "0xb4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4",
+    +       "owner": "0x0000000000000000000000000000000000000000",
+          },
+        ],
+    -   "status": "active",
+    +   "status": "invalidated",
+      }
+
+      232 |     console.log(`U1 mint first: after the mint log ${JSON.stringify(afterMint)}; after the burn log ${JSON.stringify(afterBurn)}`);
+      233 |     expect(afterMint).toEqual({ rows: [{ owner: B, block: 130 }], status: 'active' });
+    > 234 |     expect(afterBurn).toEqual({ rows: [{ owner: B, block: 130 }], status: 'active' });
+          |                       ^
+      235 |   });
+      236 |
+      237 |   it('plain burn (no re-mint): owner zero at the read block, the former owner A\'s listing invalidated', async () => {
+
+      at Object.<anonymous> (core/dao/burn-remint.review11.dbtest.ts:234:23)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 1 passed, 3 total
+Snapshots:   0 total
+Time:        2.793 s
+Ran all test suites matching /src\/core\/dao\/burn-remint.review11.dbtest.ts/i.

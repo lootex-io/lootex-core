@@ -1,0 +1,30 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "wallet-quarantine.review9|collection-holder-filter|collection-all-assets"
+
+PASS src/api/v3/auth/wallet-quarantine.review9.dbtest.ts
+FAIL src/api/v3/collection/collection-holder-filter.dbtest.ts
+  ● collections?holderUsername= (U12) › lists the collection of a token the user holds
+
+
+
+      92 |   it("lists the collection of a token the user holds", async () => {
+      93 |     holdingId = randomUUID();
+    > 94 |     await sequelize.query(
+         |     ^
+      95 |       `INSERT INTO asset_as_eth_account (id, asset_id, quantity, owner_address)
+      96 |        VALUES (:id, :assetId, '1', :owner)`,
+      97 |       { replacements: { id: holdingId, assetId: held.assetId, owner: walletAddress } },
+
+      at Query.run (../../../node_modules/.pnpm/sequelize@6.37.7_pg@8.16.3/node_modules/sequelize/src/dialects/postgres/query.js:76:25)
+      at ../../../node_modules/.pnpm/sequelize@6.37.7_pg@8.16.3/node_modules/sequelize/src/sequelize.js:650:28
+      at Object.<anonymous> (api/v3/collection/collection-holder-filter.dbtest.ts:94:5)
+
+PASS src/api/v3/collection/collection-all-assets.dbtest.ts
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 9 passed, 10 total
+Snapshots:   0 total
+Time:        3.567 s, estimated 4 s
+Ran all test suites matching /wallet-quarantine.review9|collection-holder-filter|collection-all-assets/i.
+ ELIFECYCLE  Command failed with exit code 1.

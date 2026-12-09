@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { OwnerAccount } from '@/sdk/exports/account';
 import { type Asset, isErc1155Asset } from '@/sdk/exports/asset';
 import { getChain } from '@/sdk/exports/chains';
+import { asListingOrder, rankOffersByNet } from '@/sdk/exports/order';
 import type { LootexCollection } from '@/sdk/exports/collection';
 import { useState } from 'react';
 import { useConnection } from 'wagmi';
@@ -17,6 +18,7 @@ import { MakeOfferButton } from '../make-offer/make-offer-button';
 import { useGetBestListing } from './use-get-best-listing';
 import { useGetErc1155Balance } from './use-get-erc1155-balance';
 import { useGetOffers } from './use-get-offers';
+import { isAssetOwner } from './is-owner';
 
 export const PriceBox = ({
   asset,
@@ -41,7 +43,8 @@ export const PriceBox = ({
     asset,
   });
 
-  const bestOffer = offers?.[0];
+  // ranked by what the seller nets, not the gross the order book sorts by (S4)
+  const bestOffer = rankOffersByNet(offers ?? [])[0];
 
   const { data: erc1155Balance, isSuccess: isErc1155BalanceSuccess } =
     useGetErc1155Balance({
@@ -49,12 +52,12 @@ export const PriceBox = ({
       accountAddress: account?.address as `0x${string}`,
     });
 
-  const isOwner =
-    // erc1155
-    (isErc1155 && erc1155Balance && erc1155Balance > 0) ||
-    // erc721
-    (owners?.length &&
-      account?.address?.toLowerCase() === owners?.[0]?.address?.toLowerCase());
+  const isOwner = isAssetOwner({
+    isErc1155,
+    erc1155Balance,
+    owners,
+    address: account?.address,
+  });
 
   const assetId = `${asset?.collectionChainShortName}/${asset?.contractAddress}/${asset?.assetTokenId}`;
 
@@ -63,6 +66,8 @@ export const PriceBox = ({
   });
 
   const bestListing = listings?.orders[0];
+  // only a listing (by its own Seaport parameters) can be bought (S3)
+  const bestListingOrder = asListingOrder(bestListing);
 
   const { data: bestListingOfOwner, isLoading: isBestListingOfOwnerLoading } =
     useQuery({
@@ -111,9 +116,11 @@ export const PriceBox = ({
         ) : bestListing ? (
           <>
             <p className="text-muted-foreground text-sm">Best price</p>
+            {/* per unit: what Buy Now carries into the modal (U11) */}
             <PriceCell
-              price={bestListing?.price.toString()}
+              price={bestListing?.perPrice.toString()}
               symbol={bestListing?.priceSymbol}
+              perUnit={!!isErc1155}
               className="text-3xl font-brand self-start"
               threshold={0.000001}
             />
@@ -122,11 +129,25 @@ export const PriceBox = ({
           <p className="text-muted-foreground text-sm my-1">Not for sale</p>
         )}
         <div className="flex gap-2">
-          {bestListing ? (
+          {bestListingOrder && asset ? (
             <Button
               className="flex-1 font-brand"
               size="lg"
-              onClick={() => onOpenPurchaseModal({ orders: [bestListing] })}
+              onClick={() =>
+                onOpenPurchaseModal({
+                  orders: [bestListingOrder],
+                  // the asset of this page and the price shown above (U11)
+                  shown: [
+                    {
+                      orderHash: bestListingOrder.hash,
+                      contract: asset.contractAddress,
+                      tokenId: asset.assetTokenId,
+                      unitPrice: bestListingOrder.perPrice,
+                      currencySymbol: bestListingOrder.priceSymbol,
+                    },
+                  ],
+                })
+              }
             >
               Buy Now
             </Button>
@@ -182,8 +203,8 @@ export const PriceBox = ({
             size="lg"
             onClick={() =>
               onOpenSellModal({
-                assets: [asset],
-                collections: [collection],
+                assets: asset ? [asset] : [],
+                collections: collection ? [collection] : [],
               })
             }
           >
@@ -207,7 +228,12 @@ export const PriceBox = ({
         {bestOffer && (
           <AcceptOfferButton
             orderHash={bestOffer?.hash}
-            asset={asset}
+            // the asset of this page (X6); none loaded: refused for an item offer
+            asset={asset ?? null}
+            shown={{
+              unitPrice: bestOffer.perPrice,
+              currencySymbol: bestOffer.priceSymbol,
+            }}
             className="font-brand mt-1"
             size="lg"
           >

@@ -1,0 +1,15 @@
+# RED (trait-owned.spec.ts against the unchanged service)
+    ✕ no owner addresses: no query, empty traits (2 ms)
+    ✕ owner addresses are compared in lower case (1 ms)
+    Expected number of calls: 0
+    Received number of calls: 4
+    - Expected  - 1
+    + Received  + 1
+Tests:       2 failed, 2 total
+# sequelize on an unbound named replacement (node, sequelize/lib/utils/sql injectReplacements):
+THROWS: Named replacement ":o" has no entry in the replacement map.
+
+# GREEN
+PASS src/api/v3/trait/trait.service.spec.ts
+PASS src/api/v3/trait/trait-owned.spec.ts
+Tests:       9 passed, 9 total

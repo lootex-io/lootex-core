@@ -1,0 +1,272 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand
+
+PASS src/microservice/event-poller-nft-transfer/range-sync.spec.ts (8.808 s)
+PASS src/api/v3/order/order.service.spec.ts
+PASS src/api/v3/auth/auth.service.spec.ts
+PASS src/public-endpoints.spec.ts
+PASS src/common/safe-fetch/safe-fetch.spec.ts
+PASS src/test-support/handler-writes.spec.ts
+PASS src/core/order-state/order-state.spec.ts
+PASS src/core/order-shape/order-shape-fee-recipient.spec.ts
+PASS src/core/dao/asset-dao.spec.ts
+PASS src/dto-wrong-types.spec.ts
+PASS src/core/dao/metadata-limits.spec.ts
+PASS src/core/order-shape/order-shape-fees.spec.ts
+PASS src/api/v3/order/order.sync-bounds.spec.ts
+PASS src/microservice/event-poller/event-poller.service.spec.ts
+PASS src/api/v3/order/dead-letter-summary.spec.ts
+PASS src/api/v3/order/order.create-orders.spec.ts
+PASS src/api/v3/contract/contract-import-bounds.spec.ts
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:02 AM [95m  DEBUG[39m [38;5;3m[TraitDao] [39m[95mupdate asset traits of 1 asset(s)[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:02 AM [95m  DEBUG[39m [38;5;3m[TraitDao] [39m[95mupdate asset traits of 1 asset(s)[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:02 AM [95m  DEBUG[39m [38;5;3m[TraitDao] [39m[95mupdate asset traits of 1 asset(s)[39m
+PASS src/core/order-state/order-state.service.spec.ts
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler GuardedController.findOrCreate wrote table ro_thing (Create): model Create on ro_thing[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler GuardedController.swallowed wrote table ro_thing (Create): model Create on ro_thing[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler GuardedController.rawSql wrote table ro_other (UPDATE): WITH moved AS (UPDATE ro_other SET name = 'y' RETURNING id) SELECT * FROM moved[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler GuardedController.redisLock wrote Redis key lock:x (SET): set lock:x[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler GuardedController.background wrote table ro_other (Create) (background work after the response): model Create on ro_other[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: refreshes handler GuardedController.refresh wrote more than maxRows=1 rows: 2 rows after: UPDATE "ro_thing" SET "name"=$1 WHERE "name" = $2[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: refreshes handler GuardedController.refreshOther wrote table ro_other (BulkUpdate): model BulkUpdate on ro_other[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: refreshes handler GuardedController.refreshUndeclared wrote table ro_thing (BulkUpdate): model BulkUpdate on ro_thing[39m
+PASS src/common/read-only/read-only-guard.spec.ts
+PASS src/tasks/order-sync/order.sync.overlap.spec.ts
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95msyncExpiredOrders fired at 1796676903.662[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95morder-sync:expired-and-best: previous run still in progress, skipped[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95msyncExpiredOrders fired at 1796676903.662[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95msyncExpiredOrders fired at 1796676903.663[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95morder-sync:expired-and-best: previous run still in progress, skipped[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95msyncExpiredOrders fired at 1796676903.945[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:03 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+PASS src/tasks/order-sync/order.sync.service.spec.ts
+PASS src/api/v3/order/order.certification.spec.ts
+PASS src/tasks/order-sync/order.sync.started.spec.ts
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:04 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 1 asset(s), 1 collection(s) for orders started in (-2600, 1000][39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:04 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 500 asset(s), 0 collection(s) for orders started in (1000, 1004][39m
+PASS src/core/dao/offerable-order.spec.ts
+PASS src/configuration/service-fee.spec.ts
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:04 AM [33m   WARN[39m [38;5;3m[ServiceFee] [39m[33mOperator fee configuration is unusable: SERVICE_FEE_RATE is 2.5 but SERVICE_FEE_ADDRESS is empty: the operator fee would be silently off (set the address, or SERVICE_FEE_RATE=0). The operator fee is off.[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:05 AM [33m   WARN[39m [38;5;3m[ServiceFee] [39m[33mOperator fee configuration is unusable: SERVICE_FEE_ADDRESS is not a usable fee recipient ("0x0000000000000000000000000000000000000000": it must be a 0x address of 40 hex digits and not the zero address; leave it empty for no operator fee). The operator fee is off.[39m
+PASS src/api/v3/order/order.verify-hash.spec.ts
+PASS src/api/v3/order/order.certification-errors.spec.ts
+PASS src/common/guards/throttle.spec.ts
+PASS src/common/guards/throttle.ssr.spec.ts
+PASS src/api/v3/order/order.signature-log.spec.ts
+PASS src/api/v3/explore/proxy/explore-queue.spec.ts
+PASS src/microservice/event-poller/reached-to-block.spec.ts
+PASS src/common/validators/query-bool.pipe.spec.ts
+PASS src/common/validators/request-validation.pipe.spec.ts
+PASS src/common/utils/run-exclusive.u18.spec.ts
+PASS src/dto-free-form.spec.ts
+PASS src/route-matrix.spec.ts
+PASS src/api/v3/order/order.query-dto.spec.ts
+PASS src/api/v3/collection/collection.update.spec.ts
+PASS src/microservice/event-poller/reorg-review4.spec.ts
+PASS src/api/v3/order/order.error-disclosure.spec.ts
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:08 AM [33m   WARN[39m [38;5;3m[OrderController] [39m[33mPOST orders: missing response (requestBody="{}", requestMethod="POST", serverError={}, url="<url>", code=SERVER_ERROR, version=web/5.7.1)[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:08 AM [33m   WARN[39m [38;5;3m[OrderController] [39m[33mPOST orders/bulk: missing response (requestBody="{}", requestMethod="POST", serverError={}, url="<url>", code=SERVER_ERROR, version=web/5.7.1)[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:08 AM [33m   WARN[39m [38;5;3m[OrderController] [39m[33mGET orders/sync: missing response (requestBody="{}", requestMethod="POST", serverError={}, url="<url>", code=SERVER_ERROR, version=web/5.7.1)[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:08 AM [33m   WARN[39m [38;5;3m[OrderController] [39m[33mPUT orders/sync/:chainId/:txHash: missing response (requestBody="{}", requestMethod="POST", serverError={}, url="<url>", code=SERVER_ERROR, version=web/5.7.1)[39m
+PASS src/microservice/event-poller/range-finality.spec.ts
+PASS src/api/v3/order/order.sync-redact.spec.ts
+PASS src/api/v3/order/order.public-sync.spec.ts
+PASS src/common/guards/operator-token.guard.spec.ts
+PASS src/api/v3/order/order.creator-fee-gate.spec.ts
+PASS src/core/log/u21-log-redaction.spec.ts
+PASS src/api/v3/order/order.force-bounds.spec.ts
+PASS src/core/order-shape/order-shape.spec.ts
+PASS src/api/v3/explore/explore.assets-simple.spec.ts
+PASS src/api/v3/collection/proxy/collection-data.forced-offer.spec.ts
+PASS src/api/v3/asset/asset.owner-sync.spec.ts
+PASS src/core/order-shape/fee-percent.spec.ts
+PASS src/api/v3/asset/asset-page-refresh-bound.spec.ts
+PASS src/api/v3/asset/asset.sync-collection.spec.ts
+PASS src/api/v3/asset/asset-fee-shape.spec.ts
+PASS src/api/v3/collection/collection-held-bound.spec.ts
+PASS src/common/validators/http-input.http.spec.ts
+PASS src/core/dao/collection-dao.contract-type.spec.ts
+PASS src/core/order-state/revalidate-noop.review4.spec.ts
+PASS src/common/utils/run-exclusive.spec.ts
+PASS src/microservice/event-poller-nft-transfer/apply-transfer.spec.ts
+PASS src/common/safe-fetch/metadata-callers.spec.ts
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:13 AM [95m  DEBUG[39m [38;5;3m[RpcService] [39m[95mfetchMetadata - [{"result":[{"tokenUri":"http://127.0.0.1:64458/batch.json","metadata":""}]}] logRunDuration : 0 s[39m
+PASS src/core/order-state/counter-lag.review4.spec.ts
+PASS src/core/third-party-api/gateway/gateway-log-redact.spec.ts
+PASS src/common/utils/query-limit.spec.ts
+PASS src/api/v3/order/order-sort.spec.ts
+PASS src/api/v3/order/order.dto-uint.spec.ts
+PASS src/core/exception/all-exception.filter.http.spec.ts
+PASS src/api/v3/trait/trait-owned.spec.ts
+PASS src/api/v3/trait/trait.service.spec.ts
+PASS src/tasks/collection-trading-data/collection-trading-data.service.spec.ts
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:14 AM [95m  DEBUG[39m [38;5;3m[CollectionTradingDataService] [39m[95mrecordLastHour - [{"signal":{}}] logRunDuration : 0 s[39m
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:14 AM [95m  DEBUG[39m [38;5;3m[CollectionTradingDataService] [39m[95mcollection-trading-data:record: running elsewhere, skipped[39m
+PASS src/common/validators/stored-url.spec.ts
+PASS src/model/entities/canonical-address.spec.ts
+PASS src/api/v3/auth/auth.jwt.guard.spec.ts
+PASS src/tasks/collection-trading-data/trading-data-hour-window.spec.ts
+PASS src/common/validators/query-fields.spec.ts
+[95m[Nest] 46821  - [39m12/08/2026, 4:55:14 AM [95m  DEBUG[39m [38;5;3m[CollectionTradingDataService] [39m[95mrecordLastHour - [{"signal":{}}] logRunDuration : 0 s[39m
+PASS src/configuration/w8-prod-defaults.spec.ts
+PASS src/api/v3/account/account.service.spec.ts
+PASS src/microservice/currency-price/currency.price.service.spec.ts
+PASS src/common/utils/poller-logs.finality.spec.ts
+PASS src/core/third-party-api/currency/currency.service.spec.ts
+PASS src/common/utils/poller-retry.spec.ts
+PASS src/common/read-only/u16-read-only-body.spec.ts
+PASS src/microservice/currency-price/currency-price-redact.spec.ts
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [31m  ERROR[39m [38;5;3m[HttpError] [39m[31m[221f6817-e2da-4e2e-98c7-72ce937d24f9] PUT /api/v3/orders 500: Error: missing response (requestBody="{\"method\":\"eth_getTransactionReceipt\"}", requestMethod="POST", serverError={}, url="https://rpc.example", code=SERVER_ERROR, version=web/5.7.1)
+    at ethersError (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:20:5)
+    at Object.<anonymous> (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:104:49)
+    at Promise.then.completed (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [31m  ERROR[39m [38;5;3m[HttpError] [39m[31m[d120043b-3a1f-4ecb-963b-d883744a0714] PUT /api/v3/orders 500: HttpException: relation "secret_table" does not exist
+    at Object.<anonymous> (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:125:7)
+    at Promise.then.completed (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)
+response={"name":"SequelizeDatabaseError","parent":{"sql":"SELECT \"id\" FROM \"secret_table\" WHERE \"x\" = '1';","code":"42P01"},"original":{"sql":"SELECT \"id\" FROM \"secret_table\" WHERE \"x\" = '1';","code":"42P01"},"sql":"SELECT \"id\" FROM \"secret_table\" WHERE \"x\" = '1';","parameters":{}}
+cause: SequelizeDatabaseError: relation "secret_table" does not exist
+    at sequelizeError (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:35:10)
+    at Object.<anonymous> (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:125:25)
+    at Promise.then.completed (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)
+pg: code=42P01 message=relation "secret_table" does not exist
+sql: SELECT "id" FROM "secret_table" WHERE "x" = '1';[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [31m  ERROR[39m [38;5;3m[HttpError] [39m[31m[998509c0-7eb0-48e7-b541-4c76e23031e3] PUT /api/v3/orders 500: SequelizeDatabaseError: relation "secret_table" does not exist
+    at sequelizeError (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:35:10)
+    at Object.<anonymous> (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:134:21)
+    at Promise.then.completed (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)
+pg: code=42P01 message=relation "secret_table" does not exist
+sql: SELECT "id" FROM "secret_table" WHERE "x" = '1';[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [31m  ERROR[39m [38;5;3m[HttpError] [39m[31m[304500aa-f96e-4c9b-88f0-b662e0916a25] PUT /api/v3/orders 500: Error: missing response (requestBody="{\"method\":\"eth_getTransactionReceipt\"}", requestMethod="POST", serverError={}, url="https://rpc.example", code=SERVER_ERROR, version=web/5.7.1)
+    at ethersError (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:20:5)
+    at Object.<anonymous> (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:195:31)
+    at Promise.then.completed (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)[39m
+[31m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [31m  ERROR[39m [38;5;3m[HttpError] [39m[31m[9dca6ccb-3d76-4b37-80e2-425dadbdf43f] PUT /api/v3/orders 500: Error: x
+    at Object.<anonymous> (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:197:37)
+    at Promise.then.completed (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)[39m
+PASS src/core/exception/all-exception.filter.spec.ts
+PASS src/core/dao/floor-price.spec.ts
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[94f48d19-97fa-491f-8234-7097fbf3b801] PUT /api/v3/orders 400: missing response (requestBody="{\"method\":\"eth_getTransactionReceipt\"}", requestMethod="POST", serverError={}, url="https://rpc.example", code=SERVER_ERROR, version=web/5.7.1)[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [33mDEPRECATED! Passing the error cause as the first argument to HttpException constructor is deprecated. You should use the "options" parameter instead: new HttpException("message", 400, { cause: new Error("Some Error") }) [39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[5bec34c8-2e27-47df-9f50-73d72c6f3af9] PUT /api/v3/orders 400: relation "secret_table" does not exist[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[38243c68-1936-41cf-a11c-bc9a26d85854] PUT /api/v3/orders 400: Error: boom
+    at Object.<anonymous> (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/all-exception.filter.spec.ts:140:19)
+    at Promise.then.completed (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:316:40)
+    at _runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[7b5f11c2-4d9b-4b4c-83f0-368b24fa29d3] PUT /api/v3/orders 400: token uri https://rpc.example is not allowed[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[d8028013-ab63-474c-bccb-b059b8d7df28] PUT /api/v3/orders 404: {"statusCode":404,"message":"Order not found","error":"Not Found"}[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[9c7a1d90-67d9-47f5-abe6-4597ed96bb71] PUT /api/v3/orders 400: {"statusCode":400,"message":["price must be a number string"],"error":"Bad Request"}[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[4760e086-722e-405c-b2b4-88431709ed19] PUT /api/v3/orders 400: Order shape not accepted: fee-changed: marketplace fee 2.5 % + creator fee 5 % is now due to 0xabababababababababababababababababababab: 999999999999999999999999999999999999999999999999999999999999999999999999999999; the order pays 999999999999999999999999999999999999999999999999999999999999999999999999999999, less than its fee 999999999999999999999999999999999999999999999999999999999999999999999999999999; sign again[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[e03a354b-ce1e-49bb-a512-a1bbda2ce0e2] PUT /api/v3/orders 400: Order shape not accepted: fee-changed: consideration pays 0xabababababababababababababababababababab, who is neither the maker nor a fee recipient now; sign again[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[d9985a09-9106-4201-bd82-59e9c7f97187] PUT /api/v3/orders 413: Error: request entity too large[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[e6bc122a-3301-468f-ad87-76ce020f0a88] PUT /api/v3/orders 400: Error: Unexpected token } in JSON at position 1[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[a64873a2-2240-4adb-b6e3-786bca8e6cca] PUT /api/v3/orders 415: Error: unsupported charset "UTF-7"[39m
+[33m[Nest] 46821  - [39m12/08/2026, 4:55:15 AM [33m   WARN[39m [38;5;3m[HttpError] [39m[33m[e0c50660-e0a4-47fe-8948-8f1239c77e09] PUT /api/v3/orders 404: {"statusCode":404,"message":"Cannot GET /api/v3/nope?u=https://evil.example","error":"Not Found"}[39m
+PASS src/common/utils/poller-retry.s17.spec.ts
+PASS src/common/guards/throttle-ipv6.spec.ts
+PASS src/core/third-party-api/alchemy/alchemy-fetch.spec.ts
+PASS src/app.controller.spec.ts
+PASS src/common/guards/origin.guard.spec.ts
+PASS src/configuration/auth-secrets.spec.ts
+PASS src/api/v3/auth/auth.decorator.spec.ts
+PASS src/common/decorator/cacheable.decorator.spec.ts
+PASS src/common/guards/ssr-visitor.spec.ts
+PASS src/common/utils/nft-whitelist.spec.ts
+PASS src/configuration/service-fee-recipient.spec.ts
+PASS src/api/v3/asset/asset-list-amounts.spec.ts
+PASS src/common/validators/query-string.spec.ts
+PASS src/common/validators/query-shapes.spec.ts
+PASS src/microservice/event-poller/poller-writes.b10.spec.ts
+PASS src/configuration/cookie-site.spec.ts
+PASS src/core/order-shape/signed-items.spec.ts
+
+Test Suites: 104 passed, 104 total
+Tests:       986 passed, 986 total
+Snapshots:   0 total
+Time:        35.833 s, estimated 36 s
+Ran all test suites.

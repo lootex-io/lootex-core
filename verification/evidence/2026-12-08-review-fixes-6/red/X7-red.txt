@@ -1,0 +1,54 @@
+# X7 red (WC, 2026-12-08T00:38:54Z): HEAD's signed-items.ts (legacyCompare, copied unchanged into a temporary spec next to the new signed-order-hash.ts; both temp files deleted after the run)
+# A legacy listing (no item_index) signed by the anvil test key #0 with two fee items of 25 to 0xBb.. and 0xaa.. (EIP-55). Before 0043: legacyCompare puts them in the signed order. After 0043 lowercased the recipients: the order flips, the reconstructed hash != stored hash (the order is unfillable).
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "zz-x7-red"
+
+  console.log
+    signed consideration order: [
+      '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+      '0xBb00000000000000000000000000000000000001',
+      '0xaa00000000000000000000000000000000000000'
+    ]
+
+      at Object.<anonymous> (core/order-shape/zz-x7-red.tmp.spec.ts:34:13)
+
+  console.log
+    consideration order read back after 0043: [
+      '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266',
+      '0xaa00000000000000000000000000000000000000',
+      '0xbb00000000000000000000000000000000000001'
+    ]
+
+      at Object.<anonymous> (core/order-shape/zz-x7-red.tmp.spec.ts:38:13)
+
+FAIL src/core/order-shape/zz-x7-red.tmp.spec.ts
+  X7 red: HEAD signedItems (legacyCompare) on a legacy listing, fees of equal amount to 0xBb... and 0xaa...
+    ✓ before 202612080043 (recipients as signed): reconstructed hash == stored hash (11 ms)
+    ✕ after 202612080043 lowercased the recipients: reconstructed hash == stored hash (4 ms)
+
+  ● X7 red: HEAD signedItems (legacyCompare) on a legacy listing, fees of equal amount to 0xBb... and 0xaa... › after 202612080043 lowercased the recipients: reconstructed hash == stored hash
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0x136500d67af33dc0d66bfe3a5a63f0d341034806fc0bd019ec83ad9149787eb3"
+    Received: "0x9d5e6b77659888377ead2bd836bc990e02218ddb78fd745b1366ad56103dd55a"
+
+      37 |   it('after 202612080043 lowercased the recipients: reconstructed hash == stored hash', () => {
+      38 |     console.log('consideration order read back after 0043:', oldSignedItems(rows(true) as any, 1).map((i) => i.recipient));
+    > 39 |     expect(reconstruct(true)).toBe(stored);
+         |                               ^
+      40 |   });
+      41 | });
+      42 |
+
+      at Object.<anonymous> (core/order-shape/zz-x7-red.tmp.spec.ts:39:31)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        1.855 s
+Ran all test suites matching /zz-x7-red/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "zz-x7-red"`
+Exit status 1

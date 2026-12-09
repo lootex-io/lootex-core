@@ -1,0 +1,46 @@
+$ pnpm --filter @lootex-core/server test -- common/guards/throttle   (before the env.ts change)
+RED:
+    ✕ T16: by default X-Forwarded-For is believed from nobody, private peers included (1 ms)
+    ✓ an explicit THROTTLER_TRUST_PROXY list (e.g. the old private-range default) is still honoured (1 ms)
+    ✓ THROTTLER_TRUST_PROXY=false ignores X-Forwarded-For; a number counts hops (1 ms)
+    ✓ POST auth/challenge/get
+    ✓ POST auth/web3/sign-in
+    ✓ POST orders
+    ✓ POST orders/bulk
+    ✓ POST orders/certification
+    ✓ PUT orders/sync/:chainId/:txHash
+    ✓ GET orders/sync (1 ms)
+    ✓ PUT orders/best-listing
+    ✓ PUT assets/fetch
+    ✓ POST assets/fetch
+    ✓ POST assets/syncCollection
+    ✓ POST assets/:chain/:contract/sync
+    ✓ POST assets/:chain/:contract/:tokenId/sync
+    ✓ PUT assets/user/holding
+    ✓ PUT collections/:slug
+    ✓ the strict limit is a tenth of the global one (at least 1) and is enforced (1 ms)
+    Expected: false
+    Received: "loopback, linklocal, uniquelocal"
+Tests:       1 failed, 18 passed, 19 total
+
+GREEN:
+    ✓ T16: by default X-Forwarded-For is believed from nobody, private peers included (3 ms)
+    ✓ an explicit THROTTLER_TRUST_PROXY list (e.g. the old private-range default) is still honoured (1 ms)
+    ✓ THROTTLER_TRUST_PROXY=false ignores X-Forwarded-For; a number counts hops (1 ms)
+    ✓ POST auth/challenge/get
+    ✓ POST auth/web3/sign-in
+    ✓ POST orders
+    ✓ POST orders/bulk
+    ✓ POST orders/certification
+    ✓ PUT orders/sync/:chainId/:txHash
+    ✓ GET orders/sync
+    ✓ PUT orders/best-listing
+    ✓ PUT assets/fetch
+    ✓ POST assets/fetch
+    ✓ POST assets/syncCollection
+    ✓ POST assets/:chain/:contract/sync
+    ✓ POST assets/:chain/:contract/:tokenId/sync
+    ✓ PUT assets/user/holding
+    ✓ PUT collections/:slug
+    ✓ the strict limit is a tenth of the global one (at least 1) and is enforced (1 ms)
+Tests:       19 passed, 19 total

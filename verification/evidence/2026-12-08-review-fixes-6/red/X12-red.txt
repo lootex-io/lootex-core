@@ -1,0 +1,328 @@
+# X12 red: gateway/provider-clients.spec.ts against the ORIGINAL moralis / nftscan / alchemy / gateway services
+# note: getContractInfoOnChain / getOwnersByTokenOnChain were already Errors (message only differs); the other four gateway reads were TypeErrors
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "provider-clients" "--verbose"
+
+FAIL src/core/third-party-api/gateway/provider-clients.spec.ts (12.522 s)
+  X12: Moralis against a fake HTTP server
+    ✕ pages are flat NFTs and nftLimit counts NFTs (the last page asks for what is left) (2020 ms)
+    ✕ the API key is never in a Redis key name, a log line or an error (2015 ms)
+    ✕ a 429 is retried with the backup key; still 429 at the end is an error, not undefined (31 ms)
+    ✕ an unsupported chain is a clear error, and nothing is requested (2013 ms)
+    ✓ without a key it is not offered (optional provider) (1 ms)
+  X12: NFTScan against a fake HTTP server
+    ✕ nftLimit counts NFTs; the key is sent in its header only and never logged (19 ms)
+    ✕ a failure is an error naming the provider and status (no request dump, no key), never null (5 ms)
+    ✕ an unsupported chain is a clear error (10 ms)
+  X12: Alchemy against a fake HTTP server
+    ✕ nftLimit counts NFTs, and the key (in the URL path) is never logged (2011 ms)
+    ✕ an unsupported chain is a clear error, not a request to https://.g.alchemy.com (2012 ms)
+  X12: GatewayService with an unsupported chain
+    ✕ get1155BalanceOf: "chain … is not supported", not a TypeError (1 ms)
+    ✕ getNftsByTokenIdsByContractOnChain: "chain … is not supported", not a TypeError (1 ms)
+    ✕ getNftByTokenIdByContractOnChain: "chain … is not supported", not a TypeError
+    ✕ getContractOwnerOnChain: "chain … is not supported", not a TypeError
+    ✕ getContractInfoOnChain: "chain … is not supported", not a TypeError (1 ms)
+    ✕ getOwnersByTokenOnChain: "chain … is not supported", not a TypeError (1 ms)
+    ✓ no provider configured: the provider-only answers are null / undefined, nothing is called (1 ms)
+  class 9 guard: optional providers make requests only through providerGet
+    ✕ no httpService.get / firstValueFrom / fetch( outside provider-fetch.ts (rpc/ excluded) (4 ms)
+    ✓ every NFT provider (extends BaseNftApi) is covered by this file (1 ms)
+
+  ● X12: Moralis against a fake HTTP server › pages are flat NFTs and nftLimit counts NFTs (the last page asks for what is left)
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 150
+    Received length: 3
+    Received array:  [[{"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "0", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "1", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "2", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "3", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "4", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "5", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "6", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "7", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "8", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "9", "tokenUri": "", "totalAmount": "1"}, …], [{"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "100", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "101", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "102", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "103", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "104", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "105", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "106", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "107", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "108", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "109", "tokenUri": "", "totalAmount": "1"}, …], [{"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "200", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "201", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "202", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "203", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "204", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "205", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "206", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "207", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "208", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "209", "tokenUri": "", "totalAmount": "1"}, …]]
+
+      133 |       },
+      134 |     });
+    > 135 |     expect(res.result).toHaveLength(150);
+          |                        ^
+      136 |     expect(res.result.every((n: any) => !Array.isArray(n) && typeof n.tokenId === 'string')).toBe(true);
+      137 |     expect(res.total).toBe(150);
+      138 |     expect(srv.requests.map((r) => r.url.searchParams.get('limit'))).toEqual(['100', '50']);
+
+      at Object.<anonymous> (core/third-party-api/gateway/provider-clients.spec.ts:135:24)
+
+  ● X12: Moralis against a fake HTTP server › the API key is never in a Redis key name, a log line or an error
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "SECRET-PROVIDER-KEY-0123456789"
+    Received string:        "moralis_used_count:SECRET-PROVIDER-KEY-0123456789_2026_12_18
+    moralis_used_count:SECRET-PROVIDER-KEY-0123456789_2026_12_18
+    moralis_used_count:SECRET-PROVIDER-KEY-0123456789_2026_12_18
+    moralis_used_count:SECRET-PROVIDER-KEY-0123456789_2026_12_18
+    moralis_used_count:SECRET-PROVIDER-KEY-0123456789_2026_12_18
+    moralis_used_count:SECRET-PROVIDER-KEY-0123456789_2026_12_18"
+
+      147 |     await service.getNftsByContract({ chainId: soneium, contractAddress: CONTRACT, nftLimit: 10 });
+      148 |     expect(cap.redisKeys.length).toBeGreaterThan(0);
+    > 149 |     expect(cap.redisKeys.join('\n')).not.toContain(KEY);
+          |                                          ^
+      150 |     answer = () => ({ status: 500, body: { message: 'boom' } });
+      151 |     const err = await service.getContractMetadata({ chainId: soneium, contractAddress: CONTRACT }).catch((e) => e);
+      152 |     expect(err).toBeInstanceOf(Error);
+
+      at Object.<anonymous> (core/third-party-api/gateway/provider-clients.spec.ts:149:42)
+
+  ● X12: Moralis against a fake HTTP server › a 429 is retried with the backup key; still 429 at the end is an error, not undefined
+
+    expect(received).resolves.toMatchObject()
+
+    Received promise rejected instead of resolved
+    Rejected to value: [AxiosError: Request failed with status code 429]
+
+      164 |     answer = () => (++calls === 1 ? { status: 429, body: {} } : { status: 200, body: { name: 'C', token_address: CONTRACT } });
+      165 |     const { service } = makeMoralis(srv.base);
+    > 166 |     await expect(service.getContractMetadata({ chainId: soneium, contractAddress: CONTRACT })).resolves.toMatchObject({ name: 'C' });
+          |           ^
+      167 |     expect(srv.requests.map((r) => r.headers['x-api-key'])).toEqual([KEY, BACKUP]);
+      168 |
+      169 |     answer = () => ({ status: 429, body: {} });
+
+      at expect (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (core/third-party-api/gateway/provider-clients.spec.ts:166:11)
+
+  ● X12: Moralis against a fake HTTP server › an unsupported chain is a clear error, and nothing is requested
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"cursor": null, "result": [[{"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "0", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "1", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "2", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "3", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "4", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "5", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "6", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "7", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "8", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "9", "tokenUri": "", "totalAmount": "1"}, …], [{"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "100", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "101", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "102", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "103", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "104", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "105", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "106", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "107", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "108", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "109", "tokenUri": "", "totalAmount": "1"}, …], [{"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "200", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "201", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "202", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "203", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "204", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "205", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "206", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "207", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "208", "tokenUri": "", "totalAmount": "1"}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": "C", "symbol": "C"}, "isSpam": false, "metadata": null, "owner": {"amount": "1", "ownerAddress": "0x00000000000000000000000000000000000000bb"}, "tokenId": "209", "tokenUri": "", "totalAmount": "1"}, …]], "total": 3}
+
+      174 |     const { service } = makeMoralis(srv.base);
+      175 |     expect(service.supports(UNSUPPORTED_CHAIN)).toBe(false);
+    > 176 |     await expect(
+          |           ^
+      177 |       service.getNftsByContract({ chainId: UNSUPPORTED_CHAIN, contractAddress: CONTRACT }),
+      178 |     ).rejects.toThrow(`Moralis does not serve chain ${UNSUPPORTED_CHAIN}`);
+      179 |     expect(srv.requests).toHaveLength(0);
+
+      at expect (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (core/third-party-api/gateway/provider-clients.spec.ts:176:11)
+
+  ● X12: NFTScan against a fake HTTP server › nftLimit counts NFTs; the key is sent in its header only and never logged
+
+    getaddrinfo ENOTFOUND mantleapi.nftscan.com
+
+      at AxiosError.Object.<anonymous>.AxiosError.from (../../../node_modules/.pnpm/axios@1.13.2/node_modules/axios/lib/core/AxiosError.js:96:14)
+      at RedirectableRequest.handleRequestError (../../../node_modules/.pnpm/axios@1.13.2/node_modules/axios/lib/adapters/http.js:817:25)
+      at ClientRequest.eventHandlers.<computed> (../../../node_modules/.pnpm/follow-redirects@1.15.11/node_modules/follow-redirects/index.js:49:24)
+      at Axios.request (../../../node_modules/.pnpm/axios@1.13.2/node_modules/axios/lib/core/Axios.js:45:41)
+
+    Cause:
+    getaddrinfo ENOTFOUND mantleapi.nftscan.com
+
+
+
+  ● X12: NFTScan against a fake HTTP server › a failure is an error naming the provider and status (no request dump, no key), never null
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "NFTScan answered HTTP 404"
+    Received: "getaddrinfo ENOTFOUND mantleapi.nftscan.com"
+
+      232 |     const err = await service.getNftsByOwner({ chainId: MANTLE, ownerAddress: CONTRACT }).catch((e) => e);
+      233 |     expect(err).toBeInstanceOf(Error);
+    > 234 |     expect(err.message).toBe('NFTScan answered HTTP 404');
+          |                         ^
+      235 |   });
+      236 |
+      237 |   it('an unsupported chain is a clear error', async () => {
+
+      at Object.<anonymous> (core/third-party-api/gateway/provider-clients.spec.ts:234:25)
+
+  ● X12: NFTScan against a fake HTTP server › an unsupported chain is a clear error
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "NFTScan does not serve chain 999999"
+    Received message:   "getaddrinfo ENOTFOUND undefined.nftscan.com"
+
+      237 |   it('an unsupported chain is a clear error', async () => {
+      238 |     const { service } = make();
+    > 239 |     await expect(service.getNftsByContract({ chainId: UNSUPPORTED_CHAIN, contractAddress: CONTRACT })).rejects.toThrow(
+          |                                                                                                                ^
+      240 |       `NFTScan does not serve chain ${UNSUPPORTED_CHAIN}`,
+      241 |     );
+      242 |     expect(srv.requests).toHaveLength(0);
+
+      at AxiosError.Object.<anonymous>.AxiosError.from (../../../node_modules/.pnpm/axios@1.13.2/node_modules/axios/lib/core/AxiosError.js:96:14)
+      at RedirectableRequest.handleRequestError (../../../node_modules/.pnpm/axios@1.13.2/node_modules/axios/lib/adapters/http.js:817:25)
+      at ClientRequest.eventHandlers.<computed> (../../../node_modules/.pnpm/follow-redirects@1.15.11/node_modules/follow-redirects/index.js:49:24)
+      at Axios.request (../../../node_modules/.pnpm/axios@1.13.2/node_modules/axios/lib/core/Axios.js:45:41)
+      at Object.toThrow (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (core/third-party-api/gateway/provider-clients.spec.ts:239:112)
+
+  ● X12: Alchemy against a fake HTTP server › nftLimit counts NFTs, and the key (in the URL path) is never logged
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 150
+    Received length: 200
+    Received array:  [{"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "0", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "1", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "2", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "3", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "4", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "5", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "6", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "7", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "8", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "9", "tokenUri": undefined, "totalAmount": undefined}, …]
+
+      278 |     const { service, cap } = make();
+      279 |     const res = await service.getNftsByContract({ chainId: soneium, contractAddress: CONTRACT, nftLimit: 150 });
+    > 280 |     expect(res.result).toHaveLength(150);
+          |                        ^
+      281 |     expect(srv.requests.map((r) => r.url.searchParams.get('limit'))).toEqual(['100', '50']);
+      282 |     expect(cap.lines.join('\n')).not.toContain(KEY);
+      283 |   });
+
+      at Object.<anonymous> (core/third-party-api/gateway/provider-clients.spec.ts:280:24)
+
+  ● X12: Alchemy against a fake HTTP server › an unsupported chain is a clear error, not a request to https://.g.alchemy.com
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"cursor": "p2", "result": [{"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "0", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "1", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "2", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "3", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "4", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "5", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "6", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "7", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "8", "tokenUri": undefined, "totalAmount": undefined}, {"contract": {"contractAddress": "0x00000000000000000000000000000000000000aa", "contractType": "ERC721", "name": undefined, "symbol": undefined}, "isSpam": false, "metadata": undefined, "owner": {"amount": undefined, "ownerAddress": null}, "tokenId": "9", "tokenUri": undefined, "totalAmount": undefined}, …], "total": 300}
+
+      286 |     srv.requests.length = 0;
+      287 |     const { service } = make();
+    > 288 |     await expect(service.getNftsByContract({ chainId: UNSUPPORTED_CHAIN, contractAddress: CONTRACT })).rejects.toThrow(
+          |           ^
+      289 |       `Alchemy does not serve chain ${UNSUPPORTED_CHAIN}`,
+      290 |     );
+      291 |     expect(srv.requests).toHaveLength(0);
+
+      at expect (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (core/third-party-api/gateway/provider-clients.spec.ts:288:11)
+
+  ● X12: GatewayService with an unsupported chain › get1155BalanceOf: "chain … is not supported", not a TypeError
+
+    expect(received).not.toBeInstanceOf(expected)
+
+    Expected constructor: not TypeError
+
+      311 |     );
+      312 |     expect(err).toBeInstanceOf(Error);
+    > 313 |     expect(err).not.toBeInstanceOf(TypeError);
+          |                     ^
+      314 |     expect(err.message).toBe(`chain ${UNSUPPORTED_CHAIN} is not supported`);
+      315 |   });
+      316 |
+
+      at core/third-party-api/gateway/provider-clients.spec.ts:313:21
+
+  ● X12: GatewayService with an unsupported chain › getNftsByTokenIdsByContractOnChain: "chain … is not supported", not a TypeError
+
+    expect(received).not.toBeInstanceOf(expected)
+
+    Expected constructor: not TypeError
+
+      311 |     );
+      312 |     expect(err).toBeInstanceOf(Error);
+    > 313 |     expect(err).not.toBeInstanceOf(TypeError);
+          |                     ^
+      314 |     expect(err.message).toBe(`chain ${UNSUPPORTED_CHAIN} is not supported`);
+      315 |   });
+      316 |
+
+      at core/third-party-api/gateway/provider-clients.spec.ts:313:21
+
+  ● X12: GatewayService with an unsupported chain › getNftByTokenIdByContractOnChain: "chain … is not supported", not a TypeError
+
+    expect(received).not.toBeInstanceOf(expected)
+
+    Expected constructor: not TypeError
+
+      311 |     );
+      312 |     expect(err).toBeInstanceOf(Error);
+    > 313 |     expect(err).not.toBeInstanceOf(TypeError);
+          |                     ^
+      314 |     expect(err.message).toBe(`chain ${UNSUPPORTED_CHAIN} is not supported`);
+      315 |   });
+      316 |
+
+      at core/third-party-api/gateway/provider-clients.spec.ts:313:21
+
+  ● X12: GatewayService with an unsupported chain › getContractOwnerOnChain: "chain … is not supported", not a TypeError
+
+    expect(received).not.toBeInstanceOf(expected)
+
+    Expected constructor: not TypeError
+
+      311 |     );
+      312 |     expect(err).toBeInstanceOf(Error);
+    > 313 |     expect(err).not.toBeInstanceOf(TypeError);
+          |                     ^
+      314 |     expect(err.message).toBe(`chain ${UNSUPPORTED_CHAIN} is not supported`);
+      315 |   });
+      316 |
+
+      at core/third-party-api/gateway/provider-clients.spec.ts:313:21
+
+  ● X12: GatewayService with an unsupported chain › getContractInfoOnChain: "chain … is not supported", not a TypeError
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "chain 999999 is not supported"
+    Received: "chain: undefined not support"
+
+      312 |     expect(err).toBeInstanceOf(Error);
+      313 |     expect(err).not.toBeInstanceOf(TypeError);
+    > 314 |     expect(err.message).toBe(`chain ${UNSUPPORTED_CHAIN} is not supported`);
+          |                         ^
+      315 |   });
+      316 |
+      317 |   it('no provider configured: the provider-only answers are null / undefined, nothing is called', async () => {
+
+      at core/third-party-api/gateway/provider-clients.spec.ts:314:25
+
+  ● X12: GatewayService with an unsupported chain › getOwnersByTokenOnChain: "chain … is not supported", not a TypeError
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "chain 999999 is not supported"
+    Received: "chain: undefined not support"
+
+      312 |     expect(err).toBeInstanceOf(Error);
+      313 |     expect(err).not.toBeInstanceOf(TypeError);
+    > 314 |     expect(err.message).toBe(`chain ${UNSUPPORTED_CHAIN} is not supported`);
+          |                         ^
+      315 |   });
+      316 |
+      317 |   it('no provider configured: the provider-only answers are null / undefined, nothing is called', async () => {
+
+      at core/third-party-api/gateway/provider-clients.spec.ts:314:25
+
+  ● class 9 guard: optional providers make requests only through providerGet › no httpService.get / firstValueFrom / fetch( outside provider-fetch.ts (rpc/ excluded)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "alchemy/alchemy-nft-api.service.ts:56: const response = await firstValueFrom(",
+    +   "alchemy/alchemy-nft-api.service.ts:57: this.httpService.get(url, { headers: {} }),",
+    +   "moralis/moralis-nft-api.service.ts:303: const response = await firstValueFrom(",
+    +   "moralis/moralis-nft-api.service.ts:304: this.httpService.get(",
+    +   "nftscan/nftscan-nft-api.service.ts:45: const response = await firstValueFrom(",
+    +   "nftscan/nftscan-nft-api.service.ts:46: this.httpService.get(url, requestConfig),",
+    + ]
+
+      342 |           .map(({ line, i }) => `${path.relative(ROOT, f)}:${i + 1}: ${line.trim()}`),
+      343 |       );
+    > 344 |     expect(hits).toEqual([]);
+          |                  ^
+      345 |   });
+      346 |
+      347 |   it('every NFT provider (extends BaseNftApi) is covered by this file', () => {
+
+      at Object.<anonymous> (core/third-party-api/gateway/provider-clients.spec.ts:344:18)
+
+Test Suites: 1 failed, 1 total
+Tests:       16 failed, 3 passed, 19 total
+Snapshots:   0 total
+Time:        12.544 s, estimated 13 s
+Ran all test suites matching /provider-clients/i.
+ ELIFECYCLE  Test failed. See above for more details.

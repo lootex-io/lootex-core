@@ -1,0 +1,62 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 67 and seed 1763783827730850834 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 68] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/JobLock.tla
+Parsing file /tmp/tlc-14988112150118948821/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-14988112150118948821/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-14988112150118948821/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module JobLock
+Linting of module JobLock
+Starting... (2026-12-07 17:02:01)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 17:02:01.
+Error: Invariant L2_OverlapOnlyAfterExpiry is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ lock = "none"
+/\ foreign = FALSE
+/\ bud = 1
+/\ pc = [a |-> "idle", b |-> "idle", c |-> "idle"]
+/\ lost = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+
+State 2: <Start("b") line 50, col 3 to line 53, col 37 of module JobLock>
+/\ lock = "b"
+/\ foreign = FALSE
+/\ bud = 1
+/\ pc = [a |-> "idle", b |-> "run", c |-> "idle"]
+/\ lost = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+
+State 3: <Expire line 57, col 3 to line 61, col 30 of module JobLock>
+/\ lock = "none"
+/\ foreign = FALSE
+/\ bud = 0
+/\ pc = [a |-> "idle", b |-> "run", c |-> "idle"]
+/\ lost = [a |-> FALSE, b |-> TRUE, c |-> FALSE]
+
+State 4: <Start("a") line 50, col 3 to line 53, col 37 of module JobLock>
+/\ lock = "a"
+/\ foreign = FALSE
+/\ bud = 0
+/\ pc = [a |-> "run", b |-> "run", c |-> "idle"]
+/\ lost = [a |-> FALSE, b |-> TRUE, c |-> FALSE]
+
+State 5: <Finish("b") line 65, col 3 to line 72, col 28 of module JobLock>
+/\ lock = "none"
+/\ foreign = TRUE
+/\ bud = 0
+/\ pc = [a |-> "run", b |-> "done", c |-> "idle"]
+/\ lost = [a |-> FALSE, b |-> TRUE, c |-> FALSE]
+
+State 6: <Start("c") line 50, col 3 to line 53, col 37 of module JobLock>
+/\ lock = "c"
+/\ foreign = TRUE
+/\ bud = 0
+/\ pc = [a |-> "run", b |-> "done", c |-> "run"]
+/\ lost = [a |-> FALSE, b |-> TRUE, c |-> FALSE]
+
+156 states generated, 95 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 8.
+Finished in 00s at (2026-12-07 17:02:01)

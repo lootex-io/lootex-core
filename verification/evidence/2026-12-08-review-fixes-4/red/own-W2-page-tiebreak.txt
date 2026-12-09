@@ -1,0 +1,20 @@
+=== RED: order-sort.spec.ts (new W5 H3 cases) on the current orderSortOf, before the change ===
+    ✕ no sortBy: id ASC alone (1 ms)
+    ✕ category undefined: every key list ends with id ASC (1 ms)
+    ✕ category listing: every key list ends with id ASC
+    ✕ category offer: every key list ends with id ASC
+Tests:       4 failed, 17 passed, 21 total
+=== GREEN: order-sort.spec.ts ===
+Tests:       21 passed, 21 total
+=== DB (e2e/run.sh db-test order-page-tiebreak): 150 orders with one created_at and one price, pages of 100 ===
+    NOTE: also GREEN on the code BEFORE the change (run earlier on the current tree, before editing order-sort.ts) — Postgres returned the ties in the same order for both pages here; kept as a regression test; the red is the unit test above.
+    before:     ✓ sortBy undefined: pages 1 and 2 of 100 are disjoint and cover all 150 (35 ms)
+    before:     ✓ sortBy createdAt:ASC: pages 1 and 2 of 100 are disjoint and cover all 150 (22 ms)
+    before:     ✓ sortBy createdAt:DESC: pages 1 and 2 of 100 are disjoint and cover all 150 (22 ms)
+    before:     ✓ sortBy price:ASC: pages 1 and 2 of 100 are disjoint and cover all 150 (25 ms)
+    before:     ✓ sortBy perPrice:DESC: pages 1 and 2 of 100 are disjoint and cover all 150 (20 ms)
+    after:     ✓ sortBy undefined: pages 1 and 2 of 100 are disjoint and cover all 150 (39 ms)
+    after:     ✓ sortBy createdAt:ASC: pages 1 and 2 of 100 are disjoint and cover all 150 (25 ms)
+    after:     ✓ sortBy createdAt:DESC: pages 1 and 2 of 100 are disjoint and cover all 150 (25 ms)
+    after:     ✓ sortBy price:ASC: pages 1 and 2 of 100 are disjoint and cover all 150 (24 ms)
+    after:     ✓ sortBy perPrice:DESC: pages 1 and 2 of 100 are disjoint and cover all 150 (18 ms)

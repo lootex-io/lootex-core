@@ -1,0 +1,8 @@
+# as-found size check of docker-compose.yml (redis service), run in redis:7-alpine with REDIS_MAXMEMORY=0
+accepted; conf:
+maxmemory 0
+maxmemory-policy noeviction
+maxmemory
+0
+save
+3600 1 300 100 60 10000

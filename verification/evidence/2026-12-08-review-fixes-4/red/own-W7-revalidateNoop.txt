@@ -1,0 +1,12 @@
+# own-W7-revalidateNoop red: revalidate-noop.review4.spec.ts before the change (diagnostics off)
+    ✕ same state and nothing to lower: no transaction, no version bump (2 ms)
+    ✓ a remaining quantity to lower is still written (with the version check) (1 ms)
+    ✓ an unknown stored remaining quantity is written
+    Expected number of calls: 0
+    Received number of calls: 1
+Tests:       1 failed, 2 passed, 3 total
+# green
+    ✓ same state and nothing to lower: no transaction, no version bump (2 ms)
+    ✓ a remaining quantity to lower is still written (with the version check) (1 ms)
+    ✓ an unknown stored remaining quantity is written
+Tests:       3 passed, 3 total

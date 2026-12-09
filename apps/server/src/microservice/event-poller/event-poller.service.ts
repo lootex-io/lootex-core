@@ -1,22 +1,12 @@
-import {
-  Category,
-  OfferType,
-  OrderCancelledResponse,
-} from './../../api/v3/order/order.interface';
-import { BigNumber } from 'bignumber.js';
-import * as promise from 'bluebird';
-import { Promise } from 'bluebird';
-import { AssetEventCategory } from '@/api/v3/asset/asset.interface';
-import { Injectable, Logger } from '@nestjs/common';
+import { reportProgressAhead } from '@/common/utils/progress-ahead';
+import { OrderCancelledResponse } from './../../api/v3/order/order.interface';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ethers } from 'ethers';
 import {
-  AggregatorAddresses,
-  chainBlocktime,
   COUNTER_INCREMENTED_SIGNATURE,
   ORDER_CANCELLED_SIGNATURE,
   ORDER_FULFILLED_SIGNATURE,
   ORDER_VALIDATED_SIGNATURE,
-  POLLER_RETRY_LIMIT,
   PollingBatch,
   PollingInterval,
   SEAPORT_ABI,
@@ -24,98 +14,57 @@ import {
   SupportedChains,
 } from './constants';
 import { SchedulerRegistry } from '@nestjs/schedule';
-import {
-  Account,
-  Asset,
-  AssetAsEthAccount,
-  Blockchain,
-  Collection,
-  Contract,
-  Currency,
-  PollerProgress,
-  SeaportOrder,
-  SeaportOrderAsset,
-  SeaportOrderHistory,
-  Wallet,
-} from '@/model/entities';
+import { PollerProgress, SeaportOrder } from '@/model/entities';
 import { ConfigurationService } from '@/configuration';
-import {
-  OrderFulfilledResponse,
-  ReceivedItem,
-  SpentItem,
-} from '@/api/v3/order/order.interface';
+import { OrderFulfilledResponse } from '@/api/v3/order/order.interface';
 import { InjectModel } from '@nestjs/sequelize';
-import { Chain, ChainMap } from '@/common/libs/libs.service';
-import { Op } from 'sequelize';
-import {
-  ContractType,
-  IPFS_GATEWAY,
-  NODE_ENV,
-  NODE_ENV_PRODUCTION,
-} from '@/common/utils';
-import { CurrencyService as ThirdPartyCurrencyService } from '@/core/third-party-api/currency/currency.service';
-import { ChainId } from '@/common/utils/types';
-import { AssetService } from '@/api/v3/asset/asset.service';
+import { ChainMap } from '@/common/libs/libs.service';
 import { OrderStatus } from '@/model/entities/constant-model';
 import { SeaportOrderHistoryDao } from '@/core/dao/seaport-order-history-dao';
-import { BlockchainService } from '@/external/blockchain';
 import { OrderService } from '@/api/v3/order/order.service';
 import { CacheService } from '@/common/cache';
 import { RpcHandlerService } from '@/core/third-party-api/rpc/rpc-handler.service';
-import { OrderDao } from '@/core/dao/order-dao';
-import { LogService } from '@/core/log/log.service';
-import {
-  AssetExtraDao,
-  UpdateAssetOrderCategory,
-} from '@/core/dao/asset-extra-dao';
 import { EventPollerDao } from '@/core/dao/event-poller.dao';
-
-import { TRANSFER_TOPIC0 } from '@/api/v3/wallet/constants';
-import { GatewayService } from '@/core/third-party-api/gateway/gateway.service';
-import { Cacheable } from '@/common/decorator/cacheable.decorator';
 import { RpcEnd } from '@/core/third-party-api/rpc/interfaces';
-import { OrderQueueService } from '@/core/bull-queue/queue/order-queue.service';
+import { OrderStateService } from '@/core/order-state/order-state.service';
+import { withSideFailureSink } from '@/common/utils/side-failures';
+import { env } from '@/configuration/env';
+import { PollerDeadLetterDao } from '@/core/dao/poller-dead-letter-dao';
+import { createEthersProvider } from '@/core/clients/rpc-clients';
+import {
+  PollerEvent,
+  applyRound,
+  progressAfterRound,
+  redactUrls,
+  rpcRequest,
+  TransientRpcError,
+} from '@/common/utils/poller-retry';
+import {
+  ExclusiveRun,
+  JobLockLostError,
+  runExclusive,
+  POLLER_LOCK_TTL_SECONDS,
+} from '@/common/utils/run-exclusive';
+import {
+  FinalityOutcome,
+  JsonRpcBatch,
+  LogIdentity,
+  RangeReadStore,
+  confirmRanges,
+  firstRead,
+  getLogsUpTo,
+  httpJsonRpcBatch,
+} from '@/common/utils/poller-logs';
 
 @Injectable()
-export class EventPollerService {
+export class EventPollerService implements OnModuleInit {
   private readonly logger = new Logger(EventPollerService.name);
   private readonly eventFilter: ethers.EventFilter;
-  private retryDelay: number;
-
-  // need wait chain this block all contract task done, then start next block
-  private chainContractsProgress: {
-    [key: number]: {
-      contractAddress: string;
-      isRunning: boolean;
-      isFinished: boolean;
-      blockNumber?: number;
-    }[];
-  } = {};
+  private readonly seaportInterface = new ethers.utils.Interface(SEAPORT_ABI);
 
   constructor(
-    @InjectModel(Asset)
-    private assetRepository: typeof Asset,
-
-    @InjectModel(Account)
-    private readonly accountRepository: typeof Account,
-
-    @InjectModel(AssetAsEthAccount)
-    private readonly assetAsEthAccountRepository: typeof AssetAsEthAccount,
-
-    @InjectModel(Collection)
-    private readonly collectionRepository: typeof Collection,
-
     @InjectModel(SeaportOrder)
     private readonly seaportOrderRepository: typeof SeaportOrder,
-
-    @InjectModel(SeaportOrderAsset)
-    private readonly seaportOrderAssetRepository: typeof SeaportOrderAsset,
-
-    @InjectModel(SeaportOrderHistory)
-    private readonly seaportOrderHistoryRepository: typeof SeaportOrderHistory,
-
-    @InjectModel(Currency)
-    private readonly currencyRepository: typeof Currency,
 
     @InjectModel(PollerProgress)
     private readonly pollerProgressRepository: typeof PollerProgress,
@@ -124,30 +73,18 @@ export class EventPollerService {
 
     private readonly configService: ConfigurationService,
 
-    private thirdPartyCurrencyService: ThirdPartyCurrencyService,
-
-    private assetService: AssetService,
-
-    private assetExtraDao: AssetExtraDao,
-
-    private blockchainService: BlockchainService,
-
     private seaportOrderHistoryDao: SeaportOrderHistoryDao,
 
     private rpcHandlerService: RpcHandlerService,
 
-    private logService: LogService,
-
     private orderService: OrderService,
-    private orderDao: OrderDao,
     private eventPollerDao: EventPollerDao,
 
     private cacheService: CacheService,
 
+    private orderStateService: OrderStateService,
 
-    private gatewayService: GatewayService,
-
-    private orderQueueService: OrderQueueService,
+    private pollerDeadLetterDao: PollerDeadLetterDao,
   ) {
     this.eventFilter = {
       topics: [
@@ -160,110 +97,109 @@ export class EventPollerService {
         ],
       ],
     };
-
-    // setTimeout(async () => {
-    //   const chainId = 8453;
-    //   const address = '0x5C019E4D86CD7Fa9a8c1C3d9D53FF90b3198705d';
-    //   const contract = new ethers.Contract(
-    //     address,
-    //     SEAPORT_ABI,
-    //     this.rpcHandlerService.createStaticJsonRpcProvider(chainId),
-    //   );
-    //
-    //   const events = await this.eventPollerDao.queryFilter({
-    //     chainId: chainId,
-    //     contract: contract,
-    //     eventFilter: this.eventFilter,
-    //     fromBlock: 23296310,
-    //     toBlock: 23296310,
-    //   });
-    //   const wrapEvents = this.wrapEvent(contract, events);
-    //   wrapEvents.map((item) => {
-    //     item.eventNames.map(async (eventName) => {
-    //       eventName.events.map((e) => {
-    //         const parsedEvent = contract.interface.parseLog(e);
-    //         const offerer = parsedEvent.args.offerer;
-    //         console.log(
-    //           `eventName --------- aaaa ${eventName} ${offerer} ${parsedEvent.args.orderHash}`,
-    //         );
-    //         this.handleEvent(chainId, contract, e);
-    //       });
-    //       if (eventName.eventName === 'OrderFulfilled') {
-    //         await this.handleFulfilledOrderTradeReward(
-    //           chainId,
-    //           contract,
-    //           item.txHash,
-    //           eventName,
-    //         );
-    //       }
-    //     });
-    //   });
-    // }, 1000);
   }
 
-  setEvmPollTasks() {
-    const chainNames = Object.values(SupportedChains);
-    // const chainNames = Object.values([]); // test
-    for (const chainName of chainNames) {
-      if (
-        this.configService.get<string>(NODE_ENV) === NODE_ENV_PRODUCTION &&
-        chainName === Chain.MUMBAI
-      ) {
-        this.logger.log(
-          `NODE_ENV ${this.configService.get<string>(
-            NODE_ENV,
-          )} , ignore mumbai network`,
-        );
-        continue;
-      }
-      if (chainName === Chain.SONEIUM_MINATO) {
-        // soneium minato 先跳过
-        continue;
-      }
-
-      this.chainContractsProgress[ChainMap[chainName].id] = [];
-      const rpcName = ChainMap[chainName].RPC;
-      const seaportAddresses = SeaportAddresses[chainName];
-      console.log(`seaportAddresses ${chainName} `, seaportAddresses);
-      for (const seaportAddress of seaportAddresses) {
-        const blocktime = chainBlocktime[chainName];
-        const pollingBatch = PollingBatch[chainName];
-        const retryLimit = POLLER_RETRY_LIMIT;
-        const retryCnt = 0;
-        const taskName = `POLLER_TASK_${rpcName}_${seaportAddress}`;
-        const chainId = ChainMap[chainName].id;
-        const evmPoll = this.evmPoll.bind(this);
-        const pollingInterval = PollingInterval[chainName];
-        const pollerTaskId = setInterval(
-          evmPoll,
-          pollingInterval,
-          chainId,
-          seaportAddress,
-          pollingBatch,
-          retryLimit,
-          retryCnt,
-        );
-        this.chainContractsProgress[chainId].push({
-          contractAddress: seaportAddress,
-          isRunning: false,
-          isFinished: false,
-          blockNumber: 0,
-        });
-
-        this.schedulerRegistry.addInterval(taskName, pollerTaskId);
-        this.logger.debug(
-          `EventPoller setEvmPollTasks: Registered poller task for chain ${rpcName}`,
+  async onModuleInit() {
+    for (const chainName of SupportedChains) {
+      const chainId = +ChainMap[chainName].id;
+      try {
+        await this.ensureProgressRow(chainId, chainName);
+      } catch (err) {
+        this.logger.error(
+          `chainId ${chainId} can not create its poller_progress row: ${err.message}`,
         );
       }
     }
   }
 
-  async getLastPolledBlockNumber(chainId: number): Promise<number> {
-    const pollerProgress = await this.pollerProgressRepository.findOne({
-      where: {
-        chainId: chainId,
-      },
+  /**
+   * The poller needs a poller_progress row to remember where it stopped.
+   * On first boot start from EVENT_POLLER_START_BLOCK, or from the current
+   * head (orders can only be filled after this marketplace went live).
+   */
+  async ensureProgressRow(chainId: number, chainName: string) {
+    const existing = await this.pollerProgressRepository.findOne({
+      where: { chainId },
     });
+    if (existing) {
+      return;
+    }
+
+    const configuredStart = Number(
+      this.configService.get('EVENT_POLLER_START_BLOCK'),
+    );
+    const startBlock =
+      configuredStart > 0
+        ? configuredStart
+        : (await this.eventPollerDao.getLatestBlockNumber(chainId)) + 1;
+
+    await this.pollerProgressRepository.create({
+      chainId,
+      chainName,
+      // lastPolledBlock is the last block already handled
+      lastPolledBlock: startBlock - 1,
+    });
+    this.logger.log(
+      `Created poller_progress row for chainId ${chainId}, polling starts at block ${startBlock}`,
+    );
+  }
+
+  /**
+   * One poll task per chain. Every configured Seaport address
+   * (`CHAIN_SEAPORT_ADDRESS`, comma separated) is read in the same round,
+   * for the same block range, and the chain's one `poller_progress` row moves
+   * once per round (G17: one task per address shared that row, so one
+   * address overwrote another's progress, and an RPC error of one left the
+   * others waiting for it for good).
+   */
+  setEvmPollTasks() {
+    for (const chainName of SupportedChains) {
+      const chainId = +ChainMap[chainName].id;
+      const rpcName = ChainMap[chainName].RPC;
+      const seaportAddresses = (SeaportAddresses[chainName] ?? []).map(
+        (address) => address.toLowerCase(),
+      );
+      if (!seaportAddresses.length) {
+        this.logger.warn(
+          `EventPoller setEvmPollTasks: no Seaport address configured for ${chainName} (CHAIN_SEAPORT_ADDRESS), nothing to poll`,
+        );
+        continue;
+      }
+      const pollerTaskId = setInterval(
+        () => this.evmPoll(chainId, seaportAddresses, PollingBatch[chainName]),
+        PollingInterval[chainName],
+      );
+      this.schedulerRegistry.addInterval(`POLLER_TASK_${rpcName}`, pollerTaskId);
+      this.logger.debug(
+        `EventPoller setEvmPollTasks: Registered poller task for chain ${rpcName}, Seaport ${seaportAddresses.join(', ')}`,
+      );
+    }
+  }
+
+  /**
+   * The read checkpoint. U10 (review 4): the row is created here when it is
+   * missing (first boot with the RPC endpoint down: `onModuleInit` could not
+   * create it and only logged), so the poller starts as soon as the endpoint
+   * answers instead of throwing on a missing row every round for good.
+   */
+  async getLastPolledBlockNumber(chainId: number): Promise<number> {
+    const read = () =>
+      this.pollerProgressRepository.findOne({ where: { chainId } });
+    let pollerProgress = await read();
+    if (!pollerProgress) {
+      const chainName = SupportedChains.find(
+        (name) => +ChainMap[name]?.id === +chainId,
+      );
+      if (!chainName) {
+        throw new Error(`chainId ${chainId} is not a supported chain`);
+      }
+      // throws (the round fails, nothing is saved) while the RPC is down
+      await this.ensureProgressRow(chainId, chainName);
+      pollerProgress = await read();
+      if (!pollerProgress) {
+        throw new Error(`chainId ${chainId}: no poller_progress row`);
+      }
+    }
     return pollerProgress.lastPolledBlock;
   }
 
@@ -281,277 +217,515 @@ export class EventPollerService {
     return chainProgress;
   }
 
-  clearAllEvmPollTasks() {
-    const intervals = this.schedulerRegistry.getIntervals();
-    for (const interval of intervals) {
-      this.schedulerRegistry.deleteInterval(interval);
-      this.logger.warn(
-        `clearAllEvmPollTasks: Deleted polling task ${interval}`,
-      );
-    }
-    this.logger.warn(`clearAllEvmPollTasks: Deleted all EVM polling tasks`);
+  /** The event RPC pool: block timestamps come from it. */
+  protected eventProvider(chainId: number): ethers.providers.Provider {
+    const rpcUrl = this.rpcHandlerService.getRpcUrl(chainId, RpcEnd.event);
+    return createEthersProvider(rpcUrl, +chainId);
   }
 
-  clearAllRetryTasks() {
-    const timeouts = this.schedulerRegistry.getTimeouts();
-    for (const timeout of timeouts) {
-      this.schedulerRegistry.deleteTimeout(timeout);
-      this.logger.warn(`clearAllEvmPollTasks: Deleted polling task ${timeout}`);
-    }
-    this.logger.warn(`clearAllRetryTasks: Deleted all retry tasks`);
+  /**
+   * The event RPC pool, as one JSON-RPC batch per range: the logs and the
+   * header of the range's last block come from the same node (S11,
+   * common/utils/poller-logs.ts).
+   */
+  protected logSource(chainId: number): JsonRpcBatch {
+    return httpJsonRpcBatch(
+      this.rpcHandlerService.getRpcUrl(chainId, RpcEnd.event),
+    );
   }
 
+  /**
+   * One round, unless the previous one of this chain is still running, in
+   * this process or in another replica (job lock, T9). Rounds are safe to
+   * overlap anyway (idempotent handlers; each round saves progress only past
+   * what it applied itself), the lock only saves the duplicate work.
+   */
   async evmPoll(
     chainId: number,
-    seaportAddress: string,
+    seaportAddresses: string[],
     pollingBatch: number,
-    retryLimit: number,
-    retryCnt: number,
   ): Promise<boolean> {
-    const retry_task_timestamp = new Date().getTime();
-    const rpcUrl = this.rpcHandlerService.getRpcUrl(chainId, RpcEnd.event);
-    const provider = new ethers.providers.StaticJsonRpcProvider(
-      rpcUrl,
-      +chainId,
-    );
-    const seaport = new ethers.Contract(seaportAddress, SEAPORT_ABI, provider);
-
-    if (this.getChainContractProgress(chainId, seaportAddress).isRunning) {
-      this.logger.debug(
-        `chainId ${chainId} seaportAddress ${seaportAddress} task is running, skip this time.`,
-      );
-      return;
-    }
-
-    this.setChainContractProgress(chainId, seaportAddress, {
-      isRunning: true,
-      isFinished: false,
-    });
-    let fromBlock: number;
+    let done = false;
     try {
-      fromBlock = (await this.getLastPolledBlockNumber(chainId)) + 1;
+      await runExclusive(
+        this.cacheService,
+        `seaport-poller:${chainId}`,
+        POLLER_LOCK_TTL_SECONDS,
+        async (run) => {
+          // review 5 V1: a listing re-derivation that fails in this round
+          // (after a fill) is recorded in poller_dead_letter and retried by
+          // the next rounds; the event goes on
+          done = await withSideFailureSink(
+            (orderId, error, context) =>
+              this.orderStateService.recordRevalidationFailure(orderId, error, context),
+            () => this.pollRound(chainId, seaportAddresses, pollingBatch, run),
+            // review 9 S1: the side work of an event / a round is bounded;
+            // the rest is deferred to the retry below (retrySideFailures)
+            {
+              defer: (ids, context) => this.orderStateService.deferRevalidations(ids, context),
+              budget: {
+                maxPerEvent: env.pollerSideMaxPerEvent(),
+                eventBudgetMs: env.pollerSideEventBudgetMs(),
+                roundBudgetMs: env.pollerSideRoundBudgetMs(),
+              },
+            },
+          );
+          // review 6 X16: the retries of failed side re-derivations run
+          // AFTER the event range (never in front of it), under a row / time
+          // budget and a per-contract circuit breaker: an order whose
+          // contract hangs can not use up the round
+          await this.retrySideFailures(chainId);
+        },
+        this.logger,
+        { maxRunMs: env.pollerMaxRunMs() },
+      );
     } catch (err) {
-      this.logger.warn(`chainId ${chainId} Database Error: ${err.message}`);
-      // this.setRetryTask(
-      //   `Chain_${chainId}_retry_task_${retry_task_timestamp}`,
-      //   chainId,
-      //   rpcEndpoint,
-      //   seaportAddress,
-      //   pollingBatch,
-      //   retryLimit,
-      //   retryCnt,
-      // );
-      this.setChainContractProgress(chainId, seaportAddress, {
-        isRunning: false,
-      });
+      this.logger.error(`chainId ${chainId} poll failed: ${err.message}`);
       return false;
     }
+    return done;
+  }
 
+  /**
+   * Review 5 V1 / review 6 X16: orders whose side re-derivation failed in an
+   * earlier event (recorded instead of holding the poller) are retried here,
+   * after the round's event range, each on its own, at the block stored
+   * with it (X2), within OrderStateService's per-round budget; never throws
+   * for an order (it is recorded again / parked), only when the lock is lost.
+   */
+  async retrySideFailures(chainId: number) {
+    try {
+      await this.orderStateService.retryFailedRevalidations(chainId);
+    } catch (err) {
+      if (err instanceof JobLockLostError) throw err;
+      this.logger.error(`chainId ${chainId}: retry of failed order re-derivations: ${redactUrls(`${err?.message ?? err}`)}`);
+    }
+  }
+
+  async pollRound(
+    chainId: number,
+    seaportAddresses: string[],
+    pollingBatch: number,
+    // the job lock of this round: no checkpoint is written once it was lost
+    // (a round of another replica may have sent the checkpoint back, T12)
+    run?: ExclusiveRun,
+  ): Promise<boolean> {
+    const provider = this.eventProvider(chainId);
+    const fromBlock = (await this.getLastPolledBlockNumber(chainId)) + 1;
     if (!fromBlock) {
-      this.logger.warn(
-        `chainId ${chainId} poll: invalid fromBlock. Could result from failing call to DB`,
-      );
-      this.setChainContractProgress(chainId, seaportAddress, {
-        isRunning: false,
-      });
+      this.logger.warn(`chainId ${chainId} poll: invalid fromBlock`);
       return false;
     }
 
     let latestBlock: number;
     try {
-      latestBlock = await this.eventPollerDao.getLatestBlockNumber(chainId);
-      // latestBlock = await this.getLatestBlockNumber(seaport);
+      // reorg / node-lag margin (EVENT_POLLER_CONFIRMATIONS, default 5)
+      latestBlock =
+        (await this.eventPollerDao.getLatestBlockNumber(chainId)) -
+        env.pollerConfirmations();
     } catch (err) {
       this.logger.warn(`chain ${chainId} RPC Error: ${err.message}`);
-      // this.setRetryTask(
-      //   `Chain_${chainId}_retry_task_${retry_task_timestamp}`,
-      //   chainId,
-      //   rpcEndpoint,
-      //   seaportAddress,
-      //   pollingBatch,
-      //   retryLimit,
-      //   retryCnt,
-      // );
       this.rpcHandlerService.switchRpcIndex(chainId, RpcEnd.event);
-      this.setChainContractProgress(chainId, seaportAddress, {
-        isRunning: false,
-      });
       return false;
     }
 
-    if (!latestBlock || latestBlock < fromBlock) {
-      this.logger.warn(
-        `chainId ${chainId} poll: invalid latestBlock. Could result from failure of RPC endpoint`,
-      );
-      this.setChainContractProgress(chainId, seaportAddress, {
-        isRunning: false,
-      });
+    // Events an operator re-queued from the dead letters are behind the
+    // progress: tried on every round, also when the poller has caught up with
+    // the head (G17: they were only tried when there were new blocks).
+    await this.retryRequeued(chainId, provider, seaportAddresses, fromBlock - 1);
+
+    if (!latestBlock) {
+      this.logger.warn(`chainId ${chainId} poll: invalid latestBlock`);
       return false;
+    }
+
+    // T12: ranges read once are read again once they are deeper; a range
+    // whose second answer differs sends the read checkpoint back
+    if (await this.confirmFinality(chainId, seaportAddresses, fromBlock - 1, latestBlock, run)) {
+      return false;
+    }
+    // review 7 Y6: a saved progress above the head is said loudly (and
+    // never moved here)
+    reportProgressAhead(this.logger, 'Seaport poller', chainId, fromBlock - 1, latestBlock + env.pollerConfirmations());
+    if (latestBlock < fromBlock) {
+      // caught up with the chain head
+      return true;
     }
 
     let toBlock =
       fromBlock + pollingBatch <= latestBlock
         ? fromBlock + pollingBatch
         : latestBlock;
-
-    // 如果相差超过2000个区块，每次抓取block最大值
+    // far behind: at most EVENT_POLLER_MAX_CATCH_BLOCK_NUMBER blocks per round
     if (latestBlock - fromBlock > 2000) {
       const maxCatchBlockNumber =
         +this.configService.get('EVENT_POLLER_MAX_CATCH_BLOCK_NUMBER') ||
         pollingBatch;
-      const actualBatch = Math.min(maxCatchBlockNumber, pollingBatch);
-      toBlock = fromBlock + actualBatch;
+      toBlock = fromBlock + Math.min(maxCatchBlockNumber, pollingBatch);
     }
 
     let events: ethers.Event[];
     try {
-      events = await this.eventPollerDao.queryFilter({
-        chainId: chainId,
-        contract: seaport,
-        fromBlock: fromBlock,
-        toBlock: toBlock,
-        eventFilter: this.eventFilter,
-      });
-      // events = await this.getEvents(chainId, seaport, fromBlock, toBlock);
+      events = await this.getSeaportEvents(
+        chainId,
+        provider,
+        seaportAddresses,
+        fromBlock,
+        toBlock,
+      );
     } catch (err) {
-      this.logger.warn(`chain ${chainId} RPC Error: ${err.message}`);
-      // this.setRetryTask(
-      //   `Chain_${chainId}_retry_task_${retry_task_timestamp}`,
-      //   chainId,
-      //   rpcEndpoint,
-      //   seaportAddress,
-      //   pollingBatch,
-      //   retryLimit,
-      //   retryCnt,
-      // );
+      // nothing is saved: the range is read again (S11: also when the node
+      // that answered had not reached toBlock)
+      this.reportRangeFailure(chainId, fromBlock, toBlock, err);
       this.rpcHandlerService.switchRpcIndex(chainId, RpcEnd.event);
-      this.setChainContractProgress(chainId, seaportAddress, {
-        isRunning: false,
-      });
       return false;
     }
-
-    // await until all contract task finished
-    this.setChainContractProgress(chainId, seaportAddress, {
-      isFinished: true,
-      blockNumber: toBlock,
-    });
-    await this.waitForChainAllContractProgressIsFinished(chainId);
+    this.rangeFailures.delete(chainId);
 
     if (events.length === 0) {
+      run?.check();
+      await this.rangeReads(chainId).record(firstRead([], fromBlock, toBlock));
+      run?.check(); // B10: the lock may be lost during any await
       await this.saveProgress(chainId, toBlock);
       this.logger.debug(
         `chainId ${chainId} poll: Skip from Block ${fromBlock} to Block ${toBlock}`,
       );
-      this.setChainContractProgress(chainId, seaportAddress, {
-        isRunning: false,
-      });
       return true;
     }
     this.logger.debug(
       `chainId ${chainId} poll: ${events.length} Seaport events from Block ${fromBlock} to Block ${toBlock}`,
     );
 
-    const wrapEvents = this.wrapEvent(seaport, events);
-
-    await promise
-      .map(
-        wrapEvents,
-        (item) => {
-          item.eventNames.map(async (eventName) => {
-            eventName.events.map((e) => {
-              this.handleEvent(chainId, seaport, e);
-            });
-            // 对于 OrderFulfilled 需要额外处理
-            if (eventName.eventName === 'OrderFulfilled') {
-              await this.handleFulfilledOrderTradeReward(
-                chainId,
-                seaport,
-                item.txHash,
-                eventName,
-              );
-            }
-          });
-        },
-        {
-          concurrency: 5,
-        },
-      ) // 設定同時並行的數量
-      .then(() => {
-        this.saveProgress(chainId, toBlock);
-        return true;
-      })
-      .catch((err) => {
-        // this.setRetryTask(
-        //   `Chain_${chainId}_retry_task_${retry_task_timestamp}`,
-        //   chainId,
-        //   rpcEndpoint,
-        //   seaportAddress,
-        //   pollingBatch,
-        //   retryLimit,
-        //   retryCnt,
-        // );
-        this.logger.error(`chainId ${chainId} Database Error: ${err.message}`);
-        return false;
-      })
-      .finally(() => {
-        this.setChainContractProgress(chainId, seaportAddress, {
-          isRunning: false,
-        });
-        this.logger.debug(`chainId ${chainId} task completed`);
-      });
+    // Every handler is safe to repeat (OrderStateService), so an event that
+    // fails is tried again on a later round, with backoff; progress stops
+    // in front of the first block that has one. A failure of the RPC endpoint
+    // is retried for as long as it takes; after EVENT_POLLER_MAX_ATTEMPTS
+    // failures of the handler itself the event is parked in
+    // poller_dead_letter and no longer holds the poller up
+    // (common/utils/poller-retry.ts).
+    const round = await applyRound(
+      events.map((event) => this.toPollerEvent(event)),
+      (pollerEvent) => this.handleEvent(chainId, pollerEvent.item),
+      this.pollerDeadLetterDao.storeFor('seaport', chainId),
+      {
+        concurrency: 5,
+        logger: this.logger,
+        label: `Seaport poller (chain ${chainId})`,
+        stallAfter: env.pollerStallAlertAfter(),
+      },
+    );
+    const done = progressAfterRound(toBlock, round.blocked);
+    if (round.blocked.length > 0) {
+      this.logger.error(
+        `chainId ${chainId} poll: ${round.blocked.length} events not applied yet, retrying from block ${done + 1}`,
+      );
+    }
+    // U9: sale / cancel rows of a transaction this read applied completely
+    // whose log index the read did not answer (re-mined after a reorg)
+    run?.check();
+    await this.deleteSupersededRows(
+      chainId,
+      events,
+      new Set(round.applied.map((event) => event.key)),
+    );
+    if (done >= fromBlock) {
+      // what this read answered, for its second read (before the progress)
+      run?.check();
+      await this.rangeReads(chainId).record(
+        firstRead(events as unknown as LogIdentity[], fromBlock, done),
+      );
+      run?.check();
+      await this.saveProgress(chainId, done);
+    }
+    return round.blocked.length === 0;
   }
 
   /**
-   * 合并事件（依次按照txHash, eventName分组）返回 { txHash: string; eventNames: { eventName: string; events: ethers.Event[] }[]; }[]
-   * @param events
+   * U9 (review 4, decision 11): a transaction re-mined by a reorg inside the
+   * confirmation window can carry its Seaport logs at other log indexes; its
+   * fill / cancel is applied again under the new index (the rows are unique
+   * per log). For every transaction of this read whose events were ALL
+   * applied in this round, the rows of the same transaction and order with
+   * a log index this read did not answer are deleted (SeaportOrderHistoryDao
+   * .deleteSupersededEventRows). A block holds all logs of its transactions
+   * and the read covers whole blocks with every Seaport topic the history
+   * is written from, so the read is complete for each transaction it names.
+   * Model: specs/PollerProgress.tla "supersedeSale", S9 / S9a.
    */
-  wrapEvent(seaport: ethers.Contract, events: ethers.Event[]) {
-    const res: {
-      txHash: string;
-      eventNames: { eventName: string; events: ethers.Event[] }[];
-    }[] = [];
+  private async deleteSupersededRows(
+    chainId: number,
+    events: ethers.Event[],
+    appliedKeys: Set<string>,
+  ) {
+    const byTx = new Map<string, { all: string[]; logs: { logIndex: number; orderHash: string }[] }>();
     for (const event of events) {
-      const txHash = event.transactionHash;
-      const parsedEvent = seaport.interface.parseLog(event);
-      const eventName = parsedEvent.name;
-      let resItem = res.find((e) => e.txHash === txHash);
-      if (!resItem) {
-        resItem = { txHash: txHash, eventNames: [] };
-        res.push(resItem);
+      const tx = `${event.transactionHash}`.toLowerCase();
+      const entry = byTx.get(tx) ?? { all: [], logs: [] };
+      byTx.set(tx, entry);
+      entry.all.push(this.toPollerEvent(event).key);
+      let parsed: ethers.utils.LogDescription;
+      try {
+        parsed = this.seaportInterface.parseLog(event);
+      } catch {
+        continue; // not decodable: it failed in the round and blocks the tx below
       }
-      let itemEventName = resItem.eventNames.find(
-        (e) => e.eventName === eventName,
-      );
-      if (!itemEventName) {
-        itemEventName = { eventName: eventName, events: [] };
-        resItem.eventNames.push(itemEventName);
+      if (parsed.name === 'OrderFulfilled' || parsed.name === 'OrderCancelled') {
+        entry.logs.push({
+          logIndex: Number(event.logIndex),
+          orderHash: `${parsed.args.orderHash}`,
+        });
       }
-      itemEventName.events.push(event);
     }
-    return res;
+    for (const [tx, entry] of byTx) {
+      if (entry.logs.length === 0 || !entry.all.every((key) => appliedKeys.has(key))) {
+        continue;
+      }
+      const deleted = await this.seaportOrderHistoryDao.deleteSupersededEventRows(
+        chainId,
+        tx,
+        entry.logs,
+      );
+      if (deleted.length > 0) {
+        this.logger.warn(
+          `chainId ${chainId}: tx ${tx} was re-mined (reorg inside the confirmation window): ${deleted.length} history row(s) of an earlier log index replaced`,
+        );
+      }
+    }
   }
 
-  async handleEvent(
+  /** poller_range_read of this chain (T12) */
+  private rangeReads(chainId: number): RangeReadStore {
+    return this.eventPollerDao.rangeReads('seaport', chainId);
+  }
+
+  // consecutive failed second reads (see rangeFailuresMap)
+  private finalityFailuresMap?: Map<number, number>;
+
+  /**
+   * The second read of the ranges that are deep enough (T12,
+   * common/utils/poller-logs.ts `confirmRanges`). Returns true when a range
+   * differed and the read checkpoint went back (the round ends; the next one
+   * reads that range again). A second read that fails is retried on the next
+   * round; the first reads go on meanwhile (only the final checkpoint waits).
+   */
+  private async confirmFinality(
     chainId: number,
-    seaport: ethers.Contract,
-    event: ethers.Event,
+    seaportAddresses: string[],
+    readCheckpoint: number,
+    latestBlock: number,
+    // U18: no finalisation / rewind once the round's job lock was lost
+    run?: ExclusiveRun,
+  ): Promise<boolean> {
+    const failures = (this.finalityFailuresMap ??= new Map());
+    let outcome: FinalityOutcome;
+    try {
+      outcome = await confirmRanges({
+        batch: this.logSource(chainId),
+        filters: seaportAddresses.map((address) => ({
+          address,
+          topics: this.eventFilter.topics,
+        })),
+        store: this.rangeReads(chainId),
+        readCheckpoint,
+        latestBlock,
+        confirmations: env.pollerConfirmations(),
+        rewind: (block) => this.saveProgress(chainId, block),
+        check: () => run?.check(),
+      });
+    } catch (err) {
+      if (err instanceof JobLockLostError) throw err;
+      const count = (failures.get(chainId) ?? 0) + 1;
+      failures.set(chainId, count);
+      const message = `chain ${chainId} second read of a block range failed (${count} time(s) in a row), the final checkpoint waits: ${err.message}`;
+      if (count >= env.pollerStallAlertAfter()) {
+        this.logger.error(`STALLED Seaport poller finality: ${message}`);
+      } else {
+        this.logger.warn(message);
+      }
+      return false;
+    }
+    failures.delete(chainId);
+    if (outcome.changed) {
+      const { range, logCount } = outcome.changed;
+      this.logger.error(
+        `chainId ${chainId}: blocks ${range.fromBlock}-${range.toBlock} answered ${logCount} Seaport logs on the second read, ${range.logCount} (or other ones) on the first: the range is read and applied again`,
+      );
+      return true;
+    }
+    return false;
+  }
+
+  // consecutive failed range reads (a plain field would be missing in
+  // instances made without the constructor, as the unit tests make them)
+  private rangeFailuresMap?: Map<number, number>;
+  private get rangeFailures(): Map<number, number> {
+    return (this.rangeFailuresMap ??= new Map());
+  }
+
+  /** A range that could not be read: a warning, an error once it keeps failing (S17). */
+  private reportRangeFailure(chainId: number, fromBlock: number, toBlock: number, err: Error) {
+    const failures = (this.rangeFailures.get(chainId) ?? 0) + 1;
+    this.rangeFailures.set(chainId, failures);
+    const message = `chain ${chainId} blocks ${fromBlock}-${toBlock} not read (${failures} time(s) in a row), nothing saved: ${err.message}`;
+    if (failures >= env.pollerStallAlertAfter()) {
+      this.logger.error(`STALLED Seaport poller: ${message}`);
+    } else {
+      this.logger.warn(message);
+    }
+  }
+
+  /**
+   * The Seaport events of every configured address in the block range, in
+   * chain order, read in one JSON-RPC batch together with the header of
+   * `toBlock` (S11: a node that had not reached `toBlock` is an error, not
+   * "no events"). Throws if anything could not be read: the whole range is
+   * then read again on the next round.
+   */
+  async getSeaportEvents(
+    chainId: number,
+    provider: ethers.providers.Provider,
+    seaportAddresses: string[],
+    fromBlock: number,
+    toBlock: number,
+  ): Promise<ethers.Event[]> {
+    this.rpcHandlerService.incrCounter('EventPollerService', 'getLogs', chainId);
+    const logs = await getLogsUpTo(
+      this.logSource(chainId),
+      seaportAddresses.map((address) => ({
+        address,
+        topics: this.eventFilter.topics,
+      })),
+      fromBlock,
+      toBlock,
+    );
+    return logs.map((log) => this.toEvent(log as ethers.providers.Log, provider));
+  }
+
+  private toEvent(
+    log: ethers.providers.Log,
+    provider: ethers.providers.Provider,
+  ): ethers.Event {
+    return {
+      ...log,
+      getBlock: () =>
+        rpcRequest(`eth_getBlockByHash ${log.blockHash}`, async () => {
+          const block = await provider.getBlock(log.blockHash);
+          if (!block) {
+            // the node does not know the block (behind, or another fork)
+            throw new TransientRpcError(`block ${log.blockHash} not found on the node`);
+          }
+          return block;
+        }),
+    } as unknown as ethers.Event;
+  }
+
+  private toPollerEvent(event: ethers.Event): PollerEvent<ethers.Event> {
+    return {
+      key: `${event.transactionHash}:${event.logIndex}`,
+      blockNumber: event.blockNumber,
+      txHash: event.transactionHash,
+      logIndex: event.logIndex,
+      payload: {
+        address: event.address,
+        topics: event.topics,
+        data: event.data,
+        blockNumber: event.blockNumber,
+        blockHash: event.blockHash,
+        transactionHash: event.transactionHash,
+        transactionIndex: event.transactionIndex,
+        logIndex: event.logIndex,
+      },
+      item: event,
+    };
+  }
+
+  /**
+   * Applies the events an operator re-queued (a parked row set back to
+   * 'retrying'). They are behind the poller's progress, so they do not hold
+   * it up; a failure of the handler counts as another attempt and may park
+   * them again.
+   */
+  private async retryRequeued(
+    chainId: number,
+    provider: ethers.providers.Provider,
+    seaportAddresses: string[],
+    upToBlock: number,
   ) {
-    const parsedEvent = seaport.interface.parseLog(event);
+    const rows = await this.pollerDeadLetterDao.requeued(
+      'seaport',
+      chainId,
+      upToBlock,
+    );
+    if (rows.length === 0) return;
+    const round = await applyRound(
+      rows.map((row) =>
+        this.toPollerEvent(
+          this.toEvent(row.payload as ethers.providers.Log, provider),
+        ),
+      ),
+      async (pollerEvent) => {
+        if (!seaportAddresses.includes(`${pollerEvent.item.address}`.toLowerCase())) {
+          throw new Error(
+            `re-queued event ${pollerEvent.key} is from ${pollerEvent.item.address}, not a configured Seaport`,
+          );
+        }
+        await this.handleEvent(chainId, pollerEvent.item);
+      },
+      this.pollerDeadLetterDao.storeFor('seaport', chainId),
+      {
+        concurrency: 1,
+        logger: this.logger,
+        label: `Seaport poller (chain ${chainId}, re-queued)`,
+        stallAfter: env.pollerStallAlertAfter(),
+      },
+    );
+    for (const event of round.applied) {
+      this.logger.log(
+        `chainId ${chainId}: re-queued event ${event.key} (block ${event.blockNumber}) applied`,
+      );
+    }
+  }
+
+  async handleEvent(chainId: number, event: ethers.Event) {
+    const parsedEvent = this.seaportInterface.parseLog(event);
 
     const eventName = parsedEvent.name;
-    const offerer = parsedEvent.args.offerer;
     this.logger.log(`eventName ${eventName} ${parsedEvent.args.toString()}`);
 
-    // 避免30s重複執行相同事件可能造成並發修改錯誤
-    const eventKey = `event:${eventName}:${parsedEvent.args.toString()}`;
+    // Saves the work of handling the same log again within 30 s (a batch that
+    // is polled again because another of its events failed). Written only
+    // after the handler succeeded: it means "applied", not "seen".
+    const eventKey = `event:${chainId}:${event.transactionHash}:${event.logIndex}`;
     if (await this.cacheService.getCache(eventKey)) {
       this.logger.log(
         `eventName ${eventName} ${parsedEvent.args} have been handled`,
       );
       return;
-    } else {
-      await this.cacheService.setCache(eventKey, 30);
+    }
+
+    await this.applyEvent(chainId, parsedEvent, event);
+    await this.cacheService.setCache(eventKey, true, 30);
+  }
+
+  private async applyEvent(
+    chainId: number,
+    parsedEvent: ethers.utils.LogDescription,
+    event: ethers.Event,
+  ) {
+    const eventName = parsedEvent.name;
+
+    // CounterIncremented(newCounter, offerer) voids the orders the offerer
+    // signed on this Seaport with a lower counter (statechart T5)
+    if (eventName === 'CounterIncremented') {
+      await this.orderStateService.cancelAllOf(
+        parsedEvent.args.offerer,
+        chainId,
+        {
+          newCounter: parsedEvent.args.newCounter.toString(),
+          exchangeAddress: event.address,
+        },
+      );
+      return;
     }
 
     const dbOrder = await this.seaportOrderRepository.findOne({
@@ -570,722 +744,9 @@ export class EventPollerService {
       return;
     }
 
-    try {
-      if (eventName === 'OrderFulfilled') {
-        const txHash = event.transactionHash;
-        const exchangeAddress = event.address.toLowerCase();
-        const orderFulfilledResponse: OrderFulfilledResponse = {
-          orderHash: parsedEvent.args.orderHash,
-          offerer: parsedEvent.args.offerer,
-          zone: parsedEvent.args.zone,
-          recipient: parsedEvent.args.recipient,
-          offer: parsedEvent.args.offer,
-          consideration: parsedEvent.args.consideration,
-        };
-        const block = await event.getBlock();
-        const blockTime = new Date(block.timestamp * 1000);
-
-        await this.orderService.handleOrderFulfilledEvent(
-          txHash,
-          exchangeAddress,
-          orderFulfilledResponse,
-          chainId,
-          blockTime,
-        );
-      } else if (eventName === 'OrderCancelled') {
-        const txHash = event.transactionHash;
-        const orderCancelledResponse: OrderCancelledResponse = {
-          orderHash: parsedEvent.args.orderHash,
-          offerer: parsedEvent.args.offerer,
-          zone: parsedEvent.args.zone,
-        };
-        const blockTime = new Date((await event.getBlock()).timestamp * 1000);
-
-        await this.orderService.handleOrderCancelledEvent(
-          txHash,
-          blockTime,
-          orderCancelledResponse,
-          chainId,
-        );
-      } else if (eventName === 'OrderValidated') {
-        const orderHash = parsedEvent.args.orderHash;
-        await this.updateValidatedOrder(orderHash, offerer, chainId);
-      } else if (eventName === 'CounterIncremented') {
-        await this.updateAllCancelledOrder(offerer, chainId);
-      }
-    } catch (err) {
-      console.log(err);
-      throw new Error(`${err.message}`);
-    }
-  }
-
-  async updateFulfilledOrder(
-    orderHash: string,
-    offerer: string,
-    chainId: number,
-  ) {
-    const updatedCount = await this.seaportOrderRepository.update(
-      {
-        isFillable: false,
-      },
-      {
-        where: {
-          hash: orderHash,
-          offerer: offerer.toLowerCase(),
-          chainId: chainId,
-        },
-      },
-    );
-    return updatedCount;
-  }
-
-  async updateCancelledOrder(
-    orderHash: string,
-    offerer: string,
-    chainId: number,
-  ) {
-    const updatedCount = await this.seaportOrderRepository.update(
-      {
-        isFillable: false,
-        isCancelled: true,
-      },
-      {
-        where: {
-          hash: orderHash,
-          offerer: offerer.toLowerCase(),
-          chainId: chainId,
-        },
-      },
-    );
-
-    const dbOrder = await this.seaportOrderRepository.findOne({
-      where: {
-        hash: orderHash,
-        offerer: offerer.toLowerCase(),
-        chainId: chainId,
-      },
-      include: [
-        {
-          model: SeaportOrderAsset,
-          where: {
-            side: 1,
-            itemType: { [Op.in]: [4, 5] },
-          },
-        },
-      ],
-    });
-
-    if (!dbOrder) {
-      this.logger.debug(
-        `chainId ${chainId} poll: orderHash ${orderHash} is not exist in database order`,
-      );
-      return;
-    }
-
-    if (
-      dbOrder.category === Category.OFFER &&
-      dbOrder.offerType === OfferType.COLLECTION
-    ) {
-      const collection = await this.collectionRepository.findOne({
-        attributes: ['id', 'slug'],
-        where: {
-          contractAddress: dbOrder.SeaportOrderAssets[0].token.toLowerCase(),
-          chainId: chainId,
-        },
-      });
-      if (collection) {
-        const bestCollectionOffer =
-          await this.orderService.getBestCollectionOffer(collection.slug);
-        if (
-          bestCollectionOffer.hasBestCollectionOrder &&
-          bestCollectionOffer.bestSeaportOrder.hash?.toLowerCase() ===
-          orderHash?.toLowerCase()
-        ) {
-          const newBestCollectionOffer =
-            await this.orderService.getBestCollectionOffer(
-              collection.slug,
-              true,
-            );
-          this.logger.debug(
-            `chainId ${chainId} poll: update best collection offer orderId ${newBestCollectionOffer.bestCollectionOfferOrder.id} orderHash ${newBestCollectionOffer.bestCollectionOfferOrder.id}`,
-          );
-        }
-      }
-    }
-
-    return updatedCount;
-  }
-
-  async updateValidatedOrder(
-    orderHash: string,
-    offerer: string,
-    chainId: number,
-  ) {
-    const updatedCount = await this.seaportOrderRepository.update(
-      {
-        isValidated: true,
-      },
-      {
-        where: {
-          hash: orderHash,
-          offerer: offerer.toLowerCase(),
-          chainId: chainId,
-        },
-      },
-    );
-    await this.seaportOrderHistoryDao.updateOrderHistoryStatus(
-      { orderHash: orderHash, chainId: chainId },
-      OrderStatus.VALIDATED,
-    );
-    return updatedCount;
-  }
-
-  async updateAllCancelledOrder(offerer: string, chainId: number) {
-    const updatedCount = await this.seaportOrderRepository.update(
-      {
-        isFillable: false,
-        isCancelled: true,
-      },
-      {
-        where: {
-          offerer: offerer.toLowerCase(),
-          chainId: chainId,
-        },
-      },
-    );
-
-    //
-    const seaOrders = await this.seaportOrderRepository.findAll({
-      attributes: ['hash'],
-      where: {
-        offerer: offerer.toLowerCase(),
-        chainId: chainId,
-      },
-    });
-    Promise.map(
-      seaOrders,
-      async (order) => {
-        await this.updateOrderAssetExtra(order.hash, offerer, chainId);
-
-        await this.seaportOrderHistoryDao.updateOrderHistoryStatus(
-          { orderHash: order.hash, chainId: chainId },
-          OrderStatus.CANCELED,
-        );
-      },
-      { concurrency: 2 },
-    );
-
-    return updatedCount;
-  }
-
-  async createFulfilledOrderHistory(
-    event: ethers.Event,
-    orderFulfilledResponse: OrderFulfilledResponse,
-    chainId: number,
-  ) {
-    const dbOrderHistory = await this.seaportOrderHistoryRepository.findAll({
-      where: {
-        hash: orderFulfilledResponse.orderHash,
-        txHash: event.transactionHash,
-        chainId: chainId,
-      },
-    });
-    // check if order history IS exist, skip
-    //確保不會記錄重複的 order history
-    if (dbOrderHistory && dbOrderHistory.length > 0) {
-      // update service fee info of order history
-      for (const orderHistory of dbOrderHistory) {
-        if (!orderHistory.serviceFeeUsdPrice) {
-          const { serviceFeeAmount, serviceFeeUsdPrice } =
-            await this.orderDao.getOrderServiceFeeInfo(
-              chainId,
-              orderFulfilledResponse.consideration as any,
-            );
-          orderHistory.serviceFeeAmount = serviceFeeAmount;
-          orderHistory.serviceFeeUsdPrice = serviceFeeUsdPrice?.toNumber();
-          await orderHistory.save();
-          this.logger.debug(
-            `update service fee info success ${serviceFeeUsdPrice?.toNumber()}`,
-          );
-        }
-      }
-
-      return dbOrderHistory;
-    }
-
-    const dbOrder = await this.seaportOrderRepository.findOne({
-      where: {
-        hash: orderFulfilledResponse.orderHash,
-        chainId: chainId,
-      },
-      include: [
-        {
-          attributes: ['id'],
-          model: SeaportOrderAsset,
-        },
-      ],
-    });
-    // check if order IS NOT exist, skip
-    // 確保不會記錄不是我們這邊的訂單的 history
-    if (!dbOrder) {
-      this.logger.debug(
-        `chainId ${chainId} poll: OrderFulfilled event ${event.transactionHash} orderHash ${orderFulfilledResponse.orderHash} is not exist in database order`,
-      );
-      return;
-    }
-
-    // 把訂單的 asset 跟 currency 分開
-    const { orderAssets, orderCurrencies } = this.getFulfilledOrderAssets(
-      dbOrder,
-      orderFulfilledResponse,
-    );
-    const { orderPrice, currencySymbol, orderUsdPrice } =
-      await this.getFulfilledOrderPrice(chainId, orderCurrencies);
-
-    // cal service fee usd price
-    const { serviceFeeAmount, serviceFeeUsdPrice } =
-      await this.orderDao.getOrderServiceFeeInfo(
-        chainId,
-        orderFulfilledResponse.consideration as any[],
-      );
-
-    const orderHistories = [];
-    const txHash = (await event.getTransaction()).hash;
-    const txTime = new Date((await (await event.getBlock()).timestamp) * 1000);
-
-    // offer items
-    // 代表成交 list
-    for (const item of orderFulfilledResponse.offer) {
-      // if it's NFT, it's fulfilled offer
-      if (item.itemType > 1) {
-        orderHistories.push({
-          contractAddress: item.token.toLowerCase(),
-          tokenId: item.identifier.toString(),
-          amount: item.amount.toString(),
-          chainId: chainId,
-          category: AssetEventCategory.SALE,
-          startTime: txTime,
-          price: orderPrice.toNumber(),
-          currencySymbol: currencySymbol,
-          usdPrice: orderUsdPrice.toNumber(),
-          fromAddress: orderFulfilledResponse.offerer.toLowerCase(),
-          toAddress: orderFulfilledResponse.recipient.toLowerCase(),
-          hash: orderFulfilledResponse.orderHash,
-          txHash: txHash,
-          exchangeAddress: event.address.toLowerCase(),
-        });
-      }
-    }
-
-    // consideration items
-    // 代表成交 offer
-    for (const item of orderFulfilledResponse.consideration) {
-      // 因為 offer 訂單的 NFT 有時候會經過 aggregator 合約，所以要找出真正的 fromAddress
-      let fromAddress = orderFulfilledResponse.recipient.toLowerCase();
-      if (fromAddress === AggregatorAddresses[chainId].toLowerCase()) {
-        const transactionReceipt =
-          await this.gatewayService.getTransactionReceipt(chainId, txHash);
-        const logs = transactionReceipt.logs;
-
-        // 從 logs 找出這個 token 的 transfer event
-        const transferLog = logs.find((log) => {
-          const tokenId = log.topics[3]
-            ? ethers.BigNumber.from(log.topics[3]).toString()
-            : null;
-          if (!tokenId) {
-            return false;
-          }
-
-          return (
-            log.topics[0] === TRANSFER_TOPIC0 &&
-            log.address.toLowerCase() === item.token.toLowerCase() &&
-            // to address is in AggregatorAddresses
-            '0x' + log.topics[2].slice(26) ===
-            AggregatorAddresses[chainId].toLowerCase() &&
-            ethers.BigNumber.from(log.topics[3]).eq(item.identifier)
-          );
-        });
-        if (transferLog) {
-          fromAddress = '0x' + transferLog.topics[1].slice(26).toLowerCase();
-        }
-      }
-
-      // if it's NFT, it's fulfilled order
-      if (item.itemType > 1) {
-        orderHistories.push({
-          contractAddress: item.token.toLowerCase(),
-          tokenId: item.identifier.toString(),
-          amount: item.amount.toString(),
-          chainId: chainId,
-          category: AssetEventCategory.SALE,
-          startTime: txTime,
-          price: orderPrice.toNumber(),
-          serviceFeeAmount: serviceFeeAmount,
-          serviceFeeUsdPrice: serviceFeeUsdPrice?.toNumber(),
-          currencySymbol: currencySymbol,
-          usdPrice: orderUsdPrice.toNumber(),
-          fromAddress,
-          toAddress: orderFulfilledResponse.offerer.toLowerCase(),
-          hash: orderFulfilledResponse.orderHash,
-          txHash: txHash,
-          exchangeAddress: event.address.toLowerCase(),
-        });
-      }
-    }
-
-    const updatedCount =
-      await this.seaportOrderHistoryRepository.bulkCreate(orderHistories);
-
-    await promise.map(orderHistories, async (orderHistory) => {
-      await this.assetService.transferAssetOwnershipOnchain({
-        contractAddress: orderHistory.contractAddress,
-        tokenId: orderHistory.tokenId,
-        chainId: chainId.toString() as ChainId,
-        fromAddress: orderHistory.fromAddress,
-        toAddress: orderHistory.toAddress,
-      });
-    });
-
-    // 更新 availableAmount
-    // available_amount = offer.endAmount * (numerator / denominator)
-
-    // 跟 seaport 合約取得 numerator, denominator
-    const orderStatus: {
-      isValidated: boolean;
-      isCancelled: boolean;
-      totalFilled: ethers.BigNumber;
-      totalSize: ethers.BigNumber;
-    } = await this.orderDao.getSeaportOrderStatusOnChain(
-      dbOrder.hash,
-      chainId,
-      dbOrder.exchangeAddress,
-    );
-
-    let isFullyFilled = false;
-    if (orderStatus.isValidated) {
-      await Promise.all(
-        dbOrder.SeaportOrderAssets.map(async (orderAssetId) => {
-          const orderAsset = await this.seaportOrderAssetRepository.findOne({
-            where: {
-              id: orderAssetId.id,
-            },
-          });
-
-          // availableAmount = startAmount - startAmount * (totalFilled / totalSize);
-          // use ethers.BigNumber to avoid overflow
-          const startAmount = ethers.BigNumber.from(orderAsset.startAmount);
-          const availableAmount = startAmount.sub(
-            startAmount.mul(orderStatus.totalFilled).div(orderStatus.totalSize),
-          );
-          // fully filled
-          if (availableAmount.isZero()) {
-            isFullyFilled = true;
-            await this.updateFulfilledOrder(
-              orderFulfilledResponse.orderHash,
-              orderFulfilledResponse.offerer,
-              chainId,
-            );
-          }
-
-          await this.seaportOrderAssetRepository.update(
-            {
-              availableAmount: availableAmount.toString(),
-            },
-            {
-              where: {
-                id: orderAssetId.id,
-              },
-            },
-          );
-        }),
-      );
-    }
-
-    if (isFullyFilled) {
-      await this.seaportOrderHistoryDao.updateOrderHistoryStatus(
-        { orderHash: orderFulfilledResponse.orderHash, chainId: chainId },
-        OrderStatus.FULFILLED,
-      );
-    }
-
-    if (
-      dbOrder.category === Category.OFFER &&
-      dbOrder.offerType === OfferType.COLLECTION &&
-      isFullyFilled
-    ) {
-      const collection = await this.collectionRepository.findOne({
-        attributes: ['id', 'slug'],
-        where: {
-          contractAddress: orderAssets[0].contractAddress.toLowerCase(),
-          chainId: chainId,
-        },
-      });
-      if (collection) {
-        const bestCollectionOffer =
-          await this.orderService.getBestCollectionOffer(collection.slug);
-        if (
-          bestCollectionOffer.hasBestCollectionOrder &&
-          bestCollectionOffer.bestSeaportOrder?.hash?.toLowerCase() ===
-          orderFulfilledResponse.orderHash?.toLowerCase()
-        ) {
-          const newBestCollectionOffer =
-            await this.orderService.getBestCollectionOffer(
-              collection.slug,
-              true,
-            );
-          this.logger.debug(
-            `chainId ${chainId} poll: update best collection offer orderId ${newBestCollectionOffer.bestCollectionOfferOrder.id} orderHash ${newBestCollectionOffer.bestCollectionOfferOrder.id}`,
-          );
-        }
-      }
-    }
-
-    this.logger.debug(
-      `chainId: ${chainId} order hash: ${orderFulfilledResponse.orderHash} fulfilled order history created, order category: ${dbOrder.category} isFullyFilled: ${isFullyFilled}`,
-    );
-
-    const assets = await Promise.map(orderAssets, async (e) => {
-      const asset = await this.assetRepository.findOne({
-        where: {
-          token_id: e.tokenId?.toString(),
-          chain_id: chainId,
-        },
-        include: {
-          model: Contract,
-          where: {
-            address: e.contractAddress.toLowerCase(),
-          },
-        },
-      });
-      return {
-        assetId: asset.id,
-        contractAddress: e.contractAddress,
-        tokenId: e.tokenId?.toString(),
-        chainId: chainId,
-        contractType: asset.Contract.schemaName,
-      };
-    });
-    await this.orderDao.disableOrderByAssets(assets);
-
-    assets.map((asset) => {
-      if (asset.assetId) {
-        this.orderQueueService.updateAssetBestOrder(
-          asset.assetId,
-          null,
-          UpdateAssetOrderCategory.ListingAndOffer,
-        );
-      }
-    });
-
-    orderAssets.forEach((orderAsset) => {
-      if (dbOrder.category === Category.LISTING) {
-        this.orderService.updateCollectionBestListingToCache(
-          orderAsset.contractAddress,
-          chainId.toString(),
-          {
-            force: true,
-          },
-        );
-      } else if (dbOrder.category === Category.OFFER) {
-        this.orderService.updateCollectionBestOfferToCache(
-          orderAsset.contractAddress,
-          chainId.toString(),
-          {
-            force: true,
-          },
-        );
-      }
-    });
-
-    return updatedCount;
-  }
-
-  /**
-   * 获取fulfilled事件中订单assets, currencies
-   * @param dbOrder
-   * @param orderFulfilledResponse
-   */
-  getFulfilledOrderAssets(dbOrder: SeaportOrder, orderFulfilledResponse) {
-    // 把訂單的 asset 跟 currency 分開
-    const orderAssets: {
-      contractAddress: string;
-      tokenId: ethers.BigNumber;
-      amount: ethers.BigNumber;
-    }[] = [];
-    const orderCurrencies: {
-      contractAddress: string;
-      amount: ethers.BigNumber;
-    }[] = [];
-    if (dbOrder.category == Category.LISTING) {
-      // SpentItem
-      // - NFT
-      // ReceivedItem
-      // - Seller payment
-      // - Participation 1
-      // - Participation ...
-      orderFulfilledResponse.offer.forEach((item: SpentItem) => {
-        if (item.itemType > 1) {
-          orderAssets.push({
-            contractAddress: item.token,
-            tokenId: item.identifier,
-            amount: item.amount,
-          });
-        }
-      });
-      orderFulfilledResponse.consideration.forEach((item: ReceivedItem) => {
-        if (item.itemType < 2) {
-          orderCurrencies.push({
-            contractAddress: item.token,
-            amount: item.amount,
-          });
-        }
-      });
-    } else if (dbOrder.category == Category.OFFER) {
-      // SpentItem
-      // - Full payment
-      // ReceivedItem
-      // - NFT (to fulfiller)
-      // - Participation 1
-      // - Participation ...
-      orderFulfilledResponse.offer.forEach((item: SpentItem) => {
-        if (item.itemType < 2) {
-          orderCurrencies.push({
-            contractAddress: item.token,
-            amount: item.amount,
-          });
-        }
-      });
-      orderFulfilledResponse.consideration.forEach((item: ReceivedItem) => {
-        if (item.itemType > 1) {
-          orderAssets.push({
-            contractAddress: item.token,
-            tokenId: item.identifier,
-            amount: item.amount,
-          });
-        }
-      });
-    } else {
-      orderFulfilledResponse.offer.forEach((item: SpentItem) => {
-        if (item.itemType < 2) {
-          orderCurrencies.push({
-            contractAddress: item.token,
-            amount: item.amount,
-          });
-        } else {
-          orderAssets.push({
-            contractAddress: item.token,
-            tokenId: item.identifier,
-            amount: item.amount,
-          });
-        }
-      });
-
-      orderFulfilledResponse.consideration.forEach((item: ReceivedItem) => {
-        if (item.itemType < 2) {
-          orderCurrencies.push({
-            contractAddress: item.token,
-            amount: item.amount,
-          });
-        } else {
-          orderAssets.push({
-            contractAddress: item.token,
-            tokenId: item.identifier,
-            amount: item.amount,
-          });
-        }
-      });
-    }
-    return { orderAssets, orderCurrencies };
-  }
-
-  /**
-   * 获取订单价格
-   * @param chainId
-   * @param orderCurrencies
-   */
-  @Cacheable({ seconds: 60 })
-  async getFulfilledOrderPrice(
-    chainId: number,
-    orderCurrencies: {
-      contractAddress: string;
-      amount: ethers.BigNumber;
-    }[],
-  ) {
-    // calculate order price
-    // e.g., seller get 0.9 ETH
-    // + platform fee 0.025 ETH
-    // +  creator fee 0.075 ETH
-    // =      order price 1 ETH
-    let orderPrice = new BigNumber(0);
-    let currencySymbol = '';
-    let currencyDecimals = 0;
-    await Promise.map(orderCurrencies, async (orderCurrency) => {
-      if (currencySymbol === '') {
-        const currency = await this.currencyRepository.findOne({
-          where: {
-            address: orderCurrency.contractAddress.toLowerCase(),
-          },
-          include: [
-            {
-              model: Blockchain,
-              where: { chainId: chainId },
-            },
-          ],
-        });
-        // if use not in DB currency will be null
-        if (currency) {
-          currencySymbol = currency.symbol;
-          currencyDecimals = currency.decimals;
-        }
-      }
-      orderPrice = orderPrice.plus(orderCurrency.amount.toString());
-    });
-    orderPrice = orderPrice.shiftedBy(-currencyDecimals);
-
-    // if WETH need to replace to ETH, because CurrencyService don't have warped token price
-    const symbolUsd = currencySymbol
-      ? await this.thirdPartyCurrencyService.getSymbolPrice(
-        currencySymbol.replace(/^W/i, '') + 'USD',
-      )
-      : null;
-    const symbolUsdPrice = symbolUsd ? symbolUsd.price : 0;
-    const orderUsdPrice = orderPrice.multipliedBy(symbolUsdPrice);
-    return { orderPrice, currencySymbol, orderUsdPrice };
-  }
-
-  /**
-   * 获取买家地址
-   * @param orderFulfilledResponse
-   */
-  getFulfilledOrderToAddress(orderFulfilledResponse) {
-    // offer items
-    // 代表成交 list
-    for (const item of orderFulfilledResponse.offer) {
-      // if it's NFT, it's fulfilled offer
-      if (item.itemType > 1) {
-        return orderFulfilledResponse.recipient.toLowerCase();
-      }
-    }
-    // consideration items
-    // 代表成交 offer
-    for (const item of orderFulfilledResponse.consideration) {
-      // if it's NFT, it's fulfilled order
-      if (item.itemType > 1) {
-        return orderFulfilledResponse.offerer.toLowerCase();
-      }
-    }
-    return undefined;
-  }
-
-  async handleFulfilledOrderTradeReward(
-    chainId: number,
-    contract,
-    txHash: string,
-    eventName: { eventName: string; events: ethers.Event[] },
-  ) {
-    const toAddresses: string[] = [];
-    const _createOrderFulfilledResponse = (e: ethers.Event) => {
-      const parsedEvent = contract.interface.parseLog(e);
+    if (eventName === 'OrderFulfilled') {
+      const txHash = event.transactionHash;
+      const exchangeAddress = event.address.toLowerCase();
       const orderFulfilledResponse: OrderFulfilledResponse = {
         orderHash: parsedEvent.args.orderHash,
         offerer: parsedEvent.args.offerer,
@@ -1294,538 +755,54 @@ export class EventPollerService {
         offer: parsedEvent.args.offer,
         consideration: parsedEvent.args.consideration,
       };
-      return orderFulfilledResponse;
-    };
-    for (const e of eventName.events) {
-      const orderFulfilledResponse = _createOrderFulfilledResponse(e);
-      const toAddress = this.getFulfilledOrderToAddress(orderFulfilledResponse);
-      if (toAddresses.indexOf(toAddress) === -1) {
-        toAddresses.push(toAddress);
-      }
-    }
-    for (const toAddress of toAddresses) {
-      let totalOrderUsdPrice = new BigNumber(0);
-      let totalServiceFeeUsdPrice = new BigNumber(0);
-      for (const e of eventName.events) {
-        const orderFulfilledResponse = _createOrderFulfilledResponse(e);
-        if (
-          toAddress == this.getFulfilledOrderToAddress(orderFulfilledResponse)
-        ) {
-          const dbOrder = await this.seaportOrderRepository.findOne({
-            where: {
-              hash: orderFulfilledResponse.orderHash,
-              chainId: chainId,
-            },
-            include: [
-              {
-                attributes: ['id'],
-                model: SeaportOrderAsset,
-              },
-            ],
-          });
-          if (!dbOrder) {
-            this.logger.warn(
-              `chainId ${chainId} poll: OrderFulfilled event ${orderFulfilledResponse.orderHash} is not exist in database order (handleFulfilledOrderTradeReward)`,
-            );
-            continue;
-          }
-          const { orderAssets, orderCurrencies } = this.getFulfilledOrderAssets(
-            dbOrder,
-            orderFulfilledResponse,
-          );
-          const { orderPrice, currencySymbol, orderUsdPrice } =
-            await this.getFulfilledOrderPrice(chainId, orderCurrencies);
-          const { serviceFeeAmount, serviceFeeUsdPrice } =
-            await this.orderDao.getOrderServiceFeeInfo(
-              chainId,
-              orderFulfilledResponse.consideration as any,
-            );
-          totalOrderUsdPrice = totalOrderUsdPrice.plus(orderUsdPrice);
-          totalServiceFeeUsdPrice =
-            totalServiceFeeUsdPrice.plus(serviceFeeUsdPrice);
-        }
-      }
-    }
-  }
+      const block = await event.getBlock();
+      const blockTime = new Date(block.timestamp * 1000);
 
-  async createCancelledOrderHistory(
-    event: ethers.Event,
-    orderCancelledResponse: OrderCancelledResponse,
-    chainId: number,
-  ) {
-    const dbCancelHistory = await this.seaportOrderHistoryRepository.findOne({
-      attributes: ['id'],
-      where: {
-        hash: orderCancelledResponse.orderHash,
-        txHash: event.transactionHash,
-        chainId: chainId,
-      },
-    });
-    if (dbCancelHistory) {
-      this.logger.debug(
-        `chainId ${chainId} poll: OrderCancelled event ${event.transactionHash} orderHash ${orderCancelledResponse.orderHash} is exist in database seaport_order_history`,
-      );
-      return;
-    }
-
-    const orderCurrency = await this.seaportOrderAssetRepository.findOne({
-      attributes: ['id'],
-      where: {
-        assetId: null,
-      },
-      include: [
-        {
-          attributes: ['id'],
-          model: SeaportOrder,
-          where: {
-            hash: orderCancelledResponse.orderHash,
-          },
-        },
-        {
-          attributes: ['symbol'],
-          required: true,
-          model: Currency,
-        },
-      ],
-    });
-    if (!orderCurrency) {
-      this.logger.debug(
-        `chainId ${chainId} poll: OrderCancelled event ${event.transactionHash} orderHash ${orderCancelledResponse.orderHash} currency not found in database currency`,
-      );
-      return;
-    }
-
-    const orderAssets = await this.seaportOrderAssetRepository.findAll({
-      where: { assetId: { [Op.not]: null } },
-      include: [
-        {
-          model: SeaportOrder,
-          where: {
-            chainId: chainId,
-            hash: orderCancelledResponse.orderHash,
-          },
-        },
-        {
-          attributes: ['tokenId'],
-          model: Asset,
-          include: [
-            {
-              attributes: ['address'],
-              model: Contract,
-            },
-          ],
-        },
-      ],
-    });
-
-    if (orderAssets.length === 0) {
-      // try to find collection offer
-      const dbOrder = await this.seaportOrderRepository.findOne({
-        attributes: ['category', 'offerType', 'price'],
-        where: {
-          hash: orderCancelledResponse.orderHash,
-          chainId: chainId,
-        },
-        include: [
-          {
-            model: SeaportOrderAsset,
-            where: {
-              side: 1,
-              itemType: { [Op.in]: [4, 5] },
-            },
-          },
-        ],
-      });
-
-      if (
-        dbOrder.category === Category.OFFER &&
-        dbOrder.offerType === OfferType.COLLECTION
-      ) {
-        const cancelHistory = {
-          contractAddress: dbOrder.SeaportOrderAssets[0].token.toLowerCase(),
-          tokenId: '',
-          amount: dbOrder.SeaportOrderAssets[0].availableAmount,
-          chainId: chainId,
-          category: AssetEventCategory.CANCEL,
-          startTime: new Date(
-            (await (await event.getBlock()).timestamp) * 1000,
-          ),
-          price: dbOrder.price,
-          currencySymbol: orderCurrency.Currency.symbol,
-          fromAddress: orderCancelledResponse.offerer?.toLowerCase(),
-          hash: orderCancelledResponse.orderHash,
-          txHash: event.transactionHash,
-        };
-
-        await this.seaportOrderHistoryRepository.create(cancelHistory);
-
-        await this.seaportOrderHistoryDao.updateOrderHistoryStatus(
-          {
-            orderHash: orderCancelledResponse.orderHash,
-            chainId: chainId,
-          },
-          OrderStatus.CANCELED,
-        );
-
-        return;
-      }
-
-      this.logger.debug(
-        `chainId ${chainId} poll: OrderCancelled event ${event.transactionHash} orderHash ${orderCancelledResponse.orderHash} is not exist in database seaport_order_asset`,
-      );
-      return;
-    }
-    if (orderAssets[0].Asset.tokenId === null) {
-      this.logger.debug(
-        `chainId ${chainId} poll: OrderCancelled event ${event.transactionHash} orderHash ${orderCancelledResponse.orderHash} asset not found in database asset`,
-      );
-      return;
-    }
-
-    const cancelHistories = (await Promise.all(
-      orderAssets.map(async (orderAsset) => {
-        return {
-          contractAddress: orderAsset.Asset.Contract.address,
-          tokenId: orderAsset.Asset.tokenId,
-          amount: orderAsset.startAmount,
-          chainId: chainId,
-          category: AssetEventCategory.CANCEL,
-          startTime: new Date((await event.getBlock()).timestamp * 1000),
-          price: orderAsset.SeaportOrder.price,
-          currencySymbol: orderCurrency.Currency.symbol,
-          fromAddress: orderCancelledResponse.offerer?.toLowerCase(),
-          hash: orderCancelledResponse.orderHash,
-          txHash: event.transactionHash,
-        };
-      }),
-    )) as {
-      contractAddress: string;
-      tokenId: string;
-      amount: string;
-      chainId: number;
-      category: AssetEventCategory;
-      startTime: Date;
-      price: string;
-      currencySymbol: string;
-      fromAddress: string;
-      hash: string;
-      txHash: string;
-    }[];
-
-    await this.seaportOrderHistoryRepository.bulkCreate(cancelHistories);
-
-    await this.seaportOrderHistoryDao.updateOrderHistoryStatus(
-      {
-        orderHash: orderCancelledResponse.orderHash,
-        chainId: chainId,
-      },
-      OrderStatus.CANCELED,
-    );
-
-    orderAssets.forEach((orderAsset) => {
-      if (orderAsset.SeaportOrder.category === Category.LISTING) {
-        this.orderService.updateCollectionBestListingToCache(
-          orderAsset.Asset.Contract.address,
-          chainId.toString(),
-          {
-            force: true,
-          },
-        );
-      } else if (orderAsset.SeaportOrder.category === Category.OFFER) {
-        this.orderService.updateCollectionBestOfferToCache(
-          orderAsset.Asset.Contract.address,
-          chainId.toString(),
-          {
-            force: true,
-          },
-        );
-      }
-    });
-
-    return cancelHistories;
-  }
-
-  /**
-   * // update extra of assets
-   * @param orderHash
-   * @param offerer
-   * @param chainId
-   */
-  async updateOrderAssetExtra(
-    orderHash: string,
-    offerer: string,
-    chainId: number,
-  ) {
-    this.logger.log(`updateOrderAssetExtra ${orderHash} ${offerer} ${chainId}`);
-    // update extra of assets
-    const seaportOrder = await this.seaportOrderRepository.findAll({
-      attributes: ['id'],
-      where: {
-        hash: orderHash,
-        offerer: offerer.toLowerCase(),
-        chainId: chainId,
-      },
-    });
-    const seaportOrderIds = seaportOrder.map((e) => e.id);
-    if (seaportOrderIds && seaportOrderIds.length > 0) {
-      const orderAssetIds = (
-        await this.seaportOrderAssetRepository.findAll({
-          attributes: ['assetId'],
-          where: {
-            seaportOrderId: seaportOrderIds,
-          },
-        })
-      ).map((e) => e.assetId);
-      // execute async
-      if (orderAssetIds) {
-        const ids = orderAssetIds.filter(
-          (e) => e != null && e.trim().length !== 0,
-        );
-        ids.map((id) => {
-          this.orderQueueService.updateAssetBestOrder(
-            id,
-            null,
-            UpdateAssetOrderCategory.ListingAndOffer,
-          );
-          // this.assetExtraDao.updateAssetExtraBestOrderByAssetId(id);
-        });
-      }
-    }
-  }
-
-  async updateAssetOwnership(
-    orderFulfilledResponse: OrderFulfilledResponse,
-    chainId: number,
-  ) {
-    const dbOrder = await this.seaportOrderRepository.findOne({
-      attributes: ['category'],
-      where: {
-        hash: orderFulfilledResponse.orderHash,
+      await this.orderService.handleOrderFulfilledEvent(
+        txHash,
+        exchangeAddress,
+        orderFulfilledResponse,
         chainId,
-      },
-      include: [
-        {
-          attributes: ['assetId', 'itemType', 'token', 'identifierOrCriteria'],
-          model: SeaportOrderAsset,
-          where: {
-            assetId: { [Op.not]: null },
-          },
-        },
-      ],
-    });
-
-    if (!dbOrder) {
-      this.logger.debug(
-        `chainId ${chainId} poll: OrderFulfilled event orderHash ${orderFulfilledResponse.orderHash} is not exist in database seaport_order`,
+        blockTime,
+        event.logIndex,
+        null,
+        null,
+        // Seaport's state is read from a node that has reached this block
+        event.blockNumber,
       );
-      return;
-    }
-
-    if (
-      dbOrder.category !== Category.LISTING &&
-      dbOrder.category !== Category.OFFER
-    ) {
-      this.logger.debug(
-        `chainId ${chainId} poll: OrderFulfilled event orderHash ${orderFulfilledResponse.orderHash} category is not listing or offer`,
-      );
-      return;
-    }
-
-    // https://docs.opensea.io/reference/seaport-events-and-errors#orderfulfilled
-    // 1. 判斷 offer 還是 list 的成交
-    // 2. list 成交： offerer 是 from, recipient 是 to
-    //    offer 成交： offerer 是 to, recipient 是 from
-    // 3. 判斷是 ERC721 or ERC1155
-    //    ERC721: assetId, fromAddress, toAddress
-    //    ERC1155: assetId, fromAddress, toAddress, amount
-    // 4. ERC721: fromAddress 的 asset ownership 要刪除，toAddress 的 asset ownership 要新增
-    //    ERC1155: fromAddress 的 asset ownership 要減少，toAddress 的 asset ownership 要增加
-    let fromAddress: string;
-    let toAddress: string;
-    let assetId: string;
-    let quantity: ethers.BigNumber;
-    let contractType: ContractType;
-    if (dbOrder.category === Category.LISTING) {
-      fromAddress = orderFulfilledResponse.offerer.toLowerCase();
-      toAddress = orderFulfilledResponse.recipient.toLowerCase();
-      assetId = dbOrder.SeaportOrderAssets[0].assetId;
-      quantity = orderFulfilledResponse.offer[0].amount;
-      contractType =
-        dbOrder.SeaportOrderAssets[0].itemType === 2 ||
-          dbOrder.SeaportOrderAssets[0].itemType === 4
-          ? ContractType.ERC721
-          : ContractType.ERC1155;
-    } else if (dbOrder.category === Category.OFFER) {
-      fromAddress = orderFulfilledResponse.recipient.toLowerCase();
-      toAddress = orderFulfilledResponse.offerer.toLowerCase();
-      assetId = dbOrder.SeaportOrderAssets[0].assetId;
-      quantity = orderFulfilledResponse.consideration[0].amount;
-      contractType =
-        dbOrder.SeaportOrderAssets[0].itemType === 2 ||
-          dbOrder.SeaportOrderAssets[0].itemType === 4
-          ? ContractType.ERC721
-          : ContractType.ERC1155;
-    }
-
-    const asset = await this.assetRepository.findOne({
-      attributes: ['contractId'],
-      where: { id: assetId },
-    });
-    const contractId = asset?.contractId;
-
-    if (contractType === ContractType.ERC721) {
-      const assetAsEthAccount = await this.assetAsEthAccountRepository.findOne({
-        attributes: ['id'],
-        where: {
-          assetId,
-        },
-      });
-      if (assetAsEthAccount) {
-        await this.assetAsEthAccountRepository.update(
-          {
-            ownerAddress: toAddress,
-            contractId,
-          },
-          {
-            where: {
-              id: assetAsEthAccount.id,
-            },
-          },
-        );
-      } else {
-        await this.assetAsEthAccountRepository.create({
-          assetId,
-          ownerAddress: toAddress,
-          quantity: '1',
-          contractId,
-        });
-      }
-    } else if (contractType === ContractType.ERC1155) {
-      const sellerAssetAsEthAccount =
-        await this.assetAsEthAccountRepository.findOne({
-          attributes: ['id', 'quantity'],
-          where: {
-            assetId,
-            ownerAddress: fromAddress,
-          },
-        });
-
-      // Ownership may have transferred at other times
-      if (!sellerAssetAsEthAccount) {
-        this.logger.debug(
-          `chainId ${chainId} poll: OrderFulfilled event orderHash ${orderFulfilledResponse.orderHash} assetId ${assetId} fromAddress ${fromAddress} is not exist in database asset_as_eth_account`,
-        );
-        return;
-      }
-
-      const sellerOriginalQuantity = sellerAssetAsEthAccount
-        ? ethers.BigNumber.from(sellerAssetAsEthAccount.quantity)
-        : ethers.BigNumber.from('0');
-      const sellerNewQuantity = ethers.BigNumber.from(
-        sellerOriginalQuantity,
-      ).sub(quantity); // sellerOriginalQuantity - quantity
-
-      const buyerAssetAsEthAccount =
-        await this.assetAsEthAccountRepository.findOne({
-          where: {
-            assetId,
-            ownerAddress: toAddress,
-          },
-        });
-      const buyerOriginalQuantity = buyerAssetAsEthAccount
-        ? buyerAssetAsEthAccount.quantity
-        : '0';
-      const buyerNewQuantity = ethers.BigNumber.from(buyerOriginalQuantity).add(
-        quantity,
-      ); // buyerOriginalQuantity + quantity
-
-      if (sellerNewQuantity.eq(0)) {
-        await sellerAssetAsEthAccount.destroy();
-      } else {
-        await sellerAssetAsEthAccount.update({
-          quantity: sellerNewQuantity.toString(),
-          contractId,
-        });
-      }
-
-      if (buyerAssetAsEthAccount) {
-        await buyerAssetAsEthAccount.update({
-          quantity: buyerNewQuantity.toString(),
-          contractId,
-        });
-      } else {
-        await this.assetAsEthAccountRepository.create({
-          assetId,
-          quantity: buyerNewQuantity.toString(),
-          ownerAddress: toAddress,
-          contractId,
-        });
-      }
-    }
-
-    this.logger.debug(
-      `${dbOrder.SeaportOrderAssets[0].token} #${dbOrder.SeaportOrderAssets[0].identifierOrCriteria} transfer ${quantity} from ${fromAddress} to ${toAddress}`,
-    );
-  }
-
-  getChainContractsProgress(chainId: number) {
-    return this.chainContractsProgress[chainId];
-  }
-
-  getChainContractProgress(chainId: number, contractAddress: string) {
-    return this.chainContractsProgress[chainId].find(
-      (e) => e.contractAddress.toLowerCase() === contractAddress.toLowerCase(),
-    );
-  }
-
-  getChainContractsProgressAllFinished(chainId: number) {
-    return this.chainContractsProgress[chainId].every((e) => e.isFinished);
-  }
-
-  async waitForChainAllContractProgressIsFinished(
-    chainId: number,
-  ): Promise<void> {
-    return new Promise((resolve) => {
-      const interval = setInterval(() => {
-        const allChainsFinished =
-          this.getChainContractsProgressAllFinished(chainId);
-
-        if (allChainsFinished) {
-          clearInterval(interval);
-          resolve();
-        }
-      }, 1000);
-    });
-  }
-
-  setChainContractProgress(
-    chainId: number,
-    contractAddress: string,
-    option: {
-      isRunning?: boolean;
-      isFinished?: boolean;
-      blockNumber?: number;
-    },
-  ) {
-    const index = this.chainContractsProgress[chainId].findIndex(
-      (e) => e.contractAddress.toLowerCase() === contractAddress.toLowerCase(),
-    );
-    if (index === -1) {
-      null;
-    } else {
-      this.chainContractsProgress[chainId][index] = {
-        contractAddress: contractAddress,
-        // if has value, use value, otherwise don't change
-        isRunning:
-          option.isRunning ??
-          this.chainContractsProgress[chainId][index].isRunning,
-        isFinished:
-          option.isFinished ??
-          this.chainContractsProgress[chainId][index].isFinished,
-        blockNumber:
-          option.blockNumber ??
-          this.chainContractsProgress[chainId][index].blockNumber,
+    } else if (eventName === 'OrderCancelled') {
+      const txHash = event.transactionHash;
+      const orderCancelledResponse: OrderCancelledResponse = {
+        orderHash: parsedEvent.args.orderHash,
+        offerer: parsedEvent.args.offerer,
+        zone: parsedEvent.args.zone,
       };
+      const blockTime = new Date((await event.getBlock()).timestamp * 1000);
+
+      await this.orderService.handleOrderCancelledEvent(
+        txHash,
+        blockTime,
+        orderCancelledResponse,
+        chainId,
+        event.logIndex,
+        null,
+        null,
+        event.blockNumber,
+      );
+    } else if (eventName === 'OrderValidated') {
+      await this.updateValidatedOrder(parsedEvent.args.orderHash, chainId);
     }
+  }
+
+  async updateValidatedOrder(orderHash: string, chainId: number) {
+    const updatedCount = await this.orderStateService.markValidated(
+      orderHash,
+      chainId,
+    );
+    await this.seaportOrderHistoryDao.updateOrderHistoryStatus(
+      { orderHash: orderHash, chainId: chainId },
+      OrderStatus.VALIDATED,
+    );
+    return updatedCount;
   }
 }

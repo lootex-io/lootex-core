@@ -1,0 +1,12 @@
+    ✓ uses the same EIP-712 types as the API that verifies signatures (1 ms)
+    ✓ equals the EIP-712 struct hash of the signed order (what Seaport getOrderHash returns) and the one the test key signed (132 ms)
+    ✓ lowercasing offerer, zone, token and recipient does not change the hash (addresses hash as 20 bytes) (2 ms)
+    ✓ 202612080051 salt padding (and 202612080042 leading-zero / decimal normalisation) keep the uint256 value and the hash (15 ms)
+    ✓ X7: a legacy listing with equal-amount fees to mixed-case recipients - the stored order of every read order is found and persisted, and the reconstructed hash equals the stored hash (45 ms)
+    ✓ parameters that hash to another order (a changed amount, counter or salt) match no item order (4 ms)
+    ✓ a value that is not hashable (junk recipient, salt with a sign) is reported, never guessed (1 ms)
+    ✓ permutations: every order once, the given order first (1 ms)
+    ✓ 8 consideration items read in reverse, the last two tied: found within the tie groups (2 tries at most), not by walking 8! orders (3 ms)
+    ✓ a no-match over 8 items yields to the event loop while it searches (other requests are served meanwhile) (4059 ms)
+    ✓ a search past its time box ends as "deferred" (decided at a later start), never as a no-match (26 ms)
+Tests:       11 passed, 11 total

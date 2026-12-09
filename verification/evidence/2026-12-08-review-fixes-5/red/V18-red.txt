@@ -1,0 +1,13 @@
+# V18 red: the two new prod-profile config checks against docker-compose.prod.yml with the old lines (localhost default, no deps override)
+FAIL compose accepts a missing PUBLIC_API_BASE_URL
+FAIL install not frozen
+# V18 green: current docker-compose.prod.yml
+PASS refuses without PUBLIC_API_BASE_URL
+PASS frozen lockfile
+# V18 backfill red: backfill_smart.spec.ts with the exit decision disabled (= old behaviour: exit 0 after Critical Error / skipped batch)
+    ✕ a critical error exits non-zero (161 ms)
+    ✕ a skipped batch exits non-zero (22 ms)
+    ✓ a complete run exits 0 (23 ms)
+  ● backfill_smart exit status (review 5, V18) › a critical error exits non-zero
+  ● backfill_smart exit status (review 5, V18) › a skipped batch exits non-zero
+Tests:       2 failed, 1 passed, 3 total

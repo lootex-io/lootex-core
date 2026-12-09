@@ -1,0 +1,28 @@
+# U8, W4
+## RED 1: baseline 202612080020 aborts the upgrade on a legacy counter ("-1" / "1.5", accepted by the HEAD DTO's @IsNumberString)
+$ UPGRADE_TEST_SEED=<seed without trading_record_log, fees fixed> UPGRADE_TEST_MIGRATIONS=<baseline4>/db/migrations scripts/upgrade-test.sh
+goose run: ERROR 202612080020_order_uint_text.sql
+: ERROR: check constraint "seaport_order_counter_canonical" of relation "seaport_order" is violated by some row (SQLSTATE 23514)
+
+## RED 2: with only salts left (counters fixed), baseline migrations pass, salt CHECK left NOT VALID; expiring the legacy rows:
+FAIL constraints left NOT VALID: seaport_order.seaport_order_salt_uint256
+UPDATE seaport_order SET status='expired',... WHERE id=...303  (salt 0x+65 f)
+ERROR:  new row for relation "seaport_order" violates check constraint "seaport_order_salt_uint256"
+UPDATE ... WHERE id=...307  (salt = NUL byte)
+ERROR:  invalid byte sequence for encoding "UTF8": 0x00
+UPDATE ... WHERE id=...310  (canonical salt)   -> UPDATE 1
+the expiry batch (one UPDATE over all due ids, as OrderStateService.transition does):
+ERROR:  new row for relation "seaport_order" violates check constraint "seaport_order_salt_uint256"
+past-due orders still active afterwards: 3   <- the whole batch fails, nothing expires
+
+## GREEN (current migrations, full seed, server booted on it)
+PASS every constraint is validated
+PASS salt 007 -> 7, counter -0 -> 0
+PASS unfixable salt / counter rows quarantined and hidden, status untouched
+PASS duplicate contract: lowercase kept, other quarantined with its text
+PASS setting legacy_quarantined from the application is refused
+PASS start-up order-shape sweep finished: order shape sweep DRY-RUN: 5 of 11 open order(s) fail the shape check (45.45 %; by rule {"uint256":4,"malformed":1}; legacy rows 5); failing orders are marked s
+PASS quarantined open orders still shape_failing after the sweep
+PASS expiry job expired the 4 past-due legacy orders (3 of them quarantined)
+PASS no job keeps rewriting seaport_order (no row changed during one more cron period of 35 s)
+PASS no constraint / encoding error in the server log

@@ -1,8 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as mimeTypes from 'mime-types';
-import { HttpService } from '@nestjs/axios';
-import { firstValueFrom } from 'rxjs';
 import { IPFS_GATEWAY } from '@/common/utils/constants';
+import {
+  safeFetchContentType,
+  SafeFetchOptions,
+} from '@/common/safe-fetch/safe-fetch';
 import { Blockchain } from '@/model/entities';
 import { InjectModel } from '@nestjs/sequelize';
 import { Cacheable } from '../decorator/cacheable.decorator';
@@ -258,10 +260,10 @@ export const TestnetChainIds = [4, 5, 97, 80001, 43113, 421611, 5001, 1946];
 @Injectable()
 export class LibsService {
   protected readonly logger = new Logger(LibsService.name);
+  /** extra safe-fetch options (tests only: allowHosts, resolver) */
+  protected metadataFetchOptions: SafeFetchOptions = {};
 
   constructor(
-    private readonly httpService: HttpService,
-
     @InjectModel(Blockchain)
     private blockchainRepository: typeof Blockchain,
   ) {}
@@ -286,13 +288,11 @@ export class LibsService {
       let mimeType = mimeTypes.lookup(animationUrl);
       if (!mimeType) {
         try {
-          const url = animationUrl.startsWith('ipfs://')
-            ? animationUrl.replace('ipfs://', IPFS_GATEWAY)
-            : animationUrl;
-
-          const res = await firstValueFrom(this.httpService.head(url));
-
-          mimeType = res.headers['content-type'];
+          // animation_url comes from metadata: only through safe-fetch (R9)
+          mimeType = await safeFetchContentType(animationUrl, {
+            ...this.metadataFetchOptions,
+            ipfsGateway: IPFS_GATEWAY,
+          });
         } catch (error) {
           this.logger.error(error);
         }

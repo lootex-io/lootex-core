@@ -1,0 +1,218 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/06-marketplace-fee.test.ts (5 tests | 1 failed) 61795ms
+   ✓ 6. marketplace fee > no fee configured: orders carry no fee item 2658ms
+   ✓ 6. marketplace fee > SERVICE_FEE_RATE=2.5 > a listing pays 2.5% to the fee recipient 7583ms
+   × 6. marketplace fee > SERVICE_FEE_RATE=2.5 > orders that leave the fee out, or pay less, are rejected 3199ms
+     → expected { status: 201, stored: true } to deeply equal { status: 400, stored: false }
+   ✓ 6. marketplace fee > SERVICE_FEE_RATE=2.5 > an offer pays 2.5% to the fee recipient 10581ms
+   ✓ 6. marketplace fee > fee switched off again: new orders carry no fee item 1098ms
+stdout | tests/07-creator-fee.test.ts > 7. collection creator fee
+[scenario 7] creator fee change visible on assets after 515ms
+
+stderr | tests/07-creator-fee.test.ts > 7. collection creator fee > only the collection owner can set it
+ApiResponseError: you are not contract owner
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:149:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/tests/07-creator-fee.test.ts:99:5
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5
+    at runTest (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1056:11)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runFiles (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1262:5)
+    at startTests (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1271:3)
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/vitest@2.1.9_@types+node@24.10.2_terser@5.44.1/node_modules/vitest/dist/chunks/runBaseTests.3qpJUEJM.js:126:11 {
+  status: 400,
+  url: 'http://localhost:12999/api/v3/collections/soneium:0xfc8e7bda94874f6baa591dd70af0fda1fca201ab'
+}
+
+stderr | tests/07-creator-fee.test.ts > 7. collection creator fee > the update route accepts what the read route returns
+ApiResponseError: Internal server error
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:149:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/tests/07-creator-fee.test.ts:166:21
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5
+    at runTest (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1056:11)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runFiles (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1262:5)
+    at startTests (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1271:3)
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/vitest@2.1.9_@types+node@24.10.2_terser@5.44.1/node_modules/vitest/dist/chunks/runBaseTests.3qpJUEJM.js:126:11 {
+  status: 500,
+  url: 'http://localhost:12999/api/v3/collections/soneium:0xfc8e7bda94874f6baa591dd70af0fda1fca201ab'
+}
+
+stdout | tests/07-creator-fee.test.ts > 7. collection creator fee > switched off again: no creator item, and the listing is still buyable
+[scenario 7] creator fee change visible on assets after 510ms
+
+ ❯ tests/07-creator-fee.test.ts (6 tests | 2 failed) 20240ms
+   ✓ 7. collection creator fee > a listing pays the creator 5887ms
+   × 7. collection creator fee > a listing without the creator fee is rejected 779ms
+     → expected 201 to be 400 // Object.is equality
+   × 7. collection creator fee > the update route accepts what the read route returns 12ms
+     → Internal server error
+   ✓ 7. collection creator fee > an offer pays the creator 6778ms
+   ✓ 7. collection creator fee > switched off again: no creator item, and the listing is still buyable 6037ms
+stdout | tests/07-creator-fee.test.ts > 7. collection creator fee
+[scenario 7] creator fee change visible on assets after 10ms
+
+ ❯ tests/13-decisions.test.ts (5 tests | 4 failed) 50881ms
+   × 13. product decisions > 1 + 4: disable acts on exactly the given orders of the signed-in account, and is final 2439ms
+     → ids must be an array
+   × 13. product decisions > 2: a listing does not revive when the NFT returns to its maker 23172ms
+     → expected true to be false // Object.is equality
+   × 13. product decisions > 3 + 6: a filled order stays filled when its maker cancels it afterwards 23321ms
+     → expected true to be false // Object.is equality
+   × 13. product decisions > 8: the collection floor is the cheapest listing that can be bought, and follows a sale 1090ms
+     → expected 0.03 to be 0.00001 // Object.is equality
+   ✓ 13. product decisions > 10: an order that is already cancelled on chain is not accepted 858ms
+ ❯ tests/14-gaps.test.ts (1 test | 1 failed) 34694ms
+   × 14. offers the bidder can no longer pay > an offer is not shown while its bidder lacks the WETH, and returns with it 34693ms
+     → Timed out after 30000ms waiting for the offer to disappear from the asset page
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/06-marketplace-fee.test.ts > 6. marketplace fee > SERVICE_FEE_RATE=2.5 > orders that leave the fee out, or pay less, are rejected
+AssertionError: expected { status: 201, stored: true } to deeply equal { status: 400, stored: false }
+
+- Expected
++ Received
+
+  Object {
+-   "status": 400,
+-   "stored": false,
++   "status": 201,
++   "stored": true,
+  }
+
+ ❯ tests/06-marketplace-fee.test.ts:121:42
+    119|       ];
+    120|       for (const category of ['LISTING', 'OFFER'] as const) {
+    121|         expect(await post(category, [])).toEqual({ status: 400, stored…
+       |                                          ^
+    122|         expect(await post(category, underpaid)).toEqual({
+    123|           status: 400,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/07-creator-fee.test.ts > 7. collection creator fee > a listing without the creator fee is rejected
+AssertionError: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ tests/07-creator-fee.test.ts:160:29
+    158|       ),
+    159|     });
+    160|     expect(response.status).toBe(400);
+       |                             ^
+    161|     expect(orderRow(seaportOrder.orderHash)).toBeUndefined();
+    162|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/07-creator-fee.test.ts > 7. collection creator fee > the update route accepts what the read route returns
+Error: Internal server error
+ ❯ ../apps/client/src/sdk/api/request.ts:149:15
+    147|         }
+    148| 
+    149|         throw new ApiResponseError({
+       |               ^
+    150|           url,
+    151|           message,
+ ❯ tests/07-creator-fee.test.ts:166:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/13-decisions.test.ts > 13. product decisions > 1 + 4: disable acts on exactly the given orders of the signed-in account, and is final
+Error: ids must be an array
+ ❯ Object.request ../apps/client/src/sdk/api/request.ts:149:15
+    147|         }
+    148| 
+    149|         throw new ApiResponseError({
+       |               ^
+    150|           url,
+    151|           message,
+ ❯ tests/13-decisions.test.ts:73:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/13-decisions.test.ts > 13. product decisions > 2: a listing does not revive when the NFT returns to its maker
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/13-decisions.test.ts:107:46
+    105|     await syncOrder(order).catch(() => undefined);
+    106|     await sleep(1000);
+    107|     expect(orderRow(order.hash)?.isFillable).toBe(false);
+       |                                              ^
+    108|     expect(orderStatus(order.hash)).toBe('invalidated');
+    109| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/13-decisions.test.ts > 13. product decisions > 3 + 6: a filled order stays filled when its maker cancels it afterwards
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/13-decisions.test.ts:127:47
+    125|     await sleep(12_000); // the poller sees the cancel as well
+    126| 
+    127|     expect(orderRow(order.hash)?.isCancelled).toBe(false);
+       |                                               ^
+    128|     expect(orderStatus(order.hash)).toBe('filled');
+    129|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/13-decisions.test.ts > 13. product decisions > 8: the collection floor is the cheapest listing that can be bought, and follows a sale
+AssertionError: expected 0.03 to be 0.00001 // Object.is equality
+
+- Expected
++ Received
+
+- 0.00001
++ 0.03
+
+ ❯ tests/13-decisions.test.ts:144:43
+    142|       (await apiClient.assets.getAsset(assetId(tokenId))).collectionSl…
+    143|     );
+    144|     expect(Number(collection.floorPrice)).toBe(0.00001);
+       |                                           ^
+    145| 
+    146|     await buy(buyer, [cheapest.hash]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/14-gaps.test.ts > 14. offers the bidder can no longer pay > an offer is not shown while its bidder lacks the WETH, and returns with it
+Error: Timed out after 30000ms waiting for the offer to disappear from the asset page
+ ❯ Module.waitFor helpers/harness.ts:253:9
+    251|     await sleep(intervalMs);
+    252|   }
+    253|   throw new Error(
+       |         ^
+    254|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    255|   );
+ ❯ tests/14-gaps.test.ts:49:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+ Test Files  4 failed (4)
+      Tests  8 failed | 9 passed (17)
+   Start at  18:19:30
+   Duration  169.51s (transform 103ms, setup 0ms, collect 1.41s, tests 167.61s, environment 0ms, prepare 94ms)
+

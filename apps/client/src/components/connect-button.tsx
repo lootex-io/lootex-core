@@ -1,18 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Image from 'next/image';
-import {
-  useConnect,
-  useDisconnect,
-  useConnection,
-  useConnectors,
-  useChainId,
-  type Connector,
-  type UseConnectReturnType,
-} from 'wagmi';
 import { Button } from '@/components/ui/button';
-import { Copy, LogOut } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -20,12 +8,96 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { formatAddress } from '@/sdk/exports/utils';
-import { useToast } from '@/hooks/use-toast';
-import { PriceCell } from './data-cells';
-import { config } from '@/lib/wagmi';
 import { Separator } from '@/components/ui/separator';
+import { useToast } from '@/hooks/use-toast';
 import useWalletBalances from '@/hooks/use-wallet-balances';
+import { signOut, withSignIn } from '@/lib/auth';
+import { apiClient } from '@/lib/lootex';
+import { config } from '@/lib/wagmi';
+import { formatAddress } from '@/sdk/exports/utils';
+import { safeImageUrl } from '@/utils/safe-url';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Copy, LogOut, UserCheck, UserIcon } from 'lucide-react';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import {
+  type Connector,
+  type UseConnectReturnType,
+  useChainId,
+  useConnect,
+  useConnection,
+  useConnectors,
+  useDisconnect,
+} from 'wagmi';
+import { PriceCell } from './data-cells';
+
+/**
+ * API session of the connected wallet. Trading only needs the wallet; the
+ * session is for the account routes of the API (profile, collection settings).
+ */
+const SessionRow = ({ address }: { address?: `0x${string}` }) => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const queryKey = ['auth', 'me'];
+
+  const { data: session } = useQuery({
+    queryKey,
+    queryFn: () => apiClient.auth.me().catch(() => null),
+    retry: false,
+  });
+  const isSignedIn =
+    !!session && session.address.toLowerCase() === address?.toLowerCase();
+
+  const signInMutation = useMutation({
+    // accounts/me is a guarded route: without a session it answers 401,
+    // withSignIn then asks the wallet for a signature and retries.
+    mutationFn: async () => {
+      if (session && !isSignedIn) await signOut();
+      return withSignIn(() => apiClient.auth.me());
+    },
+    onSuccess: (account) => queryClient.setQueryData(queryKey, account),
+    onError: (error) =>
+      toast({
+        title: 'Sign in failed',
+        description: error.message,
+        variant: 'destructive',
+      }),
+  });
+  const signOutMutation = useMutation({
+    mutationFn: signOut,
+    onSettled: () => queryClient.setQueryData(queryKey, null),
+  });
+
+  const rowClassName =
+    'flex w-full items-center justify-start gap-2 rounded-xl p-3 text-left font-semibold transition-all hover:bg-neutral-200';
+
+  return isSignedIn ? (
+    <button
+      type="button"
+      onClick={() => signOutMutation.mutate()}
+      disabled={signOutMutation.isPending}
+      className={rowClassName}
+    >
+      <UserCheck className="h-6 w-6" />
+      <span className="flex flex-col">
+        Signed in as {session.username}
+        <span className="text-xs font-normal text-muted-foreground">
+          Click to sign out
+        </span>
+      </span>
+    </button>
+  ) : (
+    <button
+      type="button"
+      onClick={() => signInMutation.mutate()}
+      disabled={signInMutation.isPending}
+      className={rowClassName}
+    >
+      <UserIcon className="h-6 w-6" />
+      {signInMutation.isPending ? 'Check your wallet…' : 'Sign in'}
+    </button>
+  );
+};
 
 export const WalletModal = ({
   open,
@@ -82,7 +154,7 @@ export const WalletModal = ({
                   <div className="flex items-center gap-1">
                     <Image
                       alt={connector?.name || 'connector icon'}
-                      src={connector?.icon || ''}
+                      src={safeImageUrl(connector?.icon) ?? ''}
                       width={14}
                       height={14}
                     />
@@ -112,7 +184,7 @@ export const WalletModal = ({
                     className="flex items-center gap-2"
                   >
                     <Image
-                      src={balance.token.icon}
+                      src={safeImageUrl(balance.token.icon) ?? ''}
                       alt={balance.token.name}
                       width={24}
                       height={24}
@@ -142,7 +214,7 @@ export const WalletModal = ({
                   >
                     <Image
                       alt={connector?.name || 'connector icon'}
-                      src={connector?.icon || ''}
+                      src={safeImageUrl(connector?.icon) ?? ''}
                       width={48}
                       height={48}
                     />
@@ -156,7 +228,8 @@ export const WalletModal = ({
         {isConnected && (
           <div className="flex flex-col gap-4 px-6">
             <Separator />
-            <DialogFooter>
+            <DialogFooter className="flex-col sm:flex-col sm:space-x-0">
+              <SessionRow address={address} />
               <button
                 type="button"
                 onClick={onDisconnect}
@@ -191,7 +264,12 @@ export const ConnectButton = ({
     setIsMounted(true);
   }, []);
 
+  const queryClient = useQueryClient();
   const handleDisconnect = () => {
+    // the API session belongs to the wallet, drop it together with the connection
+    signOut()
+      .catch(() => undefined)
+      .finally(() => queryClient.setQueryData(['auth', 'me'], null));
     disconnect.mutate();
     setOpen(false);
   };

@@ -1,0 +1,10 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ✓ tests/27-route-matrix.test.ts (54 tests | 45 skipped) 1708ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed | 45 skipped (54)
+   Start at  15:01:06
+   Duration  2.32s (transform 128ms, setup 12ms, collect 443ms, tests 1.71s, environment 0ms, prepare 21ms)
+

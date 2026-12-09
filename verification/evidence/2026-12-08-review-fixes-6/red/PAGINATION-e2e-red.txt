@@ -1,0 +1,11 @@
+# e2e 30 on stack B before H3 (DTO limit blocks unchanged); the API already ran my request-bounds.ts (12 KB value bound: rebuilt by another worker), so the X20 samples pass; Tue Dec  8 08:58:00 CST 2026
+   × 30. client contract: the server accepts every request the client can send > collections.updateCollection: creator-fee dialog body, by a wallet that does not own the collection -> 400 (not the owner: "you are not contract owner") 16ms
+     → answered 403: you are not contract owner: expected 403 to be 400 // Object.is equality
+   × 30. client contract: the server accepts every request the client can send > explore.assets: page and limit omitted: the server applies its documented defaults -> 200 4ms
+     → answered 400: limit must be an integer number: expected 400 to be 200 // Object.is equality
+   × 30. client contract: the server accepts every request the client can send > orders.getOrders: page and limit omitted: the server applies its documented defaults -> 200 4ms
+     → answered 400: limit must be an integer number: expected 400 to be 200 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 131 passed (134)
+
+# X20 on the old 4 KB bound: see X20-server-red.txt (unit). curl of 50 CJK traits on the running API -> 200 (12 KB build).

@@ -1,0 +1,26 @@
+=== RED (baseline order.service.ts) ===
+    ✕ a stored creator fee "-1" refuses the order (1 ms)
+    ✕ a stored creator fee "abc" refuses the order
+    ✕ a stored creator fee "1e-7" refuses the order
+    ✕ a stored creator fee "11" refuses the order
+    ✕ a stored creator fee "2.555" refuses the order
+    ✕ a zero recipient: no creator fee (1 ms)
+    ✓ no recipient: no creator fee
+    ✓ switched off: no creator fee
+    ✓ 0 %: no creator fee
+    ✓ no collection row: no creator fee
+    ✕ a valid fee is the canonical rule, recipient lower-case (2 ms)
+Tests:       7 failed, 4 passed, 11 total
+=== GREEN ===
+    ✓ a stored creator fee "-1" refuses the order (2 ms)
+    ✓ a stored creator fee "abc" refuses the order (1 ms)
+    ✓ a stored creator fee "1e-7" refuses the order
+    ✓ a stored creator fee "11" refuses the order
+    ✓ a stored creator fee "2.555" refuses the order
+    ✓ a zero recipient: no creator fee (1 ms)
+    ✓ no recipient: no creator fee
+    ✓ switched off: no creator fee
+    ✓ 0 %: no creator fee
+    ✓ no collection row: no creator fee
+    ✓ a valid fee is the canonical rule, recipient lower-case (1 ms)
+Tests:       11 passed, 11 total

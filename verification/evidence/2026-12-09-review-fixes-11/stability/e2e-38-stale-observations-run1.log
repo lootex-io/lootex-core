@@ -1,0 +1,24 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped)
+T1 burn at block 31811034, stored read block 31811082: retried ["retrying","1"]; owner row [["0x70997970c51812dc3a010c7d01b50e0d17dc79c8","31811082"]]
+
+stdout | tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped)
+T1 owner row after 4402 ms: [["0x0000000000000000000000000000000000000000","31811086"]]
+
+stdout | tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T2: a deferral made by the NFT poller while the Seaport poller retries the listing survives the retry; the listing ends not offered
+T2 X deferred at 31811092; retry held after 9504 ms; deferred again at 31811110 (sale 31811107) 5802 ms into the hold
+
+stdout | tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T2: a deferral made by the NFT poller while the Seaport poller retries the listing survives the retry; the listing ends not offered
+T2 X unfunded after 5679 ms; row ["resolved","31811110","0"]
+
+ ✓ tests/38-stale-observations.test.ts (2 tests) 54421ms
+   ✓ 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped) 19439ms
+   ✓ 38 review 10: older / unknown-age observations never override a newer chain fact > T2: a deferral made by the NFT poller while the Seaport poller retries the listing survives the retry; the listing ends not offered 34981ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  03:05:38
+   Duration  55.03s (transform 134ms, setup 14ms, collect 446ms, tests 54.42s, environment 0ms, prepare 23ms)
+

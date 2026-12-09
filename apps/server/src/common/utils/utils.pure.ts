@@ -15,9 +15,32 @@ export const normaliseTorusVerifier = ({ value }: { value: string }) => {
     : value;
 };
 
-export const queryLimit = ({ value }: { value: number }): number => {
-  return Math.min(RESTRICTED_LIMIT, value || 20);
-};
+/**
+ * `@Transform(queryLimitUpTo(max))`: a list's page size, 1..max (default 20).
+ * Every list endpoint clamps its `limit` (R16): above `max` is `max`.
+ *
+ * Review 6, X23 (invalid input is an error, never a silent default): absent
+ * (undefined / null / '') is the default 20; a positive integer (number or
+ * digits) is clamped to `max`; anything else (`abc`, `0`, `-5`, `1.5`, and the
+ * NaN that a DTO's `parseInt` makes of `abc`) is returned as NaN, which the
+ * DTO's `@IsInt()` answers with a 400. It used to become 20.
+ */
+export const queryLimitUpTo =
+  (max: number) =>
+  ({ value }: { value: unknown }): number => {
+    if (value === undefined || value === null || value === '') return 20;
+    const limit =
+      typeof value === 'number'
+        ? value
+        : typeof value === 'string' && /^[0-9]{1,15}$/.test(value)
+          ? Number(value)
+          : NaN;
+    if (!Number.isInteger(limit) || limit < 1) return NaN;
+    return Math.min(max, limit);
+  };
+
+/** `@Transform(queryLimit)`: a page size of 1..RESTRICTED_LIMIT (default 20). */
+export const queryLimit = queryLimitUpTo(RESTRICTED_LIMIT);
 
 export const jsonToUrlParam = (json) => {
   return Object.keys(json)

@@ -1,0 +1,12 @@
+$ specs/run-tlc.sh Nope.cfg; echo "exit $?"   (run-tlc.sh before the X22 change)
+missing Nope.cfg
+
+Summary written to specs/out/now/summary.txt
+exit 0
+$ cat specs/out/now/summary.txt
+missing Nope.cfg
+$ chmod 000 on a copy: specs/Unreadable.cfg
+missing Unreadable.cfg
+
+Summary written to specs/out/now/summary.txt
+exit 0

@@ -1,0 +1,15 @@
+PASS src/core/dao/castable.dbtest.ts
+  ● Console
+
+    console.log
+      X8 closed quarantined row, former cancel statement: no error
+
+      at Object.<anonymous> (core/dao/castable.dbtest.ts:319:15)
+
+PASS src/core/dao/castable-traits.dbtest.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       29 passed, 29 total
+Snapshots:   0 total
+Time:        4.239 s
+Ran all test suites matching /castable/i.

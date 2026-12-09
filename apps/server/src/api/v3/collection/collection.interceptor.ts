@@ -43,7 +43,10 @@ export class CollectionListInterceptor implements NestInterceptor {
               isVerified: collection.isVerified,
               isSensitive: collection.isSensitive,
               serviceFee: collection.serviceFee,
+              // U14: the full fee triple, as `GET collections/:slug`
               creatorFee: collection.creatorFee,
+              creatorFeeAddress: collection.creatorFeeAddress,
+              isCreatorFee: collection.isCreatorFee,
               createdAt: collection.createdAt,
               updatedAt: collection.updatedAt,
               deletedAt: collection.deletedAt,

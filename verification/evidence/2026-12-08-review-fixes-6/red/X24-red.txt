@@ -1,0 +1,6 @@
+# X24 red, 2026-12-08T00:43:37Z
+## old fork-rpc stage (one URL, curl eth_blockNumber) when the primary public RPC is down -- CI fails though another public endpoint works:
+old: FAIL (fork RPC (E2E_FORK_URL) did not answer eth_blockNumber) -- no fallback
+## new ci-workflow check on the OLD workflow (single default URL):
+the verify job's E2E_FORK_URL default is not a list of at least two endpoints
+exit 1

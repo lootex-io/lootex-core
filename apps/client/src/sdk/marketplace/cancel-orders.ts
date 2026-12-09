@@ -1,95 +1,66 @@
 import { encodeFunctionData } from 'viem';
-import { groupBy, map } from '../aggregator/utils';
-import type { Client } from '../client/index';
 import type { LootexOrder } from '../order/types';
+import { assertUsableOrders } from '../order/usable';
 import { SEAPORT_1_6_ABI } from '../seaport/abi';
-import type { TransactionData } from '../utils/transaction';
+import {
+  type CheckedTransaction,
+  checkTransaction,
+} from './checked-transaction';
+import { assertOrdersOnSeaport } from './fulfill-orders';
 
 /**
- * Represents a step in the order cancellation process
- * @interface CancelOrdersStep
+ * Encodes Seaport `cancel(orders)`. The orders must all live on the configured
+ * Seaport: an order from another exchange address is refused rather than
+ * sending a transaction to a contract the marketplace does not know.
  */
-export type CancelOrdersStep = {
-  /** Identifier for the cancel orders step */
-  id: 'cancel-orders';
-  /** Array of transaction items to be processed */
-  items: {
-    /** Type of the item - always 'transaction' for cancel orders */
-    type: 'transaction';
-    /** Transaction data to be sent to the blockchain */
-    data: TransactionData;
-    /** Array of transaction hashes associated with the cancellations */
-    hashes: `0x${string}`[];
-  }[];
-};
-
-/**
- * Cancels multiple orders on the Lootex marketplace
- * @param {Object} params - The parameters for cancelling orders
- * @param {Client} params.client - The Lootex client instance
- * @param {LootexOrder[]} params.orders - Array of orders to cancel
- * @param {number} params.chainId - The blockchain network chain ID
- * @returns {Promise<{steps: CancelOrdersStep[]}>} A promise that resolves with the cancellation steps
- * @throws Will throw an error if the order cancellation fails
- */
-export const cancelOrders = async ({
-  client,
+export const buildCancelTransaction = ({
   orders,
-  chainId,
+  seaportAddress,
 }: {
-  client: Client;
   orders: LootexOrder[];
-  chainId: number;
-}): Promise<{ steps: CancelOrdersStep[] }> => {
-  const cancellableOrders = (
-    await Promise.all(
-      orders.map(async (order) => {
-        const [, isCancelled] = await client
-          .getPublicClient({ chainId })
-          .readContract({
-            address: order.exchangeAddress,
-            abi: SEAPORT_1_6_ABI,
-            functionName: 'getOrderStatus',
-            args: [order.hash],
-          });
+  seaportAddress: `0x${string}`;
+}): CheckedTransaction => {
+  if (!orders.length) {
+    throw new Error('No orders to cancel');
+  }
 
-        return {
-          isCancelled,
-          order,
-        };
-      }),
-    )
-  )
-    ?.filter(({ isCancelled }) => !isCancelled)
-    .map(({ order }) => order);
+  assertOrdersOnSeaport(orders, seaportAddress);
+  // Z3 (review 8): an order without parameters cannot be cancelled by them
+  // (it used to be a TypeError); Marketplace.cancelOrders offers the counter
+  // increment for it instead
+  assertUsableOrders(orders);
 
-  const ordersByExchangeAddress = groupBy(
-    cancellableOrders,
-    ({ exchangeAddress }) => exchangeAddress,
-  );
-
-  return {
-    steps: [
-      {
-        id: 'cancel-orders',
-        items: map(ordersByExchangeAddress, (orders, _exchanageAddress) => {
-          return {
-            type: 'transaction',
-            data: {
-              to: _exchanageAddress as `0x${string}`,
-              data: encodeFunctionData({
-                abi: SEAPORT_1_6_ABI,
-                functionName: 'cancel',
-                args: [
-                  //@ts-ignore
-                  orders.map((order) => order.seaportOrder.parameters),
-                ],
-              }),
-            },
-            hashes: orders.map((order) => order.hash),
-          };
-        }),
-      },
+  const data = encodeFunctionData({
+    abi: SEAPORT_1_6_ABI,
+    functionName: 'cancel',
+    args: [
+      // @ts-ignore order parameters carry string amounts, the ABI wants bigint
+      orders.map((order) => order.seaportOrder.parameters),
     ],
-  };
+  });
+
+  return checkTransaction(
+    { to: orders[0].exchangeAddress, data },
+    { to: seaportAddress, label: 'configured Seaport' },
+  );
 };
+
+/**
+ * Encodes Seaport `incrementCounter()`: cancels EVERY open order the caller
+ * signed with the current counter (listings and offers, on every collection).
+ * The only way for a maker to cancel an order whose parameters are unknown
+ * (Z3, review 8: an unrepaired legacy order). Sent by the maker's own wallet
+ * to the configured Seaport.
+ */
+export const buildIncrementCounterTransaction = ({
+  seaportAddress,
+}: {
+  seaportAddress: `0x${string}`;
+}): CheckedTransaction =>
+  checkTransaction(
+    {
+      to: seaportAddress,
+      data: encodeFunctionData({ abi: SEAPORT_1_6_ABI, functionName: 'incrementCounter', args: [] }),
+    },
+    { to: seaportAddress, label: 'configured Seaport' },
+  );

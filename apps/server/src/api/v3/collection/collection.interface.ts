@@ -26,7 +26,8 @@ export interface CollectionInfo {
   isVerified: boolean;
   isSensitive: boolean;
   serviceFee: number;
-  creatorFee: number;
+  // exact decimal text ("2.5"), see collection.entity.ts
+  creatorFee: string;
   creatorFeeAddress?: string;
   isCreatorFee?: boolean;
   officialAddress?: string;
@@ -54,12 +55,6 @@ export interface CollectionInfo {
 export interface CreateCollectionOpt {
   chainShortName: string;
   contractAddress: string;
-}
-
-export interface ContractCacheFormat {
-  queueStatus?: string;
-  contractAddress?: string;
-  chainId?: string;
 }
 
 export interface CollectionList {
@@ -114,3 +109,16 @@ export enum TimeRange {
   ONE_WEEK = 'one_week',
   ONE_MONTH = 'one_month',
 }
+
+/**
+ * The only table names a trading-board query may name (G1: the request's
+ * `timeRange` used to be pasted into the SQL text). Lint rule R7 allows an
+ * UPPER_CASE constant map lookup in SQL and nothing else.
+ */
+export const TRADING_BOARD_TABLE: Readonly<Record<TimeRange, string>> =
+  Object.freeze({
+    [TimeRange.ONE_HOUR]: 'collection_trading_board_one_hour',
+    [TimeRange.ONE_DAY]: 'collection_trading_board_one_day',
+    [TimeRange.ONE_WEEK]: 'collection_trading_board_one_week',
+    [TimeRange.ONE_MONTH]: 'collection_trading_board_one_month',
+  });

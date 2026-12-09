@@ -1,0 +1,45 @@
+FAIL src/common/utils/run-exclusive.v9.review5.spec.ts
+  an abandoned run stops at its next write (review 5 V9)
+    ✕ a state change (OrderStateService.transition) is refused, nothing reaches the database (56 ms)
+    ✕ a poller round applies no further event and records no failure (53 ms)
+    ✓ outside a run, and in a run that was not told to stop, writes go ahead (1 ms)
+
+  ● an abandoned run stops at its next write (review 5 V9) › a state change (OrderStateService.transition) is refused, nothing reaches the database
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      54 |       await service.transition(['o'], OrderState.INVALIDATED);
+      55 |     });
+    > 56 |     expect(outcome?.ok).toBe(false);
+         |                         ^
+      57 |     expect(`${(outcome?.error as Error)?.message}`).toMatch(/told to stop|lock lost/);
+      58 |     expect(query).not.toHaveBeenCalled();
+      59 |   });
+
+      at Object.<anonymous> (common/utils/run-exclusive.v9.review5.spec.ts:56:25)
+
+  ● an abandoned run stops at its next write (review 5 V9) › a poller round applies no further event and records no failure
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      82 |       );
+      83 |     });
+    > 84 |     expect(outcome?.ok).toBe(false);
+         |                         ^
+      85 |     expect(applied).toEqual([]);
+      86 |     expect(store.recordFailure).not.toHaveBeenCalled();
+      87 |   });
+
+      at Object.<anonymous> (common/utils/run-exclusive.v9.review5.spec.ts:84:25)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 1 passed, 3 total
+Snapshots:   0 total
+Time:        4.916 s
+Ran all test suites matching /run-exclusive.v9/i.

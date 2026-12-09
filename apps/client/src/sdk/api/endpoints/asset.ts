@@ -1,3 +1,10 @@
+import {
+  type AssetRef,
+  type ContractRef,
+  apiPath,
+  assetSegments,
+  contractSegments,
+} from '../path';
 import type { createRequest } from '../request';
 
 import type { Account } from '../../account/types';
@@ -5,21 +12,32 @@ import type { Asset } from '../../asset/types';
 import type { PlatformType } from '../../order/types';
 import type { PaginatedParams, PaginatedResponse } from './utils';
 
+/**
+ * The sorts of `GET explore/assets` this client can ask for. The contract
+ * test (e2e/tests/30-client-contract.test.ts) sends every one of them.
+ */
+export const ASSET_SORT_KEYS = [
+  '-createdAt',
+  '-bestListPrice',
+  'bestListPrice',
+  '-bestOfferPrice',
+  '-likeCount',
+  'lastCreatedListingAt',
+  'rarityRanking',
+  '-rarityRanking',
+] as const;
+export type AssetSortKey = (typeof ASSET_SORT_KEYS)[number];
+
+/** `orderStatus` filter values of `GET explore/assets` (server `Category`). */
+export const ASSET_ORDER_STATUSES = ['listing', 'offer', 'collection_offer'] as const;
+export type AssetOrderStatus = (typeof ASSET_ORDER_STATUSES)[number];
+
 export type GetAssetsParams = PaginatedParams<{
   username?: string;
-  chainId?: string;
-  contractAddress?: string;
+  chainId?: string | number;
   collectionSlugs?: string[];
-  sortBy?:
-    | '-createdAt'
-    | '-bestListPrice'
-    | 'bestListPrice'
-    | '-bestOfferPrice'
-    | '-likeCount'
-    | 'lastCreatedListingAt'
-    | 'rarityRanking'
-    | '-rarityRanking';
-  orderStatus?: string[];
+  sortBy?: AssetSortKey;
+  orderStatus?: AssetOrderStatus[];
   walletAddress?: string;
   priceSymbol?: string;
   priceMin?: string;
@@ -33,14 +51,6 @@ export type GetAssetsParams = PaginatedParams<{
 export type GetAssetsResponse = PaginatedResponse<Asset, 'items'>;
 
 export type GetAssetResponse = Asset;
-
-export type GetAssetLikesParams = PaginatedParams<{
-  id: string;
-}>;
-export type GetAssetLikesResponse = PaginatedResponse<
-  Partial<Account>,
-  'accounts'
->;
 
 export type GetAssetCountParams = {
   username: string;
@@ -58,49 +68,47 @@ export type SyncCollectionMetadataParams = {
 export const createAssetEndpoints = (
   request: ReturnType<typeof createRequest>,
 ) => ({
-  getAsset: (assetId: string) => {
+  /**
+   * `asset`: chain short name, contract and token id (or the string
+   * `chain/contract/tokenId`); each part is checked and encoded (X3).
+   */
+  getAsset: async (asset: AssetRef | string) => {
     return request<GetAssetResponse>({
       method: 'GET',
-      path: `/v3/assets/${assetId}`,
+      path: apiPath('v3', 'assets', ...assetSegments(asset)),
     });
   },
-  syncAsset: (assetId: string) => {
+  syncAsset: async (asset: AssetRef | string) => {
     return request({
       method: 'POST',
-      path: `/v3/assets/${assetId}/sync`,
+      path: apiPath('v3', 'assets', ...assetSegments(asset), 'sync'),
     });
   },
   syncMyAssets: () => {
     return request({
-      method: 'GET',
-      path: '/v3/assets/fetch',
+      method: 'POST',
+      path: apiPath('v3', 'assets', 'fetch'),
     });
   },
   // why is this in asset endpoints?
   syncCollectionMetadata: (params: SyncCollectionMetadataParams) => {
     return request({
-      method: 'GET',
-      path: '/v3/assets/syncCollection',
+      method: 'POST',
+      path: apiPath('v3', 'assets', 'syncCollection'),
       query: params,
     });
   },
-  syncContractAssets: (contractId: string) => {
+  /** `contract`: chain short name and address (or `chain/address`) */
+  syncContractAssets: async (contract: ContractRef | string) => {
     return request({
       method: 'POST',
-      path: `/v3/assets/${contractId}/sync`,
-    });
-  },
-  getAssetLikes: (params: GetAssetLikesParams) => {
-    return request<GetAssetLikesResponse>({
-      method: 'GET',
-      path: '/v3/assets/likes',
-      query: params,
+      path: apiPath('v3', 'assets', ...contractSegments(contract), 'sync'),
     });
   },
   getAssetsCount: (params: GetAssetCountParams) => {
     return request<GetAssetCountResponse>({
       method: 'GET',
-      path: '/v3/assets/count',
+      path: apiPath('v3', 'assets', 'count'),
       query: params,
     });
   },

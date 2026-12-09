@@ -1,0 +1,120 @@
+# End-to-end trading tests: the normal stack, but against a local anvil fork of
+# the configured chain instead of the public RPC. Use through `pnpm test:e2e`
+# (e2e/run.sh), which picks the fork block, a separate compose project and its
+# own host ports, so the e2e stack runs next to the normal one and its database
+# never mixes with the real one. See e2e/README.md.
+
+# Chain access for every server process: the fork, and only the fork, through
+# the fault-injecting proxy (e2e/helpers/rpc-proxy.mjs). The path names the
+# calling process so that a scenario can fail one of them.
+x-e2e-chain: &e2e-chain
+  # Both pollers start at the fork block: everything the tests do happens after it.
+  EVENT_POLLER_START_BLOCK: "${E2E_FORK_BLOCK:?run through e2e/run.sh, which sets E2E_FORK_BLOCK}"
+  # A small id range of the default collection (the full 6,666 take ~11 minutes)
+  # plus the ERC-1155 and burnable ERC-721 fixtures that e2e/run.sh places on
+  # the fork. Ids 40-49 are used by scenario 15 and the browser flows.
+  NFT_POLLER_WHITELIST_SONEIUM: "0xfc8e7bda94874f6baa591dd70af0fda1fca201ab:0:49,0x1155000000000000000000000000000000001155,0x0721000000000000000000000000000000000721"
+  # The scenarios expect a sale / cancel to apply as soon as it is mined (the
+  # client's PUT orders/sync answers `unconfirmed` below the margin); the
+  # default margin is 5 blocks. The S11 "node reached toBlock" check applies
+  # regardless.
+  EVENT_POLLER_CONFIRMATIONS: "0"
+  # Poison-pill handling (scenario 15 restarts the pollers with a small budget).
+  EVENT_POLLER_MAX_ATTEMPTS: "${E2E_POLLER_MAX_ATTEMPTS:-20}"
+  EVENT_POLLER_RETRY_MAX_BACKOFF_MS: "${E2E_POLLER_MAX_BACKOFF_MS:-60000}"
+  # Review 9 S1 (scenario 37): the side re-derivations of one event, scaled
+  # down so that a 20-listing flood exercises the deferral to the retry path
+  # (production default 20 per event / 10 s).
+  EVENT_POLLER_SIDE_MAX_PER_EVENT: "${E2E_POLLER_SIDE_MAX_PER_EVENT:-5}"
+  EVENT_POLLER_SIDE_EVENT_BUDGET_MS: "${E2E_POLLER_SIDE_EVENT_BUDGET_MS:-5000}"
+  # The fee scenarios restart the API with these set; empty/0 = no marketplace fee.
+  SERVICE_FEE_ADDRESS: "${E2E_SERVICE_FEE_ADDRESS:-}"
+  SERVICE_FEE_RATE: "${E2E_SERVICE_FEE_RATE:-0}"
+  # The harness makes a few hundred requests from one address.
+  THROTTLER_LIMIT: "100000"
+  # The operator routes (dead-letter view, review 2 S19) are off without a
+  # token; scenarios 15 and 20 call them with this one. Not a secret: the e2e
+  # stack binds 127.0.0.1 only.
+  OPERATOR_TOKEN: "e2e-operator-token-not-a-secret-0123456789"
+
+x-e2e-depends: &e2e-depends
+  rpc-proxy:
+    condition: service_healthy
+
+services:
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:stable
+    networks: [ app-net ]
+    entrypoint: [ "anvil" ]
+    command:
+      - --host
+      - 0.0.0.0
+      - --fork-url
+      # e2e/run.sh exports the one endpoint of its E2E_FORK_URL list that answered (X24)
+      - "${E2E_FORK_URL:-https://rpc.soneium.org}"
+      - --fork-block-number
+      - "${E2E_FORK_BLOCK:?run through e2e/run.sh, which sets E2E_FORK_BLOCK}"
+      # The chain id stays the forked chain's (1868): signatures and the
+      # server's CHAIN_ID check behave exactly as on mainnet.
+      - --block-time
+      - "1"
+    ports:
+      - "127.0.0.1:${E2E_ANVIL_PORT:-18545}:8545"
+    healthcheck:
+      test: [ "CMD", "cast", "block-number", "--rpc-url", "http://127.0.0.1:8545" ]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  rpc-proxy:
+    image: node:20-alpine
+    networks: [ app-net ]
+    volumes:
+      - ./e2e/helpers/rpc-proxy.mjs:/rpc-proxy.mjs:ro
+    environment:
+      UPSTREAM: http://anvil:8545
+    command: [ "node", "/rpc-proxy.mjs" ]
+    ports:
+      # only the control endpoint is used from the host
+      - "127.0.0.1:${E2E_RPC_PROXY_PORT:-18546}:8545"
+    depends_on:
+      anvil:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8545/__control/health" ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  backend-api:
+    environment:
+      <<: *e2e-chain
+      CHAIN_RPC_URL_MAIN: http://rpc-proxy:8545/api
+      CHAIN_RPC_URL_BACKUP: http://rpc-proxy:8545/api
+      CHAIN_RPC_URL_EVENT_POLLER: http://rpc-proxy:8545/api
+      # a GET handler that writes more than its @ReadOnly / @Refreshes
+      # declaration allows answers 500 and logs "READ_ONLY_GUARD"
+      # (apps/server/src/common/read-only/, third review T3)
+      READ_ONLY_GUARD: throw
+    depends_on: *e2e-depends
+
+  event-poller:
+    environment:
+      <<: *e2e-chain
+      CHAIN_RPC_URL_MAIN: http://rpc-proxy:8545/poller
+      CHAIN_RPC_URL_BACKUP: http://rpc-proxy:8545/poller
+      CHAIN_RPC_URL_EVENT_POLLER: http://rpc-proxy:8545/poller
+    depends_on: *e2e-depends
+
+  event-poller-nft-transfer:
+    environment:
+      <<: *e2e-chain
+      CHAIN_RPC_URL_MAIN: http://rpc-proxy:8545/nft
+      CHAIN_RPC_URL_BACKUP: http://rpc-proxy:8545/nft
+      CHAIN_RPC_URL_EVENT_POLLER: http://rpc-proxy:8545/nft
+    depends_on: *e2e-depends
+
+  frontend:
+    environment:
+      # The browser (and the harness on the host) reach the fork on localhost.
+      FRONTEND_RPC_URL: "http://localhost:${E2E_ANVIL_PORT:-18545}"

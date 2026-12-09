@@ -1,0 +1,21 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "src/core/dao/erc721-owner-row.review9.dbtest.ts"
+
+  console.log
+    S3 interleaving: second insert -> 23505; owner rows: 0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2
+
+      at Object.<anonymous> (core/dao/erc721-owner-row.review9.dbtest.ts:90:13)
+
+PASS src/core/dao/erc721-owner-row.review9.dbtest.ts
+  review 9 S3: one owner row per ERC-721 token (Postgres)
+    ✓ two writers that both found no row (range sync read A, poller read B): at most one owner row (48 ms)
+    ✓ the one writer: the newer read wins whatever the order of the writes; never a second row (8 ms)
+    ✓ a row of unknown age (written before the migration) is replaced by any chain read (5 ms)
+    ✓ two concurrent writers: one row, the newer read (5 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        1.903 s, estimated 3 s
+Ran all test suites matching /src\/core\/dao\/erc721-owner-row.review9.dbtest.ts/i.

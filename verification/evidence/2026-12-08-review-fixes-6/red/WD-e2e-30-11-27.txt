@@ -1,0 +1,25 @@
+ ✓ tests/11-frontend.test.ts (4 tests) 7677ms
+   ✓ 11. X3: SSR route values never reach another API route > collection and asset pages: 404 for every payload, and no API request but their own route 4296ms
+ ✓ tests/27-route-matrix.test.ts (45 tests) 35017ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/accounts/list/by-asset (275 probes) 318ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/assets (330 probes) 476ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections (495 probes) 552ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/personal (880 probes) 891ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets (935 probes) 907ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets/simple (935 probes) 611ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets/test (935 probes) 874ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/collections (990 probes) 905ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders (1760 probes) 1221ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders/account/received-offer (385 probes) 311ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders/history (715 probes) 449ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/auth/web3/sign-in (407 probes) 350ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders (1446 probes) 1185ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders/bulk (1446 probes) 1325ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders/certification (157 probes) 308ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > PUT api/v3/assets/user/holding (282 probes) 307ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > PUT api/v3/orders/best-listing (117 probes) 332ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > PUT api/v3/orders/sync/:chainId/:txHash (361 probes) 17388ms
+ ✓ tests/30-client-contract.test.ts (134 tests) 9782ms
+   ✓ 30. client contract: the server accepts every request the client can send > orders.createBulkOrders: sell modal, two NFTs -> 200 519ms
+ Test Files  3 passed (3)
+      Tests  183 passed (183)

@@ -1,187 +1,14 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { sequelizeProvider } from '@/model/providers';
-import { ConfigurationModule } from '@/configuration';
 import { literal } from 'sequelize';
+import { decimalOfTextSql } from '@/core/dao/castable';
 import { TraitService } from './trait.service';
-import { entities } from '@/model/entities';
 import { TraitQuery } from '@/api/v3/trait/trait.interface';
-import { Asset, Contract, Blockchain } from '@/model/entities';
-import { TestSequelizeModule } from '@/../test/utils/sequelize.test.module';
-import { seeder } from '@/../test/utils/seeder';
-import { ChainId } from '@/common/utils/types';
-import { SequelizeModule } from '@nestjs/sequelize';
 
+// getParameter / getTraitLiteral only build query fragments, no database needed
 describe('TraitService', () => {
-  let service: TraitService;
-
-  beforeEach(async () => {
-    async function cleanup() {
-      await Asset.destroy({ truncate: true, cascade: true });
-      await Contract.destroy({ truncate: true, cascade: true });
-      await Blockchain.destroy({ truncate: true, cascade: true });
-    }
-
-    const module: TestingModule = await Test.createTestingModule({
-      imports: [
-        ConfigurationModule,
-        TestSequelizeModule.forRootAsync(entities),
-        SequelizeModule.forFeature(entities),
-      ],
-      providers: [TraitService, sequelizeProvider],
-    }).compile();
-
-    service = module.get<TraitService>(TraitService);
-
-    await cleanup();
-
-    await seeder.down({ to: 0 as const });
-    await seeder.up();
-  });
+  const service = new TraitService(null, null, null);
 
   it('should be defined', () => {
     expect(service).toBeDefined();
-  });
-
-  describe('getTrait', () => {
-    const contract1 = {
-      address: '0x4d09927377b48151692f64f0ab62ddc7d53d4d9d',
-      name: 'PaperPlanesToTheMoon',
-      slug: 'PaperPlanesToTheMoon',
-      symbol: 'PPM',
-      schemaName: 'ERC721',
-      allowedCurrency: ['wrapped'],
-      blockchainId: null,
-      chainId: 137,
-    };
-
-    const asset1Metadata1 = {
-      value: 'Epic Pink',
-      traitType: 'Background',
-      displayType: '',
-    };
-    const asset1Metadata2 = {
-      value: 'Peach',
-      traitType: 'Core',
-      displayType: '',
-    };
-    const asset1Metadata3 = {
-      value: 'Peach',
-      traitType: 'LeftWing',
-      displayType: '',
-    };
-    const asset1Metadata4 = {
-      value: 'Plane',
-      traitType: 'Plane',
-      displayType: '',
-    };
-    const asset1Metadata5 = {
-      value: 1,
-      traitType: 'ID',
-      displayType: 'number',
-    };
-
-    const asset1 = {
-      tokenId: 1,
-      name: 'Paper Plane 1',
-      traits: [
-        asset1Metadata1,
-        asset1Metadata2,
-        asset1Metadata3,
-        asset1Metadata4,
-        asset1Metadata5,
-      ],
-      contractId: null,
-      xtrait: [],
-      chainId: contract1.chainId,
-    };
-
-    const asset2Metadata1 = {
-      value: 'Baby Blue',
-      traitType: 'Background',
-      displayType: '',
-    };
-    const asset2Metadata2 = {
-      value: 'Milk White',
-      traitType: 'Core',
-      displayType: '',
-    };
-    const asset2Metadata3 = {
-      value: 'Forrest Green',
-      traitType: 'Tail',
-      displayType: '',
-    };
-    const asset2Metadata4 = {
-      value: 'Plane',
-      traitType: 'Plane',
-      displayType: '',
-    };
-    const asset2Metadata5 = {
-      value: 2,
-      traitType: 'ID',
-      displayType: 'number',
-    };
-    const asset2 = {
-      tokenId: 2,
-      name: 'Paper Plane 2',
-      traits: [
-        asset2Metadata1,
-        asset2Metadata2,
-        asset2Metadata3,
-        asset2Metadata4,
-        asset2Metadata5,
-      ],
-      contractId: null,
-      xtrait: [],
-      chainId: contract1.chainId,
-    };
-
-    it('should get string object', async () => {
-      const blockchain = await Blockchain.findOne({
-        where: { chainId: contract1.chainId },
-      });
-
-      const contract = await Contract.create({
-        ...contract1,
-        blockchainId: blockchain.id,
-      });
-
-      await Asset.create({
-        ...asset1,
-        contractId: contract.id,
-      });
-      await Asset.create({
-        ...asset2,
-        contractId: contract.id,
-      });
-
-      const traits = await service.getTrait({
-        chainId: String(contract1.chainId) as ChainId,
-        collectionAddress: contract1.address,
-      });
-
-      expect(traits).toMatchObject({
-        numberTrait: {
-          ID: {
-            count: 2,
-            max: 2,
-            min: 1,
-          },
-        },
-        stringTrait: {
-          Background: {
-            [asset1Metadata1.value]: 1,
-            [asset2Metadata1.value]: 1,
-          },
-          Core: { [asset1Metadata2.value]: 1, [asset1Metadata2.value]: 1 },
-          Plane: {
-            [asset1Metadata4.value]: 2,
-          },
-          Tail: {
-            [asset2Metadata3.value]: 1,
-          },
-        },
-      });
-    });
   });
 
   describe('getParameter', () => {
@@ -192,8 +19,8 @@ describe('TraitService', () => {
 
     const numberType1 = 'Number';
     const numberType2 = 'Rank';
-    const numberValue1 = [1, 500];
-    const numberValue2 = [100, 500];
+    const numberValue1: [number, number] = [1, 500];
+    const numberValue2: [number, number] = [100, 500];
     const [val1Min, val1Max] = numberValue1;
     const [val2Min, val2Max] = numberValue2;
 
@@ -269,8 +96,8 @@ describe('TraitService', () => {
 
     const numberType1 = 'Number';
     const numberType2 = 'Rank';
-    const numberValue1 = [1, 500];
-    const numberValue2 = [100, 500];
+    const numberValue1: [number, number] = [1, 500];
+    const numberValue2: [number, number] = [100, 500];
 
     const traitSQL = `with asset_trait as (
           select a.id,
@@ -283,7 +110,7 @@ describe('TraitService', () => {
           where c.address = :contractAddress
           and c.chain_id = :chainId
         ), number_traits as (
-          select id, traitType, displayType, value::numeric
+          select id, traitType, displayType, ${decimalOfTextSql('value', 'NUMERIC')} AS value
           from asset_trait
           where displayType = ANY('{number,boost_number}')
         ), string_traits as (

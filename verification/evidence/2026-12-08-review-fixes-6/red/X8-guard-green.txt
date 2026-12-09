@@ -1,0 +1,17 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/dao/castable.spec"
+
+PASS src/core/dao/castable.spec.ts
+  X8: casts and decodes of stored values go through core/dao/castable.ts
+    ✓ no source file casts or decodes a stored value by hand (80 ms)
+    ✓ the guard sees each shape it is about (and lets parameters through) (1 ms)
+    ✓ every EXEMPT entry still matches a line (no stale exemption) (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        1.158 s
+Ran all test suites matching /src\/core\/dao\/castable.spec/i.

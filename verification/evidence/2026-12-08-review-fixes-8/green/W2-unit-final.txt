@@ -1,0 +1,54 @@
+PASS src/api/v3/order/order.sync-redact.spec.ts (5.246 s)
+PASS src/api/v3/order/order.query-dto.spec.ts (5.495 s)
+PASS src/api/v3/order/order.creation-read.review7.spec.ts (5.581 s)
+PASS src/core/order-state/side-retry.review6.spec.ts (5.536 s)
+PASS src/common/guards/operator-token.guard.spec.ts (5.6 s)
+PASS src/api/v3/order/order.certification.spec.ts
+PASS src/core/order-state/progress-ahead.z10.review8.spec.ts
+PASS src/api/v3/order/order.create-orders.spec.ts
+PASS src/core/dao/offerable-order.spec.ts
+PASS src/core/order-state/order-state.service.spec.ts
+PASS src/api/v3/order/order.public-sync.spec.ts
+PASS src/api/v3/order/order.certification-errors.spec.ts
+PASS src/api/v3/order/order.creator-fee-gate.spec.ts
+PASS src/common/errors/infrastructure-errors.spec.ts
+PASS src/api/v3/order/order.error-disclosure.spec.ts
+PASS src/api/v3/order/order.signature-log.spec.ts
+PASS src/api/v3/order/order.force-bounds.spec.ts
+PASS src/api/v3/order/order.serve-unindexed.review7.spec.ts
+PASS src/api/v3/order/order.collection-offer-throttle.z12.review8.spec.ts
+PASS src/api/v3/order/order.verify-hash.spec.ts
+PASS src/core/order-state/decision-reads-uncached.review8.spec.ts (7.177 s)
+PASS src/api/v3/order/dead-letter-summary.spec.ts
+PASS src/common/guards/throttle.ssr.spec.ts
+PASS src/core/order-state/counter-lag.review4.spec.ts
+PASS src/core/order-state/order-state.spec.ts
+PASS src/api/v3/order/order.sync-bounds.spec.ts
+PASS src/api/v3/auth/auth.challenge.y1.spec.ts (7.501 s)
+PASS src/core/order-state/revalidate-noop.review4.spec.ts
+PASS src/core/order-state/read-session.review7.spec.ts
+PASS src/core/order-state/counter-ahead.review5.spec.ts
+PASS src/api/v3/order/order.x23-fields.spec.ts
+PASS src/common/guards/throttle.spec.ts
+PASS src/common/utils/poller-retry.spec.ts
+PASS src/api/v3/order/order-sort.spec.ts
+PASS src/api/v3/order/order.dto-uint.spec.ts
+PASS src/common/guards/throttle-ipv6.spec.ts
+PASS src/common/guards/origin.guard.spec.ts
+PASS src/core/order-state/revert-classify.z15.review8.spec.ts
+PASS src/common/guards/x14-embedded-ipv4.spec.ts
+PASS src/common/guards/ssr-visitor.spec.ts
+PASS src/api/v3/auth/auth.decorator.spec.ts
+PASS src/common/utils/poller-retry.s17.spec.ts
+PASS src/core/order-state/run-guard.review5.spec.ts
+PASS src/core/order-state/settle-chain-time.review6.spec.ts
+PASS src/api/v3/auth/auth.service.spec.ts (8.009 s)
+PASS src/common/errors/infrastructure-catch.a2.spec.ts
+PASS src/api/v3/auth/auth.jwt.guard.spec.ts
+PASS src/core/order-state/chain-reads.guard.review6.spec.ts
+PASS src/api/v3/auth/auth.challenge-cap.z12.review8.spec.ts (8.022 s)
+PASS src/api/v3/order/order.bulk-bounds.z6.review8.spec.ts
+PASS src/api/v3/order/order.service.spec.ts (8.883 s)
+PASS src/core/order-state/pinned-reads.review6.spec.ts (9.224 s)
+Test Suites: 52 passed, 52 total
+Tests:       399 passed, 399 total

@@ -1,0 +1,21 @@
+== starting Postgres + Redis (project lootex-upgrade-w4)
+ Network lootex-upgrade-w4_default  Creating
+ Network lootex-upgrade-w4_default  Created
+ Container lootex-upgrade-w4-redis-1  Creating
+ Container lootex-upgrade-w4-postgres-1  Creating
+ Container lootex-upgrade-w4-redis-1  Created
+ Container lootex-upgrade-w4-postgres-1  Created
+ Container lootex-upgrade-w4-postgres-1  Starting
+ Container lootex-upgrade-w4-redis-1  Starting
+ Container lootex-upgrade-w4-postgres-1  Started
+ Container lootex-upgrade-w4-redis-1  Started
+ Container lootex-upgrade-w4-postgres-1  Waiting
+ Container lootex-upgrade-w4-redis-1  Waiting
+ Container lootex-upgrade-w4-postgres-1  Healthy
+ Container lootex-upgrade-w4-redis-1  Healthy
+== baseline 7791f4c4c3d7 migrations: 22 files, up to 202512180083_collection_trading_board.sql
+PASS baseline (7791f4c4c3d7) migrations applied
+scripts/upgrade-test.sh: line 163: /nonexistent/seed-legacy.sql: No such file or directory
+sed: /var/folders/ph/kmvmsb794hvf_ky7y507cb3m0000gn/T//lootex-upgrade.mdXqjK/seed.log: No such file or directory
+FAIL seed fixture seed-legacy.sql failed (see the psql error above)
+upgrade-test: 1 passed, 1 failed

@@ -1,0 +1,11 @@
+Review 11 U1 - red (as found) then green (fixed)
+
+MODEL  red:   red/tlc-asfound-burnRead.txt  (AssetOwnership.remint O10_ValidListingNotClosedByEvent VIOLATED;
+              AssetOwnership.remint.live L_OwnerConverges VIOLATED - the equal-height tie), traces red/tlc-traces/
+              order-isolating constraints: red/tlc-traces/order-LateBurn.asfound.out, order-MintFirst.asfound.out (O10 VIOLATED each)
+       green: tlc.summary.txt (remint*.cfg all HELD); green/tlc-order-LateBurn.now.out, tlc-order-MintFirst.now.out (no error)
+DBTEST red:   red/dbtest-asfound.txt  (2 failed, 1 passed: log order -> zero@130 + invalidated; mint first -> zero wins tie + invalidated; plain burn passes)
+       green: green/dbtest-fixed.txt  (14/14 incl. review 9 / review 10 owner dbtests), db-tests.log (239/239)
+E2E    red:   red/e2e-39-asfound.txt  (test 1: expected 'invalidated' to be 'active'; test 2 plain burn passes)
+       green: green/e2e-39-fixed.txt, e2e.log, stability/e2e-39-burn-remint-run{1,2,3}.log
+U2: no red (the flake was not reproduced); stability/unit-server-run{1..5}.log

@@ -1,4 +1,4 @@
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { type UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { getImageUrl } from '@/lib/image';
 
 const useMimeType = (
@@ -38,7 +38,7 @@ const useMimeType = (
         return 'failed';
       }
     },
-    staleTime: Infinity,
+    staleTime: Number.POSITIVE_INFINITY,
     ...options,
   });
 };

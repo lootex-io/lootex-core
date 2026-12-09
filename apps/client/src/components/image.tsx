@@ -1,6 +1,7 @@
 import { getImageUrl } from '@/lib/image';
 import { cloudfrontLoader } from '@/lib/image';
 import { cn } from '@/lib/utils';
+import { safeImageUrl } from '@/utils/safe-url';
 import NextImage, {
   type ImageLoaderProps,
   type ImageProps as NextImageProps,
@@ -61,7 +62,11 @@ export const Image = ({
     [containerSize],
   );
 
-  if (!src) {
+  // S14: the URL a stored field gave is shown only when safeImageUrl takes
+  // it (after IPFS -> gateway); anything else renders the empty placeholder
+  const safeSrc = src ? safeImageUrl(getImageUrl(src)) : undefined;
+
+  if (!safeSrc) {
     return <div className={cn('bg-secondary rounded', className)} />;
   }
 
@@ -77,8 +82,8 @@ export const Image = ({
       {containerSize.width && containerSize.height ? (
         isError ? (
           <NextImage
-            loader={() => getImageUrl(src as string)}
-            src={getImageUrl(src as string)}
+            loader={() => safeSrc}
+            src={safeSrc}
             style={{
               objectFit: 'contain',
               ...style,
@@ -94,7 +99,7 @@ export const Image = ({
         ) : (
           <NextImage
             loader={loader}
-            src={getImageUrl(src as string)}
+            src={safeSrc}
             style={{
               objectFit: 'contain',
               ...style,

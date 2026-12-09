@@ -1,0 +1,56 @@
+# U11 / U15 (client) — RED: the new tests run against the baseline client (scratchpad/baseline4/client/src copied to apps/client/.w5-baseline, removed afterwards)
+ ❯ src/sdk/order/trade-intent-shown.test.ts (6 tests | 5 failed) 7ms
+   × U11: the checked order is compared with what was clicked > the per-unit price of a listing (what one unit costs) and of an offer (gross per unit) 4ms
+     → checkedUnitPrice is not a function
+   × U11: the checked order is compared with what was clicked > the same price, as a decimal string or as the float the order book stores, is no difference 0ms
+     → priceDifference is not a function
+   × U11: the checked order is compared with what was clicked > another price, another currency or an unreadable shown price is a difference, with both prices 0ms
+     → priceDifference is not a function
+   × U11: the checked order is compared with what was clicked > isShownAsset: the order is for the contract, token id and hash clicked 0ms
+     → isShownAsset is not a function
+   × U11: the checked order is compared with what was clicked > B7: an order that charges another per-unit price than shown is refused by the SDK 0ms
+     → expected function to throw an error, but it didn't
+ ❯ src/features/accept-offer/offer-intents.test.ts (9 tests | 6 failed) 9ms
+   × the modals hand the SDK what they show (B5, T7) > purchase (U11): the asset CLICKED, not the order book's link, is checked against the listing 5ms
+     → expected function to throw an error, but it didn't
+   × the modals hand the SDK what they show (B5, T7) > purchase (U11): a listing that charges another price than the one clicked is refused until accepted 1ms
+     → expected [Function] to throw an error
+   × the modals hand the SDK what they show (B5, T7) > accept an offer (U11): the price clicked travels in the intent 0ms
+     → expected function to throw an error, but it didn't
+   × U11 / B7: the purchase modal against what was clicked > kept, changed (another price) and refused (another NFT, nothing clicked) 0ms
+     → reconcileWithShown is not a function
+   × U15: the instant-sell list selects by contract and token id, and shows the net > a refetch that reorders the rows keeps the ticked items, a vanished row is not sold 0ms
+     → undefined is not a function
+   × U15: the instant-sell list selects by contract and token id, and shows the net > per unit: gross and the net the seller keeps after the fee items of the offer 0ms
+     → offerPerUnit is not a function
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ src/features/accept-offer/offer-intents.test.ts:76:7
+ ❯ src/features/accept-offer/offer-intents.test.ts:105:7
+ ❯ src/features/accept-offer/offer-intents.test.ts:133:67
+ ❯ src/features/accept-offer/offer-intents.test.ts:191:20
+ ❯ src/features/accept-offer/offer-intents.test.ts:215:26
+ ❯ src/features/accept-offer/offer-intents.test.ts:244:12
+ ❯ src/sdk/order/trade-intent-shown.test.ts:79:12
+ ❯ src/sdk/order/trade-intent-shown.test.ts:88:12
+ ❯ src/sdk/order/trade-intent-shown.test.ts:107:19
+ ❯ src/sdk/order/trade-intent-shown.test.ts:124:12
+ ❯ src/sdk/order/trade-intent-shown.test.ts:150:79
+      Tests  11 failed | 4 passed (15)
+
+# GREEN: current tree
+ ✓ src/sdk/order/trade-intent-shown.test.ts > U11: the checked order is compared with what was clicked > the per-unit price of a listing (what one unit costs) and of an offer (gross per unit)
+ ✓ src/sdk/order/trade-intent-shown.test.ts > U11: the checked order is compared with what was clicked > the same price, as a decimal string or as the float the order book stores, is no difference
+ ✓ src/sdk/order/trade-intent-shown.test.ts > U11: the checked order is compared with what was clicked > another price, another currency or an unreadable shown price is a difference, with both prices
+ ✓ src/sdk/order/trade-intent-shown.test.ts > U11: the checked order is compared with what was clicked > isShownAsset: the order is for the contract, token id and hash clicked
+ ✓ src/sdk/order/trade-intent-shown.test.ts > U11: the checked order is compared with what was clicked > B7: an order substituted under the clicked hash (another token, consistent order-book fields) is refused
+ ✓ src/sdk/order/trade-intent-shown.test.ts > U11: the checked order is compared with what was clicked > B7: an order that charges another per-unit price than shown is refused by the SDK
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > purchase (U11): the asset CLICKED, not the order book's link, is checked against the listing
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > purchase (U11): a listing that charges another price than the one clicked is refused until accepted
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept an offer (U11): the price clicked travels in the intent
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a collection offer: an asset of another contract (same token number) is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept an item offer: another token id than the one the offer asks for is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a partial ERC-1155 fill: the units typed are the units filled
+ ✓ src/features/accept-offer/offer-intents.test.ts > U11 / B7: the purchase modal against what was clicked > kept, changed (another price) and refused (another NFT, nothing clicked)
+ ✓ src/features/accept-offer/offer-intents.test.ts > U15: the instant-sell list selects by contract and token id, and shows the net > a refetch that reorders the rows keeps the ticked items, a vanished row is not sold
+ ✓ src/features/accept-offer/offer-intents.test.ts > U15: the instant-sell list selects by contract and token id, and shows the net > per unit: gross and the net the seller keeps after the fee items of the offer
+      Tests  15 passed (15)

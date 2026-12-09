@@ -11,6 +11,7 @@ import {
   BeforeUpdate,
   HasMany,
 } from 'sequelize-typescript';
+import { ADDRESS_ATTRIBUTES, addressHooks } from './canonical-address';
 import { SeaportOrderAsset } from './seaport-order-asset.entity';
 import { Category, OfferType } from '@/api/v3/order/order.interface';
 @Table({
@@ -18,6 +19,7 @@ import { Category, OfferType } from '@/api/v3/order/order.interface';
   timestamps: true,
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  hooks: addressHooks(ADDRESS_ATTRIBUTES.SeaportOrder),
 })
 export class SeaportOrder extends Model {
   @IsUUID('all')
@@ -127,6 +129,25 @@ export class SeaportOrder extends Model {
     type: DataType.BOOLEAN,
   })
   isExpired: boolean;
+
+  // Lifecycle state (core/order-state). The three flags above are derived from
+  // it and only ever written together with it by OrderStateService.
+  @AllowNull(false)
+  @Default('active')
+  @Column({
+    field: 'status',
+    type: DataType.STRING,
+  })
+  status: string;
+
+  // Incremented by every write that came from a chain read
+  @AllowNull(false)
+  @Default(0)
+  @Column({
+    field: 'version',
+    type: DataType.INTEGER,
+  })
+  version: number;
 
   @AllowNull(false)
   @Default(false)
@@ -259,4 +280,14 @@ export class SeaportOrder extends Model {
 
   @HasMany(() => SeaportOrderAsset)
   SeaportOrderAssets: SeaportOrderAsset[];
+
+  // review 5, V10: a row a migration kept as it was (202612080042 /
+  // 202612080043); set by migrations only, never written by the application
+  // (canonical-address.ts QUARANTINE_ATTRIBUTE; no default, so an INSERT
+  // leaves it to the database)
+  @Column({
+    field: 'legacy_quarantined',
+    type: DataType.BOOLEAN,
+  })
+  legacyQuarantined: boolean;
 }

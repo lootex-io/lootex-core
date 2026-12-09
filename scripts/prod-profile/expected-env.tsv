@@ -1,0 +1,145 @@
+# The EFFECTIVE environment of every service of the production compose profile
+# (docker-compose.yml + docker-compose.prod.yml), as scripts/prod-profile-check.sh
+# runs it (review 6, X13: the production profile inherits no development
+# default by accident). check-env.mjs compares this table with
+#   1. `docker compose config --format json` (before anything starts) and
+#   2. `docker inspect` of every container of the booted profile (its Env minus
+#      the image's own Env),
+# and FAILS on any variable that is not listed here, any listed variable that is
+# missing, and every value that does not match its rule.
+#
+# Columns (tab-separated): services <TAB> variable <TAB> rule [<TAB> why]
+#   services  comma-separated compose services; @backend = backend-api,
+#             event-poller, event-poller-nft-transfer
+#   variable  a name, `*` (every variable of the service; only with `example`),
+#             or `(none)` (the service has no environment at all)
+#   rule      =VALUE          exactly VALUE (`=` alone: empty)
+#             $NAME           exactly the value of NAME in prod-profile-check.sh
+#                             (the check's own URLs and ports)
+#             secret-same:NAME  the throwaway secret NAME the check generated
+#                             (compared, never printed)
+#             example         the value of apps/server/configs/.env.example:
+#                             a deployment setting (chain, tuning) that is the
+#                             same in development and production. A development
+#                             default never gets this rule.
+# Changing a variable of the prod profile, or adding one to .env.example, means
+# deciding its production value here (and in verification/decisions.md if it is
+# a development-only setting).
+
+# --- server processes: production-only values (docker-compose.prod.yml)
+@backend	NODE_ENV	=production	no Swagger, JSON logs, production boot checks
+@backend	AUTH_LOCAL_COOKIE	=false	X13: the dev cookie (no Secure on http, always Lax) skipped the SameSite boot check
+@backend	APP_URL	$PUBLIC_APP_URL	required in prod (no localhost default)
+@backend	API_PUBLIC_URL	$PUBLIC_API_BASE_URL	required in prod
+@backend	JWT_SECRET	secret-same:JWT_SECRET
+@backend	AUTH_COOKIE_SECRET	secret-same:AUTH_COOKIE_SECRET
+@backend	SSR_FORWARD_SECRET	secret-same:SSR_FORWARD_SECRET
+@backend	POSTGRES_PASSWORD	secret-same:POSTGRES_PASSWORD
+@backend	REDIS_PASSWORD	secret-same:REDIS_PASSWORD
+@backend	JWT_SECRET_FILE	=	never the dev stack's generated secrets
+@backend	AUTH_COOKIE_SECRET_FILE	=
+@backend	SSR_FORWARD_SECRET_FILE	=
+backend-api	THROTTLER_TRUST_PROXY	=1	one TLS proxy in front (T16)
+event-poller,event-poller-nft-transfer	THROTTLER_TRUST_PROXY	=	.env.example's value; the pollers serve no clients
+@backend	LISTEN_HOST	=0.0.0.0	inside the container; the published port decides reach
+@backend	PUBLISHED_BIND_ADDRESS	=127.0.0.1	the check forces BIND_ADDRESS=127.0.0.1
+@backend	POSTGRES_HOST	=postgres
+@backend	POSTGRES_PORT	=5432
+@backend	POSTGRES_USERNAME	=lootex
+@backend	POSTGRES_DATABASE	=dex-mainnet
+@backend	REDIS_HOST	=redis
+@backend	REDIS_PORT	=6379
+@backend	REDIS_CACHE_HOST	=redis-cache	review 7 Y1: the evictable cache store, a second Redis
+@backend	REDIS_CACHE_PORT	=6379
+# --- server processes: decided values that happen to equal .env.example (stated, not inherited)
+@backend	AUTH_COOKIE_SAMESITE	=	derive; sibling hosts refuse to boot without it (product default)
+@backend	AUTH_COOKIE_DOMAIN	=	host-only cookie
+@backend	CORS_ORIGINS	=	only APP_URL's origin
+@backend	ORIGIN_GUARD_ALLOW_SAME_SITE	=	same-origin writes only (T18)
+@backend	ORDER_SHAPE_SWEEP	=dry-run	product owner 2026-12-08: dry-run until the operator enforces
+@backend	SERVICE_FEE_ADDRESS	=	no operator fee unless the operator sets one
+@backend	SERVICE_FEE_RATE	=0
+@backend	ADMIN_WALLET	=
+# --- server processes: per-process ports
+backend-api	PORT	=2999
+event-poller,event-poller-nft-transfer	PORT	example	unused by the pollers
+event-poller	EVENT_POLLER_PORT	=3001
+backend-api,event-poller-nft-transfer	EVENT_POLLER_PORT	example	unused
+event-poller-nft-transfer	EVENT_POLLER_NFT_PORT	=3002
+backend-api,event-poller	EVENT_POLLER_NFT_PORT	example	unused
+# the check limits the NFT poller to two token ids (prodcheck-override.yml)
+event-poller-nft-transfer	NFT_POLLER_WHITELIST_SONEIUM	=0xfc8e7bda94874f6baa591dd70af0fda1fca201ab:0:1
+backend-api,event-poller	NFT_POLLER_WHITELIST_SONEIUM	example
+# --- server processes: deployment settings, same in every mode
+@backend	APP_NAME	example
+@backend	AUTH_JWT_COOKIE_KEY	example
+@backend	JWT_ALGORITHM	example
+@backend	JWT_EXPIRES_IN	example
+@backend	POSTGRES_DIALECT	example
+@backend	CHAIN_ID	example
+@backend	CHAIN_NAME	example
+@backend	CHAIN_SHORT_NAME	example
+@backend	CHAIN_CURRENCY_SYMBOL	example
+@backend	CHAIN_CURRENCY_DECIMALS	example
+@backend	CHAIN_BLOCK_TIME_MS	example
+@backend	CHAIN_EXPLORER_URL	example
+@backend	CHAIN_RPC_URL_MAIN	example
+@backend	CHAIN_RPC_URL_BACKUP	example
+@backend	CHAIN_RPC_URL_EVENT_POLLER	example
+@backend	FRONTEND_RPC_URL	example
+@backend	CHAIN_SEAPORT_ADDRESS	example
+@backend	CHAIN_SEAPORT_VERSION	example
+@backend	CHAIN_MULTICALL_ADDRESS	example
+@backend	EVENT_POLLER_START_BLOCK	example
+@backend	EVENT_POLLER_CONFIRMATIONS	example
+@backend	EVENT_POLLER_MAX_CATCH_BLOCK_NUMBER	example
+@backend	EVENT_POLLER_MAX_ATTEMPTS	example
+@backend	EVENT_POLLER_RETRY_MAX_BACKOFF_MS	example
+@backend	EVENT_POLLER_STALL_ALERT_AFTER	example
+@backend	EVENT_POLLER_SIDE_MAX_PER_EVENT	example	review 9 S1: side re-derivations per event
+@backend	EVENT_POLLER_SIDE_EVENT_BUDGET_MS	example	review 9 S1
+@backend	EVENT_POLLER_SIDE_ROUND_BUDGET_MS	example	review 9 S1
+@backend	EVENT_POLLER_MAX_RUN_MS	example	review 9 S1: watchdog of a poller round
+@backend	ORDER_SHAPE_SWEEP_MAX_SHARE	example
+@backend	PRICE_FEED_RPC_URL	example
+@backend	THROTTLER_TTL	example
+@backend	THROTTLER_LIMIT	example
+
+# --- one-shot: extracts the public chain settings for the frontend (the env file verbatim)
+frontend-config	*	example
+
+# --- frontend (next start) and its one-shot build
+frontend,frontend-build	NODE_ENV	=production
+frontend,frontend-build	NEXT_TELEMETRY_DISABLED	=1
+frontend,frontend-build	NEXT_PUBLIC_LOOTEX_API_BASE_URL	$PUBLIC_API_BASE_URL
+frontend,frontend-build	NEXT_PUBLIC_APP_URL	$PUBLIC_APP_URL
+frontend,frontend-build	API_INTERNAL_BASE_URL	=http://backend-api:2999/api
+frontend,frontend-build	FRONTEND_RPC_URL	=	the check sets none: configs/.env.example's FRONTEND_RPC_URL applies
+frontend	SSR_FORWARD_SECRET	secret-same:SSR_FORWARD_SECRET
+frontend	SSR_FORWARD_SECRET_FILE	=
+frontend-build	NODE_OPTIONS	=--max-old-space-size=4096
+
+# --- data services and one-shots
+postgres	POSTGRES_DB	=dex-mainnet
+postgres	POSTGRES_USER	=lootex
+postgres	POSTGRES_PASSWORD	secret-same:POSTGRES_PASSWORD
+redis	REDIS_PASSWORD	secret-same:REDIS_PASSWORD
+redis	REDIS_MAXMEMORY	=256mb	the state store's noeviction cap, stated in docker-compose.prod.yml (review 7; review 6 WF X11); the operator sizes it with REDIS_MAXMEMORY in the shell / --env-file
+redis-cache	REDIS_PASSWORD	secret-same:REDIS_PASSWORD
+redis-cache	REDIS_CACHE_MAXMEMORY	=128mb	review 7 Y1: the cache store's allkeys-lru cap; REDIS_CACHE_MAXMEMORY in the shell / --env-file
+migrate	PGPASSWORD	secret-same:POSTGRES_PASSWORD
+migrate	GOOSE_DRIVER	=postgres
+migrate	GOOSE_DBSTRING	=host=postgres port=5432 user=lootex dbname=dex-mainnet sslmode=disable
+migrate	GOPROXY	=https://proxy.golang.org
+migrate	GOSUMDB	=sum.golang.org
+migrate	GONOSUMDB	=
+migrate	GONOSUMCHECK	=
+migrate	GOFLAGS	=-mod=readonly
+backend-build	NODE_OPTIONS	=--max-old-space-size=4096
+prod-check	JWT_SECRET	secret-same:JWT_SECRET
+prod-check	AUTH_COOKIE_SECRET	secret-same:AUTH_COOKIE_SECRET
+prod-check	POSTGRES_PASSWORD	secret-same:POSTGRES_PASSWORD
+prod-check	REDIS_PASSWORD	secret-same:REDIS_PASSWORD
+prod-check	SSR_FORWARD_SECRET	secret-same:SSR_FORWARD_SECRET
+deps	(none)
+# dev-secrets is not a service of the production profile (review 7: profile `dev-secrets`)

@@ -1,4 +1,6 @@
 import { CacheService } from '@/common/cache';
+import { uintOfTextSql } from '@/core/dao/castable';
+import { ActiveChainConfig } from '@/common/utils/chain.config';
 import {
   HttpException,
   HttpStatus,
@@ -38,6 +40,7 @@ import {
   ExploreCollectionsByOpt,
   CollectionInfo,
   TimeRange,
+  TRADING_BOARD_TABLE,
 } from '@/api/v3/collection/collection.interface';
 import {
   BestCollectionOfferOrder,
@@ -57,12 +60,16 @@ import { ProviderTokens } from '@/model/providers';
 import { logRunDuration } from '@/common/decorator/log-run-duration.decorator';
 import { BlockStatus } from '@/model/entities/constant-model';
 import { CollectionDao } from '@/core/dao/collection-dao';
-import escapeString from 'escape-sql-string';
+import { collectionKeywordSearch } from './collection-keyword-search';
+import {
+  collectionsFloorSql,
+  floorReplacements,
+} from '@/core/dao/floor-price';
 import { GatewayService } from '@/core/third-party-api/gateway/gateway.service';
 import { Cacheable } from '@/common/decorator/cacheable.decorator';
 import { TraitDao } from '@/core/dao/trait-dao';
 import * as mimeTypes from 'mime-types';
-import { ethers } from 'ethers';
+import { offerableWhere } from '@/core/dao/offerable-order';
 import {
   COLLECTION_BEST_LISTING_KEY,
   COLLECTION_BEST_OFFER_KEY,
@@ -74,9 +81,26 @@ import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { Subject } from 'rxjs';
 import BigNumber from 'bignumber.js';
+import { ZERO_ADDRESS } from '@/common/utils/constants';
+import { inBackground } from '@/common/utils/background';
+import { rethrowInfrastructure } from '@/common/errors/infrastructure-errors';
 
-const COLLECTION_MASTER_WALLET_ADDRESS =
-  '0x0000000000000000000000000000000000000000';
+const COLLECTION_MASTER_WALLET_ADDRESS = ZERO_ADDRESS;
+
+// How often the owner count of a collection is recounted from the indexed assets
+const TOTAL_OWNERS_REFRESH_SECONDS = 60 * 10;
+
+/**
+ * B4 (review 3): `GET collections?holderUsername=` lists the collections of
+ * at most this many distinct contracts the holder owns tokens of.
+ */
+export const HELD_CONTRACTS_MAX = 1000;
+
+/** holders listed per asset in `GET collections/:slug/all-assets` */
+export const HOLDERS_PER_ASSET = 50;
+
+/** asset_as_eth_account.quantity as numeric, NULL when it is not a uint (core/dao/castable.ts, X8) */
+const QUANTITY_UINT_SQL = uintOfTextSql('quantity');
 
 @Injectable()
 export class CollectionService implements OnModuleDestroy {
@@ -154,7 +178,7 @@ export class CollectionService implements OnModuleDestroy {
     searchAccount: Account = null,
   ): Promise<CollectionFindResponse> {
     try {
-      const query: WhereOptions = {};
+      const query: WhereOptions & { [Op.or]?: WhereOptions[] } = {};
 
       if (opt.username) {
         const account = await this.accountRepository.findOne({
@@ -164,12 +188,13 @@ export class CollectionService implements OnModuleDestroy {
           include: [
             {
               model: Wallet,
+              required: false,
             },
           ],
         });
 
         if (!account) {
-          throw new Error(`account username=${opt.username} not found`);
+          throw new HttpException('account not found', HttpStatus.BAD_REQUEST);
         }
 
         query.ownerAddress = account.wallets.map((w) => w.address);
@@ -187,46 +212,50 @@ export class CollectionService implements OnModuleDestroy {
           include: [
             {
               model: Wallet,
+              required: false,
             },
           ],
         });
 
         if (!account) {
-          throw new Error(`account username=${opt.holderUsername} not found`);
+          throw new HttpException('account not found', HttpStatus.BAD_REQUEST);
         }
 
-        const ownerAssets = await this.assetAsEthAccountRepository.findAll({
+        // B4 (review 3): one grouped query for the distinct contracts the
+        // holder has a non-zero balance of (was: every holding with its asset
+        // and contract loaded, plus one lookup per holding), at most
+        // HELD_CONTRACTS_MAX of them
+        const heldContracts = (await this.assetAsEthAccountRepository.findAll({
+          attributes: [[Sequelize.col('Asset.contract_id'), 'contractId']],
+          include: [{ model: Asset, attributes: [], required: true }],
           where: {
-            ownerAddress: account.wallets.map((w) => w.address),
+            ownerAddress: _.uniq(
+              account.wallets.flatMap((w) => [w.address, `${w.address}`.toLowerCase()]),
+            ),
+            quantity: { [Op.ne]: '0' },
           },
-          include: [
-            {
-              model: Asset,
-              include: [
-                {
-                  model: Contract,
-                },
-              ],
-            },
-          ],
-        });
-
-        if (!ownerAssets) {
-          throw new Error(
-            `assetAsEthAccount accountId=${account.id} not found`,
-          );
-        }
+          group: ['Asset.contract_id'],
+          limit: HELD_CONTRACTS_MAX,
+          raw: true,
+        })) as unknown as { contractId: string }[];
+        const contractIds = heldContracts.map((c) => c.contractId).filter(Boolean);
+        const contracts = contractIds.length
+          ? ((await this.contractRepository.findAll({
+              attributes: ['address', 'chainId'],
+              where: { id: contractIds },
+              raw: true,
+            })) as unknown as { address: string | Buffer; chainId: number }[])
+          : [];
 
         const distinctContracts = await Promise.all(
-          _.uniq(
-            ownerAssets.map(async (asset) => ({
-              address: asset.Asset.Contract.address,
-              chainShortName:
-                await this.libsService.findChainShortNameByChainId(
-                  asset.Asset.Contract.chainId,
-                ),
-            })),
-          ),
+          contracts.map(async (contract) => ({
+            address: Buffer.isBuffer(contract.address)
+              ? contract.address.toString('utf8')
+              : contract.address,
+            chainShortName: await this.libsService.findChainShortNameByChainId(
+              contract.chainId,
+            ),
+          })),
         );
 
         if (opt.chainShortName) {
@@ -236,9 +265,15 @@ export class CollectionService implements OnModuleDestroy {
           );
         }
 
-        query['$or'] = distinctContracts.map((c) => ({
+        // U12: an operator symbol — the string key '$or' was taken for a
+        // column name (500). No held contract: no collection.
+        if (distinctContracts.length === 0) {
+          return { rows: [], count: 0 };
+        }
+        query[Op.or] = distinctContracts.map((c) => ({
           chainShortName: c.chainShortName,
-          contractAddress: c.address,
+          // collections.contract_address is stored lowercase (canonical)
+          contractAddress: `${c.address}`.toLowerCase(),
         }));
       }
 
@@ -246,6 +281,8 @@ export class CollectionService implements OnModuleDestroy {
         where: query,
         limit: opt.limit,
         offset: (opt.page - 1) * opt.limit,
+        // review 8: a total order (pages neither repeat nor skip; was none)
+        order: [['id', 'ASC']],
       });
 
       const extendsRows: CollectionExtends[] = await promise.map(
@@ -273,18 +310,17 @@ export class CollectionService implements OnModuleDestroy {
   async getCollectionBySlug(slug: string): Promise<Collection> {
     try {
       this.logger.debug(`slug = ${slug}`);
-      let collection = await this.collectionRepository.findOne({
+      const collection = await this.collectionRepository.findOne({
         where: {
           slug,
         },
       });
       this.logger.debug(`collection = ${collection}`);
 
+      // R10: a read never creates a row; collections are created by the
+      // importer (for importable contracts, decision 16)
       if (!collection) {
-        collection = await this.collectionDao.findOrCreateCollection({
-          chainShortName: slug.split(':')[0],
-          contractAddress: slug.split(':')[1],
-        });
+        return null;
       }
 
       if (collection.block === BlockStatus.BLOCKED) {
@@ -393,7 +429,7 @@ export class CollectionService implements OnModuleDestroy {
       });
 
       if (!collection) {
-        throw new Error('collection not found by slug');
+        throw new HttpException('collection not found', HttpStatus.BAD_REQUEST);
       }
 
       const results = await this.assetRepository.findAndCountAll({
@@ -406,25 +442,10 @@ export class CollectionService implements OnModuleDestroy {
               address: collection.contractAddress,
             },
           },
-          {
-            model: AssetAsEthAccount,
-            where: {
-              quantity: {
-                [Op.ne]: '0',
-              },
-            },
-            include: [
-              {
-                model: Wallet,
-                include: [{ model: Account }],
-              },
-            ],
-            order: [
-              ['updatedAt', 'DESC'],
-              ['quantity', 'DESC'],
-            ],
-            limit: 50,
-          },
+          // the holders are loaded below: a `limit` on this hasMany include
+          // made Sequelize run it as a separate query whose rows it could not
+          // map back (`TypeError … reading 'push'` in HasMany.get: a 500 on
+          // every request, review 3 / e2e 21)
           {
             model: SeaportOrderAsset,
             as: 'SOA',
@@ -433,10 +454,11 @@ export class CollectionService implements OnModuleDestroy {
             include: [
               {
                 model: SeaportOrder,
-                where: {
-                  isFillable: true,
-                  [Op.not]: [{ category: Category.OFFER }],
-                },
+                // U4: offerable listings only (the alias of a nested include)
+                where: offerableWhere(
+                  { [Op.not]: [{ category: Category.OFFER }] },
+                  'SOA->SeaportOrder',
+                ),
                 required: true,
                 duplicating: false,
                 include: [
@@ -455,14 +477,17 @@ export class CollectionService implements OnModuleDestroy {
         ],
         limit,
         offset: (page - 1) * limit,
+        // review 8 (e2e 34): a total order, so pages neither repeat nor skip
+        // an asset (as found: no ORDER BY at all)
+        order: [
+          ['createdAt', 'DESC'],
+          ['id', 'ASC'],
+        ],
       });
 
-      let rows = results.rows;
+      const rows = results.rows;
       const count = results.count;
-
-      rows = await promise.map(rows, async (asset) => {
-        return asset;
-      });
+      await this.attachHolders(rows);
 
       return {
         rows,
@@ -472,6 +497,30 @@ export class CollectionService implements OnModuleDestroy {
       this.logger.error(err);
       return Promise.reject(err);
     }
+  }
+
+  /**
+   * `asset.AssetAsEthAccount`: the asset's holders with a non-zero balance,
+   * most recently updated first, at most HOLDERS_PER_ASSET each.
+   */
+  async attachHolders(assets: Asset[]): Promise<void> {
+    // one bounded query per asset of the page (≤ 30): a shared LIMIT would let
+    // one ERC-1155 with many holders take every row
+    await Promise.all(
+      assets.map(async (asset) => {
+        const list = await this.assetAsEthAccountRepository.findAll({
+          where: { assetId: asset.id, quantity: { [Op.ne]: '0' } },
+          include: [{ model: Wallet, required: false, include: [{ model: Account }] }],
+          order: [
+            ['updatedAt', 'DESC'],
+            ['quantity', 'DESC'],
+          ],
+          limit: HOLDERS_PER_ASSET,
+        });
+        asset.setDataValue('AssetAsEthAccount', list);
+        asset.AssetAsEthAccount = list;
+      }),
+    );
   }
 
   async myCollections(userId: string): Promise<Collection[]> {
@@ -582,7 +631,7 @@ export class CollectionService implements OnModuleDestroy {
       });
 
       if (!collection) {
-        throw new Error('collection not found');
+        throw new HttpException('collection not found', HttpStatus.BAD_REQUEST);
       }
 
       const blockchain = await this.blockchainRepository.findOne({
@@ -618,7 +667,8 @@ export class CollectionService implements OnModuleDestroy {
   async updateCollectionOwnerAccountId(slug: string) {
     const defaultWallet = await this.walletRepository.findOne({
       where: {
-        address: this.configService.get('ADMIN_WALLET'),
+        // addresses are stored lowercase (migration 202612080043)
+        address: String(this.configService.get('ADMIN_WALLET') ?? '').toLowerCase(),
       },
     });
 
@@ -638,7 +688,7 @@ export class CollectionService implements OnModuleDestroy {
     });
 
     if (!collection) {
-      throw new Error('collection not found');
+      throw new HttpException('collection not found', HttpStatus.BAD_REQUEST);
     }
 
     collection.set({ ownerAccountId: wallet.accountId });
@@ -650,7 +700,7 @@ export class CollectionService implements OnModuleDestroy {
     needUpdate = false,
   ): Promise<string> {
     if (needUpdate) {
-      this.totalOwners(collectionId, true);
+      inBackground(this.logger, 'totalOwners', this.totalOwners(collectionId, true));
     }
 
     const cacheTotalOwners = (await this.cacheService.getCache(
@@ -668,7 +718,7 @@ export class CollectionService implements OnModuleDestroy {
     });
 
     if (!collection) {
-      throw new Error('collection not found');
+      throw new HttpException('collection not found', HttpStatus.BAD_REQUEST);
     }
 
     const contract = await this.contractRepository.findOne({
@@ -680,23 +730,16 @@ export class CollectionService implements OnModuleDestroy {
     });
 
     if (!contract.totalOwners) {
-      this.totalOwners(collectionId, true);
+      inBackground(this.logger, 'totalOwners', this.totalOwners(collectionId, true));
       return '0';
     } else {
-      this.totalOwners(collectionId);
+      inBackground(this.logger, 'totalOwners', this.totalOwners(collectionId));
     }
 
-    this.cacheService.setCache(
-      'collection-totalOwners-' + collectionId,
-      contract.totalOwners,
-      60 * 20,
-    );
-
+    // the background recount started above fills the cache
     return contract.totalOwners;
   }
 
-  private activeTotalOwnersUpdates = 0;
-  private readonly MAX_CONCURRENT_UPDATES = 1;
 
   async totalOwners(id: string, isUpdate = false): Promise<string> {
     // 1. Try to get from cache first
@@ -719,44 +762,43 @@ export class CollectionService implements OnModuleDestroy {
 
     const chainId = collection.chainId.toString();
 
-    // 2. If Moralis data exists, use it (for non-excluded chains)
-    // 5000 = Mantle, 1868 = Soneium
-    if (chainId !== '5000' && chainId !== '1868') {
-      try {
-        const collectionStats = await this.gatewayService.getCollectionStats(
-          chainId as ChainId,
-          collection.contractAddress,
-        );
+    // 2. If Moralis is configured and has data, use it (null otherwise)
+    try {
+      const collectionStats = await this.gatewayService.getCollectionStats(
+        chainId as ChainId,
+        collection.contractAddress,
+      );
 
-        if (
-          collectionStats &&
-          collectionStats.owners &&
-          collectionStats.owners.current
-        ) {
-          // Sync to contract table asynchronously
-          const contract = await this.contractRepository.findOne({
-            where: { address: collection.contractAddress, chainId },
-          });
+      if (
+        collectionStats &&
+        collectionStats.owners &&
+        collectionStats.owners.current
+      ) {
+        // Sync to contract table asynchronously
+        const contract = await this.contractRepository.findOne({
+          where: { address: collection.contractAddress, chainId },
+        });
 
-          if (contract) {
-            contract.totalOwners = collectionStats.owners.current;
-            contract.save(); // async save
-          }
-
-          await this.cacheService.setCache(
-            'collection-totalOwners-' + id,
-            collectionStats.owners.current,
-            60 * 60 * 24, // 24 hours
-          );
-          return collectionStats.owners.current;
+        if (contract) {
+          contract.totalOwners = collectionStats.owners.current;
+          await contract.save(); // async save
         }
-      } catch (err) {
-        // Ignore gateway errors, fall back to DB
-        this.logger.warn(`Gateway service failed for ${id}: ${err}`);
+
+        await this.cacheService.setCache(
+          'collection-totalOwners-' + id,
+          collectionStats.owners.current,
+          60 * 60 * 24, // 24 hours
+        );
+        return collectionStats.owners.current;
       }
+    } catch (err) {
+      // Ignore gateway errors, fall back to DB
+      this.logger.warn(`Gateway service failed for ${id}: ${err}`);
     }
 
-    // 3. Fallback to DB value (always cache, even if 0)
+    // 3. Count the owners this server has indexed. The stored value is
+    // returned right away and recounted in the background, at most once per
+    // TOTAL_OWNERS_REFRESH_SECONDS, so it keeps following the NFT poller.
     const contract = await this.contractRepository.findOne({
       where: {
         address: collection.contractAddress,
@@ -769,28 +811,13 @@ export class CollectionService implements OnModuleDestroy {
       return '0';
     }
 
-    // If we have a value in DB (even if it's 0), cache and return it
-    if (contract.totalOwners !== null && contract.totalOwners !== undefined) {
-      const cacheTTL =
-        Number(contract.totalOwners) > 0
-          ? 60 * 60 * 24 // 24 hours for non-zero values
-          : 60 * 60; // 1 hour for zero values (might be a new collection)
-
-      await this.cacheService.setCache(
-        'collection-totalOwners-' + id,
-        contract.totalOwners,
-        cacheTTL,
-      );
-
-      return contract.totalOwners;
-    }
-
-    // 4. Only if DB value is null/undefined, trigger background update
     const lockKey = 'collection-totalOwners-lock-' + id;
-    const isLocked = await this.cacheService.getCache(lockKey);
-
-    if (!isLocked) {
-      await this.cacheService.setCache(lockKey, '1', 60 * 60 * 24); // Lock for 24 hours
+    if (!(await this.cacheService.getCache(lockKey))) {
+      await this.cacheService.setCache(
+        lockKey,
+        '1',
+        TOTAL_OWNERS_REFRESH_SECONDS,
+      );
       this.updateTotalOwnersInBackground(contract, id).catch((err) => {
         this.logger.error(
           `Background totalOwners update failed for ${id}: ${err}`,
@@ -798,51 +825,33 @@ export class CollectionService implements OnModuleDestroy {
       });
     }
 
-    return '0';
+    return contract.totalOwners || '0';
   }
 
   private async updateTotalOwnersInBackground(contract: Contract, id: string) {
-    try {
-      const result = (await this.sequelizeInstance.query(
-        `
-        SELECT COUNT(DISTINCT owner_address) as "totalOwners"
-        FROM asset_as_eth_account aea
-        JOIN asset a ON a.id = aea.asset_id
-        WHERE a.contract_id = :contractId
-        `,
-        {
-          replacements: { contractId: contract.id },
-          type: QueryTypes.SELECT,
-        },
-      )) as { totalOwners: string }[];
+    const result = (await this.sequelizeInstance.query(
+      `
+      SELECT COUNT(DISTINCT owner_address) as "totalOwners"
+      FROM asset_as_eth_account aea
+      JOIN asset a ON a.id = aea.asset_id
+      WHERE a.contract_id = :contractId
+      `,
+      {
+        replacements: { contractId: contract.id },
+        type: QueryTypes.SELECT,
+      },
+    )) as { totalOwners: string }[];
 
-      const totalOwners = result[0]?.totalOwners || '0';
+    const totalOwners = result[0]?.totalOwners || '0';
 
-      contract.totalOwners = totalOwners;
-      await contract.save();
+    contract.totalOwners = totalOwners;
+    await contract.save();
 
-      await this.cacheService.setCache(
-        'collection-totalOwners-' + id,
-        totalOwners,
-        60 * 60 * 24, // 24 hours
-      );
-
-      await this.cacheService.setCache(
-        'collection-totalOwners-isUpdated-' + id,
-        '1',
-        60 * 60 * 24, // 24 hours
-      );
-
-      await this.cacheService.delCache('collection-totalOwners-lock-' + id);
-
-      // this.logger.log(`Updated totalOwners for collection ${id} in background: ${totalOwners}`);
-    } catch (err) {
-      this.logger.error(
-        `updateTotalOwnersInBackground failed for ${id}: ${err}`,
-      );
-      // Don't throw, just log, to ensure finally block in caller works (though caller doesn't await)
-      // Actually caller does not await, so we should handle error here.
-    }
+    await this.cacheService.setCache(
+      'collection-totalOwners-' + id,
+      totalOwners,
+      TOTAL_OWNERS_REFRESH_SECONDS,
+    );
   }
 
   @Cacheable({
@@ -864,7 +873,7 @@ export class CollectionService implements OnModuleDestroy {
     needUpdate = false,
   ) {
     if (needUpdate) {
-      this.totalItems(collectionId, true);
+      inBackground(this.logger, 'totalItems', this.totalItems(collectionId, true));
     }
 
     const collection = await this.collectionRepository.findOne({
@@ -875,7 +884,7 @@ export class CollectionService implements OnModuleDestroy {
     });
 
     if (!collection) {
-      throw new Error('collection not found');
+      throw new HttpException('collection not found', HttpStatus.BAD_REQUEST);
     }
 
     const cacheTotalItems = +(await this.cacheService.getCache(
@@ -900,13 +909,13 @@ export class CollectionService implements OnModuleDestroy {
     });
 
     if (!contract.totalSupply) {
-      this.totalItems(collectionId, true);
+      inBackground(this.logger, 'totalItems', this.totalItems(collectionId, true));
       return 0;
     } else {
-      this.totalItems(collectionId);
+      inBackground(this.logger, 'totalItems', this.totalItems(collectionId));
     }
 
-    this.cacheService.setCache(
+    await this.cacheService.setCache(
       'collection-totalItems-' + collectionId,
       contract.totalSupply,
       60 * 20,
@@ -938,7 +947,7 @@ export class CollectionService implements OnModuleDestroy {
       });
 
       if (!collection) {
-        throw new Error('collection not found');
+        throw new HttpException('collection not found', HttpStatus.BAD_REQUEST);
       }
 
       const contract = await this.contractRepository.findOne({
@@ -958,19 +967,19 @@ export class CollectionService implements OnModuleDestroy {
                 collection.chainId.toString() as ChainId,
                 collection.contractAddress,
               )
-            ).total_tokens || 0;
+            )?.total_tokens || 0;
 
           if (totalSupply > 0) {
             contract.set({ totalSupply });
-            contract.save();
+            await contract.save();
 
-            this.cacheService.setCache(
+            await this.cacheService.setCache(
               'collection-totalItems-' + id,
               totalSupply,
               60 * 20,
             );
 
-            this.cacheService.setCache(
+            await this.cacheService.setCache(
               'collection-totalItems-isUpdated-' + id,
               '1',
               60 * 20,
@@ -982,13 +991,13 @@ export class CollectionService implements OnModuleDestroy {
           null;
         }
       } else {
-        this.cacheService.setCache(
+        await this.cacheService.setCache(
           'collection-totalItems-' + id,
           contract.totalSupply,
           60 * 20,
         );
 
-        this.cacheService.setCache(
+        await this.cacheService.setCache(
           'collection-totalItems-isUpdated-' + id,
           '1',
           60 * 20,
@@ -1000,7 +1009,9 @@ export class CollectionService implements OnModuleDestroy {
       const totalSupply =
         (
           (await this.sequelizeInstance.query(
-            `SELECT CAST(SUM(CAST(quantity AS NUMERIC(78))) AS VARCHAR) as sum
+            // X8 (review 6): through core/dao/castable.ts (a quantity that
+            // is not a uint is left out instead of failing the statement)
+            `SELECT CAST(SUM(${QUANTITY_UINT_SQL}) AS VARCHAR) as sum
         FROM asset_as_eth_account
         WHERE contract_id = :contractId
           AND quantity != '0'`,
@@ -1012,15 +1023,15 @@ export class CollectionService implements OnModuleDestroy {
         )?.[0]?.sum || '0';
 
       contract.set({ totalSupply });
-      contract.save();
+      await contract.save();
 
-      this.cacheService.setCache(
+      await this.cacheService.setCache(
         'collection-totalItems-' + id,
         totalSupply,
         60 * 20,
       );
 
-      this.cacheService.setCache(
+      await this.cacheService.setCache(
         'collection-totalItems-isUpdated-' + id,
         '1',
         60 * 20,
@@ -1028,6 +1039,8 @@ export class CollectionService implements OnModuleDestroy {
 
       return totalSupply.toString();
     } catch (err) {
+      // review 8 A2: a database / state store outage is not "0 items"
+      rethrowInfrastructure(err);
       this.logger.error(err);
       return '0';
     }
@@ -1055,6 +1068,8 @@ export class CollectionService implements OnModuleDestroy {
       });
       return collections;
     } catch (err) {
+      // review 8 A2: a database outage is not "manages no collection"
+      rethrowInfrastructure(err);
       this.logger.error(err);
       return [];
     }
@@ -1089,7 +1104,7 @@ export class CollectionService implements OnModuleDestroy {
         });
 
         if (!account) {
-          throw new Error('account not found');
+          throw new HttpException('account not found', HttpStatus.BAD_REQUEST);
         }
 
         const wallets = await this.walletRepository.findAll({
@@ -1136,6 +1151,8 @@ export class CollectionService implements OnModuleDestroy {
                 ],
               },
               group: ['Asset.contract_id'],
+              // U20: bounded like the holderUsername list (B4)
+              limit: HELD_CONTRACTS_MAX,
               raw: true,
             });
 
@@ -1152,9 +1169,7 @@ export class CollectionService implements OnModuleDestroy {
               raw: true,
             });
             query.contractAddress = contracts.map((c: any) => {
-              return Buffer.isBuffer(c.address)
-                ? c.address.toString('utf8')
-                : c.address;
+              return `${Buffer.isBuffer(c.address) ? c.address.toString('utf8') : c.address}`.toLowerCase();
             });
           } else {
             query.contractAddress = [];
@@ -1195,6 +1210,8 @@ export class CollectionService implements OnModuleDestroy {
               ],
             },
             group: ['Asset.contract_id'],
+            // U20: bounded like the holderUsername list (B4)
+            limit: HELD_CONTRACTS_MAX,
             raw: true,
           });
 
@@ -1211,60 +1228,20 @@ export class CollectionService implements OnModuleDestroy {
             raw: true,
           });
           query.contractAddress = contracts.map((c: any) => {
-            return Buffer.isBuffer(c.address)
-              ? c.address.toString('utf8')
-              : c.address;
+            return `${Buffer.isBuffer(c.address) ? c.address.toString('utf8') : c.address}`.toLowerCase();
           });
         } else {
           query.contractAddress = [];
         }
       }
 
-      let iLikeCollectionNamesQuery;
-      const keywords = opts.keywords?.filter((e) => e != null && e.length > 0);
-      if (opts.keywords) {
-        iLikeCollectionNamesQuery = keywords.map((keyword) => {
-          const query: WhereOptions = {
-            [Op.or]: [
-              {
-                '$Collection.name$': {
-                  [Op.iLike]: `%${keyword}%`,
-                },
-              },
-              {
-                '$Collection.contract_address$': {
-                  [Op.like]: `${keyword.toLowerCase()}%`,
-                },
-              },
-              sequelize.where(
-                sequelize.fn(
-                  'similarity',
-                  sequelize.col('Collection.name'),
-                  keyword,
-                ),
-                '>',
-                '0.2',
-              ),
-            ],
-          };
-          return query;
-        });
-      }
+      // --- keywords (T1: no SQL text; see collection-keyword-search.ts) ---
+      const keywordSearch = collectionKeywordSearch(opts.keywords);
 
       // --- sorting ---
       const collectionOrder: sequelize.Order = [['createdAt', 'DESC']];
-      if (opts.keywords) {
-        const keywordOrderQuery = keywords
-          .map(
-            (keyword) =>
-              `"Collection"."name" ILIKE ${escapeString(`%${keyword}%`)}`,
-          )
-          .join(' OR ');
-
-        collectionOrder.unshift([
-          sequelize.literal(`CASE WHEN ${keywordOrderQuery} THEN 1 ELSE 2 END`),
-          'ASC',
-        ]);
+      if (keywordSearch) {
+        collectionOrder.unshift(keywordSearch.order);
       }
 
       collectionOrder.unshift(['is_verified', 'DESC']);
@@ -1273,9 +1250,7 @@ export class CollectionService implements OnModuleDestroy {
       const { rows, count } = await this.collectionRepository.findAndCountAll({
         where: {
           ...query,
-          ...(opts.keywords
-            ? [{ [Op.and]: iLikeCollectionNamesQuery }]
-            : [])[0],
+          ...(keywordSearch ? keywordSearch.where : {}),
           block: { [Op.not]: BlockStatus.BLOCKED },
         },
         limit: opts.limit,
@@ -1332,7 +1307,9 @@ export class CollectionService implements OnModuleDestroy {
 
       return { rows: collections, count };
     } catch (err) {
-      throw new HttpException(err, HttpStatus.INTERNAL_SERVER_ERROR);
+      // never answer with the error object (it carried the SQL): a 4xx we
+      // raised stays, anything else goes to the global exception filter
+      throw err;
     }
   }
 
@@ -1398,7 +1375,6 @@ export class CollectionService implements OnModuleDestroy {
         };
       }),
     );
-    console.log('collectionsInfo.length', collectionsInfo.length);
     // 對 collectionsInfo 按 slugs 的順序進行排序
     return collectionsInfo.sort((a, b) => {
       return slugs.indexOf(a.slug) - slugs.indexOf(b.slug);
@@ -1409,32 +1385,21 @@ export class CollectionService implements OnModuleDestroy {
     accountId: string,
     collectionId: string,
   ): Promise<boolean> {
-    let isOwner = false;
-    const account = await this.accountRepository.findOne({
-      attributes: ['id'],
-      include: [
-        {
-          attributes: ['address'],
-          model: Wallet,
-        },
-      ],
-      where: {
-        id: accountId,
-      },
-    });
     const collection = await this.collectionRepository.findOne({
-      attributes: ['id', 'ownerAddress'],
+      attributes: ['id', 'contractAddress'],
       where: {
         id: collectionId,
       },
     });
-
-    account.wallets.forEach((wallet) => {
-      if (wallet.address === collection.ownerAddress) {
-        isOwner = true;
-      }
-    });
-    return isOwner;
+    if (!collection) {
+      return false;
+    }
+    // R10: the owner is the contract's owner() on the configured chain, not
+    // the owner_address stored when the row was created (CollectionDao).
+    return this.collectionDao.isAccountContractOwner(
+      accountId,
+      collection.contractAddress,
+    );
   }
 
   async updateCollectionTraits(slug) {
@@ -1447,7 +1412,7 @@ export class CollectionService implements OnModuleDestroy {
       },
     });
     if (!collection) {
-      throw new Error('collection not found');
+      throw new HttpException('collection not found', HttpStatus.BAD_REQUEST);
     }
     const collectionId = collection.id;
     const contractAddress = collection.contractAddress;
@@ -1491,7 +1456,7 @@ export class CollectionService implements OnModuleDestroy {
         };
       });
 
-      this.traitDao.updateAssetsTraits(updateAssets);
+      inBackground(this.logger, 'updateAssetsTraits', this.traitDao.updateAssetsTraits(updateAssets));
     }
   }
 
@@ -1509,6 +1474,7 @@ export class CollectionService implements OnModuleDestroy {
         {
           attributes: ['address'],
           model: Wallet,
+          required: false,
         },
       ],
     });
@@ -1574,337 +1540,33 @@ export class CollectionService implements OnModuleDestroy {
     return 0;
   }
 
-  async getCollectionBestListingFromCache(
+  /**
+   * The collection's floor listing / highest offer: one definition and one
+   * cache for every caller (OrderDao, AssetExtraDao).
+   */
+  getCollectionBestListingFromCache(
     contractAddress: string,
     chainId: string,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     needReturn = false,
   ): Promise<CacheBestListing> {
-    const key = `${COLLECTION_BEST_LISTING_KEY}:${contractAddress}:${chainId}`;
-    const bestListing: CacheBestListing = await this.cacheService.getCache(key);
-
-    if (!bestListing) {
-      const bestListing = this.updateCollectionBestListingToCache(
-        contractAddress,
-        chainId,
-        {
-          force: true,
-        },
-      );
-
-      if (needReturn) {
-        return await bestListing;
-      }
-
-      return null;
-    }
-
-    if ((bestListing as any) === 'NULL') {
-      return null;
-    }
-
-    return bestListing;
+    return this.orderDao.getCollectionBestListingCached(contractAddress, chainId);
   }
 
-  async getCollectionBestOfferFromCache(
+  getCollectionBestOfferFromCache(
     contractAddress: string,
     chainId: string,
   ): Promise<CacheBestListing> {
-    const key = `${COLLECTION_BEST_OFFER_KEY}:${contractAddress}:${chainId}`;
-    const bestOffer: CacheBestListing = await this.cacheService.getCache(key);
-
-    if (!bestOffer) {
-      const bestOffer = this.updateCollectionBestOfferToCache(
-        contractAddress,
-        chainId,
-        {
-          force: true,
-        },
-      );
-
-      return null;
-    }
-
-    if ((bestOffer as any) === 'NULL') {
-      return null;
-    }
-
-    return bestOffer;
+    return this.orderDao.getCollectionBestOfferCached(contractAddress, chainId);
   }
 
-  /**
-   * options.force = true 會強制更新最佳訂單到 cache
-   * options.newListing 有值的話，會比較新的訂單跟 cache 裡的訂單，如果新的比較好，就更新 cache
-   *   要確保 options.newListing 有 hash, perPrice, platformType, endTime
-   * @param contractAddress
-   * @param chainId
-   * @param options
-   * @returns
-   */
-  async updateCollectionBestListingToCache(
-    contractAddress: string,
-    chainId: string,
-    options?: {
-      newListing?: SeaportOrder;
-      force?: boolean;
-    },
-  ) {
-    const key = `${COLLECTION_BEST_LISTING_KEY}:${contractAddress}:${chainId}`;
-    if (options.force) {
-      console.log(`force update best listing ${contractAddress}:${chainId}`);
-      const bestListing = await this.orderDao.getCollectionBestListing(
-        contractAddress,
-        chainId,
-      );
-
-      if (!bestListing) {
-        await this.cacheService.setCache(key, 'NULL', 60 * 60 * 24 * 30);
-        return null;
-      }
-
-      // const currency = await this.seaportOrderAssetRepository.findOne({
-      //   attributes: ['Currency.symbol'],
-      //   where: {
-      //     seaportOrderId: bestListing.id,
-      //     side: 0,
-      //     itemType: { [Op.in]: [0, 1] },
-      //   },
-      //   include: {
-      //     model: Currency,
-      //     attributes: ['symbol'],
-      //     required: true,
-      //   },
-      // });
-
-      const returnBestListing: CacheBestListing = {
-        id: bestListing?.id,
-        hash: bestListing?.hash,
-        price: bestListing?.price,
-        perPrice: bestListing?.perPrice,
-        startTime: bestListing?.startTime,
-        endTime: bestListing?.endTime,
-        chainId: bestListing?.chainId,
-        exchangeAddress: bestListing?.exchangeAddress,
-        platformType: bestListing?.platformType,
-        // priceSymbol: currency.Currency.symbol,
-      };
-
-      if (options.newListing) {
-        await this.cacheService.setCache(
-          key,
-          returnBestListing,
-          60 * 60 * 24 * 30,
-        );
-      }
-
-      await this.cacheService.setCache(
-        key,
-        returnBestListing,
-        60 * 60 * 24 * 30,
-      );
-
-      return returnBestListing;
-    }
-
-    if (options.newListing) {
-      const currentBestListing = await this.getCollectionBestListingFromCache(
-        contractAddress,
-        chainId,
-      );
-
-      if (
-        !currentBestListing ||
-        currentBestListing.perPrice > options.newListing.perPrice ||
-        (currentBestListing.perPrice == options.newListing.perPrice &&
-          currentBestListing.platformType > options.newListing.platformType) ||
-        (currentBestListing.perPrice == options.newListing.perPrice &&
-          currentBestListing.platformType == options.newListing.platformType &&
-          currentBestListing.endTime < options.newListing.endTime)
-      ) {
-        const newCacheBestOffer: CacheBestListing = {
-          id: options.newListing.id,
-          hash: options.newListing.hash,
-          price: options.newListing.price,
-          perPrice: options.newListing.perPrice,
-          startTime: options.newListing.startTime,
-          endTime: options.newListing.endTime,
-          chainId: options.newListing.chainId,
-          exchangeAddress: options.newListing.exchangeAddress,
-          platformType: options.newListing.platformType,
-          // priceSymbol: options.newListing.Currency.symbol,
-        };
-
-        await this.cacheService.setCache(
-          key,
-          newCacheBestOffer,
-          60 * 60 * 24 * 30,
-        );
-      }
-    }
-  }
-
-  /**
-   * options.force = true 會強制更新最佳訂單到 cache
-   * options.newOffer 有值的話，會比較新的訂單跟 cache 裡的訂單，如果新的比較好，就更新 cache
-   *   要確保 options.newOffer 有 hash, perPrice, platformType, endTime
-   * @param contractAddress
-   * @param chainId
-   * @param options
-   * @returns
-   */
-  async updateCollectionBestOfferToCache(
-    contractAddress: string,
-    chainId: string,
-    options?: {
-      newOffer?: SeaportOrder;
-      force?: boolean;
-    },
-  ) {
-    const key = `${COLLECTION_BEST_OFFER_KEY}:${contractAddress}:${chainId}`;
-    if (options.force) {
-      console.log(`force update best offer ${contractAddress}:${chainId}`);
-      const bestOffer = await this.getCollectionBestOffer(
-        contractAddress,
-        chainId,
-      );
-
-      if (!bestOffer) {
-        await this.cacheService.setCache(key, 'NULL', 60 * 60 * 24 * 30);
-        return null;
-      }
-
-      // const currency = await this.seaportOrderAssetRepository.findOne({
-      //   attributes: ['Currency.symbol'],
-      //   where: {
-      //     seaportOrderId: bestListing.id,
-      //     side: 0,
-      //     itemType: { [Op.in]: [0, 1] },
-      //   },
-      //   include: {
-      //     model: Currency,
-      //     attributes: ['symbol'],
-      //     required: true,
-      //   },
-      // });
-
-      const returnBestOffer: CacheBestListing = {
-        id: bestOffer?.id,
-        hash: bestOffer?.hash,
-        price: bestOffer?.price,
-        perPrice: bestOffer?.perPrice,
-        startTime: bestOffer?.startTime,
-        endTime: bestOffer?.endTime,
-        chainId: bestOffer?.chainId,
-        exchangeAddress: bestOffer?.exchangeAddress,
-        platformType: bestOffer?.platformType,
-        // priceSymbol: currency.Currency.symbol,
-      };
-
-      if (options.newOffer) {
-        await this.cacheService.setCache(
-          key,
-          returnBestOffer,
-          60 * 60 * 24 * 30,
-        );
-      }
-
-      await this.cacheService.setCache(key, returnBestOffer, 60 * 60 * 24 * 30);
-
-      return returnBestOffer;
-    }
-
-    if (options.newOffer) {
-      const currentBestOffer = await this.getCollectionBestListingFromCache(
-        contractAddress,
-        chainId,
-      );
-
-      if (
-        !currentBestOffer ||
-        currentBestOffer.perPrice < options.newOffer.perPrice ||
-        (currentBestOffer.perPrice == options.newOffer.perPrice &&
-          currentBestOffer.platformType > options.newOffer.platformType) ||
-        (currentBestOffer.perPrice == options.newOffer.perPrice &&
-          currentBestOffer.platformType == options.newOffer.platformType &&
-          currentBestOffer.endTime < options.newOffer.endTime)
-      ) {
-        const newCacheBestOffer: CacheBestListing = {
-          id: options.newOffer.id,
-          hash: options.newOffer.hash,
-          price: options.newOffer.price,
-          perPrice: options.newOffer.perPrice,
-          startTime: options.newOffer.startTime,
-          endTime: options.newOffer.endTime,
-          chainId: options.newOffer.chainId,
-          exchangeAddress: options.newOffer.exchangeAddress,
-          platformType: options.newOffer.platformType,
-          // priceSymbol: options.newOffer.Currency.symbol,
-        };
-
-        await this.cacheService.setCache(
-          key,
-          newCacheBestOffer,
-          60 * 60 * 24 * 30,
-        );
-      }
-    }
-  }
-
-  async getCollectionBestOffer(contractAddress: string, chainId: string) {
-    return await this.seaportOrderRepository.findOne({
-      subQuery: false,
-      attributes: [
-        'id',
-        'price',
-        'perPrice',
-        'startTime',
-        'endTime',
-        'category',
-        'isFillable',
-        'hash',
-        'chainId',
-        'exchangeAddress',
-        'platformType',
-      ],
-      where: {
-        chainId,
-        category: Category.OFFER,
-        isFillable: true,
-      },
-      include: [
-        {
-          attributes: ['token'],
-          model: SeaportOrderAsset,
-          where: {
-            token: ethers.utils.getAddress(contractAddress.toLowerCase()),
-          },
-        },
-      ],
-      order: [
-        ['perPrice', 'DESC'],
-        ['platformType', 'ASC'],
-        ['endTime', 'ASC'],
-      ],
-    });
-  }
-
-  @Cacheable({ key: 'collection:listing', seconds: 60 * 10 })
+  /** U4 / U13: offerable listings, one COUNT, canonical address compare */
   async getCollectionCurrentListing(contractAddress: string, chainId: string) {
-    return await this.seaportOrderRepository.count({
-      where: {
-        chainId,
-        category: Category.LISTING,
-        isFillable: true,
-      },
-      include: [
-        {
-          attributes: ['token'],
-          model: SeaportOrderAsset,
-          where: {
-            token: ethers.utils.getAddress(contractAddress.toLowerCase()),
-          },
-        },
-      ],
-    });
+    const { listings } = await this.collectionDao.offerableOrderCounts(
+      contractAddress,
+      chainId,
+    );
+    return listings;
   }
 
   @Cacheable({ key: 'collection:listingPercents', seconds: 60 * 5 })
@@ -1917,7 +1579,7 @@ export class CollectionService implements OnModuleDestroy {
     });
 
     if (!collection) {
-      throw new Error('collection not found');
+      throw new HttpException('collection not found', HttpStatus.BAD_REQUEST);
     }
 
     let totalSupply = await this.getCacheTotalItemsByCollectionId(
@@ -1925,7 +1587,7 @@ export class CollectionService implements OnModuleDestroy {
     );
 
     if (!totalSupply) {
-      this.totalItems(collection.id, true);
+      inBackground(this.logger, 'totalItems', this.totalItems(collection.id, true));
 
       totalSupply = await this.assetExtraRepository.count({
         where: {
@@ -1954,7 +1616,7 @@ export class CollectionService implements OnModuleDestroy {
       },
     });
     if (!collection) {
-      throw new Error('collection not found');
+      throw new HttpException('collection not found', HttpStatus.BAD_REQUEST);
     }
 
     return await this.libsService.getSymbolFromChainShortName(
@@ -1988,7 +1650,7 @@ export class CollectionService implements OnModuleDestroy {
         tradingBoardRepository = this.collectionTradingBoardOneMonthRepository;
         break;
       default:
-        throw new Error('invalid timeRange');
+        throw new HttpException('invalid timeRange', HttpStatus.BAD_REQUEST);
     }
 
     const whereCondition: WhereOptions = {};
@@ -2024,8 +1686,8 @@ export class CollectionService implements OnModuleDestroy {
             ],
           );
 
-          this.getCacheTotalOwnersByCollectionId(data.collectionId);
-          this.getCacheTotalItemsByCollectionId(data.collectionId);
+          inBackground(this.logger, 'getCacheTotalOwnersByCollectionId', this.getCacheTotalOwnersByCollectionId(data.collectionId));
+          inBackground(this.logger, 'getCacheTotalItemsByCollectionId', this.getCacheTotalItemsByCollectionId(data.collectionId));
 
           const floorPriceChangePercent = bestListing
             ? BigNumber(bestListing.perPrice)
@@ -2043,10 +1705,10 @@ export class CollectionService implements OnModuleDestroy {
             symbol,
           };
         } catch (err) {
-          console.error(
+          this.logger.error(
             `get trading board error collection ${data.chainId}:${data.contractAddress}, message: ${err.message}`,
+            err?.stack,
           );
-          console.error(err);
         }
       },
       { concurrency: 10 },
@@ -2073,7 +1735,9 @@ export class CollectionService implements OnModuleDestroy {
     chainId?: ChainId;
     timeRange: TimeRange;
   }) {
-    const tradingBoardRepository = `collection_trading_board_${timeRange}`;
+    if (!Object.prototype.hasOwnProperty.call(TRADING_BOARD_TABLE, timeRange)) {
+      throw new HttpException('invalid timeRange', HttpStatus.BAD_REQUEST);
+    }
 
     const whereCondition: WhereOptions = {};
     if (chainId) {
@@ -2083,15 +1747,15 @@ export class CollectionService implements OnModuleDestroy {
     const tradingBoard = (await this.sequelizeInstance.query(
       `
       SELECT
-          ${tradingBoardRepository}.truncated_time AS "truncatedTime",
+          ${TRADING_BOARD_TABLE[timeRange]}.truncated_time AS "truncatedTime",
           collections.chain_id AS "chainId",
           collections.contract_address AS "contractAddress",
-          ${tradingBoardRepository}.trading_volume AS "tradingVolume",
-          ${tradingBoardRepository}.trading_count AS "tradingCount",
-          ${tradingBoardRepository}.min_floor_price AS "minFloorPrice",
-          ${tradingBoardRepository}.previous_volume AS "previousVolume",
-          ${tradingBoardRepository}.volume_change_percent AS "volumeChangePercent",
-          ${tradingBoardRepository}.previous_floor_price AS "previousFloorPrice",
+          ${TRADING_BOARD_TABLE[timeRange]}.trading_volume AS "tradingVolume",
+          ${TRADING_BOARD_TABLE[timeRange]}.trading_count AS "tradingCount",
+          ${TRADING_BOARD_TABLE[timeRange]}.min_floor_price AS "minFloorPrice",
+          ${TRADING_BOARD_TABLE[timeRange]}.previous_volume AS "previousVolume",
+          ${TRADING_BOARD_TABLE[timeRange]}.volume_change_percent AS "volumeChangePercent",
+          ${TRADING_BOARD_TABLE[timeRange]}.previous_floor_price AS "previousFloorPrice",
           collections.id AS "collectionId",
           collections.logo_image_url AS "logoImageUrl",
           collections.name AS "name",
@@ -2100,9 +1764,9 @@ export class CollectionService implements OnModuleDestroy {
           collections.chain_short_name AS "chainShortName",
           contract.total_supply AS "totalSupply",
           contract.total_owners AS "totalOwners"
-      FROM ${tradingBoardRepository}
+      FROM ${TRADING_BOARD_TABLE[timeRange]}
       RIGHT JOIN collections
-          ON ${tradingBoardRepository}.collection_id = collections.id AND collections.block != 'Blocked'
+          ON ${TRADING_BOARD_TABLE[timeRange]}.collection_id = collections.id AND collections.block != 'Blocked'
       LEFT JOIN contract
           ON collections.contract_address = encode(contract.address, 'escape')
               AND collections.chain_id = contract.chain_id
@@ -2114,7 +1778,6 @@ export class CollectionService implements OnModuleDestroy {
       {
         type: sequelize.QueryTypes.SELECT,
         replacements: {
-          tradingBoardRepository,
           chainId,
           limit,
           offset: (page - 1) * limit,
@@ -2145,15 +1808,14 @@ export class CollectionService implements OnModuleDestroy {
         (await this.sequelizeInstance.query(
           `
             SELECT COUNT(*)
-            FROM ${tradingBoardRepository}
+            FROM ${TRADING_BOARD_TABLE[timeRange]}
             RIGHT JOIN collections
-                ON ${tradingBoardRepository}.collection_id = collections.id
+                ON ${TRADING_BOARD_TABLE[timeRange]}.collection_id = collections.id
             WHERE collections.chain_id = :chainId
           `,
           {
             type: sequelize.QueryTypes.SELECT,
             replacements: {
-              tradingBoardRepository,
               chainId,
             },
           },
@@ -2198,8 +1860,8 @@ export class CollectionService implements OnModuleDestroy {
             ],
           );
 
-          this.getCacheTotalOwnersByCollectionId(data.collectionId);
-          this.getCacheTotalItemsByCollectionId(data.collectionId);
+          inBackground(this.logger, 'getCacheTotalOwnersByCollectionId', this.getCacheTotalOwnersByCollectionId(data.collectionId));
+          inBackground(this.logger, 'getCacheTotalItemsByCollectionId', this.getCacheTotalItemsByCollectionId(data.collectionId));
 
           const floorPriceChangePercent = bestListing
             ? BigNumber(bestListing.perPrice)
@@ -2217,10 +1879,10 @@ export class CollectionService implements OnModuleDestroy {
             symbol,
           };
         } catch (err) {
-          console.error(
+          this.logger.error(
             `get trading board error collection ${data.chainId}:${data.contractAddress}, message: ${err.message}`,
+            err?.stack,
           );
-          console.error(err);
         }
       },
       { concurrency: 10 },
@@ -2230,125 +1892,9 @@ export class CollectionService implements OnModuleDestroy {
     return { rows: result.filter((x) => x), count: count };
   }
 
-  /**
-   * return best collection offer,
-   * force: true, force update cache,
-   * !!bestSeaportOrder.SeaportOrderAsset only NFT!!
-   * @param slug
-   * @param force
-   * @returns {Promise<{hasBestCollectionOrder: boolean; bestSeaportOrder: SeaportOrder; priceSymbol: string}>}
-   */
-  async getBestCollectionOffer(
-    slug: string,
-    force = false,
-  ): Promise<BestCollectionOfferOrder> {
-    try {
-      if (force) {
-        this.logger.debug(`[getBestCollectionOffer] ${slug} isForce:${force}`);
-      }
-      const cacheKey = `collection:best:collection_offer:${slug}`;
-      const cache:
-        | {
-            hasBestCollectionOrder: boolean;
-            bestSeaportOrder: SeaportOrder;
-            priceSymbol: string;
-          }
-        | undefined = await this.cacheService.getCache(cacheKey);
-
-      if (cache && !force) {
-        return cache;
-      }
-
-      const collection = await this.collectionRepository.findOne({
-        attributes: ['id', 'slug', 'contractAddress', 'chainId'],
-        where: {
-          slug,
-          block: {
-            [Op.ne]: BlockStatus.BLOCKED,
-          },
-        },
-      });
-
-      if (!collection) {
-        throw new HttpException(
-          `Collection ${slug} not found`,
-          HttpStatus.NOT_FOUND,
-        );
-      }
-
-      const seaportOrder = await this.seaportOrderRepository.findOne({
-        where: {
-          chainId: collection.chainId,
-          category: Category.OFFER,
-          offerType: OfferType.COLLECTION,
-          isFillable: true,
-        },
-        include: [
-          {
-            model: SeaportOrderAsset,
-            where: {
-              token: ethers.utils.getAddress(collection.contractAddress),
-            },
-          },
-        ],
-        order: [
-          ['perPrice', 'DESC'],
-          ['createdAt', 'ASC'],
-        ],
-      });
-
-      if (!seaportOrder) {
-        const cacheValue = {
-          hasBestCollectionOrder: false,
-          bestSeaportOrder: null,
-          priceSymbol: null,
-        };
-
-        // TODO: 先調低 cache 時間，之後能確定所有情境都能更新再調整
-        await this.cacheService.setCache(cacheKey, cacheValue, 60 * 5);
-
-        return cacheValue;
-      }
-
-      const currencySymbol = (
-        await this.seaportOrderRepository.findOne({
-          attributes: ['id'],
-          where: {
-            id: seaportOrder.id,
-          },
-          include: [
-            {
-              attributes: ['id'],
-              right: true,
-              model: SeaportOrderAsset,
-              include: [
-                {
-                  attributes: ['id', 'symbol'],
-                  model: Currency,
-                },
-              ],
-            },
-          ],
-        })
-      ).SeaportOrderAssets[0].Currency.symbol;
-
-      const cacheValue = {
-        hasBestCollectionOrder: true,
-        bestSeaportOrder: seaportOrder,
-        priceSymbol: currencySymbol,
-      };
-
-      await this.cacheService.setCache(cacheKey, cacheValue, 60 * 60 * 24 * 7);
-
-      return cacheValue;
-    } catch (e) {
-      this.logger.error(`get best collection offer error ${slug}: ${e}`);
-      return {
-        hasBestCollectionOrder: false,
-        bestSeaportOrder: null,
-        priceSymbol: null,
-      };
-    }
+  /** The one implementation is OrderDao.getBestCollectionOffer (S6). */
+  getBestCollectionOffer(slug: string): Promise<BestCollectionOfferOrder> {
+    return this.orderDao.getBestCollectionOffer(slug);
   }
 
   async _recordCollectionTradingData(time: Date) {
@@ -2424,26 +1970,13 @@ export class CollectionService implements OnModuleDestroy {
         },
       );
 
+      // THE collection floor (core/dao/floor-price.ts): native currency /
+      // wrapped token only, active, unexpired, not shape-failing
       const floorPriceData = await this.sequelizeInstance.query(
-        `
-      SELECT
-          seaport_order.chain_id,
-          LOWER(ENCODE(token, 'escape')) AS contract_address,
-          MIN(per_price) AS floor_price
-      FROM
-          seaport_order
-      LEFT JOIN
-          seaport_order_asset
-      ON
-          seaport_order.id = seaport_order_asset.seaport_order_id
-      WHERE
-          seaport_order.is_fillable
-          AND item_type > 1
-      GROUP BY
-          seaport_order.chain_id, token;
-      `,
+        collectionsFloorSql(),
         {
           type: QueryTypes.SELECT,
+          replacements: floorReplacements(),
         },
       );
 
@@ -2513,9 +2046,9 @@ export class CollectionService implements OnModuleDestroy {
         time: formattedDateStartTime,
       });
 
-      console.log(recorded);
+      this.logger.debug(`trading record log ${recorded.id}`);
     } catch (error) {
-      console.error(error);
+      this.logger.error(error?.message ?? error, error?.stack);
     }
   }
 

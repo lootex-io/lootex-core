@@ -1,0 +1,42 @@
+FAIL src/core/order-state/progress-ahead.z10.review8.spec.ts
+  Z10: the progress-ahead clamp
+    ✕ a brief lag after an idle period does not clamp: the lag must be continuous (3 ms)
+    ✓ a continuous lag clamps a read path after OBSERVED_AHEAD_CLAMP_MS (2 ms)
+    ✕ a creation-time or sync decision is never clamped: 503 ("behind") for as long as the lag lasts (1 ms)
+    ✓ POST orders asks for strict reads (both the first and the confirming session) (1 ms)
+
+  ● Z10: the progress-ahead clamp › a brief lag after an idle period does not clamp: the lag must be continuous
+
+    expect(received).toBeUndefined()
+
+    Received: 100
+
+      65 |     // a second brief lag: "behind", as at the start of any lag - not clamped
+      66 |     const again = await outcome(service.openReadSession(chain, atObserved('read path')));
+    > 67 |     expect(again.block).toBeUndefined();
+         |                         ^
+      68 |     expect(isTransientError(again.error)).toBe(true);
+      69 |     expect(logger.error).not.toHaveBeenCalled();
+      70 |   });
+
+
+  ● Z10: the progress-ahead clamp › a creation-time or sync decision is never clamped: 503 ("behind") for as long as the lag lasts
+
+    expect(received).toBeUndefined()
+
+    Received: 100
+
+       98 |     ]) {
+       99 |       const read = await outcome(service.openReadSession(chain, at));
+    > 100 |       expect(read.block).toBeUndefined();
+          |                          ^
+      101 |       expect(isTransientError(read.error)).toBe(true);
+      102 |     }
+      103 |   });
+
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 passed, 4 total
+Snapshots:   0 total
+Time:        3.258 s, estimated 4 s
+Ran all test suites matching /src\/core\/order-state\/progress-ahead.z10/i.

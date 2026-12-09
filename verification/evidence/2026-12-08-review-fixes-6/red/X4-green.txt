@@ -1,0 +1,15 @@
+# X4 green: npx vitest run src/sdk/order src/features/accept-offer, Tue Dec  8 08:52:12 CST 2026
+ ✓ src/sdk/order/order-shape-fee-recipient.test.ts (15 tests) 4ms
+ ✓ src/sdk/order/u2-u14-creator-fee.test.ts (6 tests) 4ms
+ ✓ src/sdk/order/helpers.test.ts (5 tests) 3ms
+ ✓ src/sdk/order/order-shape.gap2-linear-time.test.ts (19 tests) 9ms
+ ✓ src/sdk/order/sort-offers.test.ts (3 tests) 9ms
+ ✓ src/sdk/order/order-shape.test.ts (8 tests) 43ms
+ ✓ src/sdk/order/trade-intent-shown.test.ts (7 tests) 19ms
+ ✓ src/sdk/order/b11-units-available.test.ts (2 tests) 8ms
+ ✓ src/features/accept-offer/offer-intents.test.ts (10 tests) 16ms
+ ✓ src/sdk/order/x4-net-offer.test.ts (10 tests) 11ms
+ ✓ src/sdk/order/shape-check.test.ts (15 tests) 10ms
+ ✓ src/sdk/order/trade-intent.test.ts (13 tests) 35ms
+ ✓ src/features/accept-offer/offer-asset.test.ts (3 tests) 1ms
+      Tests  116 passed (116)

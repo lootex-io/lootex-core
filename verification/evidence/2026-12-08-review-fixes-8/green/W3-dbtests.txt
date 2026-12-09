@@ -1,0 +1,14 @@
+PASS src/core/dao/best-collection-offer.z11.review8.dbtest.ts
+PASS src/core/order-shape/order-shape-sweep.service.dbtest.ts
+PASS src/tasks/order-sync/order-sync-started.dbtest.ts (7.999 s)
+PASS src/core/order-shape/net-price.dbtest.ts
+PASS src/core/order-shape/signed-order-repair.dbtest.ts
+PASS src/core/startup-jobs/startup-job-runner.dbtest.ts (6.125 s)
+PASS src/core/order-shape/order-shape-sweep.startup.dbtest.ts
+PASS src/core/dao/best-collection-offer.dbtest.ts
+PASS src/api/v3/collection/collection-holder-filter.dbtest.ts
+PASS src/api/v3/collection/collection-all-assets.dbtest.ts
+PASS src/core/dao/collection-order-statistic.dbtest.ts
+PASS src/api/v3/collection/collection-keyword-search.dbtest.ts
+PASS src/core/dao/collection-fee-deny.dbtest.ts
+Tests:       81 passed, 81 total

@@ -1,0 +1,54 @@
+=== RED: baseline order-shape.ts, checkFees with a creator fee to the zero address ===
+    ✕ a hand-built order paying the fee to the zero address is refused (2 ms)
+    ✕ the order the client builds (no fee: the fee is disabled) is accepted (1 ms)
+    Expected: false
+    Received: true
+    - Expected  - 2
+    + Received  + 3
+    +   "reason": "fee-changed: collection creator fee 5 % is now due to 0x0000000000000000000000000000000000000000: 500000000000000; the order pays 0, less than its fee 500000000000000; sign again",
+Tests:       2 failed, 2 total
+=== GREEN (current tree: order-shape-fee-recipient.spec.ts + order.creator-fee-gate.spec.ts) ===
+    ✓ any non-zero 20-byte hex address, in any case, is usable (6 ms)
+    ✓ the zero address is not usable
+    ✓ the zero address, upper case X is not usable
+    ✓ empty is not usable
+    ✓ no 0x is not usable
+    ✓ 19 bytes is not usable
+    ✓ 21 bytes is not usable
+    ✓ not hex is not usable
+    ✓ padded is not usable
+    ✓ null is not usable
+    ✓ undefined is not usable
+    ✓ a number is not usable
+    ✓ an object is not usable
+    ✓ random strings are usable only when they are a non-zero address (5 ms)
+    ✓ no collection: no creator fee
+    ✓ switched off: no creator fee
+    ✓ 0 %: no creator fee
+    ✓ 0.00 % (numeric column): no creator fee
+    ✓ no percentage: no creator fee
+    ✓ zero recipient (U2: disabled): no creator fee
+    ✓ no recipient: no creator fee
+    ✓ malformed recipient: no creator fee
+    ✓ zero recipient and a malformed percentage: no creator fee
+    ✓ "2.5" with a usable recipient: the fee, canonical (1 ms)
+    ✓ "2.50" with a usable recipient: the fee, canonical
+    ✓ "2.5000" with a usable recipient: the fee, canonical
+    ✓ 2.5 with a usable recipient: the fee, canonical
+    ✓ "10" with a usable recipient: the fee, canonical
+    ✓ "0.01" with a usable recipient: the fee, canonical
+    ✓ "-1" with a usable recipient: misconfigured (throws) (6 ms)
+    ✓ -1 with a usable recipient: misconfigured (throws)
+    ✓ "abc" with a usable recipient: misconfigured (throws)
+    ✓ "1e-7" with a usable recipient: misconfigured (throws)
+    ✓ "2.555" with a usable recipient: misconfigured (throws) (1 ms)
+    ✓ "10.01" with a usable recipient: misconfigured (throws)
+    ✓ "11" with a usable recipient: misconfigured (throws)
+    ✓ "100" with a usable recipient: misconfigured (throws)
+    ✓ NaN with a usable recipient: misconfigured (throws)
+    ✓ {} with a usable recipient: misconfigured (throws)
+    ✓ the cap is 10 % (1000 bp)
+    ✓ a hand-built order paying the fee to the zero address is refused (1 ms)
+    ✓ the order the client builds (no fee: the fee is disabled) is accepted
+    ✓ server and client agree: for any settings, the fee list the client builds from creatorFeeRule is accepted (8 ms)
+Tests:       43 passed, 43 total

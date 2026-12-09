@@ -1,8 +1,8 @@
-import { IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { QueryText } from '@/common/validators/query-fields';
 
 export class GetWalletsByUsernameParamDTO {
   @ApiProperty()
-  @IsString()
+  @QueryText(100)
   username: string;
 }

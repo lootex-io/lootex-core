@@ -1,0 +1,4 @@
+== green
+    ✓ a non-wrapped currency contract of the chain is denied (2 ms)
+    ✓ the native currency (zero address) is not listed as a contract; the collection contract is (1 ms)
+Tests:       2 passed, 2 total

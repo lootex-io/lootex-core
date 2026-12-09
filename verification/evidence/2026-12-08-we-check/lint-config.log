@@ -1,0 +1,2 @@
+server: eslint config loads with every boundary rule as an error
+client: biome config enables the linter with the recommended rules

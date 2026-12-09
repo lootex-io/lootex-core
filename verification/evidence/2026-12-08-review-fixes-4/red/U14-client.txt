@@ -1,0 +1,32 @@
+# U14 (client) — RED on the baseline client (copy in apps/client/.w5-baseline)
+ ❯ src/features/sell/fee-complete.test.ts (0 test)
+ ❯ src/sdk/order/u2-u14-creator-fee.test.ts (6 tests | 5 failed) 7ms
+     → expected [ { percentage: 5, …(1) } ] to deeply equal [ { percentage: 5, …(1) } ]
+     → expected [Function] to throw an error
+   × U14: a list answer without the full creator-fee triple is completed, not read as "no fee" > absent is incomplete, null is a value 0ms
+     → assetCreatorFeeInfo is not a function
+   × U14: a list answer without the full creator-fee triple is completed, not read as "no fee" > the list asset alone would build no creator fee (the bug); completed it builds the fee 0ms
+     → withCompleteCreatorFee is not a function
+   × U14: a list answer without the full creator-fee triple is completed, not read as "no fee" > a complete asset is not fetched again; an answer still incomplete is refused 0ms
+     → withCompleteCreatorFee is not a function
+Error: Failed to load url ./fee-complete (resolved id: ./fee-complete) in apps/client/.w5-baseline/src/features/sell/fee-complete.test.ts. Does the file exist?
+ ❯ loadAndTransform ../../../node_modules/.pnpm/vite@5.4.21_@types+node@20.19.26_terser@5.44.1/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ src/sdk/order/u2-u14-creator-fee.test.ts:33:7
+ ❯ src/sdk/order/u2-u14-creator-fee.test.ts:43:9
+ ❯ src/sdk/order/u2-u14-creator-fee.test.ts:65:37
+ ❯ src/sdk/order/u2-u14-creator-fee.test.ts:76:29
+ ❯ src/sdk/order/u2-u14-creator-fee.test.ts:83:18
+      Tests  5 failed | 1 passed (6)
+
+# GREEN (current tree)
+ ✓ src/sdk/order/u2-u14-creator-fee.test.ts > U2: the zero address is never a fee recipient > a creator fee switched on with the zero address (any case, padded or not) is no fee
+ ✓ src/sdk/order/u2-u14-creator-fee.test.ts > U2: the zero address is never a fee recipient > a usable recipient is kept, checksummed, whatever case it was stored in
+ ✓ src/sdk/order/u2-u14-creator-fee.test.ts > U2: the zero address is never a fee recipient > a rate the shared rule refuses (above the 10 % cap, 3 decimals) fails closed, not "no fee"
+ ✓ src/sdk/order/u2-u14-creator-fee.test.ts > U14: a list answer without the full creator-fee triple is completed, not read as "no fee" > absent is incomplete, null is a value
+ ✓ src/sdk/order/u2-u14-creator-fee.test.ts > U14: a list answer without the full creator-fee triple is completed, not read as "no fee" > the list asset alone would build no creator fee (the bug); completed it builds the fee
+ ✓ src/sdk/order/u2-u14-creator-fee.test.ts > U14: a list answer without the full creator-fee triple is completed, not read as "no fee" > a complete asset is not fetched again; an answer still incomplete is refused
+ ✓ src/features/sell/fee-complete.test.ts > U14: the sell / make-offer modal loads the full asset when the list answer lacks the fee triple > a list-sourced asset is reloaded by its API id and then carries the creator fee
+ ✓ src/features/sell/fee-complete.test.ts > U14: the sell / make-offer modal loads the full asset when the list answer lacks the fee triple > a full asset is not reloaded; an API that still lacks the triple stops the modal
+ ✓ src/features/sell/fee-complete.test.ts > U14: the sell / make-offer modal loads the full asset when the list answer lacks the fee triple > a collection offer from a collection without the triple: reloaded by slug
+      Tests  9 passed (9)

@@ -1,22 +1,24 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { RpcService } from '../rpc/rpc.service';
-import { DEFAULT_LIMIT, Priority, QueryFlag } from './constants';
-import { getChain as getRpcChain } from '../rpc/constants';
+import { Priority } from './constants';
+import { SupportedMethod } from '../rpc/constants';
 import {
   BaseNftApi,
   ContractMetadata,
+  Nft,
   NftsResp,
   OnNFTThirdPageFetched,
-  OwnersResp,
 } from './gateway.interface';
-import { Chain, ChainIdMap, ChainMap } from '@/common/libs/libs.service';
+import { ChainIdMap, ChainMap } from '@/common/libs/libs.service';
 import { ChainId } from '@/common/utils/types';
 import { ethers } from 'ethers';
 import { RpcEnd } from '@/core/third-party-api/rpc/interfaces';
 import { Cacheable } from '@/common/decorator/cacheable.decorator';
+import { ActiveChainConfig } from '@/common/utils/chain.config';
 import { AlchemyNftApiService } from '@/core/third-party-api/alchemy/alchemy-nft-api.service';
 import { MoralisNftApiService } from '@/core/third-party-api/moralis/moralis-nft-api.service';
 import { NftscanNftApiService } from '@/core/third-party-api/nftscan/nftscan-nft-api.service';
+import { urlsToHost } from '@/core/exception/redact';
 
 @Injectable()
 export class GatewayService {
@@ -26,17 +28,21 @@ export class GatewayService {
     private readonly nftscanNftApiService: NftscanNftApiService,
     private readonly alchemyNftApiService: AlchemyNftApiService,
     private readonly moralisNftApiService: MoralisNftApiService,
-    // private readonly covalentService: CovalentService,
     private readonly rpcService: RpcService,
   ) {}
 
   /**
-   * return all nft metadata of ownerAddress
-   * @param chain see enum Chain
-   * @param ownerAddress user address
-   * @param limit default to 30
-   * @param cursor used to getting the next page
-   * @param priority Priority.HIGH will use Moralis to fetch data, Priority.NORMAL will use others.
+   * true when a third-party NFT API (Alchemy / Moralis / NFTScan) is
+   * configured for this chain. Without one only direct RPC is available.
+   */
+  hasNftApi(chainId: ChainId | number) {
+    return !!this.getNftApiService(+chainId);
+  }
+
+  /**
+   * return all nft metadata of ownerAddress. Needs a third-party NFT API:
+   * "everything a wallet owns" can not be answered by RPC alone. Callers
+   * check hasNftApi() and fall back to getErc721TokenIdsByOwnerOnChain().
    * @returns see interface NftsResp
    */
   async getNftsByOwner(
@@ -47,27 +53,22 @@ export class GatewayService {
   ) {
     this.logger.debug('getNftsByOwner');
 
-    const chain = ChainIdMap[chainId];
-    if (!chain) {
-      throw new Error(`chain: ${chain} not support`);
+    const nftApi = this.getNftApiService(+chainId);
+    if (!nftApi) {
+      throw new Error(`no NFT API configured for chain ${chainId}`);
     }
 
-    const res = await this.getNftApiService(chain).getNftsByOwner({
+    return await nftApi.getNftsByOwner({
       chainId: +chainId,
       ownerAddress: ownerAddress,
       nftLimit: nftLimit,
       onPage: onPage,
     });
-    return res;
   }
 
   /**
-   * return all nft metadata of contractAddress
-   * @param chainId see enum ChainId
-   * @param contractAddress nft contract address
-   * @param limit default to 30
-   * @param cursor used to getting the next page
-   * @param priority Priority.HIGH will use Moralis to fetch data, Priority.NORMAL will use others.
+   * return all nft metadata of contractAddress, from the configured NFT API
+   * or, without one, by enumerating the contract on chain (ERC721Enumerable).
    * @returns see interface NftsResp
    */
   async getNftsByContract(
@@ -77,64 +78,122 @@ export class GatewayService {
     onPage: OnNFTThirdPageFetched,
   ): Promise<NftsResp> {
     this.logger.debug(`getNftsByContract ${chainId} ${contractAddress}`);
-    const chain = ChainIdMap[chainId];
-    if (!chain) {
-      throw new Error(`chain: ${chain} not support`);
+
+    const nftApi = this.getNftApiService(+chainId);
+    if (!nftApi) {
+      return this.getNftsByContractOnChain(
+        chainId,
+        contractAddress,
+        nftLimit,
+        onPage,
+      );
     }
-    const res: NftsResp = await this.getNftApiService(chain).getNftsByContract({
+
+    return await nftApi.getNftsByContract({
       chainId: +chainId,
       contractAddress: contractAddress,
       nftLimit: nftLimit,
       onPage: onPage,
     });
-    return res;
   }
 
   /**
-   *
-   * @param chain see enum Chain
-   * @param contractAddress nft contract address
-   * @param tokenIds nft id
-   * @param priority Priority.HIGH will use Moralis to fetch data, Priority.NORMAL will use others.
-   * @returns see interface NftsResp
+   * ERC721Enumerable: totalSupply() + tokenByIndex(i), then tokenURI and
+   * metadata for every token. Returns an empty result for contracts that are
+   * not enumerable (ERC1155, or ERC721 without the extension).
    */
-  async getNftOwnersByTokenId(
+  async getNftsByContractOnChain(
     chainId: ChainId,
     contractAddress: string,
-    tokenId: string | number,
-    priority = Priority.NORMAL,
-    limit = DEFAULT_LIMIT,
-    cursor = '',
-  ): Promise<OwnersResp> {
-    this.logger.debug('getNftsByTokenId');
+    nftLimit: number,
+    onPage: OnNFTThirdPageFetched,
+  ): Promise<NftsResp> {
+    const chain = this.getRpcChain(chainId);
+    const PAGE_SIZE = 50;
+    const result: Nft[] = [];
 
-    const chain = ChainIdMap[chainId];
-    if (!chain) {
-      throw new Error(`chain: ${chain} not support`);
+    let total = 0;
+    try {
+      total = Math.min(
+        +(await this.rpcService.getTotalSupply(chain, contractAddress)),
+        nftLimit,
+      );
+    } catch (err) {
+      this.logger.warn(
+        `getNftsByContractOnChain ${chainId}/${contractAddress} has no totalSupply(): ${urlsToHost(String(err?.message ?? err))}`,
+      );
     }
 
-    if (chain === Chain.MANTLE || chain === Chain.MANTLE_TESTNET) {
-      const res = await this.rpcService.getTokenOwner(ChainMap[chain].RPC, {
-        ownerAddress: '',
-        dest: [{ contractAddress: contractAddress, tokenIds: [`${tokenId}`] }],
-      });
-      const owners = res.map((e) => ({
-        ownerAddress: e.ownerAddress.toLowerCase(),
-        amount: e.amount,
-      }));
-      return {
-        total: owners.length,
-        cursor: '',
-        result: owners,
-      };
-    } else {
-      const res = await this.getNftApiService(chain).getOwnersByNft({
-        chainId: +chainId,
-        contractAddress: contractAddress,
-        tokenId: tokenId.toString(),
-      });
-      return res;
+    for (let start = 0; start < total; start += PAGE_SIZE) {
+      const callData = [];
+      for (let i = start; i < Math.min(start + PAGE_SIZE, total); i++) {
+        callData.push({ method: SupportedMethod.TOKENBYINDEX, param: [i] });
+      }
+      const res = await this.rpcService.get(chain, [
+        { contractAddress, callData, context: {} },
+      ]);
+      const tokenIds: string[] = (res[0]?.value || [])
+        .filter((call) => call.success)
+        .map((call) => ethers.BigNumber.from(call.returnValues[0]).toString());
+      if (tokenIds.length === 0) {
+        this.logger.warn(
+          `getNftsByContractOnChain ${chainId}/${contractAddress} is not ERC721Enumerable`,
+        );
+        break;
+      }
+
+      const nfts = (
+        await this.rpcService.getNftsByTokenIdsByContract(
+          chain,
+          contractAddress,
+          tokenIds,
+        )
+      ).result;
+      result.push(...nfts);
+      await onPage(start / PAGE_SIZE, nfts);
     }
+
+    return { total: result.length, cursor: '', result };
+  }
+
+  /**
+   * ERC721Enumerable: balanceOf(owner) + tokenOfOwnerByIndex(owner, i).
+   * Throws when the contract is not enumerable.
+   */
+  async getErc721TokenIdsByOwnerOnChain(
+    chainId: ChainId,
+    contractAddress: string,
+    ownerAddress: string,
+    limit: number,
+  ): Promise<string[]> {
+    const balance = Math.min(
+      +(
+        await this.rpcService.nativeGetBalanceOf(
+          +chainId,
+          contractAddress,
+          ownerAddress,
+        )
+      ).toString(),
+      limit,
+    );
+    if (!balance) {
+      return [];
+    }
+
+    const callData = [];
+    for (let i = 0; i < balance; i++) {
+      callData.push(this.rpcService.TokenOfOwnerByIndex(ownerAddress, i));
+    }
+    const res = await this.rpcService.get(this.getRpcChain(chainId), [
+      { contractAddress, callData, context: {} },
+    ]);
+    const calls = res[0]?.value || [];
+    if (calls.some((call) => !call.success)) {
+      throw new Error(`${contractAddress} is not ERC721Enumerable`);
+    }
+    return calls.map((call) =>
+      ethers.BigNumber.from(call.returnValues[0]).toString(),
+    );
   }
 
   async getOwnersByTokenOnChain(
@@ -143,11 +202,7 @@ export class GatewayService {
     tokenId: string,
     ownerAddress?: string,
   ): Promise<{ ownerAddress: string; amount: string }[]> {
-    const chain = ChainIdMap[chainId];
-    if (!chain) {
-      throw new Error(`chain: ${chain} not support`);
-    }
-    const res = await this.rpcService.getTokenOwner(ChainMap[chain].RPC, {
+    const res = await this.rpcService.getTokenOwner(this.getRpcChain(chainId), {
       ownerAddress: ownerAddress,
       dest: [{ contractAddress: contractAddress, tokenIds: [`${tokenId}`] }],
     });
@@ -158,32 +213,14 @@ export class GatewayService {
     return owners;
   }
 
-  async syncContract(
-    chainId: string,
-    contractAddress: string,
-    priority = Priority.NORMAL,
-  ) {}
-
-  async syncMetadataByTokenIdsByContract(
-    chainId: string,
-    contractAddress: string,
-    tokenIds: string[],
-    flag = QueryFlag.URI,
-    priority = Priority.NORMAL,
-  ) {}
-
   async getNftsByTokenIdsByContractOnChain(
     chainId: ChainId,
     contractAddress: string,
     tokenIds: string[],
   ) {
     this.logger.debug('getNftsByTokenIdsByContract');
-    const chain = ChainIdMap[chainId];
-    if (!chainId) {
-      throw new Error(`chain: ${chain} not support`);
-    }
     const res = await this.rpcService.getNftsByTokenIdsByContract(
-      getRpcChain(chain),
+      this.getRpcChain(chainId),
       contractAddress,
       tokenIds,
     );
@@ -198,66 +235,23 @@ export class GatewayService {
     rpcEnd = RpcEnd.default,
   ) {
     this.logger.debug('getNftByTokenIdByContract');
-    const chain = ChainIdMap[chainId];
-    if (!chainId) {
-      throw new Error(`chain: ${chain} not support`);
-    }
     const nft = await this.getRpcService(rpcEnd).getNftByTokenIdByContract(
-      getRpcChain(chain),
+      this.getRpcChain(chainId),
       contractAddress,
       tokenId,
     );
     return nft;
   }
 
-  // async getNftsByOwnerByContractByTokenIdsOnChain(
-  //   chainId: ChainId,
-  //   reqs: TokenAmountQuery[],
-  // ) {
-  //   this.logger.debug('getNftsByOwnerByContractByTokenIdsOnChain');
-  //   const chain = ChainIdMap[chainId];
-  //   if (!chainId) {
-  //     throw new Error(`chain: ${chain} not support`);
-  //   }
-  //   const res = await this.rpcService.getTokenAmount(getRpcChain(chain), reqs);
-  //
-  //   return this.getReturnData(res);
-  // }
-
-  // async getNftsByOwnerByContractOnChain(
-  //   chainId: ChainId,
-  //   contractAddress: string,
-  //   ownerAddress: string,
-  // ) {
-  //   this.logger.debug('getNftsByOwnerByContractOnChain');
-  //
-  //   const chain = ChainIdMap[chainId];
-  //   if (!chain) {
-  //     throw new Error(`chain: ${chain} not support`);
-  //   }
-  //
-  //   const res = await this.rpcService.getNftsByOwnerByContract(
-  //     getRpcChain(chain),
-  //     contractAddress,
-  //     ownerAddress,
-  //   );
-  //
-  //   return this.getReturnData(res);
-  // }
-
   async getContractInfoOnChain(chainId: ChainId, contractAddress: string) {
     this.logger.debug('getContractInfoOnChain');
 
-    const chain = ChainIdMap[chainId];
-    if (!chain) {
-      throw new Error(`chain: ${chain} not support`);
-    }
-
-    return await this.rpcService.getContractInfo(getRpcChain(chain), [
+    return await this.rpcService.getContractInfo(this.getRpcChain(chainId), [
       contractAddress,
     ]);
   }
 
+  /** owner() on the chain now, never cached (review 8, Z4: an authorisation check reads it) */
   async getContractOwnerOnChain(
     chainId: ChainId,
     contractAddresses: string[],
@@ -265,17 +259,16 @@ export class GatewayService {
   ) {
     this.logger.debug('getContractOwnerOnChain');
 
-    const chain = ChainIdMap[chainId];
-    if (!chainId) {
-      throw new Error(`chain: ${chain} not support`);
-    }
-
     return await this.getRpcService(rpcEnd).getContractOwner(
-      getRpcChain(chain),
+      this.getRpcChain(chainId),
       contractAddresses,
     );
   }
 
+  /**
+   * Number of holders of one token. Only Moralis can answer this; without it
+   * the caller gets null and uses what it knows from the DB.
+   */
   async getAssetTotalOwners(
     chainId: ChainId,
     contractAddress: string,
@@ -284,88 +277,40 @@ export class GatewayService {
       priority?: Priority;
       rpcEnd?: RpcEnd;
     },
-  ) {
+  ): Promise<string | null> {
     this.logger.debug('getAssetTotalOwners');
 
-    const chain = ChainIdMap[chainId];
-    if (!chainId) {
-      throw new Error(`chain: ${chain} not support`);
+    if (!this.moralisNftApiService.supports(+chainId)) {
+      return null;
     }
-
-    if (
-      chain === Chain.MANTLE ||
-      chain === Chain.MANTLE_TESTNET ||
-      chain === Chain.SONEIUM
-    ) {
-      return '1';
-    } else {
-      return await this.moralisNftApiService.getNftTotalOwnersNumber({
-        chainId: +chainId,
-        contractAddress: contractAddress,
-        tokenId: tokenId,
-      });
-    }
+    return await this.moralisNftApiService.getNftTotalOwnersNumber({
+      chainId: +chainId,
+      contractAddress: contractAddress,
+      tokenId: tokenId,
+    });
   }
 
+  /**
+   * Collection stats from Moralis, or null when Moralis is not configured.
+   */
   @Cacheable({
     key: 'moralis-getCollectionStats',
+    cacheUndefined: false,
   })
   async getCollectionStats(
     chainId: ChainId,
     contractAddress: string,
     priority = Priority.NORMAL,
   ) {
-    this.logger.debug('getAssetTotalOwners');
+    this.logger.debug('getCollectionStats');
 
-    const chain = ChainIdMap[chainId];
-    if (!chainId) {
-      throw new Error(`chain: ${chain} not support`);
+    if (!this.moralisNftApiService.supports(+chainId)) {
+      return null;
     }
-    if (
-      chain === Chain.MANTLE ||
-      chain === Chain.MANTLE_TESTNET ||
-      chain === Chain.SONEIUM
-    ) {
-      return {
-        total_tokens: '0',
-        owners: {
-          current: '0',
-        },
-        transfers: {
-          total: '0',
-        },
-      };
-    } else {
-      return await this.moralisNftApiService.getCollectionStats({
-        chainId: +chainId,
-        contractAddress: contractAddress,
-      });
-    }
-  }
-
-  async getNftStatus(
-    chainId: ChainId,
-    contractAddress: string,
-    tokenId: string,
-  ) {
-    this.logger.debug('getAssetTotalOwners');
-    const chain = ChainIdMap[chainId];
-    if (!chainId) {
-      throw new Error(`chain: ${chain} not support`);
-    }
-    if (
-      chain === Chain.MANTLE ||
-      chain === Chain.MANTLE_TESTNET ||
-      chain === Chain.SONEIUM
-    ) {
-      return '1';
-    } else {
-      return await this.moralisNftApiService.getNftStatus({
-        chainId: +chainId,
-        contractAddress: contractAddress,
-        tokenId: tokenId,
-      });
-    }
+    return await this.moralisNftApiService.getCollectionStats({
+      chainId: +chainId,
+      contractAddress: contractAddress,
+    });
   }
 
   async get1155BalanceOf(
@@ -379,11 +324,9 @@ export class GatewayService {
       `getBalanceOf ${chainId} ${contractAddress} ${ownerAddress}`,
     );
 
-    // chainId to ProviderChain
-    const chain = ChainMap[ChainIdMap[chainId]].RPC;
-    if (!chainId) {
-      throw new Error(`chain: ${chain} not support`);
-    }
+    // chainId to ProviderChain; review 6, X12: a clear error for a chain
+    // this server does not know (as found: a TypeError before the check)
+    const chain = this.getRpcChain(chainId);
 
     return await this.getRpcService(rpcEnd).getErc1155BalanceOf(
       chain,
@@ -393,61 +336,56 @@ export class GatewayService {
     );
   }
 
-  getContractTotalSupply(chainId: ChainId, contractAddress: string) {
+  /**
+   * Number of tokens in a contract: Moralis when configured, otherwise the
+   * contract's own totalSupply() (0 when it has none).
+   */
+  async getContractTotalSupply(chainId: ChainId, contractAddress: string) {
     this.logger.debug('getContractTotalSupply');
 
-    // TODO: waiting for Moralis support SONEIUM
-    if (chainId === '1868' || chainId === '1946') {
+    if (this.moralisNftApiService.supports(+chainId)) {
+      return this.moralisNftApiService.getSupplyByContract({
+        chainId: +chainId,
+        contractAddress: contractAddress,
+      });
+    }
+
+    try {
+      return +(await this.getOnchainTotalSupply(chainId, contractAddress)) || 0;
+    } catch (err) {
       return 0;
     }
-
-    const chain = ChainIdMap[chainId];
-    if (!chainId) {
-      throw new Error(`chain: ${chain} not support`);
-    }
-
-    return this.moralisNftApiService.getSupplyByContract({
-      chainId: +chainId,
-      contractAddress: contractAddress,
-    });
   }
 
   getOnchainTotalSupply(chainId: ChainId, contractAddress: string) {
     this.logger.debug('getOnchainTotalSupply');
 
-    // chainId to ProviderChain
-    const chain = ChainMap[ChainIdMap[chainId]].RPC;
-    if (!chainId) {
-      throw new Error(`chain: ${chain} not support`);
-    }
-
-    return this.rpcService.getTotalSupply(chain, contractAddress);
+    return this.rpcService.getTotalSupply(
+      this.getRpcChain(chainId),
+      contractAddress,
+    );
   }
 
-  getContractMetadata(
+  async getContractMetadata(
     chainId: ChainId,
     contractAddress: string,
   ): Promise<ContractMetadata | undefined> {
-    const chain = ChainIdMap[chainId];
-    if (!chainId) {
-      throw new Error(`chain: ${chain} not support`);
-    }
-    if (
-      chain === Chain.MANTLE ||
-      chain === Chain.MANTLE_TESTNET ||
-      chain === Chain.SONEIUM
-    ) {
+    if (!this.moralisNftApiService.supports(+chainId)) {
       return undefined;
-    } else {
-      return this.moralisNftApiService.getContractMetadata({
-        chainId: +chainId,
-        contractAddress: contractAddress,
-      });
     }
+    return this.moralisNftApiService.getContractMetadata({
+      chainId: +chainId,
+      contractAddress: contractAddress,
+    });
   }
 
   async nativeGetDecimals(chainId: ChainId, contractAddress: string) {
     return this.rpcService.nativeGetDecimals(+chainId, contractAddress);
+  }
+
+  /** ERC-165: 'ERC721' / 'ERC1155', or null for anything else (S18). */
+  async nativeNftInterfaceOf(chainId: ChainId, contractAddress: string) {
+    return this.rpcService.nativeNftInterfaceOf(+chainId, contractAddress);
   }
 
   async nativeGetOwnerOf(
@@ -540,16 +478,32 @@ export class GatewayService {
     );
   }
 
-  getNftApiService(chain: Chain): BaseNftApi {
-    if (chain === Chain.MANTLE || chain === Chain.MANTLE_TESTNET) {
-      return this.nftscanNftApiService;
-    } else if (chain === Chain.SONEIUM) {
-      return this.alchemyNftApiService;
-    } else if (chain === Chain.BASE) {
-      return this.alchemyNftApiService;
-    } else {
-      return this.moralisNftApiService;
+  /**
+   * All NFT API providers are optional. Returns the first one that has an
+   * API key and serves the chain, or null (callers then use direct RPC).
+   */
+  getNftApiService(chainId: number): BaseNftApi | null {
+    return (
+      [
+        this.nftscanNftApiService,
+        this.alchemyNftApiService,
+        this.moralisNftApiService,
+      ].find((nftApi) => nftApi.supports(chainId)) || null
+    );
+  }
+
+  /**
+   * The RPC chain of `chainId`, or `chain <id> is not supported`. Review 6,
+   * X12: every on-chain read resolves its chain here (as found, four of
+   * them checked `!chainId` instead of the lookup, so an unknown chain went
+   * on as `undefined` into a TypeError).
+   */
+  getRpcChain(chainId: ChainId | string | number) {
+    const chain = ChainIdMap[chainId as keyof typeof ChainIdMap];
+    if (!chain || !ChainMap[chain]) {
+      throw new Error(`chain ${chainId} is not supported`);
     }
+    return ChainMap[chain].RPC;
   }
 
   getRpcService(rpcEnd = RpcEnd.default): RpcService {
@@ -560,7 +514,12 @@ export class GatewayService {
     // }
   }
 
-  @Cacheable({ seconds: 120 })
+  // Review 8, class B: not cached. It was (120 s, "a receipt is immutable
+  // once mined"), but a receipt decides state (the pollers' and GET
+  // orders/sync's Seaport events, who sent an NFT) and is not immutable
+  // across a reorg: GET orders/sync, open to anybody, read it at the head
+  // (before EVENT_POLLER_CONFIRMATIONS) and the poller then applied the
+  // cached pre-reorg logs. Guard: core/order-state/decision-reads-uncached.review8.spec.ts
   async getTransactionReceipt(
     chainId: number,
     txHash: string,
@@ -598,28 +557,12 @@ export class GatewayService {
     );
   }
 
-  getConfirmsToWaitBlock(chainId: number, seconds: number) {
-    switch (chainId) {
-      case 1:
-        return Math.ceil(seconds / 12);
-      case 56:
-        return Math.ceil(seconds / 3);
-      case 137:
-        return Math.ceil(seconds / 2);
-      case 43114:
-        return Math.ceil(seconds / 3);
-      case 42161:
-        return Math.ceil(seconds / 3);
-      case 5000:
-        return Math.ceil(seconds / 0.6);
-      case 8453:
-        return Math.ceil(seconds / 2);
-      default:
-        return 2;
-    }
+  /** blocks that pass in `seconds` on the configured chain (at least 1) */
+  getConfirmsToWaitBlock(seconds: number) {
+    return Math.max(1, Math.ceil((seconds * 1000) / ActiveChainConfig.blockTimeMs));
   }
 
-  @Cacheable({ seconds: 10 })
+  @Cacheable({ seconds: 10, cacheUndefined: false })
   async getTransaction(
     chainId: number,
     txHash: string,

@@ -1,4 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TRADING_BOARD_TABS } from './query-params';
 
 export const TimeRangeTabs = ({
   value,
@@ -10,9 +11,11 @@ export const TimeRangeTabs = ({
   return (
     <Tabs value={value} onValueChange={onValueChange}>
       <TabsList>
-        <TabsTrigger value="one_day">1d</TabsTrigger>
-        <TabsTrigger value="one_week">7d</TabsTrigger>
-        <TabsTrigger value="one_month">30d</TabsTrigger>
+        {TRADING_BOARD_TABS.map((tab) => (
+          <TabsTrigger key={tab.value} value={tab.value}>
+            {tab.label}
+          </TabsTrigger>
+        ))}
       </TabsList>
     </Tabs>
   );

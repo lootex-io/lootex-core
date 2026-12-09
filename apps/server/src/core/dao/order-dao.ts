@@ -1,9 +1,16 @@
-import { HttpException, Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import BigNumber from 'bignumber.js';
 import {
   Asset,
   AssetAsEthAccount,
   Blockchain,
+  Collection,
   Contract,
   Currency,
   SeaportOrder,
@@ -34,6 +41,25 @@ import { CurrencyService } from '@/core/third-party-api/currency/currency.servic
 import { TRANSFER_TOPIC0 } from '@/api/v3/wallet/constants';
 import { ProviderTokens } from '@/model/providers';
 import { Sequelize } from 'sequelize-typescript';
+import { OrderStateService } from '@/core/order-state/order-state.service';
+import { CacheService } from '@/common/cache';
+import { ResponseCacheService } from '@/common/cache/response-cache.service';
+import {
+  COLLECTION_BEST_LISTING_KEY,
+  COLLECTION_BEST_OFFER_KEY,
+} from '@/api/v3/order/constants';
+import { BestCollectionOfferOrder } from '@/api/v3/order/order.interface';
+import { BlockStatus } from '@/model/entities/constant-model';
+import { OrderState } from '@/core/order-state/order-state';
+import { DecisionReadAt } from '@/core/order-state/read-at';
+import { asUnavailable, rethrowInfrastructure } from '@/common/errors/infrastructure-errors';
+import { OFFER_NET_PER_UNIT_SQL } from '@/core/order-shape/net-price';
+import { OFFERABLE_SO_SQL } from '@/core/dao/offerable-order';
+import {
+  SOA_TOKEN_MATCH_SQL,
+  tokenForms,
+  tokenMatchReplacements,
+} from '@/core/dao/token-match';
 
 @Injectable()
 export class OrderDao {
@@ -63,6 +89,13 @@ export class OrderDao {
     private readonly assetDao: AssetDao,
     private readonly assetExtraDao: AssetExtraDao,
     private gatewayService: GatewayService,
+    private readonly orderStateService: OrderStateService,
+    private readonly cacheService: CacheService,
+    @InjectModel(Collection)
+    private readonly collectionRepository: typeof Collection,
+    // review 7, Y1: the best-order caches (per collection) are derived
+    // values: the evictable cache store; absent (tests) = cache off
+    private readonly responseCache?: ResponseCacheService,
   ) {
     // erc721
     // this.getAddressByTxLog({
@@ -116,6 +149,8 @@ export class OrderDao {
             });
             decimals = currency.decimals;
           } catch (e) {
+            // review 8 A2: a database outage is not "not found"
+            rethrowInfrastructure(e);
             throw new Error('Currency not found');
           }
         }
@@ -191,362 +226,21 @@ export class OrderDao {
   }
 
   /**
-   * 給定 chainId, contractAddress, tokenId, toAddress, fromAddress 來更新 asset_as_eth_account 的 ownerAddress
-   * 會從鏈上拿 ERC1155 的 balance
-   * @param param
-   * @returns
+   * Seaport's own record of the order (see OrderStateService), at or past
+   * the block `at` names (review 6 X2: required, no unpinned read).
    */
-  async transferAssetOwnershipOnchain(param: TransferAssetOwnershipOnchain) {
-    this.logger.debug(
-      `[transferAssetOwnership] param ${JSON.stringify(param)}`,
-    );
-    let asset = await this.assetRepository.findOne({
-      attributes: ['id', 'contractId'],
-      where: {
-        chainId: param.chainId,
-        tokenId: param.tokenId,
-      },
-      include: [
-        {
-          attributes: ['schemaName'],
-          model: Contract,
-          where: {
-            address: param.contractAddress,
-            chainId: param.chainId,
-          },
-        },
-      ],
-    });
-
-    if (!asset) {
-      await this.assetDao.syncAssetOnChain({
-        contractAddress: param.contractAddress,
-        chainId: param.chainId as any,
-        tokenId: param.tokenId,
-      });
-      if (!asset) {
-        this.logger.debug(
-          `[transferAssetOwnership] asset not found ${JSON.stringify(param)}`,
-        );
-        return false;
-      }
-
-      asset = await this.assetRepository.findOne({
-        attributes: ['id', 'contractId'],
-        where: {
-          chainId: param.chainId,
-          tokenId: param.tokenId,
-        },
-        include: [
-          {
-            attributes: ['schemaName'],
-            model: Contract,
-            where: {
-              address: param.contractAddress,
-              chainId: param.chainId,
-            },
-          },
-        ],
-      });
-    }
-
-    if (asset.Contract.schemaName == ContractType.UNKNOWN) {
-      this.logger.debug(
-        `[transferAssetOwnership] asset schemaName is unknown ${JSON.stringify(
-          param,
-        )}`,
-      );
-      return false;
-    }
-
-    const assetId = asset.id;
-
-    // ERC721
-    if (asset.Contract.schemaName == ContractType.ERC721) {
-      const assetAsEthAccount = await this.assetAsEthAccountRepository.findOne({
-        attributes: ['id'],
-        where: {
-          assetId,
-        },
-      });
-
-      if (assetAsEthAccount) {
-        await this.assetAsEthAccountRepository.update(
-          {
-            ownerAddress: param.toAddress,
-            contractId: asset.contractId,
-          },
-          {
-            where: {
-              id: assetAsEthAccount.id,
-            },
-          },
-        );
-      } else {
-        await this.assetAsEthAccountRepository.create({
-          assetId,
-          ownerAddress: param.toAddress,
-          quantity: '1',
-          contractId: asset.contractId,
-        });
-      }
-
-      return true;
-    }
-
-    // ERC1155
-    if (asset.Contract.schemaName == ContractType.ERC1155) {
-      const fromAddressAmount = await this.gatewayService.get1155BalanceOf(
-        param.chainId,
-        param.contractAddress,
-        param.fromAddress,
-        param.tokenId,
-      );
-      const toAddressAmount = await this.gatewayService.get1155BalanceOf(
-        param.chainId,
-        param.contractAddress,
-        param.toAddress,
-        param.tokenId,
-      );
-
-      const fromAssetAsEthAccount =
-        await this.assetAsEthAccountRepository.findOne({
-          attributes: ['id'],
-          where: {
-            assetId,
-            ownerAddress: param.fromAddress,
-          },
-        });
-      const toAssetAsEthAccount =
-        await this.assetAsEthAccountRepository.findOne({
-          attributes: ['id'],
-          where: {
-            assetId,
-            ownerAddress: param.toAddress,
-          },
-        });
-
-      if (fromAssetAsEthAccount) {
-        await this.assetAsEthAccountRepository.update(
-          {
-            ownerAddress: param.fromAddress,
-            quantity: fromAddressAmount,
-            contractId: asset.contractId,
-          },
-          {
-            where: {
-              id: fromAssetAsEthAccount.id,
-            },
-          },
-        );
-      } else {
-        await this.assetAsEthAccountRepository.create({
-          assetId,
-          ownerAddress: param.fromAddress,
-          quantity: fromAddressAmount,
-          contractId: asset.contractId,
-        });
-      }
-
-      if (toAssetAsEthAccount) {
-        await this.assetAsEthAccountRepository.update(
-          {
-            ownerAddress: param.toAddress,
-            quantity: toAddressAmount,
-            contractId: asset.contractId,
-          },
-          {
-            where: {
-              id: toAssetAsEthAccount.id,
-            },
-          },
-        );
-      } else {
-        await this.assetAsEthAccountRepository.create({
-          assetId,
-          ownerAddress: param.toAddress,
-          quantity: toAddressAmount,
-          contractId: asset.contractId,
-        });
-      }
-
-      return true;
-    }
-  }
-
-  /**
-   * detect nft related orders, disable order or not.
-   * option.eventTime 发生事件时间（秒）
-   */
-  async disableOrderByAssets(
-    assets: {
-      chainId: number;
-      contractAddress: string;
-      tokenId: string;
-      contractType: string;
-    }[],
-    option?: {
-      nftTransfer: boolean;
-      fromAddress: string;
-      eventTime: number;
-    },
+  getSeaportOrderStatusOnChain(
+    hash: string,
+    chainId: number | string,
+    exchangeAddress: string,
+    at: DecisionReadAt,
   ) {
-    for (const asset of assets) {
-      const orderAssets = await this.seaportOrderAssetRepository.findAll({
-        attributes: ['seaportOrderId', 'availableAmount'],
-        where: {
-          side: 0,
-          identifierOrCriteria: asset.tokenId,
-          token: ethers.utils.getAddress(asset.contractAddress),
-          itemType: asset.contractType == ContractType.ERC721 ? 2 : 3,
-        },
-        include: [
-          {
-            attributes: ['offerer', 'startTime'],
-            model: SeaportOrder,
-            where: {
-              isFillable: true,
-            },
-          },
-        ],
-      });
-      for (const orderAsset of orderAssets) {
-        if (asset.contractType == ContractType.ERC721) {
-          if (
-            option?.nftTransfer &&
-            option.eventTime &&
-            orderAsset.SeaportOrder.startTime < option.eventTime
-          ) {
-            // disable order, 直接处理，不需要判断
-            await this.disableOrderById({ orderId: orderAsset.seaportOrderId });
-          } else {
-            // get nft's owner from blockchain
-            const owner = await this.gatewayService.nativeGetOwnerOf(
-              (asset.chainId + '') as ChainId,
-              asset.contractAddress,
-              asset.tokenId,
-            );
-            if (owner.toLowerCase() != orderAsset.SeaportOrder.offerer) {
-              // disable order
-              await this.disableOrderById({
-                orderId: orderAsset.seaportOrderId,
-              });
-            }
-          }
-        } else if (asset.contractType == ContractType.ERC1155) {
-          if (
-            option &&
-            option.eventTime &&
-            option.fromAddress.toLowerCase() !=
-            orderAsset.SeaportOrder.offerer &&
-            orderAsset.SeaportOrder.startTime < option.eventTime
-          ) {
-            // do nothing
-          } else {
-            // get amount of offer's nft
-            const amount = await this.gatewayService.nativeGetBalanceOf(
-              (asset.chainId + '') as ChainId,
-              asset.contractAddress,
-              orderAsset.SeaportOrder.offerer,
-              asset.tokenId,
-            );
-            try {
-              if (
-                ethers.BigNumber.from(amount).lt(orderAsset.availableAmount)
-              ) {
-                // disable order
-                await this.disableOrderById({
-                  orderId: orderAsset.seaportOrderId,
-                });
-              }
-            } catch (e) {
-              this.logger.debug(
-                `disableOrderByAssets amount ${amount} ${orderAsset.availableAmount}`,
-              );
-              throw e;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  /**
-   * set fillable false
-   * @param data
-   */
-  async disableOrderById(data: { orderId: string }) {
-    const order = await this.seaportOrderRepository.findOne({
-      attributes: ['id', 'isFillable'],
-      where: { id: data.orderId },
-    });
-    order.isFillable = false;
-    await order.save();
-  }
-
-  @RpcCall({ chainIdFn: (args) => args[1] })
-  async getSeaportOrderStatusOnChain(
-    hash,
-    chainId,
-    exchangeAddress,
-  ): Promise<{
-    isValidated: boolean;
-    isCancelled: boolean;
-    totalFilled: string;
-    totalSize: string;
-  }> {
-    const provider =
-      this.rpcHandlerService.createStaticJsonRpcProvider(chainId);
-
-    const seaportContract = new ethers.Contract(
+    return this.orderStateService.getOrderStatusOnChain(
+      hash,
+      +chainId,
       exchangeAddress,
-      Seaport_ABI,
-      provider,
+      at,
     );
-    const orderStatus = await seaportContract.getOrderStatus(hash);
-    // e.x.
-    // [
-    //   true,
-    //   false,
-    //   BigNumber { _hex: '0x01', _isBigNumber: true },
-    //   BigNumber { _hex: '0x01', _isBigNumber: true },
-    //   isValidated: true,
-    //   isCancelled: false,
-    //   totalFilled: BigNumber { _hex: '0x01', _isBigNumber: true },
-    //   totalSize: BigNumber { _hex: '0x01', _isBigNumber: true }
-    // ]
-    const isValidated: boolean = orderStatus[0];
-    const isCancelled: boolean = orderStatus[1];
-    const totalFilled: ethers.BigNumber = orderStatus[2];
-    const totalSize: ethers.BigNumber = orderStatus[3];
-    // const isExpired = dbOrder.endTime < new Date().getTime() / 1000;
-    // const isFillable = !(
-    //   isCancelled ||
-    //   isExpired ||
-    //   (totalFilled.eq(totalSize) && totalFilled.gt(0))
-    // );
-
-    // await this.seaportOrderRepository.update(
-    //   {
-    //     isValidated: isValidated,
-    //     isCancelled: isCancelled,
-    //     isFillable: isFillable,
-    //     isExpired: isExpired,
-    //   },
-    //   {
-    //     where: {
-    //       hash,
-    //       chainId,
-    //     },
-    //   },
-    // );
-
-    return {
-      isValidated: isValidated,
-      isCancelled: isCancelled,
-      totalFilled: totalFilled.toString(),
-      totalSize: totalSize.toString(),
-    };
   }
 
   /**
@@ -654,57 +348,332 @@ export class OrderDao {
     return { fromAddress, toAddress };
   }
 
+  /**
+   * The collection's floor listing: same definition as an asset's best
+   * listing (AssetExtraDao), over the whole contract.
+   */
   async getCollectionBestListing(contractAddress: string, chainId: string) {
-    // 现在seaport-order-asset表 记录有1500w了。 单纯的通过seaport-order-asset的token字段筛选seaport-order 比较慢 。 通过 asset-extra效果更好一些
-    const bestCollectionListingOrderSql = `
-      select so.id as id, so.per_price from asset_extra ae
-        inner join collections c on ae.collection_id = c.id
-        inner join seaport_order so on ae.best_listing_order_id = so.id
-      where c.contract_address=:contractAddress and c.chain_id=:chainId
-      order by so.per_price asc, so.platform_type asc, so.end_time asc
-      limit 1;
-    `;
-    const bestCollectionListingOrderRes: any[] =
-      await this.sequelizeInstance.query(bestCollectionListingOrderSql, {
-        replacements: {
-          contractAddress: contractAddress.toLowerCase(),
-          chainId: chainId,
+    return this.findOrderSummary(
+      await this.assetExtraDao.findCollectionBestListingId(
+        contractAddress,
+        chainId,
+      ),
+    );
+  }
+
+  /** The collection's highest single-token offer. */
+  async getCollectionBestOffer(contractAddress: string, chainId: string) {
+    return this.findOrderSummary(
+      await this.assetExtraDao.findCollectionBestOfferId(
+        contractAddress,
+        chainId,
+      ),
+    );
+  }
+
+  /**
+   * The floor listing as the collection pages show it. Cached briefly; every
+   * change of an order's state deletes the entry (OrderStateService), so the
+   * cache can only be stale for an expiry that the sweep has not seen yet.
+   */
+  async getCollectionBestListingCached(
+    contractAddress: string,
+    chainId: string,
+    force = false,
+  ) {
+    return this.cachedBestOrder(
+      `${COLLECTION_BEST_LISTING_KEY}:${contractAddress.toLowerCase()}:${chainId}`,
+      () => this.getCollectionBestListing(contractAddress, chainId),
+      force,
+    );
+  }
+
+  async getCollectionBestOfferCached(
+    contractAddress: string,
+    chainId: string,
+    force = false,
+  ) {
+    return this.cachedBestOrder(
+      `${COLLECTION_BEST_OFFER_KEY}:${contractAddress.toLowerCase()}:${chainId}`,
+      () => this.getCollectionBestOffer(contractAddress, chainId),
+      force,
+    );
+  }
+
+  private async cachedBestOrder(
+    key: string,
+    find: () => Promise<SeaportOrder | undefined>,
+    force: boolean,
+  ) {
+    const cached = force ? undefined : await this.responseCache?.getCache<any>(key);
+    if (cached) {
+      return cached === 'NULL' ? null : cached;
+    }
+    const order = await find();
+    const value = order
+      ? {
+          id: order.id,
+          hash: order.hash,
+          price: order.price,
+          perPrice: order.perPrice,
+          startTime: order.startTime,
+          endTime: order.endTime,
+          chainId: order.chainId,
+          exchangeAddress: order.exchangeAddress,
+          platformType: order.platformType,
+        }
+      : null;
+    await this.responseCache?.setCache(key, value ?? 'NULL', 60);
+    return value;
+  }
+
+  private async findOrderSummary(orderId?: string) {
+    if (!orderId) {
+      return undefined;
+    }
+    return this.seaportOrderRepository.findOne({
+      subQuery: false,
+      attributes: [
+        'id',
+        'price',
+        'perPrice',
+        'startTime',
+        'endTime',
+        'category',
+        'isFillable',
+        'hash',
+        'chainId',
+        'exchangeAddress',
+        'platformType',
+      ],
+      where: { id: orderId },
+      include: [
+        {
+          attributes: ['token'],
+          model: SeaportOrderAsset,
         },
-        type: QueryTypes.SELECT,
-      });
-    if (
-      bestCollectionListingOrderRes &&
-      bestCollectionListingOrderRes.length > 0
-    ) {
-      const bestCollectionListingOrderId = bestCollectionListingOrderRes[0].id;
-      this.logger.log(
-        'getCollectionBestListing bestCollectionListingOrderId ',
-        bestCollectionListingOrderId,
-      );
-      return await this.seaportOrderRepository.findOne({
-        subQuery: false,
+      ],
+    });
+  }
+
+  /**
+   * THE best collection offer of a collection (second review S6: there were
+   * two, and `CollectionService`'s copy skipped the end time and the chain
+   * re-check and cached its answer for 7 days). Decision 8: shown only when
+   * it is open (`active`, not past its end time) and, re-read from chain just
+   * now, its bidder can pay (R11: `revalidateThrottled`; an offer that turns
+   * out `unfunded` is skipped and the next best is tried). Ranked by what the
+   * seller nets per unit (review 2, S4: OFFER_NET_PER_UNIT_SQL).
+   *
+   * The answer is cached for BEST_COLLECTION_OFFER_CACHE_SECONDS under
+   * {@link bestCollectionOfferCacheKey}; OrderStateService drops that key
+   * whenever a collection offer of the collection changes state
+   * (refreshBestCollectionOffer), and a cached offer past its end time is
+   * never served. `force` rebuilds, at most once per slug per
+   * BEST_COLLECTION_OFFER_FORCE_SECONDS (R21).
+   */
+  async getBestCollectionOffer(
+    slug: string,
+    force = false,
+  ): Promise<BestCollectionOfferOrder> {
+    const none: BestCollectionOfferOrder = {
+      hasBestCollectionOrder: false,
+      bestSeaportOrder: null,
+      priceSymbol: null,
+    };
+    try {
+      const cacheKey = bestCollectionOfferCacheKey(slug);
+      // the cache store: a failure there is a miss (ResponseCacheService)
+      const cached =
+        await this.responseCache?.getCache<BestCollectionOfferOrder>(cacheKey);
+      const cachedEnd = Number(cached?.bestSeaportOrder?.endTime);
+      const usable =
+        !!cached && (!cached.hasBestCollectionOrder || cachedEnd > Date.now() / 1000);
+      if (usable && !force) {
+        return cached;
+      }
+
+      // Z12(a): the collection must exist before anything is written for it
+      const collection = await this.collectionRepository.findOne({
         attributes: [
           'id',
-          'price',
-          'perPrice',
-          'startTime',
-          'endTime',
-          'category',
-          'isFillable',
-          'hash',
+          'slug',
+          'contractAddress',
           'chainId',
-          'exchangeAddress',
-          'platformType',
+          'bestCollectionOfferOrderId',
         ],
-        where: { id: bestCollectionListingOrderId },
-        include: [
-          {
-            attributes: ['token'],
-            model: SeaportOrderAsset,
-          },
-        ],
+        where: { slug, block: { [Op.ne]: BlockStatus.BLOCKED } },
       });
+      if (!collection) {
+        throw new HttpException(
+          `Collection ${slug} not found`,
+          HttpStatus.NOT_FOUND,
+        );
+      }
+      // R21: at most one forced rebuild per collection per
+      // BEST_COLLECTION_OFFER_FORCE_SECONDS. Z11: a state store that can not
+      // answer is a 503 (StateStoreUnavailableError), never "not forced".
+      if (
+        force &&
+        !(await this.cacheService.setIfAbsent(
+          `${cacheKey}:force`,
+          BEST_COLLECTION_OFFER_FORCE_SECONDS,
+        ))
+      ) {
+        force = false;
+        if (usable) return cached;
+      }
+      if (force) {
+        this.logger.debug(`[getBestCollectionOffer] ${slug} isForce:${force}`);
+      }
+
+      // U4: THE offerable definition (core/dao/offerable-order.ts). U13: the
+      // token in both stored forms (core/dao/token-match.ts) — the read by
+      // id below compared the checksummed form only, so an offer stored
+      // lower-case was ranked best and then "not found": no best offer shown
+      // and the collection's best_collection_offer_order_id cleared.
+      const contractTokens = tokenMatchReplacements(collection.contractAddress);
+      const findBest = async (skip: string[]) => {
+        const [best] = (await this.sequelizeInstance.query(
+          `SELECT so.id
+             FROM seaport_order so
+             JOIN seaport_order_asset soa ON soa.seaport_order_id = so.id
+            WHERE so.chain_id = :chainId
+              AND so.category = 'offer'
+              AND so.offer_type = 'Collection'
+              AND ${OFFERABLE_SO_SQL}
+              AND soa.item_type IN (4, 5)
+              AND ${SOA_TOKEN_MATCH_SQL}
+              ${skip.length > 0 ? 'AND so.id NOT IN (:skip)' : ''}
+            ORDER BY ${OFFER_NET_PER_UNIT_SQL} DESC NULLS LAST, so.created_at ASC, so.id ASC
+            LIMIT 1`,
+          {
+            replacements: {
+              chainId: +collection.chainId,
+              ...contractTokens,
+              skip,
+            },
+            type: QueryTypes.SELECT,
+          },
+        )) as { id: string }[];
+        return best?.id ?? null;
+      };
+
+      // R11 / decision 8: re-read the bidder's balance and allowance before
+      // presenting an offer; one that can not be paid is skipped
+      const skipped: string[] = [];
+      let bestId = await findBest(skipped);
+      for (let tries = 0; bestId && tries < BEST_COLLECTION_OFFER_TRIES; tries++) {
+        // null: re-checked less than a throttle period ago, and still
+        // `active` in the database (findBest) since then
+        // Review 8 Z11 / A2: an infrastructure error (state store, RPC,
+        // Postgres) is not "not payable": it propagates (503) - the pointer
+        // is not nulled and `none` is not cached. Only another failure of
+        // this one candidate's re-check skips it.
+        const state = await this.orderStateService
+          .revalidateThrottled(bestId)
+          .catch((error) => {
+            rethrowInfrastructure(error);
+            this.logger.warn(
+              `getBestCollectionOffer: revalidate ${bestId}: ${error?.message}`,
+            );
+            return 'unknown' as const;
+          });
+        if (state === OrderState.ACTIVE || state === null) break;
+        // not known to be payable (unfunded, closed, or the chain did not
+        // answer): never shown as the best offer
+        skipped.push(bestId);
+        bestId = await findBest(skipped);
+        if (tries === BEST_COLLECTION_OFFER_TRIES - 1) bestId = null;
+      }
+
+      const seaportOrder = bestId
+        ? await this.seaportOrderRepository.findOne({
+            where: { id: bestId },
+            include: [
+              {
+                model: SeaportOrderAsset,
+                where: {
+                  token: tokenForms(collection.contractAddress),
+                },
+              },
+            ],
+          })
+        : null;
+
+      if (!seaportOrder) {
+        await this.responseCache?.setCache(
+          cacheKey,
+          none,
+          BEST_COLLECTION_OFFER_CACHE_SECONDS,
+        );
+        if (collection.bestCollectionOfferOrderId !== null) {
+          collection.bestCollectionOfferOrderId = null;
+          await collection.save();
+        }
+        return none;
+      }
+
+      const currencySymbol = (
+        await this.seaportOrderRepository.findOne({
+          attributes: ['id'],
+          where: { id: seaportOrder.id },
+          include: [
+            {
+              attributes: ['id'],
+              required: true,
+              model: SeaportOrderAsset,
+              include: [
+                {
+                  required: true,
+                  attributes: ['id', 'symbol'],
+                  model: Currency,
+                },
+              ],
+            },
+          ],
+        })
+      )?.SeaportOrderAssets[0]?.Currency?.symbol;
+
+      const value: BestCollectionOfferOrder = {
+        hasBestCollectionOrder: true,
+        bestSeaportOrder: seaportOrder,
+        priceSymbol: currencySymbol,
+      };
+      await this.responseCache?.setCache(
+        cacheKey,
+        value,
+        BEST_COLLECTION_OFFER_CACHE_SECONDS,
+      );
+      if (collection.bestCollectionOfferOrderId !== seaportOrder.id) {
+        collection.bestCollectionOfferOrderId = seaportOrder.id;
+        await collection.save();
+      }
+      return value;
+    } catch (e) {
+      // Review 8 Z11 / A2: as found every error here answered 200 `none`
+      // (an unknown slug, a state store or database outage alike)
+      if (e instanceof HttpException) throw e;
+      this.logger.error(`get best collection offer error ${slug}: ${e}`);
+      throw asUnavailable(`best collection offer ${slug}`, e);
     }
-    return undefined;
   }
 }
+
+/**
+ * Seconds the best collection offer is cached (S6). Short: the answer also
+ * goes stale without any event (an offer reaching its end time, a bidder
+ * spending the offered currency), and the read re-checks the chain anyway.
+ */
+export const BEST_COLLECTION_OFFER_CACHE_SECONDS = 15;
+/** a forced best-collection-offer rebuild runs at most once per slug per this many seconds (R21) */
+export const BEST_COLLECTION_OFFER_FORCE_SECONDS = 30;
+/** how many candidates the chain re-check tries before showing none */
+const BEST_COLLECTION_OFFER_TRIES = 3;
+
+/**
+ * Cache key of a collection's best collection offer. OrderStateService drops
+ * it when a collection offer of the collection changes state.
+ */
+export const bestCollectionOfferCacheKey = (slug: string) =>
+  `collection:best:collection_offer:${slug}`;

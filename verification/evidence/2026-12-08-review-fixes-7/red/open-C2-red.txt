@@ -1,0 +1,77 @@
+# own-C2 red: migration 202612080095 rolled back (its Down SQL) on the W4 e2e stack DB, then:
+$ e2e/run.sh db-test src/core/dao/best-order-pointer.dbtest.ts
+
+FAIL src/core/dao/best-order-pointer.dbtest.ts
+  best-order pointers never name a missing order (own-C2)
+    ✕ a recompute between "clear the pointers" and "delete the order" leaves no pointer to the deleted row (30 ms)
+    ✕ a pointer to a row that does not exist can not be written (foreign key) (2 ms)
+    ✕ deleting an order clears a collection best-offer pointer and an asset best-offer pointer to it (6 ms)
+
+  ● best-order pointers never name a missing order (own-C2) › a recompute between "clear the pointers" and "delete the order" leaves no pointer to the deleted row
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "id": null,
+    -   "pointsToARow": true,
+    -   "price": null,
+    +   "id": "cb78bf4c-1c92-4ce0-a2ea-b8a419a39012",
+    +   "pointsToARow": false,
+    +   "price": 0.000123,
+        "symbol": "",
+      }
+
+      79 |
+      80 |       const after = await extraOf(asset.assetId);
+    > 81 |       expect(after).toEqual({ id: null, price: null, symbol: '', pointsToARow: true });
+         |                     ^
+      82 |     } finally {
+      83 |       await deleteOrders(sequelize, ids);
+      84 |     }
+
+
+  ● best-order pointers never name a missing order (own-C2) › a pointer to a row that does not exist can not be written (foreign key)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "23503"
+    Received: "written"
+
+      100 |         assetId: asset.assetId,
+      101 |       }),
+    > 102 |     ).toBe('23503');
+          |       ^
+      103 |     expect(
+      104 |       await refused(`UPDATE asset_extra SET best_offer_order_id = :id WHERE asset_id = :assetId`, {
+      105 |         id: missing,
+
+
+  ● best-order pointers never name a missing order (own-C2) › deleting an order clears a collection best-offer pointer and an asset best-offer pointer to it
+
+    expect(received).toBeNull()
+
+    Received: "9db217aa-196e-4afa-9ee9-7c3f64aa45d0"
+
+      138 |         type: QueryTypes.SELECT,
+      139 |       })) as { id: string | null }[];
+    > 140 |       expect(c.id).toBeNull();
+          |                    ^
+      141 |       const [a] = (await sequelize.query(
+      142 |         `SELECT best_offer_order_id AS id, best_offer_per_price AS price, best_offer_symbol AS symbol FROM asset_extra WHERE asset_id = :assetId`,
+      143 |         { replacements: { assetId: asset.assetId }, type: QueryTypes.SELECT },
+
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 total
+Snapshots:   0 total
+Time:        1.702 s, estimated 2 s
+Ran all test suites matching /src\/core\/dao\/best-order-pointer.dbtest.ts/i.
+ ELIFECYCLE  Command failed with exit code 1.
+
+# dangling pointers left in the DB by the red run:
+asset_extra.best_listing|0
+asset_extra.best_offer|0
+collections.best_collection_offer|0

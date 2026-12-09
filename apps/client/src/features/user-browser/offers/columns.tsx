@@ -3,40 +3,52 @@
 import { AddressCell, ItemCell, PriceCell } from '@/components/data-cells';
 import { useModal } from '@/components/modal-manager';
 import { Button } from '@/components/ui/button';
-import { PurchaseButton } from '@/features/purchase/purchase-button';
+import { AcceptOfferButton } from '@/features/accept-offer/accept-offer-button';
 import { formatRelativeTime } from '@/utils/format';
 import type { ColumnDef } from '@tanstack/react-table';
-import type { LootexOrder } from '@/sdk/exports/order';
+import { type LootexOrder, orderUnits } from '@/sdk/exports/order';
 import { useConnection } from 'wagmi';
+import { offerPriceAction } from './offer-price-action';
+import { useHoldsOfferNft } from './use-holds-offer-nft';
 
+/**
+ * An offer row is never a purchase (S3: the "price" used to open the purchase
+ * modal on someone's offer, whose fulfilment gives the clicker's NFT away).
+ * The holder of what the offer asks for can accept it; everyone else sees the
+ * price.
+ */
 const CustomPriceCell = ({ order }: { order?: LootexOrder }) => {
   const { address } = useConnection();
-  const account = address ? { address } : undefined;
-
-  const isOfferer = Boolean(
-    account &&
-      account?.address?.toLowerCase() === order?.offerer?.toLowerCase(),
-  );
+  const { data: holds = false } = useHoldsOfferNft(order, address);
 
   if (!order) return '--';
 
-  if (isOfferer) {
+  const price = (
+    <PriceCell
+      price={order.perPrice?.toString() ?? ''}
+      symbol={order.priceSymbol}
+    />
+  );
+
+  if (offerPriceAction({ order, viewer: address, holds }) === 'accept') {
     return (
-      <PriceCell
-        price={order.perPrice?.toString() ?? ''}
-        symbol={order.priceSymbol}
-      />
+      <div className="flex items-center gap-2">
+        {price}
+        <AcceptOfferButton
+          orderHash={order.hash}
+          size="sm"
+          // X6: the item this row shows (its Item column); a collection
+          // offer row pictures none, its items are picked in the modal
+          asset={order.offerType === 'Collection' ? null : (order.assets?.[0] ?? null)}
+          shown={{ unitPrice: order.perPrice, currencySymbol: order.priceSymbol }}
+        >
+          Accept
+        </AcceptOfferButton>
+      </div>
     );
   }
 
-  return (
-    <PurchaseButton
-      orderHash={order.hash}
-      price={order.perPrice?.toString() ?? ''}
-      priceSymbol={order.priceSymbol}
-      size="sm"
-    />
-  );
+  return price;
 };
 
 export const columns: ColumnDef<LootexOrder>[] = [
@@ -80,7 +92,7 @@ export const columns: ColumnDef<LootexOrder>[] = [
           onClick={() => openAssetModal({ asset: row.original.assets?.[0] })}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
-              openAssetModal({ asset: row.original });
+              openAssetModal({ asset: row.original.assets?.[0] });
             }
           }}
         />
@@ -98,18 +110,12 @@ export const columns: ColumnDef<LootexOrder>[] = [
     accessorKey: 'quantity',
     header: 'Quantity',
     cell: ({ row }) => {
-      const totalAmount = Number(
-        row.original.seaportOrder?.parameters?.consideration[0].startAmount ??
-          '0',
-      );
-      const availableAmount = Number(
-        row.original.seaportOrder?.parameters?.consideration[0]
-          .availableAmount ?? '0',
-      );
+      // from the checked shape, as BigInt (S2), not consideration[0]
+      const units = orderUnits(row.original);
 
-      if (totalAmount === 0) return '--';
+      if (!units) return '--';
 
-      return `${totalAmount - availableAmount} / ${totalAmount}`;
+      return `${units.quantity - units.available} / ${units.quantity}`;
     },
   },
   {

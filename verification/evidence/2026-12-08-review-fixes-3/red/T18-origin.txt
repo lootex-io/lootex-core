@@ -1,0 +1,30 @@
+$ NODE_ENV=test npx jest --runInBand --globals {"ts-jest":{"diagnostics":false}} common/guards/origin   (before the origin.guard.ts / env.ts change; diagnostics off because the new 4th argument does not type-check on the old signature)
+RED:
+    ✓ defaults to the origin of APP_URL (1 ms)
+    ✓ reads CORS_ORIGINS and refuses entries that are not origins (4 ms)
+    ✓ normalises origins (1 ms)
+    ✓ refuses a cookie-carrying PUT from a foreign or opaque origin
+    ✓ refuses any state-changing request from a foreign origin, cookie or not
+    ✓ refuses a cookie-carrying GET from a foreign origin
+    ✓ lets through the app, clients without Origin/Referer, and anonymous GETs
+    ✓ S5: refuses a cookie-carrying write with neither Origin nor a same-site Sec-Fetch-Site (1 ms)
+    ✕ T18: a cookie-carrying write with Sec-Fetch-Site: same-site (a sibling subdomain) is refused by default
+    ✕ T18: ORIGIN_GUARD_ALLOW_SAME_SITE is off unless exactly "true"
+    ✓ CORS reflects only allowed origins (1 ms)
+    Received: null
+    TypeError: env_1.env.originGuardAllowSameSite is not a function
+Tests:       2 failed, 9 passed, 11 total
+
+GREEN ($ pnpm --filter @lootex-core/server test -- common/guards/origin):
+    ✓ defaults to the origin of APP_URL (3 ms)
+    ✓ reads CORS_ORIGINS and refuses entries that are not origins (4 ms)
+    ✓ normalises origins
+    ✓ refuses a cookie-carrying PUT from a foreign or opaque origin (1 ms)
+    ✓ refuses any state-changing request from a foreign origin, cookie or not
+    ✓ refuses a cookie-carrying GET from a foreign origin
+    ✓ lets through the app, clients without Origin/Referer, and anonymous GETs
+    ✓ S5: refuses a cookie-carrying write with neither Origin nor a same-site Sec-Fetch-Site
+    ✓ T18: a cookie-carrying write with Sec-Fetch-Site: same-site (a sibling subdomain) is refused by default
+    ✓ T18: ORIGIN_GUARD_ALLOW_SAME_SITE is off unless exactly "true"
+    ✓ CORS reflects only allowed origins
+Tests:       11 passed, 11 total

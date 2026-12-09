@@ -1,0 +1,75 @@
+# X7 green (WC): unit specs of core/order-shape (after the change)
+PASS src/core/order-shape/signed-order-hash.spec.ts
+    ✓ uses the same EIP-712 types as the API that verifies signatures (2 ms)
+    ✓ equals the EIP-712 struct hash of the signed order (what Seaport getOrderHash returns) and the one the test key signed (126 ms)
+    ✓ lowercasing offerer, zone, token and recipient does not change the hash (addresses hash as 20 bytes) (2 ms)
+    ✓ 202612080051 salt padding (and 202612080042 leading-zero / decimal normalisation) keep the uint256 value and the hash (13 ms)
+    ✓ X7: a legacy listing with equal-amount fees to mixed-case recipients - the stored order of every read order is found and persisted, and the reconstructed hash equals the stored hash (50 ms)
+    ✓ parameters that hash to another order (a changed amount, counter or salt) match no item order (4 ms)
+    ✓ a value that is not hashable (junk recipient, salt with a sign) is reported, never guessed (1 ms)
+    ✓ permutations: every order once, the given order first
+PASS src/core/order-shape/signed-items.spec.ts
+    ✓ two fee items of equal amount come back in their signed order, whatever order the rows are read in
+    ✓ X7 (review 6): rows without item_index are not re-sorted by a guess - they come back as read (the start-up repair recovers the signed order from the order hash, signed-order-repair.ts) (1 ms)
+    ✓ offer items carry no recipient
+Test Suites: 2 passed, 2 total
+Tests:       11 passed, 11 total
+
+# dbtests on stack A (e2e/run.sh db-test order-shape): 3 suites, 23 tests passed (signed-order-repair, order-shape-sweep, net-price)
+
+# upgrade-test green: see X7-X21-X22-upgrade-green.txt
+PASS baseline (7791f4c4c3d7) migrations applied
+PASS legacy rows seeded
+PASS legacy orders carry the hash their maker signed (11 signed, 6 kept:  >= 2^25  not a n  not a n  not a n  not an   placeho )
+PASS current migrations applied on the legacy database
+PASS every migration file applied (goose at 202612080089)
+PASS every constraint is validated
+PASS every entity column (323) exists after the migrations
+PASS migration_quarantine lists exactly the expected 77 changed rows
+PASS fee 2.555 rounded half-down to 2.55
+PASS fee 50 disabled
+PASS zero-address recipient disables the fee
+PASS salt 007 -> 7, counter -0 -> 0
+PASS unfixable salt / counter rows quarantined and hidden, status untouched
+PASS cancelled order with a Fulfilled sale of amount 1 is filled (202612070003)
+PASS duplicate contract: earliest-created kept (lowercased), later one quarantined
+PASS duplicate collection / wallet: earliest-created kept
+PASS ETH wallet colliding with another chain family's row: quarantined, the other row untouched (V11)
+PASS short hex salts written as a full 32-byte word (V11)
+PASS old default owner 'eth' cleared without report rows (V11)
+PASS normalising an address does not bump updated_at (V11)
+PASS an order quarantined for a junk exchange_address is hidden (V10)
+PASS Solana wallet untouched
+PASS order item token stored lowercase
+PASS hand-made trading_record_log duplicates reduced to one
+PASS new collections default to not verified
+PASS a checksummed order item token is refused (23514, violates check constraint "seaport_order_asset_token_canonical")
+PASS a creator fee of 10.5 is refused (23514, violates check constraint "collections_creator_fee_range")
+PASS setting legacy_quarantined from the application is refused (23514, seaport_order.legacy_quarantined may only be set by a migration)
+PASS rows still attached to a quarantined duplicate are listed (legacy_quarantine_children, X21)
+PASS server compiled (0 type error(s) left to the types stage)
+PASS API boots on the upgraded database and answers 200
+PASS start-up order-shape sweep finished: order shape sweep (dry-run): 0 of 10 open order(s) fail the shape check (0.00 %; by rule {}; legacy rows 0); 0 shape_failing mark(s) changed
+PASS quarantined open orders still shape_failing after the sweep
+PASS no open order the migrations kept (not quarantined) is refused by the start-up shape sweep
+PASS signed item order repair: every legacy order looked at once, outcome as expected (X7)
+PASS the X7 listing's fees come back in the order the maker signed (0xBb.. before 0xaa..)
+PASS unrecoverable open legacy orders left the open states (repair: invalidated; X7)
+PASS hash invariant: every open order reconstructs to its stored hash (open 9 failing 0)
+PASS save() of every quarantined duplicate row keeps its address and flag (5 rows)
+PASS the 4 past-due legacy orders (3 quarantined) left the open states: 03:invalidated 05:invalidated 07:invalidated 10:expired
+PASS no job keeps rewriting seaport_order (no row changed during one more cron period of 35 s)
+PASS API still running
+PASS no constraint / encoding error in the server log
+PASS leg: old texts of 202512180084 / 202612080010 / 202612080020 applied
+PASS leg: review-4 texts of 202612080040-0050 applied
+PASS leg: current migrations applied on top of the old history
+PASS leg (tp_direct): hash invariant after the repair -- every other open order reconstructs to its stored hash (open 16 failing 4)
+PASS leg (tp_old): hash invariant after the repair -- every other open order reconstructs to its stored hash (open 16 failing 4)
+PASS leg: identical schema on both paths (pg_dump --schema-only, 1191 lines)
+PASS leg: same rows in every table on both paths (123 rows; updated_at, repaired_at and migration_quarantine excepted)
+PASS Down of 202612080043 removes its 9 stale quarantine report rows and unflags the orders only it flagged (X21)
+PASS Down to 202612080041 leaves 202612080020's two order CHECKs (NOT VALID)
+PASS Down then up again: schema unchanged
+PASS Down then up again: each 202612080043 quarantine recorded once (X21)
+upgrade-test: 54 passed, 0 failed

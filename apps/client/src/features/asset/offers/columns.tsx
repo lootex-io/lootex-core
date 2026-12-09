@@ -7,7 +7,7 @@ import { AcceptOfferButton } from '@/features/accept-offer/accept-offer-button';
 import { formatRelativeTime } from '@/utils/format';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { Asset } from '@/sdk/exports/asset';
-import type { LootexOrder } from '@/sdk/exports/order';
+import { type LootexOrder, orderUnits } from '@/sdk/exports/order';
 import { useConnection } from 'wagmi';
 
 export const getColumns = ({
@@ -30,18 +30,12 @@ export const getColumns = ({
       accessorKey: 'quantity',
       header: 'Quantity',
       cell: ({ row }) => {
-        const totalAmount = Number(
-          row.original.seaportOrder?.parameters?.consideration[0].startAmount ??
-            '0',
-        );
-        const availableAmount = Number(
-          row.original.seaportOrder?.parameters?.consideration[0]
-            .availableAmount ?? '0',
-        );
+        // from the checked shape, as BigInt (S2), not consideration[0]
+        const units = orderUnits(row.original);
 
-        if (totalAmount === 0) return '--';
+        if (!units) return '--';
 
-        return `${totalAmount - availableAmount} / ${totalAmount}`;
+        return `${units.quantity - units.available} / ${units.quantity}`;
       },
     },
     {
@@ -103,7 +97,12 @@ export const getColumns = ({
             <AcceptOfferButton
               orderHash={row.original.hash}
               size="sm"
-              asset={row.original.assets?.[0] ?? row.original.offerAsset}
+              // the asset of this page (U11, X6), never the order book's link
+              asset={row.original.offerAsset ?? null}
+              shown={{
+                unitPrice: row.original.perPrice,
+                currencySymbol: row.original.priceSymbol,
+              }}
             />
           );
         }

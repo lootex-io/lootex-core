@@ -1,0 +1,33 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/34-paging-stability.test.ts (17 tests | 1 failed) 1916ms
+   ✓ 34. paging is stable: a list read a few rows at a time is the list > explore/assets of the collection, every sort of the collection page, and a keyword search 934ms
+   × 34. paging is stable: a list read a few rows at a time is the list > GET api/v3/collections/:slug/all-assets: 3 at a time = one page 127ms
+     → expected '3 at a time differs from one page of …' to be '' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/34-paging-stability.test.ts > 34. paging is stable: a list read a few rows at a time is the list > GET api/v3/collections/:slug/all-assets: 3 at a time = one page
+AssertionError: expected '3 at a time differs from one page of …' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ 3 at a time differs from one page of 30: repeated [], missing [], first difference at row 0 (assetId=739d6e08-14ea-4e78-b3a0-802d1d0ea756#28 vs assetId=dbc5fef1-9627-4670-939e-31e58766f5f0#8)
+
+ ❯ tests/34-paging-stability.test.ts:153:25
+    151|     it(`${route.key}: ${SMALL} at a time = one page`, async () => {
+    152|       const r = await compare(route, {});
+    153|       expect(r.problem).toBe('');
+       |                         ^
+    154|     });
+    155|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+   Start at  15:50:00
+   Duration  2.50s (transform 120ms, setup 13ms, collect 403ms, tests 1.92s, environment 0ms, prepare 22ms)
+

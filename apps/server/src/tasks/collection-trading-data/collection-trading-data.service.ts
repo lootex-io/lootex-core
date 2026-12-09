@@ -7,8 +7,15 @@ import { InjectModel } from '@nestjs/sequelize';
 import { logRunDuration } from '@/common/decorator/log-run-duration.decorator';
 import { ProviderTokens } from '@/model/providers';
 import { QueryTypes } from 'sequelize';
-import { TimeRange } from '@/api/v3/collection/collection.interface';
+import {
+  TimeRange,
+  TRADING_BOARD_TABLE,
+} from '@/api/v3/collection/collection.interface';
 import { Promise as Bluebird } from 'bluebird';
+import { inBackground } from '@/common/utils/background';
+import { CacheService } from '@/common/cache/cache.service';
+import { ExclusiveRun, runExclusive } from '@/common/utils/run-exclusive';
+import { COLLECTIONS_FLOOR_SQL, floorReplacements } from '@/core/dao/floor-price';
 
 @Injectable()
 export class CollectionTradingDataService {
@@ -25,6 +32,8 @@ export class CollectionTradingDataService {
 
     @InjectModel(CollectionTradingData)
     private readonly collectionTradingDataRepository: typeof CollectionTradingData,
+
+    private readonly cacheService: CacheService,
   ) { }
 
   @Cron('0 */10 * * * *')
@@ -32,80 +41,94 @@ export class CollectionTradingDataService {
     this.logger.debug(
       `CollectionTradingDataService at ${new Date().getTime() / 1000}`,
     );
-    this._recordCollectionTradingData();
+    inBackground(this.logger, '_recordCollectionTradingData', this._recordCollectionTradingData());
   }
 
-  // 1 min refresh for high-frequency data
+  // 1 min refresh for high-frequency data. Every refresh runs under a job
+  // lock (T9): REFRESH MATERIALIZED VIEW takes an ACCESS EXCLUSIVE lock, and
+  // a slow one must not be started again on top of itself, here or in
+  // another replica.
   @Cron('0 */1 * * * *')
   async handleCronOneHour() {
-    this.logger.debug(
-      `start refresh collection_trading_board_one_hour materialized view at ${new Date().getTime() / 1000}`,
+    await runExclusive(
+      this.cacheService,
+      'collection-trading-data:refresh-one-hour',
+      300,
+      async (run) => {
+        await this._refreshMaterializedView([TimeRange.ONE_HOUR], run);
+        run.check();
+        await this.collectionService.getTradingBoard({
+          timeRange: TimeRange.ONE_HOUR,
+          limit: 30,
+          page: 1,
+        });
+      },
+      this.logger,
     );
-    await this._refreshMaterializedView(['collection_trading_board_one_hour']);
-    this.logger.debug(
-      `end refresh collection_trading_board_one_hour materialized view at ${new Date().getTime() / 1000}`,
-    );
-    await this.collectionService.getTradingBoard({
-      timeRange: TimeRange.ONE_HOUR,
-      limit: 30,
-      page: 1,
-    });
   }
 
   // 10 min refresh for daily trends
   @Cron('0 */10 * * * *')
   async handleCronDaily() {
-    this.logger.debug(
-      `start refresh daily collection_trading_board materialized view at ${new Date().getTime() / 1000}`,
-    );
-    await this._refreshMaterializedView(['collection_trading_board_one_day']);
-    this.logger.debug(
-      `end refresh daily collection_trading_board materialized view at ${new Date().getTime() / 1000}`,
+    await runExclusive(
+      this.cacheService,
+      'collection-trading-data:refresh-one-day',
+      900,
+      (run) => this._refreshMaterializedView([TimeRange.ONE_DAY], run),
+      this.logger,
     );
   }
 
   // 1 hour refresh for weekly and monthly trends
   @Cron('0 0 */1 * * *')
   async handleCronWeeklyMonthly() {
-    this.logger.debug(
-      `start refresh weekly/monthly collection_trading_board materialized views at ${new Date().getTime() / 1000}`,
-    );
-    await this._refreshMaterializedView([
-      'collection_trading_board_one_week',
-      'collection_trading_board_one_month',
-    ]);
-    this.logger.debug(
-      `end refresh weekly/monthly collection_trading_board materialized views at ${new Date().getTime() / 1000}`,
+    await runExclusive(
+      this.cacheService,
+      'collection-trading-data:refresh-week-month',
+      1800,
+      (run) =>
+        this._refreshMaterializedView([TimeRange.ONE_WEEK, TimeRange.ONE_MONTH], run),
+      this.logger,
     );
   }
 
-  async _refreshMaterializedView(views: string[]) {
-
-    for (const view of views) {
+  /** Refreshes the views one after another; stops when the job lock was lost. */
+  async _refreshMaterializedView(views: TimeRange[], run?: ExclusiveRun) {
+    // The views have no unique index, so they cannot be refreshed CONCURRENTLY.
+    for (const range of views) {
+      run?.check();
+      const view = TRADING_BOARD_TABLE[range];
+      this.logger.debug(`refresh materialized view ${view}`);
       try {
-        await this.sequelize.query(`REFRESH MATERIALIZED VIEW CONCURRENTLY ${view}`, {
+        await this.sequelize.query(`REFRESH MATERIALIZED VIEW ${TRADING_BOARD_TABLE[range]}`, {
           type: QueryTypes.RAW,
         });
         // Stagger refreshes to avoid IO spikes
         await Bluebird.delay(5000);
       } catch (error) {
         this.logger.error(`Failed to refresh view ${view}: ${error.message}`);
-        // Fallback to non-concurrent refresh if unique index is missing
-        try {
-          await this.sequelize.query(`REFRESH MATERIALIZED VIEW ${view}`, {
-            type: QueryTypes.RAW,
-          });
-        } catch (e) {
-          this.logger.error(
-            `Failed to refresh view ${view} (fallback): ${e.message}`,
-          );
-        }
       }
     }
   }
 
-  @logRunDuration(new Logger(CollectionTradingDataService.name))
+  /**
+   * One row per collection for the last full hour, written together with its
+   * `trading_record_log` row in one transaction (a failure between the two used
+   * to leave the rows without the log, and the next run wrote the hour again),
+   * never by two runs at once (review 2, tasks/*).
+   */
   async _recordCollectionTradingData() {
+    await runExclusive(
+      this.cacheService,
+      'collection-trading-data:record',
+      600,
+      (run) => this.recordLastHour(run),
+      this.logger,
+    );
+  }
+
+  @logRunDuration(new Logger(CollectionTradingDataService.name))
+  private async recordLastHour(run?: ExclusiveRun) {
     try {
       // 現在的小時
       // yyyy-MM-dd HH:mm:ss
@@ -165,7 +188,8 @@ export class CollectionTradingDataService {
           AND soh.category = 'sale'::asset_event_history_category
           AND soh.currency_symbol::text <> ''
           AND soh.start_time >= :startTime
-          AND soh.start_time <= :endTime
+          -- half-open [start, end): a sale at HH:00:00 belongs to one hour only
+          AND soh.start_time < :endTime
       GROUP BY 
           soh.contract_address,
           soh.chain_id;
@@ -179,28 +203,13 @@ export class CollectionTradingDataService {
         },
       );
 
-      const floorPriceData = await this.sequelize.query(
-        `
-      SELECT
-          seaport_order.chain_id,
-          LOWER(ENCODE(token, 'escape')) AS contract_address,
-          MIN(per_price) AS floor_price
-      FROM
-          seaport_order
-      LEFT JOIN
-          seaport_order_asset
-      ON
-          seaport_order.id = seaport_order_asset.seaport_order_id
-      WHERE
-          seaport_order.is_fillable
-          AND item_type > 1
-      GROUP BY
-          seaport_order.chain_id, token;
-      `,
-        {
-          type: QueryTypes.SELECT,
-        },
-      );
+      // THE collection floor (core/dao/floor-price.ts: active, unexpired,
+      // not shape-failing, paid in the native currency / its wrapped token
+      // only; product owner 2026-12-08), per collection of the configured chain
+      const floorPriceData = await this.sequelize.query(COLLECTIONS_FLOOR_SQL, {
+        type: QueryTypes.SELECT,
+        replacements: floorReplacements(),
+      });
 
       if (!tradingData.length && !floorPriceData.length) {
         return;
@@ -259,18 +268,23 @@ export class CollectionTradingDataService {
       //   time: formattedDateStartTime,
       // }));
 
-      // 紀錄到 collection_trading_data 裡面
-      const collectionTradingData =
-        await this.collectionTradingDataRepository.bulkCreate(record, {});
-
-      // 紀錄到 trading_record_log 裡面
-      const recorded = await this.tradingRecordLogRepository.create({
-        time: formattedDateStartTime,
+      // not written by a run whose job lock was lost (another replica may
+      // be writing the same hour)
+      run?.check();
+      // collection_trading_data and its trading_record_log row: both or neither
+      await this.sequelize.transaction(async (transaction) => {
+        await this.collectionTradingDataRepository.bulkCreate(record, {
+          transaction,
+        });
+        await this.tradingRecordLogRepository.create(
+          { time: formattedDateStartTime },
+          { transaction },
+        );
       });
-
-      console.log(recorded);
     } catch (error) {
-      console.error(error);
+      this.logger.error(
+        `recording trading data failed (retried next run): ${error?.message}`,
+      );
     }
   }
 }

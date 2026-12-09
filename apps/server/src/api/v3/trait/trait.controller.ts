@@ -3,6 +3,7 @@ import { GetTraitsListDTO } from './trait.dto';
 import { TraitService } from './trait.service';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { Cacheable } from '@/common/decorator/cacheable.decorator';
+import { ReadOnly } from '@/common/decorators/http-safety.decorator';
 
 @ApiTags('Trait')
 @ApiCookieAuth()
@@ -11,6 +12,7 @@ export class TraitController {
   constructor(private readonly traitService: TraitService) {}
 
   @Get('traits')
+  @ReadOnly()
   @Cacheable({ key: 'collection:traits-list', seconds: 60 * 5 })
   async getTrait(@Query() getCollectionTraitsDto: GetTraitsListDTO) {
     return await this.traitService.getTraitsByCollection(
@@ -19,6 +21,7 @@ export class TraitController {
   }
 
   @Get('traits/account-owned')
+  @ReadOnly()
   @Cacheable({ key: 'collection:traits-account-owned', seconds: 60 * 5 })
   async getAccountOwnedTraits(
     @Query() getCollectionTraitsDto: GetTraitsListDTO,

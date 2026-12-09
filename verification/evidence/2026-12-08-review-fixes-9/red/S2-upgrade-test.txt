@@ -1,0 +1,7 @@
+PASS S2: b2 (a2) is the quarantined duplicate of a1's address, b7 (a2) an ordinary wallet
+FAIL S2: PUT orders/disable as a2 via b7: expected '200 []', got '200 [{"id":"00000000-0000-4000-8000-000000000301","hash":"0x36107c7533cdebfee1da85a9a2c58f3698296d12242c7033f2afbe4890f884ab","exchangeAddress":"0xa313d4f11e69a' (a1 had 8 open orders)
+FAIL S2: a session naming the quarantined wallet b2: expected 401, got '200 []'
+FAIL S2: no order of a1's address was disabled: expected '0', got '8'
+PASS S2: the check had something to disable: a1's address had 8 open orders
+FAIL past-due legacy orders: only 3 of 4 left the open states within 150s (03:invalidated 05:invalidated 07:invalidated 10:disabled)
+upgrade-test: 60 passed, 4 failed

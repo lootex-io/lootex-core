@@ -1,0 +1,17 @@
+# U18 red: run-exclusive.u18.spec.ts against baseline4 run-exclusive.ts / poller-logs.ts (copied next to the test, ts-jest diagnostics off)
+    ✕ a hung run is told to stop after maxRunMs, its lock is released, the job runs again (1003 ms)
+    ✓ a run that ends in time is not affected (21 ms)
+    ✕ no finalisation once the lock was lost (1 ms)
+    ✕ no rewind once the lock was lost
+    Expected: "returned"
+    Received: "hung"
+    Received promise resolved instead of rejected
+    Received promise resolved instead of rejected
+Tests:       3 failed, 1 passed, 4 total
+
+# U18 green: pnpm --filter @lootex-core/server test -- run-exclusive.u18
+    ✓ a hung run is told to stop after maxRunMs, its lock is released, the job runs again (96 ms)
+    ✓ a run that ends in time is not affected (20 ms)
+    ✓ no finalisation once the lock was lost (7 ms)
+    ✓ no rewind once the lock was lost
+Tests:       4 passed, 4 total

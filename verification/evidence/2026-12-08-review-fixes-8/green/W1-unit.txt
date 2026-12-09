@@ -1,0 +1,25 @@
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "cache-or-queue.z1" "refresh-queue" "take-cache.z12" "redis-errors.z17" "provider-limits.z14" "provider-clients" "clients.a1" "redis-roles" "currency"
+
+PASS src/common/cache/redis-roles.y1.spec.ts
+PASS src/core/third-party-api/currency/currency.service.spec.ts
+PASS src/core/bull-queue/cache/cache-or-queue.z1.spec.ts
+PASS src/microservice/currency-price/currency-price-redact.spec.ts
+PASS src/core/bull-queue/refresh-queue.spec.ts
+PASS src/core/third-party-api/gateway/provider-clients.spec.ts
+PASS src/microservice/currency-price/currency.price.service.spec.ts
+PASS src/core/clients/clients.a1.spec.ts
+PASS src/common/cache/take-cache.z12.spec.ts
+PASS src/core/third-party-api/nftscan/provider-limits.z14.spec.ts
+PASS src/common/cache/redis-errors.z17.spec.ts
+
+Test Suites: 11 passed, 11 total
+Tests:       80 passed, 80 total
+Snapshots:   0 total
+Time:        6.599 s
+Ran all test suites matching /cache-or-queue.z1|refresh-queue|take-cache.z12|redis-errors.z17|provider-limits.z14|provider-clients|clients.a1|redis-roles|currency/i.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.
+ ELIFECYCLE  Test failed. See above for more details.

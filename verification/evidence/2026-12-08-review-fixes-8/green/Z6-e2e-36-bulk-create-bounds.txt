@@ -1,0 +1,31 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/36-bulk-create-bounds.test.ts > 36. POST orders/bulk does bounded work (review 8 Z6) > 12 unfunded offers: one read session, at most creationRpcBound RPC calls, no activity rows
+[scenario 36] 12 unfunded offers: 3472 ms, 115 RPC calls by the API (bound 497) {"eth_call":109,"eth_blockNumber":5,"eth_getBlockByNumber":1}
+
+stderr | tests/36-bulk-create-bounds.test.ts > 36. POST orders/bulk does bounded work (review 8 Z6) > at most 20 open unfunded orders per maker: past it the request stores nothing (400)
+ApiResponseError: At most 20 open orders the maker can not pay or deliver yet (unfunded): approve / fund them or cancel some first
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:160:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Module.statusOf (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:642:5)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/tests/36-bulk-create-bounds.test.ts:140:12
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5
+    at runTest (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1056:11)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runSuite (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runFiles (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1262:5)
+    at startTests (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1271:3) {
+  status: 400,
+  url: 'http://localhost:13299/api/v3/orders/bulk'
+}
+
+ ✓ tests/36-bulk-create-bounds.test.ts (2 tests) 24612ms
+   ✓ 36. POST orders/bulk does bounded work (review 8 Z6) > 12 unfunded offers: one read session, at most creationRpcBound RPC calls, no activity rows 14055ms
+   ✓ 36. POST orders/bulk does bounded work (review 8 Z6) > at most 20 open unfunded orders per maker: past it the request stores nothing (400) 10557ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:30:04
+   Duration  25.17s (transform 119ms, setup 12ms, collect 401ms, tests 24.61s, environment 0ms, prepare 22ms)
+

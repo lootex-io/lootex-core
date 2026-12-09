@@ -1,0 +1,15 @@
+HELD      PollerProgress.sideflood  TypeOK  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:59)
+HELD      PollerProgress.sideflood  S7k_DeferredSideRecorded  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:59)
+HELD      PollerProgress.sideflood  S7_ProgressOnlyPastApplied  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:59)
+HELD      PollerProgress.sideflood  S7_ProgressOnlyPastAppliedOrParked  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:59)
+HELD      PollerProgress.sideflood  S7b_ParkedOnlyAfterBudget  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:59)
+HELD      PollerProgress.sideflood  S7c_OnlyDeterministicFailuresPark  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:59)
+HELD      PollerProgress.sideflood  S7f_FinalOnlyPastAppliedOrParked  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:59)
+HELD      PollerProgress.sideflood  S7g_FinalNotAheadOfRead  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:53:59)
+VIOLATED  PollerProgress.sideflood.live  L_AbandonedRunsStop  (trace: specs/out/asfound-only-stopInSideLoop/PollerProgress.sideflood.live.L_AbandonedRunsStop.trace.out)
+HELD      PollerProgress.sideflood.live  L_PollerReachesHead  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:54:00)
+HELD      PollerProgress.sideflood.live  L_EveryEventApplied  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:54:00)
+HELD      PollerProgress.sideflood.live  L_FinalReachesHead  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:54:00)
+HELD      PollerProgress.sideflood.live  L_SideFloodSettles  | 2428 states generated, 842 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 10:54:00)
+
+Summary written to specs/out/asfound-only-stopInSideLoop/summary.txt

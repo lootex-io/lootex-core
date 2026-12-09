@@ -10,8 +10,8 @@ import {
   BeforeSave,
   BeforeUpdate,
   HasOne,
-  BeforeCreate,
 } from 'sequelize-typescript';
+import { ADDRESS_ATTRIBUTES, addressHooks } from './canonical-address';
 
 import { Asset } from './asset.entity';
 import { Wallet } from './wallet.entity';
@@ -21,29 +21,21 @@ import { Wallet } from './wallet.entity';
   timestamps: true,
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  hooks: addressHooks(ADDRESS_ATTRIBUTES.AssetAsEthAccount),
 })
 export class AssetAsEthAccount extends Model {
+  // ownerAddress is made canonical by addressHooks (canonical-address.ts)
+  // when it is written (review 5: one place, only for written attributes)
   @BeforeSave
   static setDefaultTimeWhenSave(instance: AssetAsEthAccount) {
-    this._lowerCaseOwnerAddress(instance);
     const now = new Date().toISOString();
     instance.updatedAt = now;
   }
 
   @BeforeUpdate
   static setDefaultTimeWhenUpdate(instance: AssetAsEthAccount) {
-    this._lowerCaseOwnerAddress(instance);
     const now = new Date().toISOString();
     instance.updatedAt = now;
-  }
-
-  @BeforeCreate
-  static lowerCaseOwnerAddressWhenCreate(instance: AssetAsEthAccount) {
-    this._lowerCaseOwnerAddress(instance);
-  }
-
-  static _lowerCaseOwnerAddress(instance: AssetAsEthAccount) {
-    instance.ownerAddress = instance.ownerAddress?.toLowerCase();
   }
 
   @IsUUID('all')

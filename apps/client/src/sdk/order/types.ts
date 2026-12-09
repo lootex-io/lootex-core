@@ -23,17 +23,27 @@ export type LootexOfferItem = OfferItem & {
   availableAmount?: string;
 };
 
+/** the signed Seaport order of a LootexOrder, as the API returns it */
+export type LootexSeaportOrder = Omit<SeaportOrder, 'parameters'> & {
+  parameters: Omit<OrderComponents, 'consideration'> & {
+    consideration: LootexConsiderationItem[];
+    offer: LootexOfferItem[];
+  };
+};
+
 export type LootexOrder = {
   id: string;
   hash: `0x${string}`;
   chainId: number;
   exchangeAddress: `0x${string}`;
-  seaportOrder: Omit<SeaportOrder, 'parameters'> & {
-    parameters: Omit<OrderComponents, 'consideration'> & {
-      consideration: LootexConsiderationItem[];
-      offer: LootexOfferItem[];
-    };
-  };
+  /**
+   * NULL for a legacy order whose signed parameters the server could not
+   * repair (review 7: the API answers `seaportOrder: null` rather than a
+   * shape it cannot vouch for). Such an order can be neither validated nor
+   * filled nor cancelled by its parameters: see `isOrderUsable` and
+   * `cancelOrders` (review 8, Z3).
+   */
+  seaportOrder: LootexSeaportOrder | null;
   account: Pick<
     Account,
     'avatarUrl' | 'wallets' | 'username' | 'AvatarDecoration'

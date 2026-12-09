@@ -1,0 +1,196 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 35 and seed 3227084106996787935 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 2480] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/OrderLifecycle.tla
+Parsing file /tmp/tlc-16943189372169821797/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-16943189372169821797/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-16943189372169821797/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module OrderLifecycle
+Linting of module OrderLifecycle
+Starting... (2026-12-07 09:48:36)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 09:48:36.
+Error: Invariant S9_NoFalseDelisting is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ prog = 0
+/\ everUnf = [o1 |-> FALSE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = <<>>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 2, B |-> 0, C |-> 0, X |-> 0]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> FALSE,
+        fill |-> FALSE,
+        avail |-> 2,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 1,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 1,
+  view |-> 1 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 0]
+/\ jobs = <<"idle">>
+/\ best = "none"
+/\ cCounter = {}
+/\ nftProg = 0
+/\ nftSynced = 0
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "A"
+/\ staleWrite = FALSE
+/\ ownerVer = 0
+
+State 2: <CreateOrder("o1") line 250, col 3 to line 258, col 71 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> FALSE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = <<>>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 2, B |-> 0, C |-> 0, X |-> 0]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [canc |-> FALSE, ex |-> TRUE, fill |-> TRUE, avail |-> 2, exp |-> FALSE] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 1,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 1,
+  view |-> 1 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 0]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 0
+/\ nftSynced = 0
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "A"
+/\ staleWrite = FALSE
+/\ ownerVer = 0
+
+State 3: <ChainFill("o1",1) line 188, col 3 to line 199, col 71 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> FALSE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = <<[o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"]>>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 1, B |-> 1, C |-> 0, X |-> 0]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [canc |-> FALSE, ex |-> TRUE, fill |-> TRUE, avail |-> 2, exp |-> FALSE] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 1,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 1,
+  view |-> 1 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "o1"
+/\ cCounter = {}
+/\ nftProg = 0
+/\ nftSynced = 0
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "A"
+/\ staleWrite = FALSE
+/\ ownerVer = 0
+
+State 4: <ViewAsset line 517, col 3 to line 525, col 89 of module OrderLifecycle>
+/\ prog = 0
+/\ everUnf = [o1 |-> FALSE]
+/\ terminal = [o1 |-> "none"]
+/\ dirty = FALSE
+/\ evDone = (0 :> FALSE @@ 1 :> FALSE @@ 2 :> FALSE)
+/\ snap = [ o |-> "none",
+  canc |-> FALSE,
+  filled |-> 0,
+  bal |-> 0,
+  sig |-> FALSE,
+  dbExp |-> FALSE,
+  dbAvail |-> 0,
+  tUp |-> FALSE ]
+/\ log = <<[o |-> "o1", to |-> "B", t |-> "Fill", from |-> "A"]>>
+/\ h = [ client |-> [o |-> "none", st |-> "idle", e |-> 0],
+  poller |-> [o |-> "none", st |-> "idle", e |-> 0] ]
+/\ cBal = [A |-> 1, B |-> 1, C |-> 0, X |-> 0]
+/\ userDisabled = [o1 |-> FALSE]
+/\ db = [ o1 |->
+      [ canc |-> FALSE,
+        ex |-> TRUE,
+        fill |-> FALSE,
+        avail |-> 2,
+        exp |-> FALSE ] ]
+/\ sale = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ bud = [ client |-> 0,
+  sync |-> 0,
+  fail |-> 1,
+  crash |-> 0,
+  forge |-> 0,
+  disable |-> 0,
+  xfer |-> 1,
+  view |-> 0 ]
+/\ timeUp = [o1 |-> FALSE]
+/\ cFilled = [o1 |-> 1]
+/\ jobs = <<"idle">>
+/\ best = "none"
+/\ cCounter = {}
+/\ nftProg = 0
+/\ nftSynced = 0
+/\ cCanc = [o1 |-> FALSE]
+/\ dbOwner = "A"
+/\ staleWrite = FALSE
+/\ ownerVer = 0
+
+302 states generated, 214 distinct states found, 125 states left on queue.
+The depth of the complete state graph search is 9.
+Finished in 00s at (2026-12-07 09:48:36)

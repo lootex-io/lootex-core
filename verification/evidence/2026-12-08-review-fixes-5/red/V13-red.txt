@@ -1,0 +1,83 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/bull-queue/refresh-queue.spec.ts"
+
+FAIL src/core/bull-queue/refresh-queue.spec.ts
+  V13: CacheOrQueue bounds the refresh queue
+    ✕ queues one job per argument set, with the cache key as job id (a pending duplicate is not queued twice) (2 ms)
+    ✕ queues nothing when the queue already holds REFRESH_QUEUE_MAX_PENDING jobs; the cached answer is still served
+  V13: every Bull consumer handler declares its writes
+    ✕ each @Process(...) method also carries @JobWrites(...) (7 ms)
+
+  ● V13: CacheOrQueue bounds the refresh queue › queues one job per argument set, with the cache key as job id (a pending duplicate is not queued twice)
+
+    expect(received).toMatch(expected)
+
+    Matcher error: received value must be a string
+
+    Received has value: undefined
+
+      47 |     expect(await proxy.get({ a: 1 })).toEqual({ cached: true });
+      48 |     expect(added).toHaveLength(1);
+    > 49 |     expect(added[0].opts.jobId).toMatch(/^CacheOrQueue:Q:job:/);
+         |                                 ^
+      50 |     await proxy.get({ a: 1 });
+      51 |     expect(added[1].opts.jobId).toBe(added[0].opts.jobId);
+      52 |   });
+
+      at Object.<anonymous> (core/bull-queue/refresh-queue.spec.ts:49:33)
+
+  ● V13: CacheOrQueue bounds the refresh queue › queues nothing when the queue already holds REFRESH_QUEUE_MAX_PENDING jobs; the cached answer is still served
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 5
+    Received array:  [{"name": "job", "opts": {"removeOnComplete": true, "removeOnFail": 5}}, {"name": "job", "opts": {"removeOnComplete": true, "removeOnFail": 5}}, {"name": "job", "opts": {"removeOnComplete": true, "removeOnFail": 5}}, {"name": "job", "opts": {"removeOnComplete": true, "removeOnFail": 5}}, {"name": "job", "opts": {"removeOnComplete": true, "removeOnFail": 5}}]
+
+      58 |       expect(await proxy.get({ page: i })).toEqual({ cached: true });
+      59 |     }
+    > 60 |     expect(added).toHaveLength(0);
+         |                   ^
+      61 |   });
+      62 | });
+      63 |
+
+      at Object.<anonymous> (core/bull-queue/refresh-queue.spec.ts:60:19)
+
+  ● V13: every Bull consumer handler declares its writes › each @Process(...) method also carries @JobWrites(...)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "api/v3/asset/proxy/asset.consumer.ts:13",
+    +   "api/v3/collection/proxy/collection.consumer.ts:16",
+    +   "api/v3/explore/proxy/explore.consumer.ts:17",
+    +   "api/v3/explore/proxy/explore.consumer.ts:25",
+    +   "tasks/order-sync/consumer/order-consumer.ts:14",
+    + ]
+
+      93 |     }
+      94 |     expect(processes).toBeGreaterThan(0);
+    > 95 |     expect(missing).toEqual([]);
+         |                     ^
+      96 |   });
+      97 | });
+      98 |
+
+      at Object.<anonymous> (core/bull-queue/refresh-queue.spec.ts:95:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 total
+Snapshots:   0 total
+Time:        2.009 s
+Ran all test suites matching /src\/core\/bull-queue\/refresh-queue.spec.ts/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "src/core/bull-queue/refresh-queue.spec.ts"`
+Exit status 1

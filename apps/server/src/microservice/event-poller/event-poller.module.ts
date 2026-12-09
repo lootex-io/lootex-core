@@ -14,10 +14,7 @@ import { AssetService } from '@/api/v3/asset/asset.service';
 import { TraitService } from '@/api/v3/trait/trait.service';
 import { CollectionService } from '@/api/v3/collection/collection.service';
 import { ContractService } from '@/api/v3/contract/contract.service';
-import { EventPollerHandlerService } from '@/microservice/event-poller/service/event-poller-handler.service';
 import { OrderService } from '@/api/v3/order/order.service';
-import { EventPollerWsService } from '@/microservice/event-poller/service/event-poller-ws.service';
-import { EventPollerRpcService } from '@/microservice/event-poller/service/event-poller-rpc.service';
 import { AccountService } from '@/api/v3/account/account.service';
 import { AssetExtraService } from '@/api/v3/asset/asset-extra.service';
 import { GatewayService } from '@/core/third-party-api/gateway/gateway.service';
@@ -50,14 +47,11 @@ import { GatewayService } from '@/core/third-party-api/gateway/gateway.service';
     AccountService,
     TraitService,
     EventPollerService,
-    EventPollerWsService,
     ConfigurationService,
     CollectionService,
     ContractService,
     OrderService,
     BlockchainService,
-    EventPollerHandlerService,
-    EventPollerRpcService,
     ThirdPartyCurrencyService,
     GatewayService,
     sequelizeProvider,

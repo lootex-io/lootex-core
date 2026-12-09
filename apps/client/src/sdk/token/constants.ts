@@ -1,6 +1,14 @@
 import type { Token } from './types';
 
-import { zeroAddress } from 'viem';
+import { isAddress, zeroAddress } from 'viem';
+import { activeChain } from '../chains/constants';
+
+/**
+ * Placeholder some APIs use for the chain's native currency (EIP-7528 style);
+ * this marketplace itself uses the zero address.
+ */
+export const NATIVE_TOKEN_SENTINEL_ADDRESS =
+  '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' as const;
 
 const native = (chainId: number, symbol: string): Token => ({
   chainId,
@@ -57,6 +65,31 @@ export const LOOT: Record<number, Token> = {
   5000: loot(5000, '0x94a42083948d86432246eAD625B30d49014A4BFF'),
   8453: loot(8453, '0x94a42083948d86432246eAD625B30d49014A4BFF'),
 };
+
+// Make sure the configured chain has its currencies, whatever chain it is
+if (!NATIVE[activeChain.id]) {
+  NATIVE[activeChain.id] = native(
+    activeChain.id,
+    activeChain.nativeCurrency.symbol,
+  );
+}
+
+// Wrapped native token offers are paid in; overrides the built-in table
+const wrappedNativeAddress = process.env.NEXT_PUBLIC_WRAPPED_NATIVE_ADDRESS;
+if (wrappedNativeAddress && isAddress(wrappedNativeAddress)) {
+  WETH9[activeChain.id] = weth9(
+    activeChain.id,
+    wrappedNativeAddress,
+    process.env.NEXT_PUBLIC_WRAPPED_NATIVE_SYMBOL ||
+      `W${activeChain.nativeCurrency.symbol}`,
+  );
+}
+
+if (!WETH9[activeChain.id]) {
+  throw new Error(
+    `No wrapped native token known for chain ${activeChain.id}: set NEXT_PUBLIC_WRAPPED_NATIVE_ADDRESS`,
+  );
+}
 
 // A special token that is used to represent USD
 export const USD = {

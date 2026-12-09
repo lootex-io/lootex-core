@@ -1,0 +1,70 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 0 and seed -1939764185424734198 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 16] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/JobLock.tla
+Parsing file /tmp/tlc-9837349200989184755/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-9837349200989184755/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-9837349200989184755/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module JobLock
+Linting of module JobLock
+Starting... (2026-12-07 19:06:19)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 19:06:20.
+Error: Invariant L5_NoWriteAfterStop is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ lock = "none"
+/\ foreign = FALSE
+/\ aborted = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+/\ bud = [expire |-> 1, hang |-> 1]
+/\ zombie = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+/\ pc = [a |-> "idle", b |-> "idle", c |-> "idle"]
+/\ lost = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+/\ badWrite = FALSE
+
+State 2: <Start("a") line 73, col 3 to line 78, col 49 of module JobLock>
+/\ lock = "a"
+/\ foreign = FALSE
+/\ aborted = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+/\ bud = [expire |-> 1, hang |-> 1]
+/\ zombie = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+/\ pc = [a |-> "run", b |-> "idle", c |-> "idle"]
+/\ lost = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+/\ badWrite = FALSE
+
+State 3: <Expire line 82, col 3 to line 86, col 57 of module JobLock>
+/\ lock = "none"
+/\ foreign = FALSE
+/\ aborted = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+/\ bud = [expire |-> 0, hang |-> 1]
+/\ zombie = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+/\ pc = [a |-> "run", b |-> "idle", c |-> "idle"]
+/\ lost = [a |-> TRUE, b |-> FALSE, c |-> FALSE]
+/\ badWrite = FALSE
+
+State 4: <Detect("a") line 90, col 3 to line 92, col 65 of module JobLock>
+/\ lock = "none"
+/\ foreign = FALSE
+/\ aborted = [a |-> TRUE, b |-> FALSE, c |-> FALSE]
+/\ bud = [expire |-> 0, hang |-> 1]
+/\ zombie = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+/\ pc = [a |-> "run", b |-> "idle", c |-> "idle"]
+/\ lost = [a |-> TRUE, b |-> FALSE, c |-> FALSE]
+/\ badWrite = FALSE
+
+State 5: <Write("a") line 122, col 3 to line 126, col 64 of module JobLock>
+/\ lock = "none"
+/\ foreign = FALSE
+/\ aborted = [a |-> TRUE, b |-> FALSE, c |-> FALSE]
+/\ bud = [expire |-> 0, hang |-> 1]
+/\ zombie = [a |-> FALSE, b |-> FALSE, c |-> FALSE]
+/\ pc = [a |-> "run", b |-> "idle", c |-> "idle"]
+/\ lost = [a |-> TRUE, b |-> FALSE, c |-> FALSE]
+/\ badWrite = TRUE
+
+247 states generated, 169 distinct states found, 89 states left on queue.
+The depth of the complete state graph search is 7.
+Finished in 00s at (2026-12-07 19:06:20)

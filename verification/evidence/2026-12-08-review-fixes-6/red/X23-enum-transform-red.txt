@@ -1,0 +1,98 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/api/dto-invalid-not-dropped"
+
+FAIL src/api/dto-invalid-not-dropped.spec.ts
+  request DTOs refuse a value they do not understand; they never drop it (X23)
+    ✕ finds the request DTOs, the sync-transaction body included (2 ms)
+    ✕ a junk string: every field answers 400 or keeps it (30 ms)
+    ✕ a junk number (body JSON): every field answers 400 or keeps it (15 ms)
+    ✓ the check catches the X23 shape (an enum lookup by key that misses)
+
+  ● request DTOs refuse a value they do not understand; they never drop it (X23) › finds the request DTOs, the sync-transaction body included
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: ArrayContaining ["GetOrderDTO", "CollectionUpdateDTO", "SyncTransactionDto"]
+    Received: ["UserAccountDTO", "GetAccountQueryDTO", "UpdateAccountDTO", "GetAccountsQueryDTO", "AssetListQueryDTO", "SyncCollectionDTO", "AssetCountDTO", "AssetParamsDTO", "GetAssetsByUsernameQueryDTO", "GetAssetsByUsernameParamsDTO", …]
+
+       96 |
+       97 |   it('finds the request DTOs, the sync-transaction body included', () => {
+    >  98 |     expect(dtos.map((d) => d.dto.name)).toEqual(
+          |                                         ^
+       99 |       expect.arrayContaining(['GetOrderDTO', 'CollectionUpdateDTO', 'SyncTransactionDto']),
+      100 |     );
+      101 |   });
+
+      at Object.<anonymous> (api/dto-invalid-not-dropped.spec.ts:98:41)
+
+  ● request DTOs refuse a value they do not understand; they never drop it (X23) › a junk string: every field answers 400 or keeps it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 19
+
+    - Array []
+    + Array [
+    +   "GetAccountsQueryDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "AssetListQueryDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "AssetParamsDTO.limit (path) <- \"Zq9junkQ\" became 20",
+    +   "GetAssetsByUsernameQueryDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "CollectionListQueryDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "keywordsBaseQueryDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "GetTradingBoardDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "CollectionAssetsDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "ContractAssetsQueryDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "collectionQueryDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "keywordsAssetsQueryDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "GetOrderDTO.category (query) <- \"Zq9junkQ\" became undefined",
+    +   "GetOrderDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "GetOrderDTO.offerType (query) <- \"Zq9junkQ\" became undefined",
+    +   "GetOrderHistoryDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "GetAccountOrderReceiveDTO.limit (query) <- \"Zq9junkQ\" became 20",
+    +   "GetAccountOrderReceiveDTO.offerType (query) <- \"Zq9junkQ\" became undefined",
+    + ]
+
+      104 |     const drops: string[] = [];
+      105 |     for (const { dto, in: where } of dtos) drops.push(...(await silentDropsOf(dto, where)));
+    > 106 |     expect(drops).toEqual([]);
+          |                   ^
+      107 |   });
+      108 |
+      109 |   it('a junk number (body JSON): every field answers 400 or keeps it', async () => {
+
+      at Object.<anonymous> (api/dto-invalid-not-dropped.spec.ts:106:19)
+
+  ● request DTOs refuse a value they do not understand; they never drop it (X23) › a junk number (body JSON): every field answers 400 or keeps it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "CollectionUpdateDTO.creatorFeeAddress (body) <- 987654 became null",
+    + ]
+
+      113 |       drops.push(...(await silentDropsOf(dto, where, 987654)));
+      114 |     }
+    > 115 |     expect(drops).toEqual([]);
+          |                   ^
+      116 |   });
+      117 |
+      118 |   it('the check catches the X23 shape (an enum lookup by key that misses)', async () => {
+
+      at Object.<anonymous> (api/dto-invalid-not-dropped.spec.ts:115:19)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 1 passed, 4 total
+Snapshots:   0 total
+Time:        2.141 s, estimated 4 s
+Ran all test suites matching /src\/api\/dto-invalid-not-dropped/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "src/api/dto-invalid-not-dropped"`
+Exit status 1

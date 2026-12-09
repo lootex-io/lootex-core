@@ -1,0 +1,30 @@
+# explore/assets/test keywords, explore/assets/simple isVerified / excludeUsername — RED: new DB test against BASELINE explore.service.ts (scratch copy, e2e Postgres)
+    ✕ explore/assets/test with keywords (14 ms)
+    ✕ explore/assets/simple with isVerified / excludeUsername / username / walletAddress (7 ms)
+    +   "column ae.asset_name does not exist ::  select ae.asset_id as id from asset_extra ae left join collections c on c.id = ae.collection_id where ae.chain_id = :chainId and (lower(ae.asset_name) 
+    +   "threw: column ae.asset_name does not exist",
+    +   "missing FROM-clause entry for table \"c\" ::  select ae.asset_id as id from asset_extra ae  where ae.chain_id = :chainId and c.is_verified = :isVerified limit :limit offset :offset",
+    +   "threw: missing FROM-clause entry for table \"c\"",
+    +   "Named replacement \":excludeUsername\" has no entry in the replacement map. :: with ids as (select aea.asset_id as id from asset_as_eth_account aea inner join user_wallets uw on aea.owner_add
+    +   "threw: Named replacement \":excludeUsername\" has no entry in the replacement map.",
+    +   "syntax error at or near \"limit\" ::  select ae.asset_id as id from asset_extra ae  where  limit :limit offset :offset",
+    +   "threw: syntax error at or near \"limit\"",
+Tests:       2 failed, 2 total
+
+## GREEN
+$ e2e/run.sh db-test -- explore-hostile
+    ✓ explore/assets/test with keywords (17 ms)
+    ✓ explore/assets/simple with isVerified / excludeUsername / username / walletAddress (9 ms)
+Tests:       2 passed, 2 total
+e2e 21 GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders

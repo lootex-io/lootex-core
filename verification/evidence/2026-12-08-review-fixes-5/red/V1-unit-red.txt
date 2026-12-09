@@ -1,0 +1,116 @@
+FAIL src/core/order-state/counter-ahead.review5.spec.ts (7.327 s)
+  decideOpenState: a stored counter above the chain counter (review 5 V1)
+    ✕ a lower counter read at a settled block invalidates the order (2 ms)
+    ✓ a lower counter not read at a settled block decides nothing (decision 37)
+    ✓ a higher counter cancels, an equal one is decided as before (1 ms)
+    ✕ a counter no Seaport order can carry (quarantined "1.5", "-1", "abc") is invalidated
+  revalidate: a counter-ahead order converges (review 5 V1)
+    ✕ still lower at a settled head: invalidated (no transient error for ever)
+    ✓ a head younger than the order + margin: still "node behind", transient, nothing written (1 ms)
+    ✕ the head caught up (counter equal): decided as usual, nothing invalidated
+  revalidateListingsOfAsset: one order that can not be re-derived does not fail the event (review 5 V1)
+    ✕ a failing order (transient for ever, or deterministic) is recorded, the others are re-derived
+    ✕ a failure that can not be recorded fails the event (it is retried: the safe direction) (6 ms)
+
+  ● decideOpenState: a stored counter above the chain counter (review 5 V1) › a lower counter read at a settled block invalidates the order
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "invalidated"
+    Received: null
+
+      28 |
+      29 |   it('a lower counter read at a settled block invalidates the order', () => {
+    > 30 |     expect(decideOpenState(order, facts('3', true))).toBe(OrderState.INVALIDATED);
+         |                                                      ^
+      31 |   });
+      32 |
+      33 |   it('a lower counter not read at a settled block decides nothing (decision 37)', () => {
+
+      at Object.<anonymous> (core/order-state/counter-ahead.review5.spec.ts:30:54)
+
+  ● decideOpenState: a stored counter above the chain counter (review 5 V1) › a counter no Seaport order can carry (quarantined "1.5", "-1", "abc") is invalidated
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "invalidated"
+    Received: null
+
+      43 |   it('a counter no Seaport order can carry (quarantined "1.5", "-1", "abc") is invalidated', () => {
+      44 |     for (const counter of ['1.5', '-1', 'abc', '']) {
+    > 45 |       expect(decideOpenState({ endTime: 2000, counter }, facts('1'))).toBe(OrderState.INVALIDATED);
+         |                                                                       ^
+      46 |       expect(decideOpenState({ endTime: 2000, counter }, facts('2'))).toBe(OrderState.INVALIDATED);
+      47 |     }
+      48 |   });
+
+      at Object.<anonymous> (core/order-state/counter-ahead.review5.spec.ts:45:71)
+
+  ● revalidate: a counter-ahead order converges (review 5 V1) › still lower at a settled head: invalidated (no transient error for ever)
+
+    TransientError: revalidate o: the RPC node answered counter 3, the order was signed with 5 (node behind); retried
+
+      697 |         // review 4: the node that answered is behind (its counter is lower
+      698 |         // than the one the order was signed with); never cancel from it
+    > 699 |         throw new TransientError(
+          |               ^
+      700 |           `revalidate ${orderId}: the RPC node answered counter ${facts.counter}, the order was signed with ${order.counter} (node behind); retried`,
+      701 |         );
+      702 |       }
+
+      at OrderStateService.revalidate (core/order-state/order-state.service.ts:699:15)
+      at Object.<anonymous> (core/order-state/counter-ahead.review5.spec.ts:93:12)
+
+  ● revalidate: a counter-ahead order converges (review 5 V1) › the head caught up (counter equal): decided as usual, nothing invalidated
+
+    TransientError: revalidate o: the RPC node answered counter 3, the order was signed with 5 (node behind); retried
+
+      697 |         // review 4: the node that answered is behind (its counter is lower
+      698 |         // than the one the order was signed with); never cancel from it
+    > 699 |         throw new TransientError(
+          |               ^
+      700 |           `revalidate ${orderId}: the RPC node answered counter ${facts.counter}, the order was signed with ${order.counter} (node behind); retried`,
+      701 |         );
+      702 |       }
+
+      at OrderStateService.revalidate (core/order-state/order-state.service.ts:699:15)
+      at Object.<anonymous> (core/order-state/counter-ahead.review5.spec.ts:116:12)
+
+  ● revalidateListingsOfAsset: one order that can not be re-derived does not fail the event (review 5 V1) › a failing order (transient for ever, or deterministic) is recorded, the others are re-derived
+
+    TransientError: node behind
+
+      140 |   it('a failing order (transient for ever, or deterministic) is recorded, the others are re-derived', async () => {
+      141 |     const { service, revalidated, record } = serviceWith({
+    > 142 |       a: new TransientError('node behind'),
+          |          ^
+      143 |       b: new Error('row can not be written'),
+      144 |     });
+      145 |     const result = await service.revalidateListingsOfAsset('asset', undefined, undefined, {
+
+      at Object.<anonymous> (core/order-state/counter-ahead.review5.spec.ts:142:10)
+
+  ● revalidateListingsOfAsset: one order that can not be re-derived does not fail the event (review 5 V1) › a failure that can not be recorded fails the event (it is retried: the safe direction)
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected pattern: /dead letter store down/
+    Received message: "x"
+
+          154 |   it('a failure that can not be recorded fails the event (it is retried: the safe direction)', async () => {
+          155 |     const record = jest.fn();
+        > 156 |     const { service } = serviceWith({ a: new Error('x') }, record);
+              |                                          ^
+          157 |     record.mockImplementation(async () => {
+          158 |       throw new Error('dead letter store down');
+          159 |     });
+
+      at Object.<anonymous> (core/order-state/counter-ahead.review5.spec.ts:156:42)
+      at Object.toThrow (../../../../../../../../../../Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (core/order-state/counter-ahead.review5.spec.ts:160:70)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 3 passed, 9 total
+Snapshots:   0 total
+Time:        7.348 s
+Ran all test suites matching /counter-ahead.review5/i.

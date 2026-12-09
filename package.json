@@ -7,14 +7,21 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
-    "knip": "knip"
+    "knip": "knip",
+    "test:e2e": "e2e/run.sh",
+    "test:browser": "playwright test -c e2e/browser/playwright.config.ts",
+    "verify": "scripts/verify.sh",
+    "verify:quick": "scripts/verify.sh --quick"
   },
   "devDependencies": {
+    "@playwright/test": "1.58.2",
     "@types/node": "^24.10.2",
     "knip": "^5.72.0",
     "prettier": "^3.7.4",
     "turbo": "^2.6.3",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "viem": "^2.41.2",
+    "vitest": "^2.1.8"
   },
   "packageManager": "pnpm@9.0.0",
   "engines": {

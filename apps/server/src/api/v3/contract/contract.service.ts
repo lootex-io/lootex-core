@@ -1,5 +1,6 @@
 import { TraitService } from '@/api/v3/trait/trait.service';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { isImportableNftContract } from '@/common/utils/nft-whitelist';
+import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { Promise as promise } from 'bluebird';
 import {
   Contract,
@@ -25,6 +26,9 @@ import { CollectionDao } from '@/core/dao/collection-dao';
 import { AssetDao } from '@/core/dao/asset-dao';
 import { AssetExtraDao } from '@/core/dao/asset-extra-dao';
 import { RefreshBlacklist } from '../asset/constants';
+import { inBackground } from '@/common/utils/background';
+import { boundedAssetMetadata } from '@/core/dao/metadata-limits';
+import { urlsToHost } from '@/core/exception/redact';
 
 @Injectable()
 export class ContractService {
@@ -90,11 +94,21 @@ export class ContractService {
     return cOwner.ownerAddress.toLowerCase() == ownerAddress.toLowerCase();
   }
 
-  // batch-owner-assets
+  /**
+   * Sync every NFT of a contract into the DB, from the configured NFT API or,
+   * without one, by enumerating the contract over RPC (ERC721Enumerable).
+   */
   async updateAssetsByQueue(
     options: UpdateContractAssetsFromQueue,
   ): Promise<void> {
     try {
+      // decision 16 / R21: with an NFT whitelist only its collections are imported
+      if (!isImportableNftContract(options.contractAddress)) {
+        this.logger.warn(
+          `contract ${options.chainId}/${options.contractAddress} is not of a whitelisted collection`,
+        );
+        return null;
+      }
       const isInBlacklist = RefreshBlacklist.some(
         (item) =>
           item.chainId === options.chainId &&
@@ -151,9 +165,7 @@ export class ContractService {
       }
 
       if (!blockchain) {
-        throw new Error(
-          `blockchain find by blockchainId ${options.chainId} not found`,
-        );
+        throw new HttpException('unknown chain', HttpStatus.BAD_REQUEST);
       }
 
       // check if contract is new. it's a new contract when nft size of contract is smaller than contractNewAssetSize
@@ -207,7 +219,7 @@ export class ContractService {
                 collectionId: collection.id,
               });
             } else {
-              this.logger.debug(`updateNfts ${JSON.stringify(nfts)}`);
+              this.logger.debug(`updateNfts ${nfts.length} nft(s)`);
               await this._updateThirdNft(nfts, {
                 chainId: options.chainId,
                 contractAddress: options.contractAddress,
@@ -215,7 +227,13 @@ export class ContractService {
                 collectionId: collection.id,
               });
             }
-          } catch (e) {}
+          } catch (e) {
+            // one failed page does not stop the import, but it is reported
+            // (it was swallowed silently)
+            this.logger.error(
+              `contract import ${options.chainId}/${options.contractAddress} page ${page} failed: ${urlsToHost(String(e?.message ?? e))}`,
+            );
+          }
         },
       );
 
@@ -242,77 +260,6 @@ export class ContractService {
     } catch (err) {
       this.logger.error(err);
       return null;
-    }
-  }
-
-  // clean repeat contract address
-  async cleanRepeatContractAddress(): Promise<void> {
-    try {
-      // find repeat contract address
-      const contracts = await this.contractRepository.findAll({
-        attributes: [
-          [
-            this.sequelize.literal(
-              `decode(lower(encode(address, 'escape')), 'escape')`,
-            ),
-            'address',
-          ],
-          [this.sequelize.fn('COUNT', this.sequelize.col('*')), 'count'],
-        ],
-        group: this.sequelize.literal(
-          `decode(lower(encode(address, 'escape')), 'escape')`,
-        ) as any,
-        having: this.sequelize.literal('COUNT(*) > 1'),
-      });
-
-      const contractIds: string[] = await promise.mapSeries(
-        contracts,
-        async (contract) => {
-          const contractByAddress = await this.contractRepository.findOne({
-            where: {
-              address: contract.address,
-            },
-          });
-          return contractByAddress.id;
-        },
-      );
-
-      // find assets by contract address
-      const assets = await this.assetRepository.findAll({
-        where: { contractId: contractIds },
-      });
-
-      const assetIds: string[] = assets.map((asset) => {
-        return asset.id;
-      });
-
-      // find relations in asset as eth account and delete it
-      await this.assetAsEthAccountRepository.destroy({
-        where: {
-          assetId: assetIds,
-        },
-      });
-
-      // delete assets
-      await this.assetRepository.destroy({
-        where: {
-          id: assetIds,
-        },
-      });
-
-      await this.extraDao.destroy(assetIds);
-
-      // delete repeat contract
-      await this.contractRepository.destroy({
-        where: {
-          id: contractIds,
-        },
-      });
-
-      return;
-    } catch (err) {
-      this.logger.error(err);
-      return promise.resolve(err);
     }
   }
 
@@ -403,11 +350,12 @@ export class ContractService {
           let ownerAddress = null;
           if (nft.contract.contractType == ContractType.ERC1155) {
             try {
-              totalOwners = await this.gatewayService.getAssetTotalOwners(
-                options.chainId,
-                options.contractAddress,
-                nft.tokenId,
-              );
+              totalOwners =
+                (await this.gatewayService.getAssetTotalOwners(
+                  options.chainId,
+                  options.contractAddress,
+                  nft.tokenId,
+                )) ?? '1';
             } catch (error) {
               this.logger.error(
                 `getAssetTotalOwners error ${JSON.stringify(error)}`,
@@ -424,24 +372,35 @@ export class ContractService {
               this.logger.error(`getAssetOwner error ${JSON.stringify(error)}`);
             }
           }
+          // review 4, U6 (W3 handoff 7): every column taken from the
+          // token's metadata is bounded (core/dao/metadata-limits.ts)
+          const meta = boundedAssetMetadata(
+            {
+              ...(nft.metadata ?? {}),
+              image: nft.metadata?.image ?? nft.metadata?.imageUrl,
+              external_url: nft.metadata?.external_url ?? nft.metadata?.externalUrl,
+            } as any,
+            nft.tokenUri,
+          );
           const asset = {
             contractId: options.contractId,
             tokenId: nft.tokenId,
             chainId: options.chainId,
             data: null,
-            name: nft.metadata?.name ? nft.metadata?.name : `#${nft.tokenId}`,
-            description: nft.metadata?.description,
-            imageUrl:
-              nft.metadata?.image?.trim() || nft.metadata?.imageUrl?.trim(),
-            imageData: nft.metadata?.image_data || null,
-            externalUrl: nft.metadata?.externalUrl?.trim(),
-            backgroundColor: nft.metadata?.background_color,
-            traits: nft.metadata?.attributes,
-            animationUrl: nft.metadata?.animation_url?.trim(),
+            name: meta.name ?? `#${nft.tokenId}`,
+            description: meta.description,
+            imageUrl: meta.imageUrl,
+            imageData: meta.imageData,
+            externalUrl: meta.externalUrl,
+            backgroundColor: meta.backgroundColor,
+            traits: this.traitService.normalizeTraits(
+              nft.metadata?.attributes ?? null,
+            ) as any,
+            animationUrl: meta.animationUrl,
             animationType: await this.libsService.parseAnimationType(
-              nft.metadata?.animation_url?.trim(),
+              meta.animationUrl,
             ),
-            tokenUri: nft.tokenUri?.trim(),
+            tokenUri: meta.tokenUri,
             totalAmount: nft.totalAmount,
             totalOwners: totalOwners,
             ownerAddress: ownerAddress,
@@ -465,22 +424,25 @@ export class ContractService {
                 nft.tokenId,
               );
 
-            asset.name = onchainNft.metadata?.name
-              ? onchainNft.metadata?.name
-              : `#${asset.tokenId}`;
-            asset.description = onchainNft.metadata?.description;
-            asset.imageUrl =
-              onchainNft.metadata?.image?.trim() ||
-              onchainNft.metadata?.image_url?.trim();
-            asset.imageData = onchainNft.metadata?.image_data || null;
-            asset.externalUrl = onchainNft.metadata?.external_url?.trim();
-            asset.backgroundColor = onchainNft.metadata?.background_color;
-            asset.traits = onchainNft.metadata?.attributes as unknown as string; // Attributes[] to string;
-            asset.animationUrl = onchainNft.metadata?.animation_url?.trim();
+            // U6: bounded like the API path above
+            const onchain = boundedAssetMetadata(
+              (onchainNft?.metadata ?? {}) as any,
+              onchainNft?.tokenUri,
+            );
+            asset.name = onchain.name ?? `#${asset.tokenId}`;
+            asset.description = onchain.description;
+            asset.imageUrl = onchain.imageUrl;
+            asset.imageData = onchain.imageData;
+            asset.externalUrl = onchain.externalUrl;
+            asset.backgroundColor = onchain.backgroundColor;
+            asset.traits = this.traitService.normalizeTraits(
+              onchainNft?.metadata?.attributes ?? null,
+            ) as any;
+            asset.animationUrl = onchain.animationUrl;
             asset.animationType = (await this.libsService.parseAnimationType(
-              nft.metadata?.animation_url?.trim(),
+              onchain.animationUrl,
             )) as string;
-            asset.tokenUri = onchainNft.tokenUri?.trim();
+            asset.tokenUri = onchain.tokenUri;
             // ownerAddress: onchainNft.owner.ownerAddress;
           }
 
@@ -509,18 +471,15 @@ export class ContractService {
         };
       });
 
-      this.traitService.updateAssetsTraits(updateAssetTrait);
+      inBackground(this.logger, 'updateAssetsTraits', this.traitService.updateAssetsTraits(updateAssetTrait));
 
-      // add asset_as_eth_account
-      const assetAsEthAccountValues = promise.map(
-        assets,
-        async (e) => {
+      // add asset_as_eth_account (review 4, W8: this was an un-awaited
+      // bluebird promise handed to bulkCreate, so no owner row was written)
+      const assetAsEthAccountValues = assets
+        .map((e) => {
           const selectAssetValue = assetValues.find<any>(
             (nftValue: any) => nftValue.tokenId === e.tokenId,
           );
-          // this.logger.debug(
-          //   `selectAssetValue ${JSON.stringify(selectAssetValue)}`,
-          // );
           const ownerAddress = selectAssetValue?.ownerAddress;
           if (ownerAddress && options.contractType == ContractType.ERC721) {
             return {
@@ -530,12 +489,12 @@ export class ContractService {
             };
           }
           return undefined;
-        },
-        { concurrency: 5 },
-      );
-      await this.assetAsEthAccountRepository.bulkCreate(
-        assetAsEthAccountValues.filter((e) => e !== undefined),
-      );
+        })
+        .filter((e) => e !== undefined);
+      // review 9 S3: ERC-721 owner rows only through the one-row writer
+      for (const value of assetAsEthAccountValues) {
+        await this.assetDao.replaceErc721Owner(value.assetId, value.ownerAddress, null, null);
+      }
     }
   }
 }

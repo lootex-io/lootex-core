@@ -1,0 +1,60 @@
+# V11 / default (b) red: scripts/upgrade-test.sh with UPGRADE_TEST_MIGRATIONS = db/migrations as review 4 left it (0042/0043 from scripts/upgrade-test/applied-before-edit, no 0051/0052), UPGRADE_TEST_TWO_PATH=0
+## 1. full seed: the ETH wallet colliding with a SOL row aborts 0043
+PASS baseline (7791f4c4c3d7) migrations applied
+PASS legacy rows seeded
+FAIL current migrations ABORTED on the legacy database
+upgrade-test: 2 passed, 1 failed
+ERROR: duplicate key value violates unique constraint "user_wallets_address_key" (SQLSTATE 23505)
+
+## 2. seed without that wallet (b6): the other V11 / default (b) assertions
+PASS baseline (7791f4c4c3d7) migrations applied
+PASS legacy rows seeded
+PASS current migrations applied on the legacy database
+PASS every migration file applied (goose at 202612080070)
+PASS every constraint is validated
+PASS every entity column (323) exists after the migrations
+  -202612080043|collections|00000000-0000-4000-8000-0000000000e4|contract_address|normalised
+  -202612080043|collections|00000000-0000-4000-8000-0000000000e5|contract_address|quarantined
+  +202612080043|collections|00000000-0000-4000-8000-0000000000e1|owner_address|cleared
+  +202612080043|collections|00000000-0000-4000-8000-0000000000e4|contract_address|quarantined
+  -202612080043|contract|00000000-0000-4000-8000-0000000000c1|address|normalised
+  -202612080043|contract|00000000-0000-4000-8000-0000000000c2|address|quarantined
+  +202612080043|contract|00000000-0000-4000-8000-0000000000c1|address|quarantined
+  -202612080043|user_wallets|00000000-0000-4000-8000-0000000000b1|address|normalised
+  -202612080043|user_wallets|00000000-0000-4000-8000-0000000000b2|address|quarantined
+  +202612080043|user_wallets|00000000-0000-4000-8000-0000000000b1|address|quarantined
+  -202612080043|user_wallets|00000000-0000-4000-8000-0000000000b6|address|quarantined
+  -202612080051|seaport_order|00000000-0000-4000-8000-000000000313|salt|normalised
+  -202612080051|seaport_order|00000000-0000-4000-8000-000000000314|salt|normalised
+FAIL migration_quarantine differs from expected-quarantine.txt (- expected, + reported)
+PASS fee 2.555 rounded half-down to 2.55
+PASS fee 50 disabled
+PASS zero-address recipient disables the fee
+PASS salt 007 -> 7, counter -0 -> 0
+PASS unfixable salt / counter rows quarantined and hidden, status untouched
+PASS cancelled order with a Fulfilled sale of amount 1 is filled (202612070003)
+FAIL duplicate contract: earliest-created kept (lowercased), later one quarantined: expected 'c1:0xfc8e7bda94874f6baa591dd70af0fda1fca201ab:false c2:0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB:true', got 'c1:0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB:true c2:0xfc8e7bda94874f6baa591dd70af0fda1fca201ab
+FAIL duplicate collection / wallet: earliest-created kept: expected 'b1:false b2:true e4:false e5:true', got 'b1:true b2:false e4:true e5:false'
+FAIL ETH wallet colliding with another chain family's row: quarantined, the other row untouched (V11): expected 'b5:0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:false b6:0xBBBBbbbbBBBBbbbbBBBBbbbbBBBBbbbbBBBBbbbb:true', got 'b5:0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:false'
+FAIL short hex salts written as a full 32-byte word (V11): expected '13:0x00000000000000000000000000000000000000000000000000000000000000ff 14:0x00000000000000000000000000000000000000000000000000000000000000ff', got '13:0x00ff 14:0xff'
+FAIL old default owner 'eth' cleared without report rows (V11): expected '0
+FAIL normalising an address does not bump updated_at (V11): expected '11 of 0', got '11 of 11'
+PASS an order quarantined for a junk exchange_address is hidden (V10)
+PASS Solana wallet untouched
+PASS order item token stored lowercase
+PASS hand-made trading_record_log duplicates reduced to one
+PASS new collections default to not verified
+PASS a checksummed order item token is refused
+PASS a creator fee of 10.5 is refused
+PASS setting legacy_quarantined from the application is refused
+PASS server compiled (0 type error(s) left to the types stage)
+PASS API boots on the upgraded database and answers 200
+PASS start-up order-shape sweep finished: order shape sweep DRY-RUN: 7 of 14 open order(s) fail the shape check (50.00 %; by rule {"uint256":6,"malformed":1}; legacy rows 7); failing orders are marked s
+PASS quarantined open orders still shape_failing after the sweep
+FAIL no open order the migrations kept (not quarantined) is refused by the start-up shape sweep: expected '', got '13 14'
+PASS save() of every quarantined duplicate row keeps its address and flag (4 rows)
+PASS the 4 past-due legacy orders (3 quarantined) left the open states: 03:invalidated 05:invalidated 07:invalidated 10:expired
+PASS no job keeps rewriting seaport_order (no row changed during one more cron period of 35 s)
+PASS API still running
+PASS no constraint / encoding error in the server log
+upgrade-test: 29 passed, 8 failed

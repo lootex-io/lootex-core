@@ -1,0 +1,13 @@
+Root cause of the fable-recheck-8 browser failure (collection-controls step 7-infinite-scroll):
+offset paging over an ORDER BY whose keys tie. Reproduced in Postgres 16 of the e2e stack:
+
+$ psql -c "create temp table t as select gen_random_uuid() id, (now() - (g % 7) * interval '1 s') ts, null::real p from generate_series(1,50) g;
+           select count(*), count(distinct id) from (
+             (select id from t order by p asc nulls last, ts desc limit 20 offset 0) union all
+             (select id from t order by p asc nulls last, ts desc limit 20 offset 20) union all
+             (select id from t order by p asc nulls last, ts desc limit 20 offset 40)) u;"
+50|49        <- 50 rows read in 3 pages, 49 distinct: one row twice, one never
+
+The e2e collection: 50 assets, 44 distinct asset_created_at (select count(*), count(distinct asset_created_at) ... -> 50|44).
+`ExploreService.assets` ordered by `best_listing_per_price ASC NULLS LAST, asset_created_at DESC` with no unique last key;
+a keyword search had no ORDER BY at all.

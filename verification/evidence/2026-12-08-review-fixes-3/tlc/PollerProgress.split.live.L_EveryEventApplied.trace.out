@@ -1,0 +1,151 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 92 and seed -2632253028157683711 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 135] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/PollerProgress.tla
+Parsing file /tmp/tlc-6883900085669213222/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module PollerProgress
+Linting of module PollerProgress
+Starting... (2026-12-07 16:50:09)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 16:50:09.
+Progress(14) at 2026-12-07 16:50:09: 1,274 states generated, 612 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 612 total distinct states at (2026-12-07 16:50:09)
+Error: Temporal property L_EveryEventApplied was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ prog = 0
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, FALSE>>
+/\ rd = <<"none", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 1, split |-> 1]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 2: <PollLagging line 213, col 3 to line 218, col 97 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, FALSE>>
+/\ rd = <<"none", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 1]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 3: <PollSplit line 262, col 3 to line 266, col 97 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 1
+/\ pc = "save"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, FALSE>>
+/\ rd = <<"empty", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 4: <Save line 194, col 3 to line 198, col 95 of module PollerProgress>
+/\ prog = 1
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, FALSE>>
+/\ rd = <<"empty", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 1
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 5: <Poll line 123, col 3 to line 134, col 92 of module PollerProgress>
+/\ prog = 1
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 2
+/\ pc = "keyset"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, FALSE>>
+/\ rd = <<"empty", "event">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 1
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 6: <Handle line 138, col 3 to line 142, col 97 of module PollerProgress>
+/\ prog = 1
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 2
+/\ pc = "save"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, TRUE>>
+/\ rd = <<"empty", "event">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 1
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, TRUE>>
+
+State 7: <Save line 194, col 3 to line 198, col 95 of module PollerProgress>
+/\ prog = 2
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, TRUE>>
+/\ rd = <<"empty", "event">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 2
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, TRUE>>
+
+State 8: <KeyExpires(2) line 222, col 3 to line 224, col 110 of module PollerProgress>
+/\ prog = 2
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, TRUE>>
+/\ rd = <<"empty", "event">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 0, split |-> 0]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 2
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 9: Stuttering
+Finished checking temporal properties in 00s at 2026-12-07 16:50:09
+1274 states generated, 612 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+Finished in 00s at (2026-12-07 16:50:09)

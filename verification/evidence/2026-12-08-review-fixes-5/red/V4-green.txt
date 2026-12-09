@@ -1,0 +1,43 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/log/v4-credential-corpus.spec.ts"
+
+PASS src/core/log/v4-credential-corpus.spec.ts
+  V4: credential forms are redacted to the end of their value
+    ✓ Basic, JSON header (3 ms)
+    ✓ Basic, header line
+    ✓ Bearer, header line (1 ms)
+    ✓ Bearer, query-style
+    ✓ Bearer, bare in text
+    ✓ cookie header (1 ms)
+    ✓ set-cookie list
+    ✓ x-api-key header
+    ✓ JWT in prose (4 ms)
+    ✓ private key, JSON (1 ms)
+    ✓ private key, env line
+    ✓ PEM block
+    ✓ mnemonic, quoted (1 ms)
+    ✓ mnemonic, env line
+    ✓ seed phrase, JSON
+    ✓ redis, slash and @ in password (1 ms)
+    ✓ postgres
+    ✓ mongodb+srv
+    ✓ amqp (1 ms)
+    ✓ password with spaces, JSON
+    ✓ password with spaces, quoted text
+    ✓ password with spaces, key=value
+    ✓ password with an escaped quote, JSON (1 ms)
+    ✓ client secret
+    ✓ auth token env
+    ✓ query key (1 ms)
+    ✓ apikey in parens
+    ✓ stays readable: our own words, order hashes, a Seaport item token
+    ✓ idempotent (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       29 passed, 29 total
+Snapshots:   0 total
+Time:        2.481 s
+Ran all test suites matching /src\/core\/log\/v4-credential-corpus.spec.ts/i.

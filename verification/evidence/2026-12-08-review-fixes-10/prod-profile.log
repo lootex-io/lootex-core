@@ -1,0 +1,180 @@
+PASS production compose refuses to start without PUBLIC_API_BASE_URL (no localhost default)
+PASS production compose refuses to start without PUBLIC_APP_URL (no localhost default; X13)
+PASS production dependency install uses --frozen-lockfile
+    PASS env (compose config) backend-api: 68 variables as in the expected table
+    PASS env (compose config) backend-build: 1 variables as in the expected table
+    PASS env (compose config) deps: 0 variables as in the expected table
+    PASS env (compose config) event-poller: 68 variables as in the expected table
+    PASS env (compose config) event-poller-nft-transfer: 68 variables as in the expected table
+    PASS env (compose config) frontend: 8 variables as in the expected table
+    PASS env (compose config) frontend-build: 7 variables as in the expected table
+    PASS env (compose config) frontend-config: 62 variables as in the expected table
+    PASS env (compose config) migrate: 8 variables as in the expected table
+    PASS env (compose config) postgres: 3 variables as in the expected table
+    PASS env (compose config) prod-check: 5 variables as in the expected table
+    PASS env (compose config) redis: 2 variables as in the expected table
+    PASS env (compose config) redis-cache: 2 variables as in the expected table
+PASS every service's effective environment (compose config) is exactly the expected table
+--- up (project lootex-prodcheck, API :22999, frontend :23000)
+ Container lootex-prodcheck-prod-check-1  Waiting
+ Container lootex-prodcheck-postgres-1  Waiting
+ Container lootex-prodcheck-redis-cache-1  Waiting
+ Container lootex-prodcheck-migrate-1  Waiting
+ Container lootex-prodcheck-backend-build-1  Waiting
+ Container lootex-prodcheck-prod-check-1  Waiting
+ Container lootex-prodcheck-postgres-1  Waiting
+ Container lootex-prodcheck-redis-1  Waiting
+ Container lootex-prodcheck-postgres-1  Healthy
+ Container lootex-prodcheck-prod-check-1  Exited
+ Container lootex-prodcheck-prod-check-1  Exited
+ Container lootex-prodcheck-postgres-1  Healthy
+ Container lootex-prodcheck-redis-1  Healthy
+ Container lootex-prodcheck-postgres-1  Healthy
+ Container lootex-prodcheck-redis-1  Healthy
+ Container lootex-prodcheck-redis-cache-1  Healthy
+ Container lootex-prodcheck-prod-check-1  Exited
+ Container lootex-prodcheck-redis-1  Healthy
+ Container lootex-prodcheck-redis-cache-1  Healthy
+ Container lootex-prodcheck-redis-cache-1  Healthy
+ Container lootex-prodcheck-migrate-1  Exited
+ Container lootex-prodcheck-migrate-1  Exited
+ Container lootex-prodcheck-migrate-1  Exited
+ Container lootex-prodcheck-backend-build-1  Exited
+ Container lootex-prodcheck-backend-build-1  Exited
+ Container lootex-prodcheck-event-poller-1  Starting
+ Container lootex-prodcheck-backend-build-1  Exited
+ Container lootex-prodcheck-event-poller-nft-transfer-1  Starting
+ Container lootex-prodcheck-backend-api-1  Starting
+ Container lootex-prodcheck-backend-api-1  Started
+ Container lootex-prodcheck-deps-1  Waiting
+ Container lootex-prodcheck-frontend-config-1  Waiting
+ Container lootex-prodcheck-frontend-build-1  Waiting
+ Container lootex-prodcheck-event-poller-1  Started
+ Container lootex-prodcheck-event-poller-nft-transfer-1  Started
+ Container lootex-prodcheck-deps-1  Exited
+ Container lootex-prodcheck-frontend-config-1  Exited
+ Container lootex-prodcheck-frontend-build-1  Exited
+ Container lootex-prodcheck-frontend-1  Starting
+ Container lootex-prodcheck-frontend-1  Started
+--- waiting for the API and the frontend (next build runs at start)
+PASS API answers GET /api/v3 (version / health) with 200
+PASS frontend home page answers 200
+PASS API runs with NODE_ENV=production
+PASS Swagger is off: /api/doc is 404
+PASS Swagger JSON is off: /api/doc-json is 404
+PASS API read GET /api/v3/orders/platform-fee answers 200
+PASS the API does not use the dev stack's generated secret files
+PASS the API container cannot write to the checkout
+PASS the NFT poller container cannot write to the checkout
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:12 PM [31m  ERROR[39m [38;5;3m[bootstrap] [39m[31mAPI failed to start: Error: Refusing to start in production. Auth secrets are unsafe: JWT_SECRET is a placeholder value; AUTH_COOKIE_SECRET is a placeholder value. Generate each with `openssl rand -hex 32` (configs/.env.example).
+        at enforceAuthSecrets (/app/apps/server/dist/configuration/auth-secrets.js:122:15)
+PASS production API refuses the .env.example placeholder secrets (non-zero exit + message)
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:13 PM [31m  ERROR[39m [38;5;3m[bootstrap] [39m[31mAPI failed to start: Error: Refusing to start in production. Auth secrets are unsafe: JWT_SECRET is shorter than 32 characters (27). Generate each with `openssl rand -hex 32` (configs/.env.example).
+        at enforceAuthSecrets (/app/apps/server/dist/configuration/auth-secrets.js:122:15)
+PASS production API refuses a short secret
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:15 PM [31m  ERROR[39m [38;5;3m[bootstrap] [39m[31mAPI failed to start: Error: Refusing to start: the API is reachable beyond this machine (the API is bound to 0.0.0.0). Auth secrets are unsafe: JWT_SECRET is a placeholder value; AUTH_COOKIE_SECRET is a placeholder value. Generate each with `openssl rand -hex 32` (configs/.env.example).
+        at enforceAuthSecrets (/app/apps/server/dist/configuration/auth-secrets.js:122:15)
+PASS development API published on 0.0.0.0 refuses placeholder secrets (S10)
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:16 PM [31m  ERROR[39m [38;5;3m[ExceptionHandler] [39m[31mRefusing to start in production. Operator fee configuration is unusable: SERVICE_FEE_ADDRESS is not a usable fee recipient ("0x0000000000000000000000000000000000000000": it must be a 0x address of 40 hex digits and not the zero address; leave it empty for no operator fee).[39m
+    Error: Refusing to start in production. Operator fee configuration is unusable: SERVICE_FEE_ADDRESS is not a usable fee recipient ("0x0000000000000000000000000000000000000000": it must be a 0x address of 40 hex digits and not the zero address; leave it empty for no operator fee).
+PASS production API refuses SERVICE_FEE_ADDRESS = the zero address with a fee rate (U2)
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:18 PM [31m  ERROR[39m [38;5;3m[ExceptionHandler] [39m[31mRefusing to start in production. Operator fee configuration is unusable: SERVICE_FEE_RATE is 2 but SERVICE_FEE_ADDRESS is empty: the operator fee would be silently off (set the address, or SERVICE_FEE_RATE=0).[39m
+    Error: Refusing to start in production. Operator fee configuration is unusable: SERVICE_FEE_RATE is 2 but SERVICE_FEE_ADDRESS is empty: the operator fee would be silently off (set the address, or SERVICE_FEE_RATE=0).
+PASS production API refuses a SERVICE_FEE_RATE without SERVICE_FEE_ADDRESS (U2)
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:19 PM [31m  ERROR[39m [38;5;3m[ExceptionHandler] [39m[31mRefusing to start in production. Operator fee configuration is unusable: SERVICE_FEE_ADDRESS is a marketplace contract ("0x00000000000000000000000000000000005ea901" is the exchange (Seaport) contract; a fee paid to the exchange or to a currency contract is lost).[39m
+    Error: Refusing to start in production. Operator fee configuration is unusable: SERVICE_FEE_ADDRESS is a marketplace contract ("0x00000000000000000000000000000000005ea901" is the exchange (Seaport) contract; a fee paid to the exchange or to a currency contract is lost).
+PASS production API refuses SERVICE_FEE_ADDRESS = the configured Seaport contract
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:21 PM [31m  ERROR[39m [38;5;3m[ExceptionHandler] [39m[31mRefusing to start in production. API_PUBLIC_URL must be the public http(s) URL of the API in production (got ""; docker-compose.prod.yml sets it from PUBLIC_API_BASE_URL).[39m
+    Error: Refusing to start in production. API_PUBLIC_URL must be the public http(s) URL of the API in production (got ""; docker-compose.prod.yml sets it from PUBLIC_API_BASE_URL).
+PASS production API refuses to start without API_PUBLIC_URL
+PASS the event poller gets API_PUBLIC_URL too (every production server process requires it)
+PASS API_PUBLIC_URL of the API is the public API URL (session cookie SameSite, cookie-site.ts)
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:23 PM [31m  ERROR[39m [38;5;3m[ExceptionHandler] [39m[31mRefusing to start in production. AUTH_LOCAL_COOKIE must be empty or "false" in production (got "true"): "true" is the plain-HTTP development cookie of configs/.env.example.[39m
+    Error: Refusing to start in production. AUTH_LOCAL_COOKIE must be empty or "false" in production (got "true"): "true" is the plain-HTTP development cookie of configs/.env.example.
+PASS production API refuses AUTH_LOCAL_COOKIE=true (X13)
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:24 PM [31m  ERROR[39m [38;5;3m[ExceptionHandler] [39m[31mRefusing to start in production. cannot tell whether APP_URL (app.example.com) and API_PUBLIC_URL (api.example.com) are the same site: that depends on whether "example.com" is a public suffix. Set AUTH_COOKIE_SAMESITE=lax when "example.com" is your own domain, AUTH_COOKIE_SAMESITE=none when it is a shared/public suffix (a Lax cookie there is never sent to the API and sign-in does not stick).[39m
+    Error: Refusing to start in production. cannot tell whether APP_URL (app.example.com) and API_PUBLIC_URL (api.example.com) are the same site: that depends on whether "example.com" is a public suffix. Set AUTH_COOKIE_SAMESITE=lax when "example.com" is your own domain, AUTH_COOKIE_SAMESITE=none when it is a shared/public suffix (a Lax cookie there is never sent to the API and sign-in does not stick).
+PASS production API on sibling hosts refuses to start without AUTH_COOKIE_SAMESITE (V12 / X13)
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:26 PM [31m  ERROR[39m [38;5;3m[bootstrap] [39m[31mAPI failed to start: Error: backend-api: refusing to start in production: log redaction self-test failed: a canary built from the value of LOG_REDACTION_PROVE_BREAK survived log redaction.
+PASS production API refuses to start when a log canary survives redaction (planted: LOG_REDACTION_PROVE_BREAK)
+    [31m[Nest] 1  - [39m12/08/2026, 4:48:27 PM [31m  ERROR[39m [38;5;3m[bootstrap] [39m[31mSeaport event poller failed to start: Error: event-poller: refusing to start in production: log redaction self-test failed: a canary built from the value of LOG_REDACTION_PROVE_BREAK survived log redaction.
+PASS production Seaport poller refuses to start when a log canary survives redaction (planted: LOG_REDACTION_PROVE_BREAK)
+    Set-Cookie: {"status":201,"cookies":[{"name":"marketplace_auth","valueLength":347,"secure":true,"httpOnly":true,"sameSite":"lax","domain":null,"path":"/"}]}
+PASS a real sign-in sets the session cookie Secure; HttpOnly; SameSite=Lax; host-only; Path=/ (X13)
+PASS prod-check accepted the generated (hex) secrets of this run
+    prod-check: POSTGRES_PASSWORD is a placeholder value
+PASS prod-check refuses a placeholder DB password in upper case (CHANGE-ME-…)
+    prod-check: REDIS_PASSWORD is a placeholder value
+PASS prod-check refuses a placeholder Redis password in mixed case (Change_Me_…)
+    prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)
+PASS prod-check refuses a REDIS_PASSWORD with a double quote
+    prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)
+PASS prod-check refuses a REDIS_PASSWORD with a newline (config line injection)
+    redis: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)
+PASS redis refuses a REDIS_PASSWORD with a backslash
+    redis: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)
+PASS redis refuses a REDIS_PASSWORD with a newline
+PASS production API believes exactly one X-Forwarded-For hop (THROTTLER_TRUST_PROXY=1)
+PASS unknown route: generic 404 with a correlation id, no echo of path or URL
+PASS Postgres is not published on the host
+PASS Redis is not published on the host
+PASS API port is published on 127.0.0.1 only
+PASS frontend port is published on 127.0.0.1 only
+PASS Redis password is not on the redis-server command line
+PASS Redis requires its password
+    redis: maxmemory=268435456 policy=noeviction save='3600 1 300 100 60 10000'
+PASS redis (state store) runs with maxmemory > 0, noeviction, RDB snapshots on (Z17)
+    redis-cache: maxmemory=134217728 policy=allkeys-lru save=''
+PASS redis-cache (cache store) runs with maxmemory > 0, allkeys-lru, no persistence (Z17)
+PASS redis-cache is not published on the host
+PASS redis-cache requires its password
+    redis: REDIS_MAXMEMORY must be a positive size such as 256mb or 1gb (0 would mean no limit)
+PASS redis refuses REDIS_MAXMEMORY=0 (no limit; Z17)
+    redis-cache: REDIS_CACHE_MAXMEMORY must be a positive size such as 128mb or 1gb (0 would mean no limit)
+PASS redis-cache refuses REDIS_CACHE_MAXMEMORY=0 (no limit; Z17)
+PASS frontend command execs 'next start'
+PASS frontend command does not run 'next dev'
+PASS frontend command does not build (built once by frontend-build; a restart never rebuilds)
+PASS frontend-build completed
+PASS frontend serves a production build (.next/BUILD_ID)
+PASS home page is not a dev-server page (no HMR / react-refresh)
+PASS frontend runs with NODE_ENV=production
+PASS frontend environment holds no server secret
+PASS built frontend bundle contains none of the server secrets (SSR_FORWARD_SECRET included)
+PASS API and frontend server share SSR_FORWARD_SECRET
+    prod-check: SSR_FORWARD_SECRET is shorter than 32 characters
+PASS prod-check refuses a short SSR_FORWARD_SECRET
+PASS backend-api runs as a non-root user
+PASS event-poller runs as a non-root user
+PASS event-poller-nft-transfer runs as a non-root user
+PASS frontend runs as a non-root user
+PASS backend-api is running
+PASS backend-api restarts unless stopped
+PASS event-poller is running
+PASS event-poller restarts unless stopped
+PASS event-poller-nft-transfer is running
+PASS event-poller-nft-transfer restarts unless stopped
+PASS frontend is running
+PASS frontend restarts unless stopped
+PASS postgres is running
+PASS postgres restarts unless stopped
+PASS redis is running
+PASS redis restarts unless stopped
+PASS redis-cache is running
+PASS redis-cache restarts unless stopped
+    PASS env (docker inspect) backend-api: 68 variables as in the expected table
+    PASS env (docker inspect) backend-build: 1 variables as in the expected table
+    PASS env (docker inspect) deps: 0 variables as in the expected table
+    PASS env (docker inspect) event-poller: 68 variables as in the expected table
+    PASS env (docker inspect) event-poller-nft-transfer: 68 variables as in the expected table
+    PASS env (docker inspect) frontend: 8 variables as in the expected table
+    PASS env (docker inspect) frontend-build: 7 variables as in the expected table
+    PASS env (docker inspect) frontend-config: 62 variables as in the expected table
+    PASS env (docker inspect) migrate: 8 variables as in the expected table
+    PASS env (docker inspect) postgres: 3 variables as in the expected table
+    PASS env (docker inspect) prod-check: 5 variables as in the expected table
+    PASS env (docker inspect) redis: 2 variables as in the expected table
+    PASS env (docker inspect) redis-cache: 2 variables as in the expected table
+PASS every container's effective environment (docker inspect) is exactly the expected table
+prod-profile: 78 passed, 0 failed
+--- teardown

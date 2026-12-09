@@ -12,6 +12,11 @@ import type {
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { columns } from './columns';
+import {
+  TRADING_BOARD_TABS,
+  type TradingBoardTab,
+  tradingBoardQueryParams,
+} from './query-params';
 import { TimeRangeTabs } from './time-range-tabs';
 
 export default function Collections({
@@ -22,17 +27,9 @@ export default function Collections({
   hasLimit?: boolean;
 }) {
   const router = useRouter();
-  const [timeRange, setTimeRange] = useState<
-    'one_day' | 'one_week' | 'one_month'
-  >('one_day');
+  const [timeRange, setTimeRange] = useState<TradingBoardTab>('one_day');
 
-  const params = {
-    timeRange,
-    chainId: defaultChain.id,
-    page: 1,
-    limit: 20,
-    isAllCollection: true,
-  };
+  const params = tradingBoardQueryParams({ timeRange, chainId: defaultChain.id });
 
   const itemsQuery = useItemsQuery<
     typeof apiClient.collections.getTradingBoard,
@@ -55,8 +52,10 @@ export default function Collections({
     >
       <TimeRangeTabs
         value={timeRange}
-        // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-        onValueChange={(value) => setTimeRange(value as any)}
+        onValueChange={(value) => {
+          const tab = TRADING_BOARD_TABS.find((t) => t.value === value);
+          if (tab) setTimeRange(tab.value);
+        }}
       />
       <div className="w-full overflow-x-hidden flex-1">
         <DataTable

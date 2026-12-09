@@ -1,0 +1,5 @@
+migrate-1  | 2026/12/07 13:54:37 OK   202612070003_poller_transient_and_filled_wins.sql (11.44ms)
+migrate-1  | 2026/12/07 13:54:37 goose: successfully migrated database to version: 202612070003
+migrate-1  | 2026/12/07 14:57:45 OK   202612070004_order_asset_item_index.sql (11.24ms)
+migrate-1  | 2026/12/07 14:57:45 goose: successfully migrated database to version: 202612070004
+normal stack API log after the restart: [14:57:53.790] INFO (1): OrderShapeSweepService order shape sweep: 0 order(s) invalidated

@@ -1,0 +1,194 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "src/core/dao/stale-writes.review10.dbtest.ts"
+
+  console.log
+    T1 sync without head: owner rows [{"id":"713d42f2-f312-11f1-b177-0242ac130005","owner":"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","block":100}]
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:194:13)
+
+  console.log
+    T1 reorg: first attempt -> applied; owner rows [{"id":"71403c78-f312-11f1-b177-0242ac130005","owner":"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","block":300}]; de-dup keys 1
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:227:13)
+
+  console.log
+    T2 defer race: re-derived at 100; row {"status":"resolved","block":200}
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:275:13)
+
+  console.log
+    T2 failure race: row {"status":"resolved","block":100}
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:298:13)
+
+[95m[Nest] 20764  - [39m12/08/2026, 10:19:56 PM [95m  DEBUG[39m [38;5;3m[AssetService] [39m[95mupdateAssetsByQueue - [{"chainId":"1868","ownerAddress":"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}] logRunDuration : 0 s[39m
+  console.log
+    T3 in-place rewrite: owner rows []
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:326:13)
+
+[95m[Nest] 20764  - [39m12/08/2026, 10:19:56 PM [95m  DEBUG[39m [38;5;3m[AssetService] [39m[95mupdateAssetsByQueue - [{"chainId":"1868","ownerAddress":"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}] logRunDuration : 0 s[39m
+  console.log
+    T3 lagging provider: owner rows []
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:334:13)
+
+[95m[Nest] 20764  - [39m12/08/2026, 10:19:56 PM [95m  DEBUG[39m [38;5;3m[AssetService] [39m[95mupdateAssetsByQueue - [{"chainId":"1868","ownerAddress":"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"}] logRunDuration : 0 s[39m
+FAIL src/core/dao/stale-writes.review10.dbtest.ts
+  review 10: older / unknown-age writes never override a newer chain fact (Postgres)
+    ✕ T1: an ownership sync without the poller head records a burn (revert valid for the session head, never block 0) (20 ms)
+    ✕ T1 (shallow reorg): the poller burn with a stored read block above its head is retried until applied, never marked done unapplied (4 ms)
+    ✕ T2: a deferral for a newer block made during the retry is not erased by its resolution (21 ms)
+    ✕ T2: a failure recorded for a newer block during the retry advances the row and survives its resolution (13 ms)
+    ✕ T3: the provider refresh does not delete a row the poller rewrote in place to another owner (6 ms)
+    ✕ T3: a lagging provider does not delete a chain-read owner row of the wallet (3 ms)
+    ✓ T3 (kept): an unknown-age row of the wallet the provider does not list is still deleted (3 ms)
+
+  ● review 10: older / unknown-age writes never override a newer chain fact (Postgres) › T1: an ownership sync without the poller head records a burn (revert valid for the session head, never block 0)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        Object {
+    -     "block": 150,
+    +     "block": 100,
+          "id": "713d42f2-f312-11f1-b177-0242ac130005",
+    -     "owner": "0x0000000000000000000000000000000000000000",
+    +     "owner": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        },
+      ]
+
+      193 |     const rows = await ownerRow();
+      194 |     console.log(`T1 sync without head: owner rows ${JSON.stringify(rows)}`);
+    > 195 |     expect(rows).toEqual([{ id: rows[0].id, owner: ZERO, block: 150 }]);
+          |                  ^
+      196 |     expect(invalidated).toEqual([token.assetId]);
+      197 |   });
+      198 |
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:195:18)
+
+  ● review 10: older / unknown-age writes never override a newer chain fact (Postgres) › T1 (shallow reorg): the poller burn with a stored read block above its head is retried until applied, never marked done unapplied
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      228 |     // either the burn is applied, or the event is NOT marked done (retried)
+      229 |     const applied = afterFirst[0]?.owner === ZERO;
+    > 230 |     expect(applied || keys.size === 0).toBe(true);
+          |                                        ^
+      231 |     // the branch is mined past 300: the retry applies the burn
+      232 |     nodeHead = 310;
+      233 |     await poller.applyTransfer(target, 250);
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:230:40)
+
+  ● review 10: older / unknown-age writes never override a newer chain fact (Postgres) › T2: a deferral for a newer block made during the retry is not erased by its resolution
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "block": 200,
+    -   "status": "retrying",
+    +   "status": "resolved",
+      }
+
+      275 |     console.log(`T2 defer race: re-derived at ${read}; row ${JSON.stringify(row)}`);
+      276 |     expect(read).toEqual([100]);
+    > 277 |     expect(row).toEqual({ status: 'retrying', block: 200 });
+          |                 ^
+      278 |     // the next retry re-derives at block 200 and resolves
+      279 |     const again = await retryWith(order.id, async () => undefined);
+      280 |     expect(again).toEqual([200]);
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:277:17)
+
+  ● review 10: older / unknown-age writes never override a newer chain fact (Postgres) › T2: a failure recorded for a newer block during the retry advances the row and survives its resolution
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "block": 200,
+    -   "status": "retrying",
+    +   "block": 100,
+    +   "status": "resolved",
+      }
+
+      297 |     const row = await deadLetter(order.id);
+      298 |     console.log(`T2 failure race: row ${JSON.stringify(row)}`);
+    > 299 |     expect(row).toEqual({ status: 'retrying', block: 200 });
+          |                 ^
+      300 |   });
+      301 |
+      302 |   const providerRefresh = (between: () => Promise<unknown>) => {
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:299:17)
+
+  ● review 10: older / unknown-age writes never override a newer chain fact (Postgres) › T3: the provider refresh does not delete a row the poller rewrote in place to another owner
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    -     300,
+    -   ],
+    - ]
+    + Array []
+
+      325 |     const rows = await ownerRow();
+      326 |     console.log(`T3 in-place rewrite: owner rows ${JSON.stringify(rows)}`);
+    > 327 |     expect(rows.map((r) => [r.owner, r.block])).toEqual([[B, 300]]);
+          |                                                 ^
+      328 |   });
+      329 |
+      330 |   it('T3: a lagging provider does not delete a chain-read owner row of the wallet', async () => {
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:327:49)
+
+  ● review 10: older / unknown-age writes never override a newer chain fact (Postgres) › T3: a lagging provider does not delete a chain-read owner row of the wallet
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    -     300,
+    -   ],
+    - ]
+    + Array []
+
+      333 |     const rows = await ownerRow();
+      334 |     console.log(`T3 lagging provider: owner rows ${JSON.stringify(rows)}`);
+    > 335 |     expect(rows.map((r) => [r.owner, r.block])).toEqual([[A, 300]]);
+          |                                                 ^
+      336 |   });
+      337 |
+      338 |   it('T3 (kept): an unknown-age row of the wallet the provider does not list is still deleted', async () => {
+
+      at Object.<anonymous> (core/dao/stale-writes.review10.dbtest.ts:335:49)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 1 passed, 7 total
+Snapshots:   0 total
+Time:        2.116 s, estimated 3 s
+Ran all test suites matching /src\/core\/dao\/stale-writes.review10.dbtest.ts/i.
+ ELIFECYCLE  Command failed with exit code 1.

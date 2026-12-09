@@ -1,0 +1,88 @@
+# T6 (+ B6 fee arithmetic) — worker W5
+
+## RED (server) — new apps/server/src/core/order-shape/order-shape-fees.spec.ts next to the BASELINE order-shape.ts (temp copy, removed)
+$ pnpm --filter @lootex-core/server test -- zz-baseline-w5/order-shape-fees   # new spec next to the BASELINE order-shape.ts
+    ✕ the creator-fee recipient makes an offer on its own collection (no fee to itself) (1 ms)
+    ✕ the creator-fee recipient makes an collection-offer on its own collection (no fee to itself)
+    ✕ the marketplace fee recipient makes an offer
+    ✕ the marketplace fee recipient makes an collection-offer
+    ✕ a maker who receives both fees makes an offer with no fee item at all (1 ms)
+    ✓ the creator-fee recipient lists: its own share stays in its proceeds
+    ✓ the marketplace fee recipient lists: its own share stays in its proceeds (1 ms)
+    ✓ both fee recipients lists: its own share stays in its proceeds
+    ✓ a listing by a fee recipient that still carries a fee item to itself is accepted (its own money; older clients built it)
+    ✓ listing: one merged item of both fees
+    ✓ offer: one merged item of both fees
+    ✓ collection-offer: one merged item of both fees (1 ms)
+    ✓ two separate items of the same sum are accepted as well (the check is on the sum)
+    ✓ the due sum is each fee rounded on its own, not the summed percentage rounded once
+    ✓ zero percentages need no fee item
+    ✕ a creator fee raised after signing: "fee-changed", naming the fee and the new percentage
+    ✕ a fee recipient changed after signing: "fee-changed" (1 ms)
+    ✕ a fee lowered after signing: "fee-changed", more than its fee
+    ✕ a misconfigured fee percentage (1e-7) refuses every order (fee-policy), never a float guess (1 ms)
+    ✕ a misconfigured fee percentage (-0) refuses every order (fee-policy), never a float guess
+    ✕ a misconfigured fee percentage (2.555) refuses every order (fee-policy), never a float guess
+    ✕ a misconfigured fee percentage (101) refuses every order (fee-policy), never a float guess
+    ✕ a misconfigured fee percentage (NaN) refuses every order (fee-policy), never a float guess (1 ms)
+    ✕ feeDue refuses what parseFeePercent refuses (2 ms)
+    ✕ accepted, no fee to the maker, each recipient paid exactly its due (33 ms)
+Tests:       37 failed, 18 passed, 55 total
+
+## RED (client) — new src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts against BASELINE fees.ts + format-order-params.ts + order-shape.ts (temp copy, removed)
+$ pnpm --filter @lootex-core/client test -- zzw5   # new test against BASELINE fees.ts + format-order-params.ts + order-shape.ts
+   × fee items when the maker is a fee recipient (T6) > the creator-fee recipient makes a OFFER on its own collection: no item to itself, accepted by the server rules 5ms
+   × fee items when the maker is a fee recipient (T6) > the creator-fee recipient makes a COLLECTION_OFFER on its own collection: no item to itself, accepted by the server rules 0ms
+   × fee items when the maker is a fee recipient (T6) > the marketplace fee recipient lists: its share stays in its proceeds 0ms
+   × fee items when the maker is a fee recipient (T6) > a zero fee and a fee to the maker build nothing 1ms
+   × fee items when the maker is a fee recipient (T6) > fees that take the whole price of a listing are refused when building 1ms
+   × property (seeded): every combination of coinciding recipients passes the server rules > 600 random orders 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ …(3) ] to deeply equal [ …(2) ]
+AssertionError: expected [ …(3) ] to deeply equal [ …(2) ]
+AssertionError: expected [ { itemType: 1, …(4) } ] to deeply equal []
+AssertionError: expected [Function] to throw an error
+AssertionError: {"i":44,"orderType":"LISTING","maker":"0x1000000000000000000000000000000000000001","fees":[{"percentage":7.77,"recipient":"0x1000000000000000000000000000000000000001"}],"quantity":1,"native":true}: expected 2 to be 1 // Object.is equality
+      Tests  6 failed | 2 passed (8)
+
+## RED (e2e) e2e/tests/26-fee-recipients.test.ts — NOT captured: from this worker the e2e anvil (127.0.0.1:18545) did not answer (global-setup: 'is not an anvil node'). Expected red on the baseline stack: the first scenario fails at makeOffer with 'Order shape not accepted: the order pays <bidder> 0, less than its fee'.
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- order-shape-fees fee-percent order-shape.spec
+Test Suites: 3 passed, 3 total
+Tests:       189 passed, 189 total
+$ (apps/client) npx vitest run --reporter=verbose ...fee-recipients ...order-shape.test ...listing-breakdown ...fee-changed
+ ✓ src/utils/fee-changed.test.ts > the modals recognise the server refusing a stale fee > matches the reason the validator gives (as the API error carries it)
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > the creator-fee recipient makes a OFFER on its own collection: no item to itself, accepted by the server rules
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > the creator-fee recipient makes a COLLECTION_OFFER on its own collection: no item to itself, accepted by the server rules
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > the marketplace fee recipient lists: its share stays in its proceeds
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > one address due both fees: one merged item, each fee rounded on its own
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > a zero fee and a fee to the maker build nothing
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > a percentage the parser refuses (1e-7) throws instead of being guessed
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > fees that take the whole price of a listing are refused when building
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > property (seeded): every combination of coinciding recipients passes the server rules > 600 random orders
+ ✓ src/sdk/order/order-shape.test.ts > order-shape.ts and fee-percent.ts are each one file in two places > the client copy of order-shape.ts is byte-identical to the server original
+ ✓ src/sdk/order/order-shape.test.ts > order-shape.ts and fee-percent.ts are each one file in two places > the client copy of fee-percent.ts is byte-identical to the server original
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > LISTING (native: true), 300 random prices, quantities and fees
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > LISTING (native: false), 300 random prices, quantities and fees
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > OFFER (native: false), 300 random prices, quantities and fees
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > COLLECTION_OFFER (native: false), 300 random prices, quantities and fees
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > what the purchase modal shows is what Seaport takes: the listing total, all of it in one currency
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > what the accept-offer modal shows: the offer minus the fees the order itself carries
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 1 x 1
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 0.000000000000000039 x 1
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 0.333333333333333333 x 7
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 1 x 1
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 1 x 3
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 1 x 1
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > the old formula showed a creator-fee recipient its own fee deducted (and rounded differently)
+ Test Files  8 passed (8)
+      Tests  62 passed (62)
+
+GREEN (e2e 26): pending coordinator rebuild (also needs the harness handoff W5-H1)
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 26. fee recipients who trade (T6) > the creator-fee recipient makes an offer on its own collection; accepting it pays the seller the whole offer
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > the marketplace fee recipient lists: its share stays in its proceeds, the creator fee is paid
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > the marketplace fee recipient makes an offer: only the creator fee item
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > one address due both fees (marketplace = creator recipient) is paid once, the sum, in one item

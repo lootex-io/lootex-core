@@ -14,10 +14,12 @@ import {
 } from '@/components/ui/tooltip';
 import { apiClient } from '@/lib/lootex';
 import { cn } from '@/lib/utils';
-import { useOrigin } from '@/utils/use-origin';
-import { useQuery } from '@tanstack/react-query';
+import { defaultChain } from '@/lib/wagmi';
 import type { Asset } from '@/sdk/exports/asset';
 import { getChain } from '@/sdk/exports/chains';
+import { safeUrl } from '@/utils/safe-url';
+import { useOrigin } from '@/utils/use-origin';
+import { useQuery } from '@tanstack/react-query';
 import { ExternalLinkIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useConnection } from 'wagmi';
@@ -138,7 +140,7 @@ export const AssetTemplate = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="secondary" size="icon" asChild>
-                  <Link href={assetLink ?? '#'} target="_blank">
+                  <Link href={safeUrl(assetLink) ?? '#'} target="_blank">
                     <ExternalLinkIcon className="w-4 h-4" />
                   </Link>
                 </Button>
@@ -243,7 +245,9 @@ export const AssetTemplate = ({
             </span>
             <PriceCell
               price={collection?.floorPrice?.toString() ?? '--'}
-              symbol={collection?.priceSymbol ?? 'ETH'}
+              symbol={
+                collection?.priceSymbol ?? defaultChain.nativeCurrency.symbol
+              }
               className="text-xs md:text-sm"
             />
           </div>

@@ -1,0 +1,134 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/log/v16-url-paths.spec.ts"
+
+FAIL src/core/log/v16-url-paths.spec.ts
+  V16: URL paths in log lines
+    ✕ import failed for ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG/1.json (2 ms)
+    ✕ GET https://ipfs.io/ipfs/QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG/7 504 (1 ms)
+    ✕ https://meta.example.com/token/1.json?sig=abc#x
+    ✕ https://user:pw@meta.example.com/api/token/12
+    ✕ https://meta.example.com/0xabababababababababababababababababababab/3 (1 ms)
+    ✕ ar://abc123/meta.json
+    ✓ https://rpc.example/v2/E2EKEY0123
+    ✓ https://eth-mainnet.g.alchemy.com/v2/abcdef123456 (1 ms)
+    ✓ https://mainnet.infura.io/v3/0123456789abcdef
+    ✓ http://rpc-proxy:8545/api
+    ✓ https://node.internal.example/mykey123secret
+    ✓ https://api.provider.io/v1/9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c/x
+    ✓ https://cdn.example.com/a/9f8a7b6c-5d4e-3f2a-1b0c-9d8e7f6a5b4c
+    ✓ wss://ws.example:8546/ws/KEY
+    ✓ postgres://u:p@db:5432/dex
+
+  ● V16: URL paths in log lines › import failed for ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG/1.json
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "import failed for ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG/1.json"
+    Received: "import failed for ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG"
+
+      46 |     ['postgres://u:p@db:5432/dex', 'postgres://db:5432'],
+      47 |   ])('%s', (input, expected) => {
+    > 48 |     expect(urlsToHost(input)).toBe(expected);
+         |                               ^
+      49 |     expect(redactText(input)).toBe(expected);
+      50 |   });
+      51 | });
+
+      at core/log/v16-url-paths.spec.ts:48:31
+
+  ● V16: URL paths in log lines › GET https://ipfs.io/ipfs/QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG/7 504
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "GET https://ipfs.io/ipfs/QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG/7 504"
+    Received: "GET https://ipfs.io 504"
+
+      46 |     ['postgres://u:p@db:5432/dex', 'postgres://db:5432'],
+      47 |   ])('%s', (input, expected) => {
+    > 48 |     expect(urlsToHost(input)).toBe(expected);
+         |                               ^
+      49 |     expect(redactText(input)).toBe(expected);
+      50 |   });
+      51 | });
+
+      at core/log/v16-url-paths.spec.ts:48:31
+
+  ● V16: URL paths in log lines › https://meta.example.com/token/1.json?sig=abc#x
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://meta.example.com/token/1.json"
+    Received: "https://meta.example.com"
+
+      46 |     ['postgres://u:p@db:5432/dex', 'postgres://db:5432'],
+      47 |   ])('%s', (input, expected) => {
+    > 48 |     expect(urlsToHost(input)).toBe(expected);
+         |                               ^
+      49 |     expect(redactText(input)).toBe(expected);
+      50 |   });
+      51 | });
+
+      at core/log/v16-url-paths.spec.ts:48:31
+
+  ● V16: URL paths in log lines › https://user:pw@meta.example.com/api/token/12
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://meta.example.com/api/token/12"
+    Received: "https://meta.example.com"
+
+      46 |     ['postgres://u:p@db:5432/dex', 'postgres://db:5432'],
+      47 |   ])('%s', (input, expected) => {
+    > 48 |     expect(urlsToHost(input)).toBe(expected);
+         |                               ^
+      49 |     expect(redactText(input)).toBe(expected);
+      50 |   });
+      51 | });
+
+      at core/log/v16-url-paths.spec.ts:48:31
+
+  ● V16: URL paths in log lines › https://meta.example.com/0xabababababababababababababababababababab/3
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://meta.example.com/0xabababababababababababababababababababab/3"
+    Received: "https://meta.example.com"
+
+      46 |     ['postgres://u:p@db:5432/dex', 'postgres://db:5432'],
+      47 |   ])('%s', (input, expected) => {
+    > 48 |     expect(urlsToHost(input)).toBe(expected);
+         |                               ^
+      49 |     expect(redactText(input)).toBe(expected);
+      50 |   });
+      51 | });
+
+      at core/log/v16-url-paths.spec.ts:48:31
+
+  ● V16: URL paths in log lines › ar://abc123/meta.json
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ar://abc123/meta.json"
+    Received: "ar://abc123"
+
+      46 |     ['postgres://u:p@db:5432/dex', 'postgres://db:5432'],
+      47 |   ])('%s', (input, expected) => {
+    > 48 |     expect(urlsToHost(input)).toBe(expected);
+         |                               ^
+      49 |     expect(redactText(input)).toBe(expected);
+      50 |   });
+      51 | });
+
+      at core/log/v16-url-paths.spec.ts:48:31
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 9 passed, 15 total
+Snapshots:   0 total
+Time:        1.884 s
+Ran all test suites matching /src\/core\/log\/v16-url-paths.spec.ts/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "src/core/log/v16-url-paths.spec.ts"`
+Exit status 1

@@ -1,0 +1,11 @@
+// @ts-nocheck
+// RED ONLY (review 7 Y2 / W3 H2): parseOrderResponse as found built the
+// Seaport parameters from signedItems() unconditionally; this makes the new
+// fulfilmentItems() behave exactly like that.
+jest.mock('@/core/order-shape/signed-items', () => {
+  const actual = jest.requireActual('@/core/order-shape/signed-items');
+  return {
+    ...actual,
+    fulfilmentItems: (assets) => ({ offer: actual.signedItems(assets, 0), consideration: actual.signedItems(assets, 1) }),
+  };
+});

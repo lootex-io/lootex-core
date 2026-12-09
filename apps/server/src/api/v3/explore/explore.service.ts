@@ -9,6 +9,7 @@ import {
   Contract,
   Currency,
   Wallet,
+  ACTIVE_USER_WALLETS_SQL, // review 9 S2: raw SQL reads user_wallets only through it
 } from '@/model/entities';
 import { Op, QueryTypes, where, fn, col, QueryOptions } from 'sequelize';
 import { Category } from '@/api/v3/order/order.interface';
@@ -30,7 +31,49 @@ import { Cacheable, getCacheKey } from '@/common/decorator/cacheable.decorator';
 import { OrderService } from '../order/order.service';
 import { TestnetChainIds } from '@/common/libs/libs.service';
 import { ExploreCoreService } from '@/api/v3/explore/explore-core.service';
-import { CacheService } from '@/common/cache';
+import { ResponseCacheService } from '@/common/cache/response-cache.service';
+import { ethers } from 'ethers';
+import { likeLiteral } from '@/api/v3/collection/collection-keyword-search';
+import { offerableSql } from '@/core/dao/offerable-order';
+
+/** U4: the collection's stored best collection offer, while offerable */
+const collectionOfferOfferableSql = offerableSql('collection_offer_so');
+
+/**
+ * Review 6, X23: the stored best-order pointer `column` names no offerable
+ * order (NULL, or an order that was closed / quarantined since). The other
+ * half of a "sorted by that order's price" union, whose join requires the
+ * order to be offerable.
+ */
+const BEST_SO_OFFERABLE_SQL = offerableSql('best_so');
+const withoutOfferableSql = (columnSql: string): string =>
+  `NOT EXISTS (SELECT 1 FROM seaport_order best_so WHERE best_so.id = ${columnSql} AND ${BEST_SO_OFFERABLE_SQL})`;
+const WITHOUT_BEST_LISTING_SQL = withoutOfferableSql('ae.best_listing_order_id');
+const WITHOUT_BEST_OFFER_SQL = withoutOfferableSql('ae.best_offer_order_id');
+const BEST_LISTING_OFFERABLE_SQL = offerableSql('l_so');
+const BEST_OFFER_OFFERABLE_SQL = offerableSql('o_so');
+
+/** the collection of `ae` has no offerable best collection offer (X23) */
+const WITHOUT_COLLECTION_OFFER_SQL = `NOT EXISTS (SELECT 1 FROM collections best_c
+  JOIN seaport_order best_so ON best_so.id = best_c.best_collection_offer_order_id
+  WHERE best_c.id = ae.collection_id AND ${BEST_SO_OFFERABLE_SQL})`;
+
+/**
+ * Review 8 (browser flake of collection-controls step 7): every page of an
+ * asset list is read with LIMIT / OFFSET, and the sort keys (price, created
+ * at, view count) tie — 50 assets of the e2e collection have 44 distinct
+ * `asset_created_at`. Postgres orders tied rows arbitrarily and differently
+ * per LIMIT / OFFSET (top-N heapsort), so page 2 repeated a row of page 1
+ * and dropped another. The asset id ends every ORDER BY of a paged query:
+ * the order is total, pages are disjoint and cover the list.
+ */
+const ASSET_ID_TIE_BREAK = 'ae.asset_id asc';
+export const pagedOrderSql = (sortSql: string[]): string[] =>
+  sortSql.some((key) => /^ae\.asset_id\b/i.test(key.trim()))
+    ? sortSql
+    : [...sortSql, ASSET_ID_TIE_BREAK];
+const tieBrokenSql = (sortSql: string[], option: { paging: boolean; counting: boolean }) =>
+  option.counting ? sortSql : option.paging || sortSql.length > 0 ? pagedOrderSql(sortSql) : sortSql;
 
 @Injectable()
 export class ExploreService {
@@ -59,11 +102,39 @@ export class ExploreService {
     private collectionService: CollectionService,
     private orderService: OrderService,
     private configService: ConfigService,
-    private cacheService: CacheService,
 
     @Inject(ProviderTokens.Sequelize)
     private readonly sequelizeInstance: Sequelize,
+    // review 7, Y1: counts per query are derived values keyed by request
+    // input: the evictable cache store; absent (tests) = cache off
+    private readonly responseCache?: ResponseCacheService,
   ) { }
+
+  /**
+   * U12: the contract a `0x…` keyword names, or none. Only a well-formed
+   * address is looked up (`0x\` cast to bytea was a 500), as bytes of its
+   * lowercase or checksummed text (the forms stored in `contract.address`).
+   */
+  private async contractByKeyword(
+    keywords: string,
+  ): Promise<{ id: string } | undefined> {
+    if (!/^0x[0-9a-f]{40}$/.test(keywords)) {
+      return undefined;
+    }
+    const [contract] = (await this.sequelizeInstance.query(
+      `SELECT id FROM contract
+        WHERE address IN (convert_to(:lower, 'utf8'), convert_to(:checksum, 'utf8'))
+        LIMIT 1`,
+      {
+        replacements: {
+          lower: keywords,
+          checksum: ethers.utils.getAddress(keywords),
+        },
+        type: QueryTypes.SELECT,
+      },
+    )) as { id: string }[];
+    return contract;
+  }
 
   async assets(filter: keywordsAssetsQueryDTO) {
     try {
@@ -123,20 +194,13 @@ export class ExploreService {
       if (filter.keywords && filter.keywords.length > 0) {
         const keywords = filter.keywords.join(' ').toLowerCase();
         if (keywords.length >= 3 && keywords.startsWith('0x')) {
-          const [contract] = await this.sequelizeInstance.query(
-            `SELECT id FROM contract WHERE address = :address::bytea LIMIT 1`,
-            {
-              replacements: { address: keywords }, // keywords 已經是 lowercase 且包含 0x
-              type: QueryTypes.SELECT,
-            },
-          );
+          const contract = await this.contractByKeyword(keywords);
 
           if (contract) {
-            const contractId = (contract as any).id;
+            const contractId = contract.id;
             // Use CTE to leverage "asset" table index (contract_id) instead of scanning asset_extra
-            idsSql.push(
-              `select id from asset where contract_id = '${contractId}'`
-            );
+            idsSql.push(`select id from asset where contract_id = :keywordContractId`);
+            replacements.keywordContractId = contractId;
           } else {
             return { rows: [], count: 0 };
           }
@@ -152,7 +216,8 @@ export class ExploreService {
           idsSql.push(
             `select id from asset where lower(name) like :keywordsLike`,
           );
-          replacements.keywordsLike = `%${keywords}%`;
+          // U20: `%`, `_` and `\` in a keyword are matched literally
+          replacements.keywordsLike = `%${likeLiteral(keywords)}%`;
         }
       }
 
@@ -175,7 +240,7 @@ export class ExploreService {
       if (filter.username) {
         idsSql.push(
           `select aea.asset_id as id from asset_as_eth_account aea 
-           inner join user_wallets uw on aea.owner_address = uw.address 
+           inner join ${ACTIVE_USER_WALLETS_SQL} uw on aea.owner_address = uw.address 
            inner join user_accounts ua on uw.account_id = ua.id 
            where ua.username = :username and aea.quantity != '0'`,
         );
@@ -207,7 +272,7 @@ export class ExploreService {
           NOT EXISTS (
             SELECT 1
             FROM asset_as_eth_account aaea
-            INNER JOIN user_wallets uw ON aaea.owner_address = uw.address
+            INNER JOIN ${ACTIVE_USER_WALLETS_SQL} uw ON aaea.owner_address = uw.address
             INNER JOIN user_accounts ua ON uw.account_id = ua.id
             WHERE aaea.asset_id = ae.asset_id
               AND ua.username = :excludeUsername
@@ -234,25 +299,27 @@ export class ExploreService {
         }
       }
 
-      if (filter.isVerified)
-        whereSql.push(`c.is_verified = ${filter.isVerified}`);
+      if (filter.isVerified) {
+        whereSql.push(`c.is_verified = :isVerified`);
+        replacements.isVerified = !!filter.isVerified;
+      }
       whereSql.push(
         `c.block != :blockStatus`, // 確保 collection 沒有被封鎖
       );
 
       // 排序
-      const orderBys: string[] = [];
-      const defaultOrderBy = 'ae.asset_created_at desc';
+      const orderBySql: string[] = [];
+      const defaultOrderSql = 'ae.asset_created_at desc';
       if (filter.sortBy && filter.sortBy.length > 0) {
         const sortBy = filter.sortBy[0];
         if (sortBy === 'bestListPrice' || sortBy === '-bestListPrice') {
           // TODO: 改用 asset_extra.best_listing_per_price
           const isDesc = sortBy.startsWith('-');
           // join seaport_order，排序用 o.price，最後補 asset_created_at DESC
-          orderBys.push(
+          orderBySql.push(
             `ae.best_listing_per_price ${isDesc ? 'DESC' : 'ASC'} NULLS LAST`,
           );
-          orderBys.push('ae.asset_created_at DESC');
+          orderBySql.push('ae.asset_created_at DESC');
           // 加入價格過濾條件（只對有 listing 的資產有效）
           if (filter.priceMin) {
             whereSql.push('(ae.best_listing_per_price >= :priceMin)');
@@ -269,18 +336,18 @@ export class ExploreService {
           // 修正：join seaport_order，排序用 o.price
           // 只查詢有 offer 的資產，利用部分索引
           whereSql.push('ae.best_offer_order_id IS NOT NULL');
-          orderBys.push(
+          orderBySql.push(
             `ae.best_offer_per_price ${isDesc ? 'DESC' : 'ASC'} NULLS LAST`,
           );
-          orderBys.push('ae.asset_created_at DESC');
+          orderBySql.push('ae.asset_created_at DESC');
         } else if (sortBy === 'lastCreatedListingAt')
-          orderBys.push('ae.last_created_listing_at DESC NULLS LAST');
-        else if (sortBy === 'viewCount') orderBys.push('ae.view_count desc');
+          orderBySql.push('ae.last_created_listing_at DESC NULLS LAST');
+        else if (sortBy === 'viewCount') orderBySql.push('ae.view_count desc');
         else if (sortBy === 'createdAt')
-          orderBys.push('ae.asset_created_at desc');
-        else orderBys.push(defaultOrderBy);
+          orderBySql.push('ae.asset_created_at desc');
+        else orderBySql.push(defaultOrderSql);
       } else {
-        orderBys.push(defaultOrderBy);
+        orderBySql.push(defaultOrderSql);
       }
 
       // 如果排序用 o.price，SQL 需 join seaport_order
@@ -294,7 +361,8 @@ export class ExploreService {
 
       joinSql += ` inner join collections c on c.id = ae.collection_id`; // 為了 collections.block
 
-      const sql = `${cteSql}select ae.asset_id as id from asset_extra ae ${joinSql} where ${whereSql.join(' and ')} order by ${orderBys.join(',')} limit :limit offset :offset`;
+      const orderByListSql = pagedOrderSql(orderBySql);
+      const sql = `${cteSql}select ae.asset_id as id from asset_extra ae ${joinSql} where ${whereSql.join(' and ')} order by ${orderByListSql.join(',')} limit :limit offset :offset`;
 
       const sqlOption = {
         replacements: replacements,
@@ -325,7 +393,7 @@ export class ExploreService {
       }
       return { rows, count };
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 
@@ -337,12 +405,11 @@ export class ExploreService {
 
       const idsSql: string[] = [];
       const joinsSql: string[] = [];
-      const whereSql: string[] = chainId ? ['ae.chain_id = :chainId'] : [];
+      const whereSql: string[] = [];
+      if (chainId) whereSql.push('ae.chain_id = :chainId');
       // production block Mumbai testnet
       if (this.configService.get('NODE_ENV') == 'production') {
-        whereSql.push(
-          `NOT (ae.chain_id = ANY (ARRAY[${TestnetChainIds.join(',')}]))`,
-        );
+        whereSql.push(`NOT (ae.chain_id = ANY (ARRAY[:testnetChainIds]::int[]))`);
       }
       const assetIds: string[] = [];
       const collectionIds: string[] = [];
@@ -356,10 +423,10 @@ export class ExploreService {
       let orderStatusCollectionOffer = false;
 
       const emptyRes = { rows: [], count: 0 };
+      let keywordContractId: string | undefined;
 
       if (filter.orderStatus) {
         const orderStatus = filter.orderStatus.toString();
-        const oWhere = ['is_fillable = true'];
 
         // LISTING
         if (filter.orderStatus.includes(Category.LISTING)) {
@@ -419,7 +486,8 @@ export class ExploreService {
           // orderWhereSql.push(
           //   `collection_offer_collection.best_collection_offer_order_id IS NOT NULL`,
           // );
-          orderWhereSql.push(...oWhere.map((e) => `collection_offer_so.${e}`));
+          // U4: the one offerable definition (was is_fillable only)
+          orderWhereSql.push(collectionOfferOfferableSql);
         }
       }
 
@@ -451,20 +519,18 @@ export class ExploreService {
         // let assetWhere = [];
         if (keywords.startsWith('0x')) {
           // contract address
-          const [contract] = await this.sequelizeInstance.query(
-            `SELECT id FROM contract WHERE address = :address::bytea LIMIT 1`,
-            {
-              replacements: { address: keywords },
-              type: QueryTypes.SELECT,
-            },
-          );
+          const contract = await this.contractByKeyword(keywords);
           if (contract) {
-            whereSql.push(`ae.contract_id = '${(contract as any).id}'`);
+            whereSql.push(`ae.contract_id = :keywordContractId`);
+            keywordContractId = contract.id;
           } else {
             return { rows: [], count: 0 };
           }
         } else {
-          whereSql.push(`(lower(ae.asset_name) like :keywordsLike)`);
+          // review 3 (e2e 21): asset_extra has no asset_name column (every
+          // keyword search was a 500); match the asset's name as
+          // GET explore/assets does
+          idsSql.push(`select id from asset where lower(name) like :keywordsLike`);
         }
 
         // if (contractIds.length > 0) {
@@ -504,13 +570,13 @@ export class ExploreService {
       }
       if (filter.username) {
         idsSql.push(
-          `select aea.asset_id as id from asset_as_eth_account aea inner join user_wallets uw on aea.owner_address = uw.address inner join user_accounts ua on uw.account_id = ua.id where ua.username = :username and aea.quantity != '0'`,
+          `select aea.asset_id as id from asset_as_eth_account aea inner join ${ACTIVE_USER_WALLETS_SQL} uw on aea.owner_address = uw.address inner join user_accounts ua on uw.account_id = ua.id where ua.username = :username and aea.quantity != '0'`,
         );
       }
 
       if (filter.excludeUsername) {
         idsSql.push(
-          `select aea.asset_id as id from asset_as_eth_account aea inner join user_wallets uw on aea.owner_address = uw.address inner join user_accounts ua on uw.account_id = ua.id where ua.username != :excludeUsername and aea.quantity != '0'`,
+          `select aea.asset_id as id from asset_as_eth_account aea inner join ${ACTIVE_USER_WALLETS_SQL} uw on aea.owner_address = uw.address inner join user_accounts ua on uw.account_id = ua.id where ua.username != :excludeUsername and aea.quantity != '0'`,
         );
       }
 
@@ -550,11 +616,13 @@ export class ExploreService {
       whereSql.push(`c.block != :blockStatus`);
 
       if (filter.isVerified === true || filter.isVerified === false) {
-        whereSql.push(`ae.collection_is_verified = ${filter.isVerified}`);
+        // review 3 (e2e 21): asset_extra has no collection_is_verified
+        // column (a 500 for every isVerified request); `c` is joined above
+        whereSql.push(`c.is_verified = :isVerified`);
       }
 
       const createSql = (
-        sorts: string[],
+        sortSql: string[],
         option: { paging: boolean; counting: boolean } = {
           paging: true,
           counting: false,
@@ -562,22 +630,26 @@ export class ExploreService {
       ) => {
         const _joinSql = [...joinsSql, ...orderJoinsSql];
         const _whereSql = [...whereSql, ...orderWhereSql];
+        const orderListSql = tieBrokenSql(sortSql, option);
         return `${cteSql} select ${option.counting ? 'count(*) as count' : 'ae.asset_id as id'
           } from asset_extra ae ${_joinSql.join(' ')} where ${_whereSql.join(
             ' and ',
-          )} ${sorts.length > 0 ? 'order by ' + sorts.join(',') : ''}${option.paging ? ' limit :limit offset :offset' : ''
+          )} ${orderListSql.length > 0 ? 'order by ' : ''}${orderListSql.join(',')}${option.paging ? ' limit :limit offset :offset' : ''
           }`;
       };
 
       const sqlOption = {
         replacements: {
           chainId: chainId,
+          testnetChainIds: TestnetChainIds,
+          keywordContractId,
+          isVerified: filter.isVerified,
           contractIds: contractIds,
           collectionIds: collectionIds,
           collectionSlugs: filter.collectionSlugs,
           assetIds: assetIds,
           keywords: filter.keywords?.join(' '),
-          keywordsLike: `%${filter.keywords?.join(' ')?.toLowerCase()}%`,
+          keywordsLike: `%${likeLiteral(filter.keywords?.join(' ')?.toLowerCase() ?? '')}%`,
           contractAddress: `${filter.keywords?.join(' ')?.toLowerCase()}`,
           username: filter.username,
           excludeUsername: filter.excludeUsername,
@@ -593,11 +665,11 @@ export class ExploreService {
         type: QueryTypes.SELECT,
       };
 
-      let orderBys: string[] = [];
-      let defaultOrderBy = 'ae.asset_created_at desc';
-      const assetIdOrderBY = 'ae.asset_id asc';
+      let orderBySql: string[] = [];
+      let defaultOrderSql = 'ae.asset_created_at desc';
+      const assetIdOrderSql = 'ae.asset_id asc';
       if (collectionIds.length > 0) {
-        defaultOrderBy = 'ae.asset_created_at desc nulls last';
+        defaultOrderSql = 'ae.asset_created_at desc nulls last';
       }
       if (filter.sortBy && filter.sortBy.length > 0) {
         const sortByBestListPrice = filter.sortBy.find(
@@ -625,43 +697,43 @@ export class ExploreService {
           (e) => e.indexOf('rarityRanking') > -1,
         );
 
-        let sortByCreatedAtOrder = defaultOrderBy;
+        let sortByCreatedAtSql = defaultOrderSql;
         if (sortByCreatedAt && sortByCreatedAt === 'createdAt') {
-          sortByCreatedAtOrder = 'ae.asset_created_at ASC';
+          sortByCreatedAtSql = 'ae.asset_created_at ASC';
         }
 
         if (sortByLastCreatedListingAt) {
-          sortByCreatedAtOrder = 'ae.last_created_listing_at DESC NULLS LAST';
+          sortByCreatedAtSql = 'ae.last_created_listing_at DESC NULLS LAST';
         }
 
         if (sortByBestListPrice) {
-          orderBys = [
+          orderBySql = [
             `ae.best_listing_per_price ${sortByBestListPrice.startsWith('-') ? 'DESC NULLS LAST' : 'ASC'}`,
-            sortByCreatedAtOrder,
+            sortByCreatedAtSql,
           ];
           if (!orderStatusListing) {
             whereSql.push('ae.best_listing_order_id is null');
-            const sql1 = createSql([sortByCreatedAtOrder, assetIdOrderBY], {
+            const sql1 = createSql([sortByCreatedAtSql, assetIdOrderSql], {
               paging: false,
               counting: false,
             });
-            const sql1Count = createSql([], {
+            const count1Sql = createSql([], {
               paging: false,
               counting: true,
             });
             whereSql.pop();
-            orderBys.push(assetIdOrderBY);
-            const sql0 = createSql(orderBys, {
+            orderBySql.push(assetIdOrderSql);
+            const sql0 = createSql(orderBySql, {
               paging: false,
               counting: false,
             });
-            const sql0Count = createSql([], {
+            const count0Sql = createSql([], {
               paging: false,
               counting: true,
             });
             const ids = await this._unionFindAssets(
               sql0,
-              sql0Count,
+              count0Sql,
               sql1,
               offset,
               limit,
@@ -675,15 +747,15 @@ export class ExploreService {
                 filter.walletAddress ||
                 filter.collectionSlugs?.length > 0)
             ) {
-              const count0 = await this.getSqlCount(sql0Count, sqlOption);
+              const count0 = await this.getSqlCount(count0Sql, sqlOption);
               // const count0Res = await this.sequelizeInstance.query(
-              //   sql0Count,
+              //   count0Sql,
               //   sqlOption,
               // );
               // const count0 = parseInt((count0Res as any)[0].count, 10);
-              const count1 = await this.getSqlCount(sql1Count, sqlOption);
+              const count1 = await this.getSqlCount(count1Sql, sqlOption);
               // const count1Res = await this.sequelizeInstance.query(
-              //   sql1Count,
+              //   count1Sql,
               //   sqlOption,
               // );
               // const count1 = parseInt((count1Res as any)[0].count, 10);
@@ -698,26 +770,29 @@ export class ExploreService {
         } else if (sortByBestOfferPrice) {
           // 簡化邏輯：直接用 NULLS LAST 排序，不需要複雜的 union 查詢
           // 有 best_offer_per_price 的會排在前面，NULL 的會排在後面
-          orderBys = [
+          orderBySql = [
             `ae.best_offer_per_price ${sortByBestOfferPrice.startsWith('-') ? 'DESC NULLS LAST' : 'ASC NULLS LAST'}`,
-            sortByCreatedAtOrder,
+            sortByCreatedAtSql,
           ];
           // 不需要特殊處理 orderStatusOffer，NULLS LAST 會自動處理
         } else if (sortByBestCollectionOfferPrice) {
-          orderBys = [
+          orderBySql = [
             `collection_offer_so.price ${sortByBestCollectionOfferPrice.startsWith('-') ? 'DESC' : 'ASC'}`,
-            sortByCreatedAtOrder,
+            sortByCreatedAtSql,
           ];
 
           if (!orderStatusCollectionOffer) {
-            whereSql.push(
-              'collection_offer_collection.best_collection_offer_order_id is null',
-            );
-            const sql1 = createSql([sortByCreatedAtOrder, assetIdOrderBY], {
+            // X23 (review 6): "has none" means "has no OFFERABLE one" (a
+            // stored pointer may name an order that is no longer offerable).
+            // Correlated through ae.collection_id: this half has no join of
+            // collections (it named collection_offer_collection, which only
+            // the other half joins: a SQL error)
+            whereSql.push(WITHOUT_COLLECTION_OFFER_SQL);
+            const sql1 = createSql([sortByCreatedAtSql, assetIdOrderSql], {
               paging: false,
               counting: false,
             });
-            const sql1Count = createSql([], {
+            const count1Sql = createSql([], {
               paging: false,
               counting: true,
             });
@@ -727,20 +802,20 @@ export class ExploreService {
               'inner join collections collection_offer_collection on collection_offer_collection.id = ae.collection_id',
             );
             orderJoinsSql.push(
-              'inner join seaport_order collection_offer_so on collection_offer_so.id = collection_offer_collection.best_collection_offer_order_id and collection_offer_collection.best_collection_offer_order_id is not null',
+              `inner join seaport_order collection_offer_so on collection_offer_so.id = collection_offer_collection.best_collection_offer_order_id and ${collectionOfferOfferableSql}`,
             );
-            orderBys.push(assetIdOrderBY);
-            const sql0 = createSql(orderBys, {
+            orderBySql.push(assetIdOrderSql);
+            const sql0 = createSql(orderBySql, {
               paging: false,
               counting: false,
             });
-            const sql0Count = createSql([], {
+            const count0Sql = createSql([], {
               paging: false,
               counting: true,
             });
             const ids = await this._unionFindAssets(
               sql0,
-              sql0Count,
+              count0Sql,
               sql1,
               offset,
               limit,
@@ -754,15 +829,15 @@ export class ExploreService {
                 filter.walletAddress ||
                 filter.collectionSlugs?.length > 0)
             ) {
-              const count0 = await this.getSqlCount(sql0Count, sqlOption);
+              const count0 = await this.getSqlCount(count0Sql, sqlOption);
               // const count0Res = await this.sequelizeInstance.query(
-              //   sql0Count,
+              //   count0Sql,
               //   sqlOption,
               // );
               // const count0 = parseInt((count0Res as any)[0].count, 10);
-              const count1 = await this.getSqlCount(sql1Count, sqlOption);
+              const count1 = await this.getSqlCount(count1Sql, sqlOption);
               // const count1Res = await this.sequelizeInstance.query(
-              //   sql1Count,
+              //   count1Sql,
               //   sqlOption,
               // );
               // const count1 = parseInt((count1Res as any)[0].count, 10);
@@ -775,35 +850,35 @@ export class ExploreService {
             };
           }
         } else if (sortByLikeCount) {
-          orderBys.push(
+          orderBySql.push(
             `ae.like_count ${sortByLikeCount.startsWith('-') ? 'DESC' : 'ASC'}`,
           );
-          orderBys.push(sortByCreatedAtOrder);
+          orderBySql.push(sortByCreatedAtSql);
         } else if (sortByViewCount) {
-          orderBys.push(
+          orderBySql.push(
             `ae.view_count ${sortByViewCount.startsWith('-') ? 'DESC' : 'ASC'}`,
           );
-          orderBys.push(sortByCreatedAtOrder);
+          orderBySql.push(sortByCreatedAtSql);
         } else if (sortByRarityRanking) {
-          orderBys.push(
+          orderBySql.push(
             `ae.rarity_ranking ${sortByRarityRanking.startsWith('-') ? 'DESC' : 'ASC'
             }`,
           );
-          orderBys.push(sortByCreatedAtOrder);
+          orderBySql.push(sortByCreatedAtSql);
         } else {
-          orderBys.push(sortByCreatedAtOrder);
+          orderBySql.push(sortByCreatedAtSql);
         }
       } else {
-        orderBys = [defaultOrderBy];
+        orderBySql = [defaultOrderSql];
       }
 
       if (filter.keywords && filter.keywords.length > 0) {
-        orderBys = [];
+        orderBySql = [];
       } else {
-        orderBys.push(assetIdOrderBY);
+        orderBySql.push(assetIdOrderSql);
       }
 
-      const sql = createSql(orderBys);
+      const sql = createSql(orderBySql);
       const countSql = createSql([], { paging: false, counting: true });
       const assetIdsRes = await this.sequelizeInstance.query(sql, sqlOption);
 
@@ -827,7 +902,7 @@ export class ExploreService {
         count: count,
       };
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 
@@ -838,9 +913,8 @@ export class ExploreService {
       [countSql, sqlOption],
       true,
     );
-    const cacheValue = await this.cacheService.getCache(cacheKey);
+    const cacheValue = await this.responseCache?.getCache(cacheKey);
     if (cacheValue) {
-      // console.log(`使用缓存 ✅ getSqlCount ${cacheValue}`);
       if (+cacheValue > 0) {
         return +cacheValue;
       }
@@ -848,15 +922,14 @@ export class ExploreService {
     const countRes = await this.sequelizeInstance.query(countSql, sqlOption);
     const count = parseInt((countRes as any)[0].count, 10);
     if (count > 500) {
-      // console.log(`开始缓存 ✅ getSqlCount ${count}`);
-      await this.cacheService.setCache(cacheKey, count, 300);
+      await this.responseCache?.setCache(cacheKey, count, 300);
     }
     return count;
   }
 
   async _unionFindAssets(
     sql0: string,
-    sql0Count: string,
+    count0Sql: string,
     sql1: string,
     offset: number,
     limit: number,
@@ -877,12 +950,12 @@ export class ExploreService {
     if (leftLimit === 0) {
       return rows.map((e) => e.id);
     } else {
-      const countRes: any = await this.sequelizeInstance.query(sql0Count, {
+      const countRes: any = await this.sequelizeInstance.query(count0Sql, {
         ...option,
         plain: true,
       });
       const count = parseInt(countRes.count);
-      const leftOffset = offset - count + rows.length;
+      const leftOffset = Math.max(0, offset - count + rows.length);
       option.replacements.limit = leftLimit;
       option.replacements.offset = leftOffset;
       const rows1: any = await this.sequelizeInstance.query(
@@ -902,7 +975,8 @@ export class ExploreService {
 
     const idsSql: string[] = [];
     const joinsSql: string[] = [];
-    const whereSql: string[] = chainId ? ['ae.chain_id = :chainId'] : [];
+    const whereSql: string[] = [];
+    if (chainId) whereSql.push('ae.chain_id = :chainId');
     // production block Mumbai testnet
     // if (this.configService.get('NODE_ENV') == 'production') {
     //   whereSql.push(
@@ -951,13 +1025,13 @@ export class ExploreService {
     }
     if (filter.username) {
       idsSql.push(
-        `select aea.asset_id as id from asset_as_eth_account aea inner join user_wallets uw on aea.owner_address = uw.address inner join user_accounts ua on uw.account_id = ua.id where ua.username = :username and aea.quantity != '0'`,
+        `select aea.asset_id as id from asset_as_eth_account aea inner join ${ACTIVE_USER_WALLETS_SQL} uw on aea.owner_address = uw.address inner join user_accounts ua on uw.account_id = ua.id where ua.username = :username and aea.quantity != '0'`,
       );
     }
 
     if (filter.excludeUsername) {
       idsSql.push(
-        `select aea.asset_id as id from asset_as_eth_account aea inner join user_wallets uw on aea.owner_address = uw.address inner join user_accounts ua on uw.account_id = ua.id where ua.username != :excludeUsername and aea.quantity != '0'`,
+        `select aea.asset_id as id from asset_as_eth_account aea inner join ${ACTIVE_USER_WALLETS_SQL} uw on aea.owner_address = uw.address inner join user_accounts ua on uw.account_id = ua.id where ua.username != :excludeUsername and aea.quantity != '0'`,
       );
     }
 
@@ -974,32 +1048,43 @@ export class ExploreService {
       joinsSql.push(`inner join ids on ids.id = ae.asset_id`);
     }
 
-    if (filter.collectionSlugs && filter.collectionSlugs?.length > 0) {
+    // review 3 (e2e 21): the isVerified filter reads `c` too (it was a
+    // "missing FROM-clause entry for table c" 500 without collectionSlugs)
+    if (
+      (filter.collectionSlugs && filter.collectionSlugs?.length > 0) ||
+      filter.isVerified === true ||
+      filter.isVerified === false
+    ) {
       joinsSql.push(`left join collections c on c.id = ae.collection_id`);
     }
     // joinsSql.push('inner join asset a on a.id = ae.asset_id');
 
     if (filter.isVerified === true || filter.isVerified === false) {
-      whereSql.push(`c.is_verified = ${filter.isVerified}`);
+      whereSql.push(`c.is_verified = :isVerified`);
     }
 
     const createSql = (
-      sorts: string[],
+      sortSql: string[],
       option: { paging: boolean; counting: boolean } = {
         paging: true,
         counting: false,
       },
     ) => {
-      const _joinSql = [...joinsSql];
-      const _whereSql = [...whereSql];
+      // review 3 (B4 / W6 §6): an empty filter list gave `where  limit` (a
+      // syntax error on every call without a chain id), the order joins and
+      // the sort were never applied
+      const _joinSql = [...joinsSql, ...orderJoinsSql];
+      const whereAllSql = [...whereSql, 'true'];
+      const orderAllSql: string[] = [];
+      const sortedSql = tieBrokenSql(sortSql, option);
+      if (!option.counting) orderAllSql.push(...sortedSql);
       return `${cteSql} select ${option.counting ? 'count(*) as count' : 'ae.asset_id as id'
-        } from asset_extra ae ${_joinSql.join(' ')} where ${_whereSql.join(
-          ' and ',
-        )}${option.paging ? ' limit :limit offset :offset' : ''}`;
+        } from asset_extra ae ${_joinSql.join(' ')} where ${whereAllSql.join(' and ')}${orderAllSql.length > 0 ? ' order by ' : ''}${orderAllSql.join(', ')}${option.paging ? ' limit :limit offset :offset' : ''}`;
     };
 
     const sqlOption = {
       replacements: {
+        isVerified: filter.isVerified,
         chainId: chainId,
         contractIds: contractIds,
         collectionIds: collectionIds,
@@ -1008,7 +1093,9 @@ export class ExploreService {
         // keywordsLike: `%${filter.keywords?.join(' ')?.toLowerCase()}%`,
         contractAddress: `${filter.keywords?.join(' ')?.toLowerCase()}` || null,
         username: filter.username || null,
-        // excludeUsername: filter.excludeUsername,
+        // review 3 (e2e 21): used by the excludeUsername filter (it was a
+        // "no entry in the replacement map" 500)
+        excludeUsername: filter.excludeUsername || null,
         walletAddress: filter.walletAddress?.toLowerCase(),
         // priceMin: filter.priceMin,
         // priceMax: filter.priceMax,
@@ -1021,11 +1108,11 @@ export class ExploreService {
       type: QueryTypes.SELECT,
     };
 
-    let orderBys: string[] = [];
-    let defaultOrderBy = 'ae.asset_created_at desc';
-    const assetIdOrderBY = 'ae.asset_id asc';
+    let orderBySql: string[] = [];
+    let defaultOrderSql = 'ae.asset_created_at desc';
+    const assetIdOrderSql = 'ae.asset_id asc';
     if (collectionIds.length > 0) {
-      defaultOrderBy = 'ae.asset_created_at desc nulls last';
+      defaultOrderSql = 'ae.asset_created_at desc nulls last';
     }
     if (filter.sortBy && filter.sortBy.length > 0) {
       const sortByBestListPrice = filter.sortBy.find(
@@ -1050,43 +1137,46 @@ export class ExploreService {
         (e) => e.indexOf('rarityRanking') > -1,
       );
 
-      let sortByCreatedAtOrder = defaultOrderBy;
+      let sortByCreatedAtSql = defaultOrderSql;
       if (sortByCreatedAt && sortByCreatedAt === 'createdAt') {
-        sortByCreatedAtOrder = 'ae.asset_created_at ASC';
+        sortByCreatedAtSql = 'ae.asset_created_at ASC';
       }
 
       if (sortByLastCreatedListingAt) {
-        sortByCreatedAtOrder = 'ae.last_created_listing_at DESC NULLS LAST';
+        sortByCreatedAtSql = 'ae.last_created_listing_at DESC NULLS LAST';
       }
 
       if (sortByBestListPrice) {
-        orderBys = [
+        orderBySql = [
           `l_so.price ${sortByBestListPrice.startsWith('-') ? 'DESC' : 'ASC'}`,
-          sortByCreatedAtOrder,
+          sortByCreatedAtSql,
         ];
         if (!orderStatusListing) {
-          whereSql.push('ae.best_listing_order_id is null');
-          const sql1 = createSql([sortByCreatedAtOrder, assetIdOrderBY], {
+          // X23 (review 6): sorted by the price of an OFFERABLE best listing;
+          // an asset whose stored one is not offerable any more counts as
+          // having none (it was sorted by a dead order's price)
+          whereSql.push(WITHOUT_BEST_LISTING_SQL);
+          const sql1 = createSql([sortByCreatedAtSql, assetIdOrderSql], {
             paging: false,
             counting: false,
           });
-          const sql1Count = createSql([], {
+          const count1Sql = createSql([], {
             paging: false,
             counting: true,
           });
           whereSql.pop();
           orderJoinsSql.push(
-            `inner join seaport_order l_so on l_so.id = ae.best_listing_order_id${chainId ? ' and ae.best_listing_order_id is not null' : ''}`,
+            `inner join seaport_order l_so on l_so.id = ae.best_listing_order_id and ${BEST_LISTING_OFFERABLE_SQL}`,
           );
-          orderBys.push(assetIdOrderBY);
-          const sql0 = createSql(orderBys, { paging: false, counting: false });
-          const sql0Count = createSql([], {
+          orderBySql.push(assetIdOrderSql);
+          const sql0 = createSql(orderBySql, { paging: false, counting: false });
+          const count0Sql = createSql([], {
             paging: false,
             counting: true,
           });
           const ids = await this._unionFindAssets(
             sql0,
-            sql0Count,
+            count0Sql,
             sql1,
             offset,
             limit,
@@ -1101,12 +1191,12 @@ export class ExploreService {
               filter.collectionSlugs?.length > 0)
           ) {
             const count0Res = await this.sequelizeInstance.query(
-              sql0Count,
+              count0Sql,
               sqlOption,
             );
             const count0 = parseInt((count0Res as any)[0].count, 10);
             const count1Res = await this.sequelizeInstance.query(
-              sql1Count,
+              count1Sql,
               sqlOption,
             );
             const count1 = parseInt((count1Res as any)[0].count, 10);
@@ -1119,35 +1209,36 @@ export class ExploreService {
           };
         }
       } else if (sortByBestOfferPrice) {
-        orderBys = [
+        orderBySql = [
           `o_so.price ${sortByBestOfferPrice.startsWith('-') ? 'DESC' : 'ASC'}`,
-          sortByCreatedAtOrder,
+          sortByCreatedAtSql,
         ];
 
         if (!orderStatusOffer) {
-          whereSql.push('ae.best_offer_order_id is null');
-          const sql1 = createSql([sortByCreatedAtOrder, assetIdOrderBY], {
+          // X23 (review 6): as the best listing above
+          whereSql.push(WITHOUT_BEST_OFFER_SQL);
+          const sql1 = createSql([sortByCreatedAtSql, assetIdOrderSql], {
             paging: false,
             counting: false,
           });
-          const sql1Count = createSql([], {
+          const count1Sql = createSql([], {
             paging: false,
             counting: true,
           });
 
           whereSql.pop();
           orderJoinsSql.push(
-            'inner join seaport_order o_so on o_so.id = ae.best_offer_order_id and ae.best_offer_order_id is not null',
+            `inner join seaport_order o_so on o_so.id = ae.best_offer_order_id and ${BEST_OFFER_OFFERABLE_SQL}`,
           );
-          orderBys.push(assetIdOrderBY);
-          const sql0 = createSql(orderBys, { paging: false, counting: false });
-          const sql0Count = createSql([], {
+          orderBySql.push(assetIdOrderSql);
+          const sql0 = createSql(orderBySql, { paging: false, counting: false });
+          const count0Sql = createSql([], {
             paging: false,
             counting: true,
           });
           const ids = await this._unionFindAssets(
             sql0,
-            sql0Count,
+            count0Sql,
             sql1,
             offset,
             limit,
@@ -1162,12 +1253,12 @@ export class ExploreService {
               filter.collectionSlugs?.length > 0)
           ) {
             const count0Res = await this.sequelizeInstance.query(
-              sql0Count,
+              count0Sql,
               sqlOption,
             );
             const count0 = parseInt((count0Res as any)[0].count, 10);
             const count1Res = await this.sequelizeInstance.query(
-              sql1Count,
+              count1Sql,
               sqlOption,
             );
             const count1 = parseInt((count1Res as any)[0].count, 10);
@@ -1180,36 +1271,37 @@ export class ExploreService {
           };
         }
       } else if (sortByLikeCount) {
-        orderBys.push(
+        orderBySql.push(
           `ae.like_count ${sortByLikeCount.startsWith('-') ? 'DESC' : 'ASC'}`,
         );
-        orderBys.push(sortByCreatedAtOrder);
+        orderBySql.push(sortByCreatedAtSql);
       } else if (sortByViewCount) {
-        orderBys.push(
+        orderBySql.push(
           `ae.view_count ${sortByViewCount.startsWith('-') ? 'DESC' : 'ASC'}`,
         );
-        orderBys.push(sortByCreatedAtOrder);
+        orderBySql.push(sortByCreatedAtSql);
       } else if (sortByRarityRanking) {
-        orderBys.push(
+        orderBySql.push(
           `ae.rarity_ranking ${sortByRarityRanking.startsWith('-') ? 'DESC' : 'ASC'
           }`,
         );
-        orderBys.push(sortByCreatedAtOrder);
+        orderBySql.push(sortByCreatedAtSql);
       } else {
-        // orderBys.push(sortByCreatedAtOrder);
+        // orderBySql.push(sortByCreatedAtSql);
       }
     } else {
-      // orderBys = [defaultOrderBy];
+      // orderBySql = [defaultOrderSql];
     }
 
     if (filter.keywords && filter.keywords.length > 0) {
-      orderBys = [];
+      orderBySql = [];
     } else {
-      // orderBys.push(assetIdOrderBY);
+      // orderBySql.push(assetIdOrderSql);
     }
 
-    const sql = createSql(orderBys);
-    const countSql = createSql([], { paging: false, counting: false });
+    const sql = createSql(orderBySql);
+    // B4: a count (it selected every matching id: unbounded)
+    const countSql = createSql([], { paging: false, counting: true });
     const assetIdsRes = await this.sequelizeInstance.query(sql, sqlOption);
 
     let count = 10000;

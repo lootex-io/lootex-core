@@ -1,0 +1,14 @@
+# T5 RED (unit, mocked provider counting chain reads and ownership syncs; the running baseline rpc-proxy has no counter, see T5-e2e.txt)
+# command: scratchpad/w2/red.sh api/v3/order <order.sync-bounds.spec.ts with the two constants inlined> nft-transfer-logs.ts
+    ✕ an airdrop of 300 ERC-1155 transfers costs no ownership sync and at most 3 chain reads (33 ms)
+    ✕ at most 16 Seaport events per request, 2 at a time (43 ms)
+    ✕ reports the NFT transfers of the fills it applied (the client reads the token ids) (2 ms)
+    Expected length: 0
+    Expected number of calls: 16
+    Received number of calls: 40
+
+## GREEN: NODE_ENV=test npx jest --runInBand order.sync-bounds
+    ✓ an airdrop of 300 ERC-1155 transfers costs no ownership sync and at most 3 chain reads (27 ms)
+    ✓ at most 16 Seaport events per request, 2 at a time (57 ms)
+    ✓ reports the NFT transfers of the fills it applied (the client reads the token ids) (2 ms)
+Tests:       12 passed, 12 total

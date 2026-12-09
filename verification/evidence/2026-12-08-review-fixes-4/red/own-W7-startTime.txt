@@ -1,0 +1,14 @@
+# own-W7-startTime red: offerable-order.spec.ts with the new start_time expectation, before offerableSql changed
+    ✕ the definition: active, started, not past its end time, not shape-failing (1 ms)
+    ✓ the scan finds the hand-written filters it is meant to find (5 ms)
+    ✓ no query of seaport_order filters by state by hand (outside the exempt list) (138 ms)
+    ✓ every exemption still matches something (no stale entries)
+    Expected pattern: /"so"\."start_time" <= /
+    Received string:  "(\"so\".\"status\" = 'active' AND \"so\".\"end_time\" > EXTRACT(EPOCH FROM now()) AND \"so\".\"shape_failing\" = false)"
+Tests:       1 failed, 3 passed, 4 total
+# green
+    ✓ the definition: active, started, not past its end time, not shape-failing (2 ms)
+    ✓ the scan finds the hand-written filters it is meant to find (4 ms)
+    ✓ no query of seaport_order filters by state by hand (outside the exempt list) (144 ms)
+    ✓ every exemption still matches something (no stale entries)
+Tests:       4 passed, 4 total

@@ -1,0 +1,10 @@
+297: FAIL  tests/28-legacy-live-chain.test.ts > 28. legacy data on a live chain (GAP 1c, V1)
+298:Error: seedLegacy failed: ERROR:  duplicate key value violates unique constraint "asset_as_eth_account_erc721_one_owner"
+299-DETAIL:  Key (asset_id)=(7ff445f9-72d1-4ef4-b5a8-f68a507f4668) already exists.
+300-
+301- ❯ Module.seedLegacy helpers/legacy-seed.ts:155:9
+--
+304:    155|   throw new Error(`seedLegacy failed: ${stderr ?? lastError}`);
+305-       |         ^
+306-    156| };
+307-    157| 

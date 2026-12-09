@@ -1,0 +1,117 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/client@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+> vitest run "src/features/cart/checkout.test.ts" "src/features/purchase/quantity.test.ts"
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ❯ src/features/purchase/quantity.test.ts (7 tests | 1 failed) 7ms
+   × clampPurchaseQuantity > buys one unit when nothing was requested, never everything available 3ms
+     → expected 7n to be 1n // Object.is equality
+ ❯ src/features/cart/checkout.test.ts (5 tests | 3 failed) 6ms
+   × V15: the cart button total is the sum of quantity x unit price > each line counts the units the purchase modal buys by default (one) 2ms
+     → expected undefined to be 1n // Object.is equality
+   × V15: the cart button total is the sum of quantity x unit price > a line with a quantity counts quantity x unit price 1ms
+     → expected [ { priceSymbol: 'ETH', …(1) } ] to deeply equal [ { priceSymbol: 'ETH', …(1) } ]
+   × V15: the cart button total is the sum of quantity x unit price > is exact: no float rounding of small or long prices 0ms
+     → expected [ { priceSymbol: 'ETH', …(1) } ] to deeply equal [ { priceSymbol: 'ETH', …(1) } ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/cart/checkout.test.ts > V15: the cart button total is the sum of quantity x unit price > each line counts the units the purchase modal buys by default (one)
+AssertionError: expected undefined to be 1n // Object.is equality
+
+- Expected: 
+1n
+
++ Received: 
+undefined
+
+ ❯ src/features/cart/checkout.test.ts:57:36
+     55| describe('V15: the cart button total is the sum of quantity x unit pri…
+     56|   it('each line counts the units the purchase modal buys by default (o…
+     57|     expect(DEFAULT_PURCHASE_UNITS).toBe(1n);
+       |                                    ^
+     58|     expect(
+     59|       cartTotals([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/features/cart/checkout.test.ts > V15: the cart button total is the sum of quantity x unit price > a line with a quantity counts quantity x unit price
+AssertionError: expected [ { priceSymbol: 'ETH', …(1) } ] to deeply equal [ { priceSymbol: 'ETH', …(1) } ]
+
+- Expected
++ Received
+
+  Array [
+    Object {
+      "priceSymbol": "ETH",
+-     "totalPrice": "0.03",
++     "totalPrice": "0.010000000000000000",
+    },
+  ]
+
+ ❯ src/features/cart/checkout.test.ts:71:82
+     69| 
+     70|   it('a line with a quantity counts quantity x unit price', () => {
+     71|     expect(cartTotals([{ perPrice: '0.01', priceSymbol: 'ETH', quantit…
+       |                                                                                  ^
+     72|       { priceSymbol: 'ETH', totalPrice: '0.03' },
+     73|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/features/cart/checkout.test.ts > V15: the cart button total is the sum of quantity x unit price > is exact: no float rounding of small or long prices
+AssertionError: expected [ { priceSymbol: 'ETH', …(1) } ] to deeply equal [ { priceSymbol: 'ETH', …(1) } ]
+
+- Expected
++ Received
+
+  Array [
+    Object {
+      "priceSymbol": "ETH",
+-     "totalPrice": "0.00000002",
++     "totalPrice": "0.000000000000000000",
+    },
+  ]
+
+ ❯ src/features/cart/checkout.test.ts:82:7
+     80|         { perPrice: '0.00000001', priceSymbol: 'ETH' },
+     81|       ]),
+     82|     ).toEqual([{ priceSymbol: 'ETH', totalPrice: '0.00000002' }]);
+       |       ^
+     83|     expect(
+     84|       cartTotals([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/features/purchase/quantity.test.ts > clampPurchaseQuantity > buys one unit when nothing was requested, never everything available
+AssertionError: expected 7n to be 1n // Object.is equality
+
+- Expected
++ Received
+
+- 1n
++ 7n
+
+ ❯ src/features/purchase/quantity.test.ts:93:50
+     91|   // used to pre-fill every available unit (500 x 0.01 = "You will pay…
+     92|   it('buys one unit when nothing was requested, never everything avail…
+     93|     expect(clampPurchaseQuantity(undefined, 7n)).toBe(1n);
+       |                                                  ^
+     94|     expect(clampPurchaseQuantity(undefined, 500n)).toBe(1n);
+     95|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 8 passed (12)
+   Start at  05:31:29
+   Duration  582ms (transform 84ms, setup 0ms, collect 855ms, tests 12ms, environment 0ms, prepare 67ms)
+
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/client@0.0.1 test: `vitest run "src/features/cart/checkout.test.ts" "src/features/purchase/quantity.test.ts"`
+Exit status 1

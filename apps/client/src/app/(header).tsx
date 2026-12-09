@@ -7,12 +7,13 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import SocialLinks from '@/features/homepage/social-links';
 import { SearchBar } from '@/features/search-bar/search-bar';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { config } from '@/lib/config';
+import { safeUrl } from '@/utils/safe-url';
 import { Menu, WalletIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useConnection } from 'wagmi';
-import { config } from '@/lib/config';
 
 export const Header = () => {
   const { address } = useConnection();
@@ -31,9 +32,10 @@ export const Header = () => {
     <nav className="py-2 px-4 md:px-6 flex justify-between items-center sticky top-0 bg-background z-20 transition-shadow duration-200  shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
       <div className="flex items-center gap-4">
         <Link href="/" className="flex items-center shrink-0 gap-2">
-          <div className="h-[20px] w-[66px] md:h-[36px] md:w-[118px] relative">
-            <Image src={config.appLogo} alt={config.appName} fill />
-          </div>
+          <Image src={config.appLogo} alt="" width={32} height={32} />
+          <span className="hidden sm:inline font-brand text-lg whitespace-nowrap">
+            {config.appName}
+          </span>
         </Link>
 
         <div className="hidden lg:flex">
@@ -44,7 +46,7 @@ export const Header = () => {
               asChild
               className="font-brand"
             >
-              <Link href={link.url} className="font-brand">
+              <Link href={safeUrl(link.url) ?? '#'} className="font-brand">
                 {link.label}
               </Link>
             </Button>
@@ -89,7 +91,7 @@ export const Header = () => {
                   className="font-brand"
                   onClick={() => setIsSheetOpen(false)}
                 >
-                  <Link href={link.url} className="font-brand">
+                  <Link href={safeUrl(link.url) ?? '#'} className="font-brand">
                     {link.label}
                   </Link>
                 </Button>

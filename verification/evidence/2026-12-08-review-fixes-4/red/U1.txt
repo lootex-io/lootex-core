@@ -1,0 +1,17 @@
+=== RED (before fix, current tree) ===
+    ✕ an offerer without a wallet row: no account lookup, "not found", no error in the body (2 ms)
+    ✕ an offerer with a wallet row is found
+    ✕ an unexpected error is thrown (global filter answers it; nothing is cached), not returned (1 ms)
+    ✕ an order the server does not have is answered without a debug field (2 ms)
+    Received value: ""
+    Resolved to value: {"chainId": "1868", "debug": [SequelizeDatabaseError: invalid input syntax for type uuid: ""], "exchangeAddress": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e", "isAssetBlocked": false, "isAssetFind": false, "isCollectionBlocked": false, "isCollectionFind": false, "isOffererBlocked": false, "isOffererFind": false, "isOrderFind": false, "offererUsername": null, "offererWalletAddress": null, "orderHash": "0xabababababababababababababababababababababababababababababababab"}
+    Received value: "order not find, "
+Tests:       4 failed, 4 total
+=== GREEN (after fix) ===
+Tests:       6 passed, 6 total
+    ✓ an offerer without a wallet row: no account lookup, "not found", no error in the body (2 ms)
+    ✓ an offerer with a wallet row is found
+    ✓ an unexpected error is thrown (global filter answers it; nothing is cached), not returned (1 ms)
+    ✓ an order the server does not have is answered without a debug field (3 ms)
+    ✓ does not run (and cache) the certification of an order the server does not have (1 ms)
+    ✓ refuses more than 50 orders

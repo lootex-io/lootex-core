@@ -1,23 +1,15 @@
-import {
-  type Chain as ViemChain,
-  arbitrum,
-  avalanche,
-  base,
-  bsc,
-  mainnet,
-  mantle,
-  mantleTestnet,
-  polygon,
-  polygonMumbai,
-  soneiumMinato,
-} from 'viem/chains';
+import * as viemChains from 'viem/chains';
+import type { Chain as ViemChain } from 'viem/chains';
 
 export type Chain = ViemChain & { shortName: string };
+
+const DEFAULT_CHAIN_ID = 1868; // Soneium
 
 const createChain = (
   chain: ViemChain,
   shortName: string,
   overrideRpcUrl?: string,
+  overrideExplorerUrl?: string,
 ): Chain => {
   return {
     ...chain,
@@ -29,59 +21,65 @@ const createChain = (
         },
       },
     }),
+    ...(overrideExplorerUrl && {
+      blockExplorers: {
+        default: {
+          name: 'Explorer',
+          url: overrideExplorerUrl.replace(/\/$/, ''),
+        },
+      },
+    }),
   };
 };
 
-const soneium: ViemChain = {
-  ...soneiumMinato,
-  id: 1868,
-  name: 'Soneium',
-  nativeCurrency: { name: 'Soneium Ether', symbol: 'ETH', decimals: 18 },
-  testnet: false,
-  blockExplorers: {
-    default: {
-      name: 'Blockscout',
-      url: 'https://soneium.blockscout.com',
-      apiUrl: 'https://soneium.blockscout.com/api',
-    },
-  },
+const resolveActiveChain = (): Chain => {
+  const chainId =
+    Number(process.env.NEXT_PUBLIC_CHAIN_ID) || DEFAULT_CHAIN_ID;
+  const chain = (Object.values(viemChains) as ViemChain[]).find(
+    (chain) => chain.id === chainId,
+  );
+
+  if (!chain) {
+    throw new Error(
+      `NEXT_PUBLIC_CHAIN_ID=${chainId} is not a chain known to viem/chains`,
+    );
+  }
+
+  return createChain(
+    chain,
+    // has to equal the server's CHAIN_SHORT_NAME: it is part of asset URLs
+    process.env.NEXT_PUBLIC_CHAIN_SHORT_NAME || 'soneium',
+    process.env.NEXT_PUBLIC_RPC_URL || undefined,
+    process.env.NEXT_PUBLIC_EXPLORER_URL || undefined,
+  );
 };
 
-export const supportedChains = [
-  createChain(mainnet, 'eth', 'https://eth.llamarpc.com'),
-  createChain(bsc, 'bnb'),
-  createChain(polygon, 'matic'),
-  createChain(base, 'base'),
-  createChain(mantle, 'mnt'),
-  createChain(avalanche, 'Avalanche'),
-  createChain(arbitrum, 'arb1'),
-  createChain(soneium, 'soneium', 'https://rpc.soneium.org'),
-  createChain(soneiumMinato, 'soneium-minato'),
-  createChain(polygonMumbai, 'maticmum'),
-  createChain(mantleTestnet, 'mntt'),
-];
+/** The single chain this marketplace runs on, taken from the environment. */
+export const activeChain = resolveActiveChain();
+
+export const supportedChains = [activeChain];
 
 /**
  * Gets a chain by its identifier
  * @param identifier - The chain identifier. Can be:
- *   - Chain ID as number (e.g. 1 for Ethereum mainnet)
- *   - Chain ID as hex string (e.g. "0x1")
- *   - EIP-155 formatted string (e.g. "eip155:1")
- *   - Chain short name (e.g. "eth" for Ethereum mainnet)
+ *   - Chain ID as number (e.g. 1868)
+ *   - Chain ID as hex string (e.g. "0x74c")
+ *   - EIP-155 formatted string (e.g. "eip155:1868")
+ *   - Chain short name (e.g. "soneium")
  * @returns The matching chain object
  * @throws Error if no chain matches the identifier
  * @example
  * // Get by numeric ID
- * const eth = getChain(1)
+ * const chain = getChain(1868)
  *
  * // Get by hex ID
- * const polygon = getChain("0x89")
+ * const chain = getChain("0x74c")
  *
  * // Get by EIP-155 format
- * const bsc = getChain("eip155:56")
+ * const chain = getChain("eip155:1868")
  *
  * // Get by short name
- * const arbitrum = getChain("arb1")
+ * const chain = getChain("soneium")
  */
 export const getChain = <T extends number | string>(identifier: T): Chain => {
   const lookupFn = (identifier: T): ((chain: Chain) => boolean) => {

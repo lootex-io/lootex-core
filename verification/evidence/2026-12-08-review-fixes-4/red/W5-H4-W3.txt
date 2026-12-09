@@ -1,0 +1,17 @@
+W5 H4 (NewAssetList listing amounts read from the best offer) — jest asset-list-amounts.spec
+## RED (baseline asset.interceptor.ts + explore-core.service.ts)
+    ✕ are the listing's NFT item amounts, not the offer's (3 ms)
+    ✕ explore loads itemType for both best-order item includes
+    - Expected  - 2
+    + Received  + 2
+    -   "availableAmount": "7",
+    -   "startAmount": "10",
+    +   "availableAmount": "1",
+    +   "startAmount": "2",
+    Expected substring: "'itemType'"
+    Received string:    "attributes: ['id', 'startAmount', 'availableAmount']"
+Tests:       2 failed, 2 total
+## GREEN
+    ✓ are the listing's NFT item amounts, not the offer's (2 ms)
+    ✓ explore loads itemType for both best-order item includes
+Tests:       2 passed, 2 total

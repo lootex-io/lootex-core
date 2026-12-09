@@ -1,0 +1,21 @@
+# RED (before the change, auth.decorator.spec.ts)
+    ✓ is HttpOnly on path / in every mode (1 ms)
+    ✓ production (AUTH_LOCAL_COOKIE=false) without API_PUBLIC_URL: SameSite=None and Secure
+    ✕ production, API on a sibling subdomain of APP_URL: SameSite=Lax and Secure (1 ms)
+    ✓ production, API on another site: SameSite=None and Secure
+    ✓ production, AUTH_COOKIE_SAMESITE=none overrides a same-site judgement
+    ✓ local mode over plain HTTP: SameSite=Lax, not Secure (the browser would drop it)
+    ✓ the .env.example default AUTH_LOCAL_COOKIE=true with an https APP_URL still sets Secure (1 ms)
+    ✓ a parent domain only when AUTH_COOKIE_DOMAIN is set
+  ● session cookie options › production, API on a sibling subdomain of APP_URL: SameSite=Lax and Secure
+    - Expected  - 1
+    + Received  + 1
+    -   "sameSite": "lax",
+    +   "sameSite": "none",
+    > 51 |     expect(authCookieOptions()).toMatchObject({ sameSite: 'lax', secure: true });
+Tests:       1 failed, 7 passed, 8 total
+
+# GREEN
+PASS src/configuration/cookie-site.spec.ts
+PASS src/api/v3/auth/auth.decorator.spec.ts
+Tests:       32 passed, 32 total

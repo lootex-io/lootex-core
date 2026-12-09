@@ -1,0 +1,24 @@
+$ specs/run-tlc.sh Nope.cfg
+MISSING   Nope.cfg  (no such readable file)
+
+Summary written to specs/out/now/summary.txt
+run-tlc: no config was run
+exit 4
+$ TLC_EXTRA_CFGS=Nope.cfg specs/run-tlc.sh JobLock.cfg
+HELD      JobLock  TypeOK  | 1777 states generated, 747 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 00:43:17)
+HELD      JobLock  L1_NoForeignRelease  | 1777 states generated, 747 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 00:43:17)
+HELD      JobLock  L2_OverlapOnlyAfterExpiry  | 1777 states generated, 747 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 00:43:17)
+HELD      JobLock  L3_KeyHasRunningHolder  | 1777 states generated, 747 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 00:43:17)
+HELD      JobLock  L5_NoWriteAfterStop  | 1777 states generated, 747 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 00:43:17)
+HELD      JobLock  L5b_NoEffectAfterStop  | 1777 states generated, 747 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 00:43:17)
+MISSING   Nope.cfg  (no such readable file)
+
+Summary written to specs/out/now/summary.txt
+run-tlc: a config is missing / unreadable or TLC could not check it (MISSING / ERROR lines above)
+exit 3
+$ specs/run-tlc.sh Empty.cfg (a cfg listing no property)
+ERROR     Empty  (no INVARIANTS / PROPERTIES listed: nothing would be checked)
+
+Summary written to specs/out/now/summary.txt
+run-tlc: out/now/summary.txt has no HELD / VIOLATED line
+exit 5

@@ -1,0 +1,24 @@
+# B4 / U13 (storage side), W4
+## unit: apps/server/src/model/entities/canonical-address.spec.ts
+RED (addressHooks temporarily returning {} -- i.e. without the hooks):
+    ✓ canonicalAddress lowercases an address in any spelling and leaves the rest (1 ms)
+    ✕ Contract: every listed attribute exists and every write path lowercases it (2 ms)
+    ✕ Currency: every listed attribute exists and every write path lowercases it
+    ✕ Collection: every listed attribute exists and every write path lowercases it (1 ms)
+    ✕ Wallet: every listed attribute exists and every write path lowercases it
+    ✕ AssetAsEthAccount: every listed attribute exists and every write path lowercases it
+    ✕ CollectionTradingData: every listed attribute exists and every write path lowercases it (1 ms)
+    ✕ SeaportOrder: every listed attribute exists and every write path lowercases it
+    ✕ SeaportOrderAsset: every listed attribute exists and every write path lowercases it
+    ✕ SeaportOrderHistory: every listed attribute exists and every write path lowercases it (1 ms)
+    Expected: "0xfc8e7bda94874f6baa591dd70af0fda1fca201ab"
+    Received: "0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB"
+    Expected: "0xfc8e7bda94874f6baa591dd70af0fda1fca201ab"
+    Received: "0xFc8E7bDa94874F6BaA591dD70aF0Fda1fCa201AB"
+GREEN: Tests: 10 passed, 10 total
+
+## DB: CHECKs + normalising migration (upgrade test, see B5.txt)
+PASS duplicate contract: lowercase kept, other quarantined with its text
+PASS Solana wallet untouched
+PASS order item token stored lowercase
+PASS a checksummed order item token is refused

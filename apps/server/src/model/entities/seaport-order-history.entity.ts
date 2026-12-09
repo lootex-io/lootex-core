@@ -9,6 +9,7 @@ import {
   PrimaryKey,
   IsUUID,
 } from 'sequelize-typescript';
+import { ADDRESS_ATTRIBUTES, addressHooks } from './canonical-address';
 import { OrderStatus } from '@/model/entities/constant-model';
 import { IsEnum } from 'class-validator';
 
@@ -16,6 +17,7 @@ import { IsEnum } from 'class-validator';
   tableName: 'seaport_order_history',
   timestamps: true,
   createdAt: 'createdAt',
+  hooks: addressHooks(ADDRESS_ATTRIBUTES.SeaportOrderHistory),
 })
 export class SeaportOrderHistory extends Model {
   @IsUUID('all')
@@ -174,6 +176,15 @@ export class SeaportOrderHistory extends Model {
   })
   txHash: string;
 
+  // index of the chain log this row was written for (null for list / offer rows)
+  @Default(null)
+  @AllowNull(true)
+  @Column({
+    field: 'log_index',
+    type: DataType.INTEGER,
+  })
+  logIndex: number;
+
   @Default(null)
   @AllowNull(true)
   @Column({
@@ -184,6 +195,17 @@ export class SeaportOrderHistory extends Model {
     },
   })
   exchangeAddress: string;
+
+  // a sale whose seller was taken from the transaction sender because the
+  // receipt had no NFT transfer event of the order's token (migration
+  // 202612080044; decided default (d), review 4). Written by OrderService.
+  @AllowNull(false)
+  @Default(false)
+  @Column({
+    field: 'seller_inferred',
+    type: DataType.BOOLEAN,
+  })
+  sellerInferred: boolean;
 
   @Column({
     field: 'service_fee_amount',
@@ -229,4 +251,14 @@ export class SeaportOrderHistory extends Model {
     type: DataType.ENUM(...Object.values(OrderStatus)),
   })
   orderStatus: OrderStatus;
+
+  // review 5, V10: a row a migration kept as it was (202612080042 /
+  // 202612080043); set by migrations only, never written by the application
+  // (canonical-address.ts QUARANTINE_ATTRIBUTE; no default, so an INSERT
+  // leaves it to the database)
+  @Column({
+    field: 'legacy_quarantined',
+    type: DataType.BOOLEAN,
+  })
+  legacyQuarantined: boolean;
 }

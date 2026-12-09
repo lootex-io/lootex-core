@@ -1,0 +1,63 @@
+# B5 / T7 / T13 / T14 (client SDK) — worker W5
+
+## RED — the new tests against a temp copy of the BASELINE apps/client/src/sdk (trade-intent.ts copied in so the file loads; marketplace.ts, offer-approval.ts are baseline; copy removed)
+$ npx vitest run src/zzw5   # NEW tests against a copy of the BASELINE apps/client/src/sdk (trade-intent.ts copied in so the file loads; marketplace.ts, offer-approval.ts are baseline)
+   × getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book is surfaced (T13): refused unless the user accepted it, then exact (never unlimited) 4ms
+   × getOfferApprovals (reads the maker's open offers from the order book) > reads at most 50 pages of 100 (5,000 offers; product owner 2026-12-07): more is surfaced (T13), never unlimited 1ms
+   × getOfferApprovals (reads the maker's open offers from the order book) > right before approving, open offers and allowance are read again; the larger need wins (T13, parallel tabs) 0ms
+   × T13: the open offers read are shape-checked and bounded > an amount above 2^256 - 1 is not counted 3ms
+   × T13: the open offers read are shape-checked and bounded > a total above 2^256 - 1 is refused, never wrapped or saturated 1ms
+   × T13: the open offers read are shape-checked and bounded > a non-canonical amount ("0100") is not counted 0ms
+   × T13: the open offers read are shape-checked and bounded > an order signed by someone else, or whose NFT does not go to the maker, is not counted 0ms
+   × B5: Marketplace.buyListings / acceptOffers check the intent before reading the chain > a mismatching intent is refused first 3ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > buying a WETH listing: required = open offers in WETH + the price; the approval re-reads and covers both 2ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > accepting an offer whose fees are paid in WETH counts the open WETH offers too 0ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > an incomplete read of the open offers is surfaced, not ignored; accepted explicitly it goes on 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  11 failed | 23 passed (34)
+
+(T7/B5: the baseline Marketplace has no intent parameter at all; the 'mismatching intent is refused first' test resolves on the baseline = a collection offer is accepted for a token of another contract than the one shown.)
+
+## GREEN
+$ (apps/client) npx vitest run --reporter=verbose src/sdk/order/trade-intent src/sdk/marketplace/offer-approval src/features/accept-offer/offer-intents
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads every page and asks only for the maker's fillable offers
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book is surfaced (T13): refused unless the user accepted it, then exact (never unlimited)
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads at most 50 pages of 100 (5,000 offers; product owner 2026-12-07): more is surfaced (T13), never unlimited
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > right before approving, open offers and allowance are read again; the larger need wins (T13, parallel tabs)
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > a listing batch (NFT offered) reads nothing
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > no open offers: exactly the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > several open offers: their sum plus the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > a partially filled offer counts only what is left
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > other currencies, other makers, listings and expired offers are ignored
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unfunded (not fillable) offers are not counted (product owner 2026-12-07)
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unlimited only on opt-in; the required figure stays the real one
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > BigInt throughout: amounts beyond 2^53 are exact
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > an unreadable amount is skipped, never read through Number()
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > refuses a negative new amount
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an amount above 2^256 - 1 is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a total above 2^256 - 1 is refused, never wrapped or saturated
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a non-canonical amount ("0100") is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an order signed by someone else, or whose NFT does not go to the maker, is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a listing shape labelled "offer" is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an open offer with no signed parameters is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > property (seeded): the approval is the new amount plus exactly the valid offers, whatever junk is mixed in
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > purchase: the asset the order book links is checked against the listing
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a collection offer: an asset of another contract (same token number) is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept an item offer: another token id than the one the offer asks for is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a partial ERC-1155 fill: the units typed are the units filled
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a listing, an item offer, a collection offer with the picked token: accepted
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: a collection offer accepted for a token of ANOTHER contract (same number) is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: a collection offer resolved to another token than the one picked is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: an item offer for another token id than the one shown is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a listing shown with another price, currency, quantity or hash is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a partial ERC-1155 fill: the units and amounts shown must be those of the units filled
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a missing, short or reordered list of intents is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > property (seeded): any single field changed in an honest intent is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: Marketplace.buyListings / acceptOffers check the intent before reading the chain > a mismatching intent is refused first
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > buying a WETH listing: required = open offers in WETH + the price; the approval re-reads and covers both
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > accepting an offer whose fees are paid in WETH counts the open WETH offers too
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > an incomplete read of the open offers is surfaced, not ignored; accepted explicitly it goes on
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > a native purchase reads no open offers
+ Test Files  8 passed (8)
+      Tests  62 passed (62)

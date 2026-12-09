@@ -30,21 +30,20 @@ export class SimpleJson {
 }
 
 /**
- * throw SimpleException.fail({
- *   debug: 'error message',
- * });
+ * throw SimpleException.fail({ message: 'LT0961' });
+ *
+ * Review 4 (U1): no `debug` field — a response never carries error detail;
+ * log it (the logger redacts) and answer a constant code / message.
  */
 export class SimpleException {
   static fail(params?: {
     statusCode?: string;
     message?: string;
-    debug?: string;
     httpStatus?: HttpStatus;
   }) {
     params = {
       statusCode: '400',
       message: 'LT0961',
-      debug: '',
       httpStatus: HttpStatus.BAD_REQUEST,
       ...params,
     };
@@ -52,7 +51,6 @@ export class SimpleException {
       {
         statusCode: params.statusCode,
         message: params.message,
-        debug: params.debug,
       },
       params.httpStatus,
     );

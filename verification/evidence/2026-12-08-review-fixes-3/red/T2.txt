@@ -1,0 +1,21 @@
+# T2 RED (baseline order dir copied next to the current tree; scratchpad/w2/red.sh api/v3/order order.error-disclosure.spec.ts)
+    Received string:      "\"missing response (requestBody=\\\"{}\\\", requestMethod=\\\"POST\\\", serverError={}, url=\\\"https://rpc.example.invalid/v2/SECRET-API-KEY-123\\\", code=SERVER_ERROR, version=web/5.7.1)\""
+    Received string:      "\"missing response (requestBody=\\\"{}\\\", requestMethod=\\\"POST\\\", serverError={}, url=\\\"https://rpc.example.invalid/v2/SECRET-API-KEY-123\\\", code=SERVER_ERROR, version=web/5.7.1)\""
+    Received string:      "\"missing response (requestBody=\\\"{}\\\", requestMethod=\\\"POST\\\", serverError={}, url=\\\"https://rpc.example.invalid/v2/SECRET-API-KEY-123\\\", code=SERVER_ERROR, version=web/5.7.1)\""
+    +   "order.controller.ts:84: HttpException(error.message",
+    +   "order.controller.ts:144: HttpException(error.message",
+    +   "order.controller.ts:190: HttpException(error.message",
+    +   "order.controller.ts:254: HttpException(error.message",
+    +   "order.service.ts:502: HttpException( `Could not check the collection contract: ${error?.message",
+    +   "order.service.ts:2529: error: e,",
+Tests:       6 failed, 1 passed, 7 total
+
+## GREEN (current tree): NODE_ENV=test npx jest --runInBand order.error-disclosure
+    ✓ GET orders/event-poller/status answers no part of a failed chain read (1 ms)
+    ✓ POST orders: an RPC failure is answered without its URL (1 ms)
+    ✓ POST orders/bulk: an RPC failure is answered without its URL (1 ms)
+    ✓ GET orders/sync: an RPC failure is answered without its URL
+    ✓ PUT orders/sync/:chainId/:txHash: an RPC failure is answered without its URL
+    ✓ a refusal of the route itself (HttpException) keeps its message
+    ✓ no file of the order API builds an HttpException from a caught error text (1 ms)
+Tests:       7 passed, 7 total

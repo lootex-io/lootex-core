@@ -1,0 +1,8 @@
+own-C1: origin guard echoed the request's Origin/Referer in its 403 body (found by the B1 response guard, e2e 17).
+RED (baseline origin.guard.ts):
+    ✕ answers 403 with a fixed reason, without the Origin / Referer the request sent
+    Expected pattern: not /evil\.example/
+    Received string:      "{\"statusCode\":403,\"message\":\"Cross-site request rejected: Origin https://evil.example is not allowed\"}"
+Tests:       1 failed, 11 passed, 12 total
+GREEN:
+Tests:       12 passed, 12 total

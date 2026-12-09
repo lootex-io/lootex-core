@@ -1,0 +1,60 @@
+FAIL src/common/utils/poller-retry.r2.review9.spec.ts
+  R2 (review 9): one classifier for pollers and HTTP
+    ✕ a slow / unavailable database is transient for the pollers and infrastructure for HTTP (2 ms)
+    ✓ a handler failure is deterministic for both (1 ms)
+    ✕ a statement timeout in a handler is recorded as transient (never an attempt, never parked) (1 ms)
+
+  ● R2 (review 9): one classifier for pollers and HTTP › a slow / unavailable database is transient for the pollers and infrastructure for HTTP
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "statement timeout 57014",
+    -   true,
+    +   false,
+        true,
+      ]
+
+      55 |   it('a slow / unavailable database is transient for the pollers and infrastructure for HTTP', () => {
+      56 |     for (const [name, e] of infrastructure) {
+    > 57 |       expect([name, isTransientError(e), isInfrastructureError(e)]).toEqual([name, true, true]);
+         |                                                                     ^
+      58 |     }
+      59 |   });
+      60 |
+
+      at Object.<anonymous> (common/utils/poller-retry.r2.review9.spec.ts:57:69)
+
+  ● R2 (review 9): one classifier for pollers and HTTP › a statement timeout in a handler is recorded as transient (never an attempt, never parked)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Object {
+          "key": "e1",
+    -     "transient": true,
+    +     "transient": false,
+        },
+      ]
+
+      83 |       { concurrency: 1, logger: { error: () => undefined, warn: () => undefined }, label: 'r2' },
+      84 |     );
+    > 85 |     expect(recorded).toEqual([{ key: 'e1', transient: true }]);
+         |                      ^
+      86 |     expect(result.blocked).toEqual([10]);
+      87 |   });
+      88 | });
+
+      at Object.<anonymous> (common/utils/poller-retry.r2.review9.spec.ts:85:22)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 1 passed, 3 total
+Snapshots:   0 total
+Time:        2.196 s
+Ran all test suites matching /src\/common\/utils\/poller-retry.r2.review9.spec.ts/i.

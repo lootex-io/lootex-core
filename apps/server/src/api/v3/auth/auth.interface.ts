@@ -10,6 +10,7 @@ import { UUID_V4_REGEX } from '@/common/utils/constants';
 import { EthAddress } from '@/external/blockchain';
 import { Account } from '@/model/entities/account.entity';
 import { Wallet } from '@/model/entities/wallet.entity';
+import { env } from '@/configuration/env';
 
 export const ERC1271_MATCH_VALUE = '0x1626ba7e';
 
@@ -74,7 +75,7 @@ export enum AuthSupportedWalletProviderEnum {
 
 export class LootexJwtPayload {
   // @dev standard claim, issuer identifier
-  public readonly iss: string = 'Lootex';
+  public readonly iss: string = env.appName();
 
   // @dev claim should be unique in the scope of the issuer
   //      in this case UserAccounts.id
@@ -144,34 +145,12 @@ export class AuthGetChallengeResult {
   @IsNotEmpty()
   address: string;
 
+  /** EIP-4361 message to sign with personal_sign and send back unchanged */
   @IsNotEmpty()
   challenge: string;
-}
-
-export class AuthSignUpResult {
-  @IsNotEmpty()
-  @IsUUID()
-  id: string;
 
   @IsNotEmpty()
-  username: string;
-
-  @IsNotEmpty()
-  @IsEnum(AuthSupportedWalletTransport)
-  transport: AuthSupportedWalletTransport;
-
-  @IsNotEmpty()
-  address: string;
-
-  @IsNotEmpty()
-  @IsEnum(AuthSupportedWalletProviderEnum)
-  provider: AuthSupportedWalletProviderEnum;
-
-  @IsUUID()
-  walletId: string;
-
-  @IsNotEmpty()
-  referrer: Account;
+  nonce: string;
 }
 
 export class AuthGetAccountInfoResult {
@@ -189,4 +168,7 @@ export class AuthGetAccountInfoResult {
 
   @IsUUID()
   walletId?: string;
+
+  @IsNotEmpty()
+  address: string;
 }

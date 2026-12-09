@@ -1,0 +1,39 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/26-fee-recipients.test.ts (4 tests | 4 skipped) 328ms
+ ✓ tests/27-route-matrix.test.ts (45 tests) 16354ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/assets (330 probes) 433ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections (495 probes) 445ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/personal (880 probes) 829ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets (935 probes) 879ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets/simple (935 probes) 557ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets/test (935 probes) 811ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/collections (990 probes) 801ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders (1760 probes) 873ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders/history (715 probes) 372ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/auth/web3/sign-in (407 probes) 324ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders (1446 probes) 1650ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders/bulk (1446 probes) 1681ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders/certification (157 probes) 340ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > PUT api/v3/assets/user/holding (282 probes) 430ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/26-fee-recipients.test.ts > 26. fee recipients who trade (T6)
+Error: the ERC-1155 fixture collection is not indexed
+ ❯ tests/26-fee-recipients.test.ts:61:23
+     59|       `select is_creator_fee::text, coalesce(creator_fee::text, '0'), …
+     60|     );
+     61|     if (!saved) throw new Error('the ERC-1155 fixture collection is no…
+       |                       ^
+     62|   });
+     63| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  45 passed | 4 skipped (49)
+   Start at  08:56:03
+   Duration  18.02s (transform 185ms, setup 31ms, collect 1.01s, tests 16.68s, environment 0ms, prepare 52ms)
+

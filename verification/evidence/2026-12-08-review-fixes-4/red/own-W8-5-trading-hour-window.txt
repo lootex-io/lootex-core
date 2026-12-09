@@ -1,0 +1,10 @@
+# RED (trading-data-hour-window.spec.ts against the unchanged job)
+    ✕ is [start, end): the end of one hour is the start of the next (2 ms)
+    Expected pattern: /soh\.start_time < :endTime/
+    Received string:  "
+Tests:       1 failed, 1 total
+
+# GREEN
+PASS src/tasks/collection-trading-data/trading-data-hour-window.spec.ts
+PASS src/tasks/collection-trading-data/collection-trading-data.service.spec.ts
+Tests:       3 passed, 3 total

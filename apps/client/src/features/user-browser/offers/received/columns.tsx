@@ -51,14 +51,16 @@ export const columns: ColumnDef<Asset>[] = [
     accessorKey: 'quantity',
     header: 'Quantity',
     cell: ({ row }) => {
+      // an asset row carries the offer's summary, not its Seaport
+      // parameters: whole numbers as BigInt, anything else shows "--" (S2)
+      const units = (value: unknown) =>
+        /^[0-9]{1,78}$/.test(`${value ?? ''}`) ? BigInt(`${value}`) : undefined;
       // @ts-ignore
-      const totalAmount = Number(row.original.order?.offer?.startAmount ?? '0');
-      const availableAmount = Number(
-        // @ts-ignore
-        row.original.order?.offer?.availableAmount ?? '0',
-      );
+      const totalAmount = units(row.original.order?.offer?.startAmount);
+      // @ts-ignore
+      const availableAmount = units(row.original.order?.offer?.availableAmount) ?? 0n;
 
-      if (totalAmount === 0) return '--';
+      if (!totalAmount || availableAmount > totalAmount) return '--';
 
       return `${totalAmount - availableAmount} / ${totalAmount}`;
     },
@@ -95,6 +97,10 @@ export const columns: ColumnDef<Asset>[] = [
           orderHash={row.original.order.offer.hash}
           size="sm"
           asset={row.original}
+          shown={{
+            unitPrice: row.original.order.offer.perPrice,
+            currencySymbol: row.original.order.offer.priceSymbol,
+          }}
         />
       );
     },

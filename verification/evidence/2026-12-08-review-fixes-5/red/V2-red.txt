@@ -1,0 +1,138 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/log/v2-redact-linear-time.spec.ts"
+
+FAIL src/core/log/v2-redact-linear-time.spec.ts (19.81 s)
+  V2: the log redactor takes linear time on any input
+    ✓ redactText / redactLine / redactForLog: one letter (31 ms)
+    ✕ redactText / redactLine / redactForLog: dotted words (a.a.a.) (4034 ms)
+    ✕ redactText / redactLine / redactForLog: JSON key of dotted words (4405 ms)
+    ✓ redactText / redactLine / redactForLog: colons (10 ms)
+    ✓ redactText / redactLine / redactForLog: at signs (37 ms)
+    ✓ redactText / redactLine / redactForLog: percents (9 ms)
+    ✓ redactText / redactLine / redactForLog: slashes (10 ms)
+    ✓ redactText / redactLine / redactForLog: backslashes (53 ms)
+    ✓ redactText / redactLine / redactForLog: escaped quotes (34 ms)
+    ✓ redactText / redactLine / redactForLog: mixed separators (12 ms)
+    ✓ redactText / redactLine / redactForLog: whitespace run (25 ms)
+    ✓ redactText / redactLine / redactForLog: scheme without body (20 ms)
+    ✓ redactText / redactLine / redactForLog: long scheme then URL (17 ms)
+    ✓ redactText / redactLine / redactForLog: long host (28 ms)
+    ✓ redactText / redactLine / redactForLog: long userinfo (many @) (12 ms)
+    ✓ redactText / redactLine / redactForLog: many URLs (111 ms)
+    ✓ redactText / redactLine / redactForLog: credential name, no value (8 ms)
+    ✕ redactText / redactLine / redactForLog: credential name then spaces (156 ms)
+    ✓ redactText / redactLine / redactForLog: credential name, spaces, colon (19 ms)
+    ✓ redactText / redactLine / redactForLog: quoted credential names (49 ms)
+    ✓ redactText / redactLine / redactForLog: escaped quoted credential names (56 ms)
+    ✓ redactText / redactLine / redactForLog: unterminated quoted value (7 ms)
+    ✓ redactText / redactLine / redactForLog: query keys without values (43 ms)
+    ✓ redactText / redactLine / redactForLog: Bearer runs (34 ms)
+    ✕ redactText / redactLine / redactForLog: JWT-like prefixes (2156 ms)
+    ✕ redactText / redactLine / redactForLog: JWT-like dots (1815 ms)
+    ✓ redactText / redactLine / redactForLog: PEM headers without end (39 ms)
+    ✓ redactText / redactLine / redactForLog: digits and dots (10 ms)
+    ✓ redactText / redactLine / redactForLog: brackets (query lists) (24 ms)
+    ✓ redactText / redactLine / redactForLog: percent-encoded brackets (13 ms)
+    ✕ the exception filter: a whitelist error naming a 1 MB key (4439 ms)
+
+  ● V2: the log redactor takes linear time on any input › redactText / redactLine / redactForLog: dotted words (a.a.a.)
+
+    redactText(dotted words (a.a.a.)): 131072 chars took 3970 ms (budget 150 ms; runs [{"size":16384,"ms":63.3},{"size":131072,"ms":3969.7}]): not linear
+
+      82 |     const budget = fixedMs + (perMbMs * size) / MB;
+      83 |     if (ms > budget) {
+    > 84 |       throw new Error(
+         |             ^
+      85 |         `${name}: ${size} chars took ${ms.toFixed(0)} ms (budget ${budget.toFixed(0)} ms; ` +
+      86 |           `runs ${JSON.stringify(runs)}): not linear`,
+      87 |       );
+
+      at assertLinearTime (test-support/linear-time.ts:84:13)
+      at Object.<anonymous> (core/log/v2-redact-linear-time.spec.ts:40:23)
+
+  ● V2: the log redactor takes linear time on any input › redactText / redactLine / redactForLog: JSON key of dotted words
+
+    redactText(JSON key of dotted words): 131072 chars took 4333 ms (budget 150 ms; runs [{"size":16384,"ms":70.9},{"size":131072,"ms":4333}]): not linear
+
+      82 |     const budget = fixedMs + (perMbMs * size) / MB;
+      83 |     if (ms > budget) {
+    > 84 |       throw new Error(
+         |             ^
+      85 |         `${name}: ${size} chars took ${ms.toFixed(0)} ms (budget ${budget.toFixed(0)} ms; ` +
+      86 |           `runs ${JSON.stringify(runs)}): not linear`,
+      87 |       );
+
+      at assertLinearTime (test-support/linear-time.ts:84:13)
+      at Object.<anonymous> (core/log/v2-redact-linear-time.spec.ts:40:23)
+
+  ● V2: the log redactor takes linear time on any input › redactText / redactLine / redactForLog: credential name then spaces
+
+    redactText(credential name then spaces): 16384 chars took 155 ms (budget 106 ms; runs [{"size":16384,"ms":155.4}]): not linear
+
+      82 |     const budget = fixedMs + (perMbMs * size) / MB;
+      83 |     if (ms > budget) {
+    > 84 |       throw new Error(
+         |             ^
+      85 |         `${name}: ${size} chars took ${ms.toFixed(0)} ms (budget ${budget.toFixed(0)} ms; ` +
+      86 |           `runs ${JSON.stringify(runs)}): not linear`,
+      87 |       );
+
+      at assertLinearTime (test-support/linear-time.ts:84:13)
+      at Object.<anonymous> (core/log/v2-redact-linear-time.spec.ts:40:23)
+
+  ● V2: the log redactor takes linear time on any input › redactText / redactLine / redactForLog: JWT-like prefixes
+
+    redactText(JWT-like prefixes): 131072 chars took 2123 ms (budget 150 ms; runs [{"size":16384,"ms":33.6},{"size":131072,"ms":2122.7}]): not linear
+
+      82 |     const budget = fixedMs + (perMbMs * size) / MB;
+      83 |     if (ms > budget) {
+    > 84 |       throw new Error(
+         |             ^
+      85 |         `${name}: ${size} chars took ${ms.toFixed(0)} ms (budget ${budget.toFixed(0)} ms; ` +
+      86 |           `runs ${JSON.stringify(runs)}): not linear`,
+      87 |       );
+
+      at assertLinearTime (test-support/linear-time.ts:84:13)
+      at Object.<anonymous> (core/log/v2-redact-linear-time.spec.ts:40:23)
+
+  ● V2: the log redactor takes linear time on any input › redactText / redactLine / redactForLog: JWT-like dots
+
+    redactText(JWT-like dots): 131072 chars took 1788 ms (budget 150 ms; runs [{"size":16384,"ms":27.1},{"size":131072,"ms":1787.6}]): not linear
+
+      82 |     const budget = fixedMs + (perMbMs * size) / MB;
+      83 |     if (ms > budget) {
+    > 84 |       throw new Error(
+         |             ^
+      85 |         `${name}: ${size} chars took ${ms.toFixed(0)} ms (budget ${budget.toFixed(0)} ms; ` +
+      86 |           `runs ${JSON.stringify(runs)}): not linear`,
+      87 |       );
+
+      at assertLinearTime (test-support/linear-time.ts:84:13)
+      at Object.<anonymous> (core/log/v2-redact-linear-time.spec.ts:40:23)
+
+  ● V2: the log redactor takes linear time on any input › the exception filter: a whitelist error naming a 1 MB key
+
+    filter: 131072 chars took 4366 ms (budget 150 ms; runs [{"size":16384,"ms":71.3},{"size":131072,"ms":4365.9}]): not linear
+
+      82 |     const budget = fixedMs + (perMbMs * size) / MB;
+      83 |     if (ms > budget) {
+    > 84 |       throw new Error(
+         |             ^
+      85 |         `${name}: ${size} chars took ${ms.toFixed(0)} ms (budget ${budget.toFixed(0)} ms; ` +
+      86 |           `runs ${JSON.stringify(runs)}): not linear`,
+      87 |       );
+
+      at assertLinearTime (test-support/linear-time.ts:84:13)
+      at Object.<anonymous> (core/log/v2-redact-linear-time.spec.ts:48:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 25 passed, 31 total
+Snapshots:   0 total
+Time:        19.83 s
+Ran all test suites matching /src\/core\/log\/v2-redact-linear-time.spec.ts/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "src/core/log/v2-redact-linear-time.spec.ts"`
+Exit status 1

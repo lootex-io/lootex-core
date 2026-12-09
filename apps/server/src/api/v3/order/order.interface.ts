@@ -114,7 +114,8 @@ export interface OrderResponse {
   isValidated: boolean;
   assets: OrderAsset[];
   currencies: OrderCurrency[];
-  seaportOrder: SeaportOrder;
+  /** review 7 Y2: null when an item's signed position is not known (not served for filling) */
+  seaportOrder: SeaportOrder | null;
   exchangeAddress: string;
   platformType?: string;
   createdAt: string;

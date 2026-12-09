@@ -1,0 +1,75 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/dao/castable.spec"
+
+FAIL src/core/dao/castable.spec.ts
+  X8: casts and decodes of stored values go through core/dao/castable.ts
+    ✕ no source file casts or decodes a stored value by hand (87 ms)
+    ✓ the guard sees each shape it is about (and lets parameters through) (1 ms)
+    ✓ every EXEMPT entry still matches a line (no stale exemption) (1 ms)
+
+  ● X8: casts and decodes of stored values go through core/dao/castable.ts › no source file casts or decodes a stored value by hand
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 36
+
+    - Array []
+    + Array [
+    +   "api/v3/account/account.service.ts:125 Sequelize cast: order: [[cast(col('quantity'), 'DECIMAL(78, 0)'), 'DESC']], // quantity is a string",
+    +   "api/v3/order/order.service.ts:2183 cast: (seaport_order_history.price::NUMERIC(78, 17) / seaport_order_history.amount::NUMERIC(78, 17))::TEXT",
+    +   "api/v3/trait/trait.service.ts:125 cast: MIN(value::NUMERIC(78, 17)),",
+    +   "api/v3/trait/trait.service.ts:126 cast: MAX(value::NUMERIC(78, 17))",
+    +   "api/v3/trait/trait.service.ts:285 cast: SELECT \"trait_type\" AS \"traitType\", \"display_type\" AS \"displayType\", MIN(value::NUMERIC(78, 17)), MAX(value::NUMERIC(78, 17))",
+    +   "api/v3/trait/trait.service.ts:285 cast: SELECT \"trait_type\" AS \"traitType\", \"display_type\" AS \"displayType\", MIN(value::NUMERIC(78, 17)), MAX(value::NUMERIC(78, 17))",
+    +   "api/v3/trait/trait.service.ts:434 cast: AND value::NUMERIC(78) >= :minValue",
+    +   "api/v3/trait/trait.service.ts:435 cast: AND value::NUMERIC(78) <= :maxValue",
+    +   "api/v3/trait/trait.service.ts:598 cast: AND at.value::NUMERIC(78) >= :${minSql}",
+    +   "api/v3/trait/trait.service.ts:599 cast: AND at.value::NUMERIC(78) <= :${maxSql}",
+    +   "api/v3/trait/trait.service.ts:818 cast: SELECT trait_type AS \"traitType\", MAX(value::decimal) as _max_, MIN(value::decimal) AS _min_",
+    +   "api/v3/trait/trait.service.ts:818 cast: SELECT trait_type AS \"traitType\", MAX(value::decimal) as _max_, MIN(value::decimal) AS _min_",
+    +   "api/v3/trait/trait.service.ts:914 cast: MIN((attr->>'value')::numeric(78,17))::numeric(78,17) AS \"valueMin\",",
+    +   "api/v3/trait/trait.service.ts:915 cast: MAX((attr->>'value')::numeric(78,17))::numeric(78,17) AS \"valueMax\",",
+    +   "api/v3/trait/trait.service.ts:1165 cast: select id, traitType, displayType, value::numeric",
+    +   "core/dao/asset-extra-dao.ts:185 convert_from: AND lower(convert_from(soa.token, 'utf8')) = :contractAddress",
+    +   "core/dao/seaport-order-history-dao.ts:57 convert_from: AND lower(convert_from(hash, 'utf8')) IN (:hashes)",
+    +   "core/dao/seaport-order-history-dao.ts:58 convert_from: AND (log_index::text || ':' || lower(convert_from(hash, 'utf8'))) NOT IN (:keep)",
+    +   "core/order-shape/net-price.ts:18 convert_from: SELECT SUM(convert_from(fee.start_amount, 'utf8')::numeric)",
+    +   "core/order-shape/net-price.ts:18 cast: SELECT SUM(convert_from(fee.start_amount, 'utf8')::numeric)",
+    +   "core/order-shape/net-price.ts:22 convert_from: SELECT SUM(convert_from(paid.start_amount, 'utf8')::numeric)",
+    +   "core/order-shape/net-price.ts:22 cast: SELECT SUM(convert_from(paid.start_amount, 'utf8')::numeric)",
+    +   "core/order-state/order-state.service.ts:198 convert_from: RETURNING id, convert_from(hash, 'utf8') AS hash, chain_id AS \"chainId\"`,",
+    +   "core/order-state/order-state.service.ts:283 convert_from: lower(convert_from(soa.token, 'utf8')) AS token,",
+    +   "core/order-state/order-state.service.ts:435 convert_from: `SELECT id, convert_from(start_amount, 'utf8') AS \"startAmount\"",
+    +   "core/order-state/order-state.service.ts:445 convert_from: OR convert_from(available_amount, 'utf8')::numeric > :remaining::numeric)`,",
+    +   "core/order-state/order-state.service.ts:445 cast: OR convert_from(available_amount, 'utf8')::numeric > :remaining::numeric)`,",
+    +   "core/order-state/order-state.service.ts:604 convert_from: AND lower(convert_from(exchange_address, 'utf8')) = :exchangeAddress",
+    +   "core/order-state/order-state.service.ts:605 CAST(.. AS number): AND CAST(trim(counter) AS numeric) < CAST(:newCounter AS numeric)",
+    +   "core/order-state/order-state.service.ts:1123 convert_from: `SELECT DISTINCT soa.seaport_order_id AS \"orderId\", lower(convert_from(soa.token, 'utf8')) AS token",
+    +   "core/order-state/order-state.service.ts:1211 convert_from: `SELECT id, convert_from(offerer, 'utf8') AS offerer,",
+    +   "core/order-state/order-state.service.ts:1212 convert_from: convert_from(exchange_address, 'utf8') AS \"exchangeAddress\",",
+    +   "core/order-state/order-state.service.ts:1288 convert_from: ${offerers?.length ? `AND convert_from(so.offerer, 'utf8') IN (:offerers)` : ''}",
+    +   "tasks/order-sync/order.sync.service.ts:169 convert_from: convert_from(soa.token, 'utf8') AS token,",
+    + ]
+
+      75 | describe('X8: casts and decodes of stored values go through core/dao/castable.ts', () => {
+      76 |   it('no source file casts or decodes a stored value by hand', () => {
+    > 77 |     expect(unguardedCasts()).toEqual([]);
+         |                              ^
+      78 |   });
+      79 |
+      80 |   it('the guard sees each shape it is about (and lets parameters through)', () => {
+
+      at Object.<anonymous> (core/dao/castable.spec.ts:77:30)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 2 passed, 3 total
+Snapshots:   0 total
+Time:        1.999 s
+Ran all test suites matching /src\/core\/dao\/castable.spec/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "src/core/dao/castable.spec"`
+Exit status 1

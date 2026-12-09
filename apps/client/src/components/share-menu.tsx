@@ -6,6 +6,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { safeUrl } from '@/utils/safe-url';
 import { CopyIcon, Share2 } from 'lucide-react';
 import { CopyButton } from './copy-button';
 
@@ -54,7 +55,7 @@ export const ShareMenu = ({
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a
-            href={shareLinks.x}
+            href={safeUrl(shareLinks.x)}
             target="_blank"
             rel="noopener noreferrer"
             className="cursor-pointer flex items-center gap-1 justify-between"
@@ -92,7 +93,7 @@ export const ShareMenu = ({
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a
-            href={shareLinks.telegram}
+            href={safeUrl(shareLinks.telegram)}
             target="_blank"
             rel="noopener noreferrer"
             className="cursor-pointer flex items-center gap-1 justify-between"
@@ -131,7 +132,7 @@ export const ShareMenu = ({
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a
-            href={shareLinks.facebook}
+            href={safeUrl(shareLinks.facebook)}
             target="_blank"
             rel="noopener noreferrer"
             className="cursor-pointer flex items-center gap-1 justify-between"

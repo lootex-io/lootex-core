@@ -1,0 +1,62 @@
+# Throwaway Postgres + Redis + goose for scripts/upgrade-test.sh, as compose
+# project `lootex-upgrade` (never `conch` / `lootex-e2e`). Ports on 127.0.0.1:
+# UPGRADE_PG_PORT (25432), UPGRADE_REDIS_PORT (26379). The script removes the
+# project with its volumes at the end.
+#
+# `migrate` runs goose (the version docker-compose.yml uses) against the
+# directory mounted from MIGRATIONS_DIR, on database UPGRADE_DB (default
+# dex-mainnet), with GOOSE_ARGS (default `up`; e.g. `down-to <version>`).
+name: lootex-upgrade
+
+volumes:
+  goose_bin:
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: dex-mainnet
+      POSTGRES_USER: lootex
+      POSTGRES_PASSWORD: lootexpassword
+    ports:
+      - "127.0.0.1:${UPGRADE_PG_PORT:-25432}:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U lootex -d dex-mainnet" ]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:${UPGRADE_REDIS_PORT:-26379}:6379"
+    healthcheck:
+      test: [ "CMD-SHELL", "redis-cli ping | grep -q PONG" ]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  migrate:
+    image: golang:1.22-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    working_dir: /migrations
+    volumes:
+      - ${MIGRATIONS_DIR:?MIGRATIONS_DIR}:/migrations:ro
+      - goose_bin:/go/bin
+    environment:
+      GOOSE_DRIVER: postgres
+      PGPASSWORD: lootexpassword
+      GOOSE_DBSTRING: "host=postgres port=5432 user=lootex dbname=${UPGRADE_DB:-dex-mainnet} sslmode=disable"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        if [ ! -x /go/bin/goose ]; then
+          apk add --no-cache git >/dev/null
+          /usr/local/go/bin/go install github.com/pressly/goose/v3/cmd/goose@v3.18.0
+        fi
+        /go/bin/goose -dir /migrations ${GOOSE_ARGS:-up}
+    restart: "no"

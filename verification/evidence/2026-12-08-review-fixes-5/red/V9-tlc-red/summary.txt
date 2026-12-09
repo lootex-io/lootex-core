@@ -1,0 +1,6 @@
+VIOLATED  JobLock  L5b_NoEffectAfterStop  (trace: specs/out/asfound-only-abortInHandlers/JobLock.L5b_NoEffectAfterStop.trace.out)
+HELD      JobLock  TypeOK  | 3493 states generated, 1299 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 21:32:19)
+HELD      JobLock  L1_NoForeignRelease  | 3493 states generated, 1299 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 21:32:19)
+HELD      JobLock  L2_OverlapOnlyAfterExpiry  | 3493 states generated, 1299 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 21:32:19)
+HELD      JobLock  L3_KeyHasRunningHolder  | 3493 states generated, 1299 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 21:32:19)
+HELD      JobLock  L5_NoWriteAfterStop  | 3493 states generated, 1299 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-07 21:32:19)

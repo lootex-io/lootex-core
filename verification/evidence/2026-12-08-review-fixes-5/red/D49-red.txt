@@ -1,0 +1,62 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/order-shape/order-shape-fee-recipient.spec.ts" "src/configuration/w8-prod-defaults.spec.ts"
+
+FAIL src/configuration/w8-prod-defaults.spec.ts
+  ● decision 49: SERVICE_FEE_ADDRESS is not a currency contract of the chain › production refuses a non-wrapped currency contract as the operator fee recipient
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      136 |     process.env.SERVICE_FEE_RATE = '2';
+      137 |     process.env.NODE_ENV = 'production';
+    > 138 |     await expect(new ServiceFeeRecipientBootCheck(db as any).onApplicationBootstrap()).rejects.toThrow(
+          |           ^
+      139 |       /Refusing to start in production.*currency contract/,
+      140 |     );
+      141 |     process.env.SERVICE_FEE_ADDRESS = GOOD;
+
+      at expect (../../../node_modules/.pnpm/expect@29.7.0/node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (configuration/w8-prod-defaults.spec.ts:138:11)
+
+FAIL src/core/order-shape/order-shape-fee-recipient.spec.ts
+  ● deniedFeeRecipient (decision 49) › the exchange, every currency contract and the collection contract are denied, in any letter case
+
+    TypeError: deniedFeeRecipient is not a function
+
+      207 |
+      208 |   it('the exchange, every currency contract and the collection contract are denied, in any letter case', () => {
+    > 209 |     expect(deniedFeeRecipient(SEAPORT, deny)).toMatch(/exchange/);
+          |            ^
+      210 |     expect(deniedFeeRecipient(WETH, deny)).toMatch(/currency/);
+      211 |     expect(deniedFeeRecipient(USDC.toUpperCase().replace('0X', '0x'), deny)).toMatch(/currency/);
+      212 |     expect(deniedFeeRecipient(NFT, deny)).toMatch(/collection/);
+
+      at Object.<anonymous> (core/order-shape/order-shape-fee-recipient.spec.ts:209:12)
+
+  ● deniedFeeRecipient (decision 49) › anything else is not: a wallet, the conduit, the marketplace fee address
+
+    TypeError: deniedFeeRecipient is not a function
+
+      214 |
+      215 |   it('anything else is not: a wallet, the conduit, the marketplace fee address', () => {
+    > 216 |     expect(deniedFeeRecipient(CREATOR, deny)).toBeNull();
+          |            ^
+      217 |     expect(deniedFeeRecipient(CONDUIT, deny)).toBeNull();
+      218 |     expect(deniedFeeRecipient(addr(0xfee), deny)).toBeNull();
+      219 |     expect(deniedFeeRecipient(undefined, deny)).toBeNull();
+
+      at Object.<anonymous> (core/order-shape/order-shape-fee-recipient.spec.ts:216:12)
+
+Test Suites: 2 failed, 2 total
+Tests:       3 failed, 50 passed, 53 total
+Snapshots:   0 total
+Time:        2.518 s
+Ran all test suites matching /src\/core\/order-shape\/order-shape-fee-recipient.spec.ts|src\/configuration\/w8-prod-defaults.spec.ts/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "src/core/order-shape/order-shape-fee-recipient.spec.ts" "src/configuration/w8-prod-defaults.spec.ts"`
+Exit status 1

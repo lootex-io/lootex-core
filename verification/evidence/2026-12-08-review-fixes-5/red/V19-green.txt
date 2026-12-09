@@ -1,0 +1,22 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "order-sync-started"
+
+[95m[Nest] 74925  - [39m12/08/2026, 5:36:13 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 74925  - [39m12/08/2026, 5:36:13 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 10 asset(s), 0 collection(s) for 11 order(s) started after (1796675773, 00000000-0000-0000-0000-000000000000) up to (1796679373, ffffffff-ffff-ffff-ffff-ffffffffffff)[39m
+[95m[Nest] 74925  - [39m12/08/2026, 5:36:13 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+[95m[Nest] 74925  - [39m12/08/2026, 5:36:16 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 74925  - [39m12/08/2026, 5:36:16 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 1 asset(s), 0 collection(s) for 1 order(s) started after (1796679373, ffffffff-ffff-ffff-ffff-ffffffffffff) up to (1796679376, ffffffff-ffff-ffff-ffff-ffffffffffff)[39m
+[95m[Nest] 74925  - [39m12/08/2026, 5:36:16 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+[95m[Nest] 74925  - [39m12/08/2026, 5:36:16 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 1 asset(s), 0 collection(s) for 1 order(s) started after (1796668576, 00000000-0000-0000-0000-000000000000) up to (1796672176, ffffffff-ffff-ffff-ffff-ffffffffffff)[39m
+[95m[Nest] 74925  - [39m12/08/2026, 5:36:16 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 11 asset(s), 0 collection(s) for 13 order(s) started after (1796672176, ffffffff-ffff-ffff-ffff-ffffffffffff) up to (1796679376, ffffffff-ffff-ffff-ffff-ffffffffffff)[39m
+PASS src/tasks/order-sync/order-sync-started.dbtest.ts (5.334 s)
+  _checkExtraOrder: an order whose start time has come is ranked (W7 H5)
+    ✓ a cheaper listing that starts later becomes the stored best listing on the first run after its start (3129 ms)
+    ✓ after a restart following > 1 h of downtime, an order that started during the downtime is ranked (62 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        5.358 s, estimated 7 s
+Ran all test suites matching /order-sync-started/i.

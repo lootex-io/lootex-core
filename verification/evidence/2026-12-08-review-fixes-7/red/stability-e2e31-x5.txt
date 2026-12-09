@@ -1,0 +1,25 @@
+== run 1: e2e/run.sh test tests/31-lagging-backend.test.ts (06:18:31Z)
+exit 0
+Y4 RPC calls, healthy node: POST orders (listing) {"total":8,"methods":{"eth_call":6,"eth_blockNumber":1,"eth_getBlockByNumber":1}}; GET orders/sync {"total":5,"methods":{"eth_blockNumber":1,"eth_call":4}}
+Y4 RPC calls of one POST orders (listing) behind the lagging backend: {"total":8,"methods":{"eth_call":6,"eth_blockNumber":1,"eth_getBlockByNumber":1}}
+      Tests  2 passed (2)
+== run 2: e2e/run.sh test tests/31-lagging-backend.test.ts (06:19:20Z)
+exit 0
+Y4 RPC calls, healthy node: POST orders (listing) {"total":8,"methods":{"eth_call":6,"eth_blockNumber":1,"eth_getBlockByNumber":1}}; GET orders/sync {"total":5,"methods":{"eth_blockNumber":1,"eth_call":4}}
+Y4 RPC calls of one POST orders (listing) behind the lagging backend: {"total":10,"methods":{"eth_call":8,"eth_blockNumber":1,"eth_getBlockByNumber":1}}
+      Tests  2 passed (2)
+== run 3: e2e/run.sh test tests/31-lagging-backend.test.ts (06:20:09Z)
+exit 0
+Y4 RPC calls, healthy node: POST orders (listing) {"total":8,"methods":{"eth_call":6,"eth_blockNumber":1,"eth_getBlockByNumber":1}}; GET orders/sync {"total":5,"methods":{"eth_blockNumber":1,"eth_call":4}}
+Y4 RPC calls of one POST orders (listing) behind the lagging backend: {"total":8,"methods":{"eth_call":6,"eth_blockNumber":1,"eth_getBlockByNumber":1}}
+      Tests  2 passed (2)
+== run 4: e2e/run.sh test tests/31-lagging-backend.test.ts (06:20:59Z)
+exit 0
+Y4 RPC calls, healthy node: POST orders (listing) {"total":8,"methods":{"eth_call":6,"eth_blockNumber":1,"eth_getBlockByNumber":1}}; GET orders/sync {"total":5,"methods":{"eth_blockNumber":1,"eth_call":4}}
+Y4 RPC calls of one POST orders (listing) behind the lagging backend: {"total":8,"methods":{"eth_call":6,"eth_blockNumber":1,"eth_getBlockByNumber":1}}
+      Tests  2 passed (2)
+== run 5: e2e/run.sh test tests/31-lagging-backend.test.ts (06:21:49Z)
+exit 0
+Y4 RPC calls, healthy node: POST orders (listing) {"total":8,"methods":{"eth_call":6,"eth_blockNumber":1,"eth_getBlockByNumber":1}}; GET orders/sync {"total":5,"methods":{"eth_blockNumber":1,"eth_call":4}}
+Y4 RPC calls of one POST orders (listing) behind the lagging backend: {"total":8,"methods":{"eth_call":6,"eth_blockNumber":1,"eth_getBlockByNumber":1}}
+      Tests  2 passed (2)

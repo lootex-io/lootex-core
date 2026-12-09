@@ -1,0 +1,28 @@
+# B11 client: getOfferApprovalAmount reads (own-W5-approval) and units > available in fulfilment (own-W5-units) — RED on the baseline client copy (.w5-baseline)
+ ❯ src/sdk/marketplace/b11-offer-approval.test.ts (3 tests | 3 failed) 8ms
+   × B11: reading the open offers for the approval > asks for a sorted list (pages of an unsorted LIMIT/OFFSET may overlap or skip) 6ms
+     → expected { chainId: 1, …(6) } to match object { sortBy: [ [ 'createdAt', 'ASC' ] ] }
+   × B11: reading the open offers for the approval > an offer returned on two pages is counted once 1ms
+     → expected { required: 191n, approve: 191n, …(1) } to match object { required: 151n }
+   × B11: reading the open offers for the approval > a page without its page count, or without orders, is incomplete (T13 error), not complete 1ms
+     → promise resolved "{ …(1) }" instead of rejecting
+ ❯ src/sdk/order/b11-units-available.test.ts (2 tests | 2 failed) 6ms
+   × B11: units filled never exceed the units left > 5 of a listing with 2 left is refused (Seaport would deliver 2 while 5 are shown) 4ms
+     → expected function to throw an error, but it didn't
+   × B11: units filled never exceed the units left > 2 of 2 left is fine; unset means all that is left (2), paid for 2 2ms
+     → expected 10n to be 2n // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ src/sdk/order/b11-units-available.test.ts:50:62
+ ❯ src/sdk/order/b11-units-available.test.ts:63:23
+ ❯ src/sdk/marketplace/b11-offer-approval.test.ts:62:40
+ ❯ src/sdk/marketplace/b11-offer-approval.test.ts:74:40
+ ❯ src/sdk/marketplace/b11-offer-approval.test.ts:79:41
+      Tests  5 failed (5)
+
+# GREEN (current tree)
+ ✓ src/sdk/marketplace/b11-offer-approval.test.ts > B11: reading the open offers for the approval > asks for a sorted list (pages of an unsorted LIMIT/OFFSET may overlap or skip)
+ ✓ src/sdk/marketplace/b11-offer-approval.test.ts > B11: reading the open offers for the approval > an offer returned on two pages is counted once
+ ✓ src/sdk/marketplace/b11-offer-approval.test.ts > B11: reading the open offers for the approval > a page without its page count, or without orders, is incomplete (T13 error), not complete
+ ✓ src/sdk/order/b11-units-available.test.ts > B11: units filled never exceed the units left > 5 of a listing with 2 left is refused (Seaport would deliver 2 while 5 are shown)
+ ✓ src/sdk/order/b11-units-available.test.ts > B11: units filled never exceed the units left > 2 of 2 left is fine; unset means all that is left (2), paid for 2
+      Tests  5 passed (5)

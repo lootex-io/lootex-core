@@ -1,3 +1,7 @@
+/** Conventional burn address; NFTs sent here are treated as burned. */
+export const BURN_ADDRESS =
+  '0x000000000000000000000000000000000000dEaD' as const;
+
 type BatchTransferConfig = {
   entryPoint: `0x${string}`;
   conduit: `0x${string}`;

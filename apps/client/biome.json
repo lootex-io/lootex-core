@@ -25,6 +25,18 @@
       }
     }
   },
+  "overrides": [
+    {
+      "include": ["src/sdk/marketplace/helpers/eip712/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      }
+    }
+  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "single"

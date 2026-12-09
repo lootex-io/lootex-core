@@ -1,0 +1,14 @@
+=== RED: baseline order.service.ts getOrderHistory (W8 handoff H1 / own-W8-6; baseline copy patched only at the unrelated SimpleException debug line so it compiles with today's simple.util) ===
+    ✓ a blocked collection (asset not blocked / no asset) is hidden (7 ms)
+    ✕ a spam-blocked asset of a normal collection is hidden (5 ms)
+    ✕ a contract without a collections row is shown (2 ms)
+    ✕ a blocked collection with a NOT blocked asset is hidden (8 ms)
+    ✓ a normal collection is shown (3 ms)
+Tests:       3 failed, 2 passed, 5 total
+=== GREEN: current tree, e2e/run.sh db-test order-history-block ===
+    ✓ a blocked collection (asset not blocked / no asset) is hidden (10 ms)
+    ✓ a spam-blocked asset of a normal collection is hidden (10 ms)
+    ✓ a contract without a collections row is shown (5 ms)
+    ✓ a blocked collection with a NOT blocked asset is hidden (5 ms)
+    ✓ a normal collection is shown (3 ms)
+Tests:       5 passed, 5 total

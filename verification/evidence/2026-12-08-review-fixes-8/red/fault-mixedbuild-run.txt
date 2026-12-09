@@ -1,0 +1,210 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stderr | fault/33-fault-injection.test.ts > 33. fault injection: every public route under each single-dependency outage > rpc-down: every public route within 10000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after
+ApiResponseError: Asset not found
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:160:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at feesFor (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:293:17)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:342:26
+    at async Promise.all (index 0)
+    at createOrders (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:321:13)
+    at createOrder (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:371:18)
+    at Module.list (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:389:21)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/fault/33-fault-injection.test.ts:351:25
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5 {
+  status: 404,
+  url: 'http://localhost:12999/api/v3/assets/soneium/0x0721000000000000000000000000000000000721/1989397561'
+}
+
+stderr | fault/33-fault-injection.test.ts > 33. fault injection: every public route under each single-dependency outage > rpc-unresponsive: every public route within 15000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after
+ApiResponseError: Asset not found
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client/src/sdk/api/request.ts:160:15
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at feesFor (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:293:17)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:342:26
+    at async Promise.all (index 0)
+    at createOrders (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:321:13)
+    at createOrder (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:371:18)
+    at Module.list (/Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/helpers/harness.ts:389:21)
+    at /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e/fault/33-fault-injection.test.ts:351:25
+    at file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:533:5 {
+  status: 404,
+  url: 'http://localhost:12999/api/v3/assets/soneium/0x0721000000000000000000000000000000000721/1539557350'
+}
+
+ ❯ fault/33-fault-injection.test.ts (6 tests | 6 failed) 306724ms
+   × 33. fault injection: every public route under each single-dependency outage > the matrix has the public routes, and with every dependency up none answers 5xx 3813ms
+     → expected [ Array(1) ] to deeply equal []
+   × 33. fault injection: every public route under each single-dependency outage > state-redis-down: every public route within 5000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after 45787ms
+     → expected { outage: 'state-redis-down', …(3) } to deeply equal { outage: 'state-redis-down', …(3) }
+   × 33. fault injection: every public route under each single-dependency outage > cache-redis-down: every public route within 3000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after 28370ms
+     → expected { outage: 'cache-redis-down', …(3) } to deeply equal { outage: 'cache-redis-down', …(3) }
+   × 33. fault injection: every public route under each single-dependency outage > rpc-down: every public route within 10000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after 20175ms
+     → expected { outage: 'rpc-down', …(3) } to deeply equal { outage: 'rpc-down', …(3) }
+   × 33. fault injection: every public route under each single-dependency outage > rpc-unresponsive: every public route within 15000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after 172665ms
+     → expected { outage: 'rpc-unresponsive', …(3) } to deeply equal { outage: 'rpc-unresponsive', …(3) }
+   × 33. fault injection: every public route under each single-dependency outage > rpc-lagging: every public route within 10000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after 20699ms
+     → expected { outage: 'rpc-lagging', …(3) } to deeply equal { outage: 'rpc-lagging', …(3) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  fault/33-fault-injection.test.ts > 33. fault injection: every public route under each single-dependency outage > the matrix has the public routes, and with every dependency up none answers 5xx
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   "500 GET api/v3/assets/:id {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"668c3098-f36d-4545-a",
++ ]
+
+ ❯ fault/33-fault-injection.test.ts:329:129
+    327|     for (const a of answers) BASELINE.set(a.key, a.status);
+    328|     report({ outage: 'none', answers: answers.map(({ body, ...a }) => …
+    329|     expect(answers.filter((a) => a.status >= 500 || a.status === 0).ma…
+       |                                                                                                                                 ^
+    330|   });
+    331| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  fault/33-fault-injection.test.ts > 33. fault injection: every public route under each single-dependency outage > state-redis-down: every public route within 5000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after
+AssertionError: expected { outage: 'state-redis-down', …(3) } to deeply equal { outage: 'state-redis-down', …(3) }
+
+- Expected
++ Received
+
+  Object {
+    "fixtureListingStillBest": true,
+    "lost": Array [],
+    "outage": "state-redis-down",
+-   "violations": Array [],
++   "violations": Array [
++     "500 in 40 ms (healthy: 500) GET api/v3/assets/:id :: {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"433bbd48-25e0-4ffd-8",
++     "503 in 168 ms (healthy: 200) GET health :: {\"statusCode\":503,\"code\":\"SERVICE_UNAVAILABLE\",\"correlationId\":\"b2132cce-f5f0-48f9-8f23-5ff774418d5e\",\"message\":\"Service",
++   ],
+  }
+
+ ❯ fault/33-fault-injection.test.ts:407:95
+    405|         answers: answers.map(({ body, ...a }) => ({ ...a, body: a.stat…
+    406|       });
+    407|       expect({ outage: outage.name, violations, lost, fixtureListingSt…
+       |                                                                                               ^
+    408|         outage: outage.name,
+    409|         violations: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  fault/33-fault-injection.test.ts > 33. fault injection: every public route under each single-dependency outage > cache-redis-down: every public route within 3000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after
+AssertionError: expected { outage: 'cache-redis-down', …(3) } to deeply equal { outage: 'cache-redis-down', …(3) }
+
+- Expected
++ Received
+
+  Object {
+    "fixtureListingStillBest": true,
+    "lost": Array [],
+    "outage": "cache-redis-down",
+-   "violations": Array [],
++   "violations": Array [
++     "500 in 7 ms (healthy: 500) GET api/v3/assets/:id :: {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"6b9aee57-1985-4499-a",
++   ],
+  }
+
+ ❯ fault/33-fault-injection.test.ts:407:95
+    405|         answers: answers.map(({ body, ...a }) => ({ ...a, body: a.stat…
+    406|       });
+    407|       expect({ outage: outage.name, violations, lost, fixtureListingSt…
+       |                                                                                               ^
+    408|         outage: outage.name,
+    409|         violations: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  fault/33-fault-injection.test.ts > 33. fault injection: every public route under each single-dependency outage > rpc-down: every public route within 10000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after
+AssertionError: expected { outage: 'rpc-down', …(3) } to deeply equal { outage: 'rpc-down', …(3) }
+
+- Expected
++ Received
+
+  Object {
+    "fixtureListingStillBest": true,
+    "lost": Array [],
+    "outage": "rpc-down",
+-   "violations": Array [],
++   "violations": Array [
++     "500 in 6 ms (healthy: 500) GET api/v3/assets/:id :: {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"b8f6ca4e-3bc5-4456-9",
++   ],
+  }
+
+ ❯ fault/33-fault-injection.test.ts:407:95
+    405|         answers: answers.map(({ body, ...a }) => ({ ...a, body: a.stat…
+    406|       });
+    407|       expect({ outage: outage.name, violations, lost, fixtureListingSt…
+       |                                                                                               ^
+    408|         outage: outage.name,
+    409|         violations: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  fault/33-fault-injection.test.ts > 33. fault injection: every public route under each single-dependency outage > rpc-unresponsive: every public route within 15000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after
+AssertionError: expected { outage: 'rpc-unresponsive', …(3) } to deeply equal { outage: 'rpc-unresponsive', …(3) }
+
+- Expected
++ Received
+
+  Object {
+    "fixtureListingStillBest": true,
+    "lost": Array [],
+    "outage": "rpc-unresponsive",
+-   "violations": Array [],
++   "violations": Array [
++     "500 in 10 ms (healthy: 500) GET api/v3/assets/:id :: {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"e66fb24f-8969-4ae4-8",
++     "0 in 45002 ms (healthy: 200) GET api/v3/orders/event-poller/status :: TimeoutError: The operation was aborted due to timeout",
++     "0 in 45002 ms (healthy: 404) PUT api/v3/orders/sync/:chainId/:txHash :: TimeoutError: The operation was aborted due to timeout",
++   ],
+  }
+
+ ❯ fault/33-fault-injection.test.ts:407:95
+    405|         answers: answers.map(({ body, ...a }) => ({ ...a, body: a.stat…
+    406|       });
+    407|       expect({ outage: outage.name, violations, lost, fixtureListingSt…
+       |                                                                                               ^
+    408|         outage: outage.name,
+    409|         violations: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  fault/33-fault-injection.test.ts > 33. fault injection: every public route under each single-dependency outage > rpc-lagging: every public route within 10000 ms, 2xx / 503+Retry-After / its documented 4xx, never 500; nothing derived lost after
+AssertionError: expected { outage: 'rpc-lagging', …(3) } to deeply equal { outage: 'rpc-lagging', …(3) }
+
+- Expected
++ Received
+
+  Object {
+    "fixtureListingStillBest": true,
+    "lost": Array [],
+    "outage": "rpc-lagging",
+-   "violations": Array [],
++   "violations": Array [
++     "500 in 6 ms (healthy: 500) GET api/v3/assets/:id :: {\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error\",\"correlationId\":\"5b576998-14ba-41e5-b",
++   ],
+  }
+
+ ❯ fault/33-fault-injection.test.ts:407:95
+    405|         answers: answers.map(({ body, ...a }) => ({ ...a, body: a.stat…
+    406|       });
+    407|       expect({ outage: outage.name, violations, lost, fixtureListingSt…
+       |                                                                                               ^
+    408|         outage: outage.name,
+    409|         violations: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  15:22:33
+   Duration  307.59s (transform 185ms, setup 21ms, collect 566ms, tests 306.72s, environment 0ms, prepare 25ms)
+

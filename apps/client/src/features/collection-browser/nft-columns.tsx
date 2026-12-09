@@ -5,7 +5,7 @@ import { useModal } from '@/components/modal-manager';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatRelativeTime } from '@/utils/format';
 import type { ColumnDef } from '@tanstack/react-table';
-import type { Asset } from '@/sdk/exports/asset';
+import { type Asset, isErc1155Asset } from '@/sdk/exports/asset';
 import { PurchaseButton } from '../purchase/purchase-button';
 import { SellButton } from '../sell/sell-button';
 import { useSelectionStore } from './selection-store';
@@ -120,15 +120,31 @@ export const columns: ColumnDef<
     cell: ({ row }) => {
       return row.original.order?.listing?.hash ? (
         (row.original.isOwner && (
+          // per unit, labelled as such for an ERC-1155 item (V15)
           <PriceCell
-            price={row.original.order?.listing?.price.toString() ?? ''}
+            price={
+              (
+                row.original.order?.listing?.perPrice ??
+                row.original.order?.listing?.price
+              )?.toString() ?? ''
+            }
             symbol={row.original.order?.listing?.priceSymbol ?? ''}
+            perUnit={isErc1155Asset(row.original)}
           />
         )) || (
           <PurchaseButton
             orderHash={row.original.order?.listing?.hash}
-            price={row.original.order?.listing?.price.toString() ?? ''}
+            contract={row.original.contractAddress}
+            tokenId={row.original.assetTokenId}
+            // per unit: what the purchase modal compares (U11)
+            price={
+              (
+                row.original.order?.listing?.perPrice ??
+                row.original.order?.listing?.price
+              )?.toString() ?? ''
+            }
             priceSymbol={row.original.order?.listing?.priceSymbol ?? ''}
+            perUnit={isErc1155Asset(row.original)}
           />
         )
       ) : (

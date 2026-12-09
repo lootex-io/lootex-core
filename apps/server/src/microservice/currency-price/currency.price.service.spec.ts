@@ -1,10 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CurrencyTasksService } from '@/microservice/currency-price/currency.price.service';
-import { CurrencyService } from '@/third-party-api/currency/currency.service';
+import { CurrencyService } from '@/core/third-party-api/currency/currency.service';
 import { CacheModule } from '@/common/cache';
 
 const CurrencyServiceMock = jest.mock(
-  '@/third-party-api/currency/currency.service',
+  '@/core/third-party-api/currency/currency.service',
 );
 
 describe('CurrencyTasksService', () => {
@@ -29,26 +29,26 @@ describe('CurrencyTasksService', () => {
   });
 
   it('CurrencyTasksService.handleTimeout', async () => {
-    currencyService.updateAllPriceToCacheByMulticall = jest
+    currencyService.updatePricesToCache = jest
       .fn()
       .mockResolvedValue({});
-    const updateAllPriceToCacheByMulticall = jest.spyOn(
+    const updatePricesToCache = jest.spyOn(
       currencyService,
-      'updateAllPriceToCacheByMulticall',
+      'updatePricesToCache',
     );
     await service.handleTimeout();
-    expect(updateAllPriceToCacheByMulticall).toHaveBeenCalled();
+    expect(updatePricesToCache).toHaveBeenCalled();
   });
 
   it('CurrencyTasksService.handleCron', async () => {
-    currencyService.updateAllPriceToCacheByMulticall = jest
+    currencyService.updatePricesToCache = jest
       .fn()
       .mockResolvedValue({});
-    const updateAllPriceToCacheByMulticall = jest.spyOn(
+    const updatePricesToCache = jest.spyOn(
       currencyService,
-      'updateAllPriceToCacheByMulticall',
+      'updatePricesToCache',
     );
     await service.handleCron();
-    expect(updateAllPriceToCacheByMulticall).toHaveBeenCalled();
+    expect(updatePricesToCache).toHaveBeenCalled();
   });
 });

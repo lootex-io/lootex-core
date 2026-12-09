@@ -1,0 +1,15 @@
+== run 1: e2e/run.sh test tests/28-legacy-live-chain.test.ts (06:00:51Z)
+exit 0
+      Tests  9 passed (9)
+== run 2: e2e/run.sh test tests/28-legacy-live-chain.test.ts (06:04:30Z)
+exit 0
+      Tests  9 passed (9)
+== run 3: e2e/run.sh test tests/28-legacy-live-chain.test.ts (06:07:51Z)
+exit 0
+      Tests  9 passed (9)
+== run 4: e2e/run.sh test tests/28-legacy-live-chain.test.ts (06:11:31Z)
+exit 0
+      Tests  9 passed (9)
+== run 5: e2e/run.sh test tests/28-legacy-live-chain.test.ts (06:14:51Z)
+exit 0
+      Tests  9 passed (9)

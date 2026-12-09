@@ -1,0 +1,19 @@
+// as found (order-state.service.ts, before review 8 Z15): body of OrderStateService.isRevert
+  private static isRevert(error: any): boolean {
+    const cause = error?.cause ?? error;
+    if (cause?.code !== ethers.utils.Logger.errors.CALL_EXCEPTION) {
+      return false;
+    }
+    if (typeof cause.data === 'string' && cause.data.length > 2) {
+      return true;
+    }
+    const said = [
+      cause.error?.body,
+      cause.error?.message,
+      cause.error?.error?.message,
+      cause.error?.error?.body,
+    ]
+      .filter((part) => typeof part === 'string')
+      .join(' ');
+    return /execution reverted|revert/i.test(said);
+  }

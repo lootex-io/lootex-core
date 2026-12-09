@@ -1,0 +1,107 @@
+Tue Dec  8 11:25:22 CST 2026
+$ PROVE_GATES_ONLY=prod-exit PROVE_GATES_TIMEOUT=15 scripts/prove-gates.sh
+| # | gate (verify.sh stage) | break | command | exit | message seen |
+|---|---|---|---|---|---|
+| prod-exit | prod-profile | a container of the profile exits: prod-check gets a placeholder JWT_SECRET (PRODCHECK_PROVE_BREAK=exit)  | `env PRODCHECK_PROJECT=lootex-prodcheck-gates PRODCHECK_API_PORT=22899 PRODCHECK_FRONTEND_PORT=22900 PRODCHECK_PROVE_BREAK=exit scripts/prod-profile-ch` | exit 142 | NO: (cut off after 15s: the gate did not fail fast)  |
+
+**1 of 1 gate probe(s) did not behave as expected.**
+exit=0
+--- 5 s after prove-gates returned: containers of the probe project
+--- processes
+0
+
+Tue Dec  8 11:25:55 CST 2026
+$ PROVE_GATES_ONLY=prod-exit scripts/prove-gates.sh &  ; sleep 35; kill -TERM <prove-gates pid>
+--- probe containers before the kill:
+(eval):kill:1: kill 30252 failed: no such process
+prove-gates exit=0
+--- 20 s after prove-gates ended: containers of lootex-prodcheck-gates
+--- prod-profile-check processes still running: 0
+
+Tue Dec  8 11:26:55 CST 2026
+$ PROVE_GATES_ONLY=prod-exit scripts/prove-gates.sh & sleep 8; kill -TERM <pid>
+--- probe containers at the kill:
+lootex-prodcheck-gates-frontend-1 Created
+lootex-prodcheck-gates-event-poller-nft-transfer-1 Created
+lootex-prodcheck-gates-backend-api-1 Created
+lootex-prodcheck-gates-event-poller-1 Created
+lootex-prodcheck-gates-migrate-1 Created
+lootex-prodcheck-gates-postgres-1 Created
+lootex-prodcheck-gates-frontend-build-1 Created
+lootex-prodcheck-gates-redis-1 Created
+lootex-prodcheck-gates-backend-build-1 Created
+lootex-prodcheck-gates-frontend-config-1 Exited (0) 5 seconds ago
+lootex-prodcheck-gates-dev-secrets-1 Exited (0) 5 seconds ago
+lootex-prodcheck-gates-deps-1 Up 5 seconds
+lootex-prodcheck-gates-prod-check-1 Exited (1) 5 seconds ago
+prove-gates exit=143
+--- 25 s later: containers of lootex-prodcheck-gates
+--- prod-profile-check processes: 0
+
+Tue Dec  8 11:27:29 CST 2026
+$ PROVE_GATES_ONLY=prod-exit scripts/prove-gates.sh & sleep 14; kill -TERM <pid>
+--- probe containers at the kill:
+lootex-prodcheck-gates-frontend-1 Created
+lootex-prodcheck-gates-backend-api-1 Created
+lootex-prodcheck-gates-event-poller-nft-transfer-1 Created
+lootex-prodcheck-gates-event-poller-1 Created
+lootex-prodcheck-gates-migrate-1 Created
+lootex-prodcheck-gates-postgres-1 Created
+lootex-prodcheck-gates-redis-1 Created
+lootex-prodcheck-gates-backend-build-1 Created
+lootex-prodcheck-gates-frontend-build-1 Created
+lootex-prodcheck-gates-deps-1 Up 11 seconds
+lootex-prodcheck-gates-prod-check-1 Exited (1) 11 seconds ago
+lootex-prodcheck-gates-dev-secrets-1 Exited (0) 11 seconds ago
+lootex-prodcheck-gates-frontend-config-1 Exited (0) 11 seconds ago
+prove-gates exit=143
+--- 25 s later: containers of lootex-prodcheck-gates
+--- prod-profile-check processes: 0
+
+Tue Dec  8 11:28:08 CST 2026
+$ PROVE_GATES_ONLY=prod-exit scripts/prove-gates.sh & sleep 20; kill -TERM <pid>
+--- probe containers at the kill:
+lootex-prodcheck-gates-frontend-1 Created
+lootex-prodcheck-gates-event-poller-1 Created
+lootex-prodcheck-gates-backend-api-1 Created
+lootex-prodcheck-gates-event-poller-nft-transfer-1 Created
+lootex-prodcheck-gates-migrate-1 Created
+lootex-prodcheck-gates-postgres-1 Created
+lootex-prodcheck-gates-redis-1 Created
+lootex-prodcheck-gates-backend-build-1 Up 1 second
+lootex-prodcheck-gates-frontend-build-1 Created
+lootex-prodcheck-gates-deps-1 Exited (0) 1 second ago
+lootex-prodcheck-gates-prod-check-1 Exited (1) 17 seconds ago
+lootex-prodcheck-gates-dev-secrets-1 Exited (0) 17 seconds ago
+lootex-prodcheck-gates-frontend-config-1 Exited (0) 17 seconds ago
+prove-gates exit=143
+--- 25 s later: containers of lootex-prodcheck-gates
+--- prod-profile-check processes: 0
+(eval):set:1: can't change option: -m
+(eval):set:1: can't change option: -m
+
+Tue Dec  8 11:29:13 CST 2026
+$ PROVE_GATES_ONLY=prod-exit scripts/prove-gates.sh (own process group) & sleep 10; kill -INT -- -<pgid>   # Ctrl-C in a terminal
+prove-gates exit=0
+--- 30 s later: containers of lootex-prodcheck-gates
+--- volumes:
+
+Tue Dec  8 11:30:07 CST 2026
+$ PROVE_GATES_ONLY=prod-exit scripts/prove-gates.sh (own process group) & sleep 22; kill -INT -- -<pgid>   # Ctrl-C in a terminal
+prove-gates exit=0
+--- 30 s later: containers of lootex-prodcheck-gates
+lootex-prodcheck-gates-backend-build-1 Exited (1) 26 seconds ago
+lootex-prodcheck-gates-deps-1 Exited (0) 33 seconds ago
+lootex-prodcheck-gates-dev-secrets-1 Exited (0) 49 seconds ago
+--- volumes:
+lootex-prodcheck-gates_client_next
+lootex-prodcheck-gates_client_node_modules
+lootex-prodcheck-gates_dev_secrets
+lootex-prodcheck-gates_frontend_env
+lootex-prodcheck-gates_goose_bin
+lootex-prodcheck-gates_pg_data
+lootex-prodcheck-gates_pnpm_store
+lootex-prodcheck-gates_root_node_modules
+lootex-prodcheck-gates_server_dist
+lootex-prodcheck-gates_server_node_modules
+lootex-prodcheck-gates_ssr_forward_secret

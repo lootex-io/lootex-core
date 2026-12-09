@@ -21,6 +21,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { defaultChain } from '@/lib/wagmi';
+import { WETH9 } from '@/sdk/exports/token';
 import { cn } from '@/lib/utils';
 import { getBlockExplorerUrl } from '@/utils/block-explorer';
 import { useOrigin } from '@/utils/use-origin';
@@ -29,6 +30,7 @@ import { formatAddress } from '@/sdk/exports/utils';
 import { ChevronDown, ExternalLinkIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { CreatorFeeDialog, type CreatorFeeSettings } from './creator-fee-dialog';
 
 const AddressLink = ({
   address,
@@ -82,8 +84,11 @@ const AddressLink = ({
     </div>
   );
 };
-export const Header = ({ data }: { data: LootexCollection }) => {
+export const Header = ({ data: collection }: { data: LootexCollection }) => {
   const [showStatsInMobile, setShowStatsInMobile] = useState(false);
+  // the page is cached for a while, so keep what the owner just saved
+  const [savedCreatorFee, setSavedCreatorFee] = useState<CreatorFeeSettings>();
+  const data = { ...collection, ...savedCreatorFee };
   const router = useRouter();
 
   return (
@@ -129,6 +134,7 @@ export const Header = ({ data }: { data: LootexCollection }) => {
             className="hidden md:flex"
           />
         </div>
+        <CreatorFeeDialog collection={data} onSaved={setSavedCreatorFee} />
       </div>
       <AddressLink
         address={data.contractAddress}
@@ -158,7 +164,7 @@ export const Header = ({ data }: { data: LootexCollection }) => {
             <PriceCell
               className="text-base md:text-xl font-bold"
               price={data.bestCollectionOffer?.bestSeaportOrder?.perPrice?.toString()}
-              symbol={data.bestCollectionOffer?.priceSymbol ?? 'WETH'}
+              symbol={data.bestCollectionOffer?.priceSymbol ?? WETH9[defaultChain.id].symbol}
             />
           </div>
         )}
@@ -192,6 +198,17 @@ export const Header = ({ data }: { data: LootexCollection }) => {
             number={data.totalOwners?.toString()}
           />
         </div>
+        {data.isCreatorFee && Number(data.creatorFee) > 0 && (
+          <div className="flex flex-col gap-1 md:gap-2">
+            <p className="text-xs md:text-sm text-muted-foreground">
+              Creator Fee
+            </p>
+            <PercentageCell
+              className="text-base md:text-xl font-bold"
+              percentage={data.creatorFee}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,0 +1,30 @@
+ ❯ creator-fee-form.asfound.test.ts (11 tests | 1 failed) 5ms
+   × Z13 (review 8): a fee whose stored recipient is refused can be switched off > fee off (or 0) with the refused STORED recipient left in the field: valid, sent as stored 3ms
+     → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  creator-fee-form.asfound.test.ts > Z13 (review 8): a fee whose stored recipient is refused can be switched off > fee off (or 0) with the refused STORED recipient left in the field: valid, sent as stored
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ creator-fee-form.asfound.test.ts:115:28
+    113|     ] as const) {
+    114|       const form = creatorFeeForm({ isEnabled, recipient: weth, percen…
+    115|       expect(form.isValid).toBe(true);
+       |                            ^
+    116|       expect(form.recipientError).toBeUndefined();
+    117|       expect(form.settings?.isCreatorFee).toBe(isEnabled);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  15:08:20
+   Duration  343ms (transform 52ms, setup 0ms, collect 202ms, tests 5ms, environment 0ms, prepare 27ms)
+

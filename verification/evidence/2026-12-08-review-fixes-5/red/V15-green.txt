@@ -1,0 +1,18 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/client@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+> vitest run "src/features/cart/checkout.test.ts" "src/features/purchase/quantity.test.ts"
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ✓ src/features/purchase/quantity.test.ts (7 tests) 5ms
+ ✓ src/features/cart/checkout.test.ts (5 tests) 3ms
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  05:32:35
+   Duration  738ms (transform 94ms, setup 0ms, collect 919ms, tests 7ms, environment 0ms, prepare 72ms)
+

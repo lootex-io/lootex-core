@@ -1,0 +1,45 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/configuration/" "src/api/v3/auth/auth.decorator.spec.ts"
+
+PASS src/configuration/cookie-site.spec.ts
+PASS src/configuration/service-fee.spec.ts
+[33m[Nest] 64500  - [39m12/08/2026, 5:27:51 AM [33m   WARN[39m [38;5;3m[ServiceFee] [39m[33mOperator fee configuration is unusable: SERVICE_FEE_RATE is 2.5 but SERVICE_FEE_ADDRESS is empty: the operator fee would be silently off (set the address, or SERVICE_FEE_RATE=0). The operator fee is off.[39m
+[33m[Nest] 64500  - [39m12/08/2026, 5:27:51 AM [33m   WARN[39m [38;5;3m[ServiceFee] [39m[33mOperator fee configuration is unusable: SERVICE_FEE_ADDRESS is not a usable fee recipient ("0x0000000000000000000000000000000000000000": it must be a 0x address of 40 hex digits and not the zero address; leave it empty for no operator fee). The operator fee is off.[39m
+PASS src/configuration/w8-prod-defaults.spec.ts
+PASS src/configuration/auth-secrets.spec.ts
+PASS src/configuration/service-fee-recipient.spec.ts
+FAIL src/api/v3/auth/auth.decorator.spec.ts
+  ● session cookie options › production, API on a sibling subdomain of APP_URL: SameSite=Lax and Secure
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "sameSite": "lax",
+    +   "sameSite": "none",
+        "secure": true,
+      }
+
+      49 |       API_PUBLIC_URL: 'https://api.example.com/api',
+      50 |     });
+    > 51 |     expect(authCookieOptions()).toMatchObject({ sameSite: 'lax', secure: true });
+         |                                 ^
+      52 |   });
+      53 |
+      54 |   it('production, API on another site: SameSite=None and Secure', () => {
+
+      at Object.<anonymous> (api/v3/auth/auth.decorator.spec.ts:51:33)
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 84 passed, 85 total
+Snapshots:   0 total
+Time:        3.433 s
+Ran all test suites matching /src\/configuration\/|src\/api\/v3\/auth\/auth.decorator.spec.ts/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "src/configuration/" "src/api/v3/auth/auth.decorator.spec.ts"`
+Exit status 1

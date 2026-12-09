@@ -1,0 +1,10 @@
+# RED (gateway-log-redact.spec.ts against the unchanged service)
+    ✕ getNftsByContractOnChain: no RPC path / key in the totalSupply warning (2 ms)
+  ● GatewayService log redaction › getNftsByContractOnChain: no RPC path / key in the totalSupply warning
+    Expected substring: not "SECRETKEY123"
+    Received string:        "getNftsByContractOnChain 1868/0x00000000000000000000000000000000000000aa has no totalSupply(): call revert exception (url=\"https://rpc.example.io/v2/SECRETKEY123\", code=CALL_EXCEPTION, version=providers/5.7.2)"
+Tests:       1 failed, 1 total
+
+# GREEN
+    ✓ getNftsByContractOnChain: no RPC path / key in the totalSupply warning (1 ms)
+Tests:       1 passed, 1 total

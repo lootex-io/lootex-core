@@ -1,5 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { Logger } from '@nestjs/common';
+
+const logger = new Logger('chains');
 
 // @dev pulled from https://chainid.network/chains.json
 // Refactored to load from JSON at runtime to save build memory
@@ -16,10 +19,10 @@ try {
     const content = fs.readFileSync(chainsPath, 'utf8');
     chains = JSON.parse(content);
   } else {
-    console.warn(`Chains asset not found at ${chainsPath}`);
+    logger.warn(`Chains asset not found at ${chainsPath}`);
   }
 } catch (error) {
-  console.error('Failed to load chains asset:', error);
+  logger.error(`Failed to load chains asset: ${error?.message ?? error}`);
 }
 
 export default chains;

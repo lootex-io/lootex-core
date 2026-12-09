@@ -1,0 +1,4 @@
+# X6 green: npx vitest run src/features/accept-offer/offer-asset.test.ts src/sdk/order/x4-net-offer.test.ts -t X6, Tue Dec  8 08:52:13 CST 2026
+ ✓ src/features/accept-offer/offer-asset.test.ts (3 tests) 1ms
+ ✓ src/sdk/order/x4-net-offer.test.ts (10 tests) 7ms
+      Tests  13 passed (13)

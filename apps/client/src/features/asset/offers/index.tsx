@@ -4,6 +4,7 @@ import { DataTable } from '@/components/data-table';
 import { cn } from '@/lib/utils';
 import type { OwnerAccount } from '@/sdk/exports/account';
 import { type Asset, isErc1155Asset } from '@/sdk/exports/asset';
+import { sortOffersByNet } from '@/sdk/exports/order';
 import { useConnection } from 'wagmi';
 import { useGetErc1155Balance } from '../use-get-erc1155-balance';
 import { useGetOffers } from '../use-get-offers';
@@ -44,11 +45,12 @@ export const Offers = ({
       <DataTable
         columns={getColumns({ isErc1155 })}
         data={
-          itemsQuery.items?.map((item) => ({
+          // net to the seller first (decision 6)
+          sortOffersByNet(itemsQuery.items ?? []).map((item) => ({
             ...item,
             offerAsset: asset,
             isOwner,
-          })) ?? []
+          }))
         }
         className="flex-1 min-h-0"
         isLoading={itemsQuery.isLoading}

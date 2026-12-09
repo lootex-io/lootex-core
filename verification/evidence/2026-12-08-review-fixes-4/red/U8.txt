@@ -1,0 +1,22 @@
+# U8 red: order-state.review4.dbtest.ts (-t U8) against the baseline4 order-state.service.ts (copied next to the test), e2e Postgres :15432
+    ✕ U8: expireDue skips and reports a row it can not write, expires the others, and ends (54 ms)
+    ○ skipped U9: deleteSupersededEventRows keeps one row per log the read answered
+Tests:       1 failed, 1 skipped, 2 total
+# failure: the batch UPDATE of expireDue throws on the legacy row (check violation); expireDue rejects, every cron run the same: the other due order never expires
+  ● review 4: order-state batch loops and history de-dup (Postgres) › U8: expireDue skips and reports a row it can not write, expires the others, and ends
+
+
+
+      129 |     }
+      130 |     const flags = flagsOf(to);
+    > 131 |     const [rows] = await this.sequelize.query(
+          |                    ^
+      132 |       `UPDATE seaport_order
+      133 |           SET status = :to,
+      134 |               is_fillable = :isFillable,
+
+
+# U8 green: same file on the current tree
+    ✓ U8: expireDue skips and reports a row it can not write, expires the others, and ends (49 ms)
+    ✓ U9: deleteSupersededEventRows keeps one row per log the read answered (11 ms)
+Tests:       2 passed, 2 total

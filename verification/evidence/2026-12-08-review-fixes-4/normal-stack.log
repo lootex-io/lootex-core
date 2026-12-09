@@ -1,0 +1,156 @@
+202612080030
+--- before: newest migration above
+ Container conch-frontend-1  Stopping
+ Container conch-backend-api-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-frontend-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-backend-api-1  Stopping
+ Container conch-backend-api-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-frontend-1  Stopped
+ Container conch-backend-build-1  Stopping
+ Container conch-frontend-1  Stopped
+ Container conch-frontend-config-1  Recreate
+ Container conch-backend-build-1  Stopped
+ Container conch-deps-1  Recreate
+ Container conch-deps-1  Recreated
+ Container conch-frontend-config-1  Recreated
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-backend-api-1  Stopping
+ Container conch-event-poller-1  Stopped
+ Container conch-event-poller-1  Stopped
+ Container conch-event-poller-1  Stopped
+ Container conch-event-poller-1  Stopped
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-backend-api-1  Stopped
+ Container conch-migrate-1  Stopping
+ Container conch-backend-api-1  Stopped
+ Container conch-redis-1  Recreate
+ Container conch-backend-api-1  Stopped
+ Container conch-backend-api-1  Stopped
+ Container conch-backend-build-1  Recreate
+ Container conch-dev-secrets-1  Recreate
+ Container conch-migrate-1  Stopped
+ Container conch-postgres-1  Recreate
+ Container conch-backend-build-1  Recreated
+ Container conch-dev-secrets-1  Recreated
+ Container conch-postgres-1  Recreated
+ Container conch-redis-1  Recreated
+ Container conch-event-poller-nft-transfer-1  Stopping
+ Container conch-event-poller-1  Stopping
+ Container conch-backend-api-1  Stopping
+ Container conch-backend-api-1  Stopped
+ Container conch-event-poller-1  Stopped
+ Container conch-event-poller-nft-transfer-1  Stopped
+ Container conch-migrate-1  Recreate
+ Container conch-migrate-1  Recreated
+ Container conch-event-poller-nft-transfer-1  Recreate
+ Container conch-event-poller-1  Recreate
+ Container conch-event-poller-nft-transfer-1  Recreated
+ Container conch-event-poller-1  Recreated
+ Container conch-frontend-1  Stopping
+ Container conch-frontend-1  Stopped
+ Container conch-backend-api-1  Recreate
+ Container conch-backend-api-1  Recreated
+ Container conch-frontend-1  Recreate
+ Container conch-frontend-1  Recreated
+ Container conch-deps-1  Starting
+ Container conch-postgres-1  Starting
+ Container conch-dev-secrets-1  Starting
+ Container conch-redis-1  Starting
+ Container conch-frontend-config-1  Starting
+ Container conch-dev-secrets-1  Started
+ Container conch-frontend-config-1  Started
+ Container conch-postgres-1  Started
+ Container conch-postgres-1  Waiting
+ Container conch-deps-1  Started
+ Container conch-deps-1  Waiting
+ Container conch-redis-1  Started
+ Container conch-deps-1  Exited
+ Container conch-backend-build-1  Starting
+ Container conch-backend-build-1  Started
+ Container conch-postgres-1  Healthy
+ Container conch-migrate-1  Starting
+ Container conch-migrate-1  Started
+ Container conch-redis-1  Waiting
+ Container conch-migrate-1  Waiting
+ Container conch-backend-build-1  Waiting
+ Container conch-dev-secrets-1  Waiting
+ Container conch-postgres-1  Waiting
+ Container conch-backend-build-1  Waiting
+ Container conch-dev-secrets-1  Waiting
+ Container conch-postgres-1  Waiting
+ Container conch-redis-1  Waiting
+ Container conch-migrate-1  Waiting
+ Container conch-migrate-1  Waiting
+ Container conch-backend-build-1  Waiting
+ Container conch-dev-secrets-1  Waiting
+ Container conch-postgres-1  Waiting
+ Container conch-redis-1  Waiting
+ Container conch-postgres-1  Healthy
+ Container conch-dev-secrets-1  Exited
+ Container conch-dev-secrets-1  Exited
+ Container conch-postgres-1  Healthy
+ Container conch-migrate-1  Exited
+ Container conch-redis-1  Healthy
+ Container conch-migrate-1  Exited
+ Container conch-postgres-1  Healthy
+ Container conch-migrate-1  Exited
+ Container conch-redis-1  Healthy
+ Container conch-dev-secrets-1  Exited
+ Container conch-redis-1  Healthy
+ Container conch-backend-build-1  Exited
+ Container conch-backend-api-1  Starting
+ Container conch-backend-build-1  Exited
+ Container conch-event-poller-1  Starting
+ Container conch-backend-build-1  Exited
+ Container conch-event-poller-nft-transfer-1  Starting
+ Container conch-event-poller-nft-transfer-1  Started
+ Container conch-backend-api-1  Started
+ Container conch-frontend-config-1  Waiting
+ Container conch-deps-1  Waiting
+ Container conch-event-poller-1  Started
+ Container conch-frontend-config-1  Exited
+ Container conch-deps-1  Exited
+ Container conch-frontend-1  Starting
+ Container conch-frontend-1  Started
+exit 0
+--- migrate
+migrate-1  | 2026/12/07 20:52:07 OK   202612080040_migration_quarantine.sql (16.38ms)
+migrate-1  | 2026/12/07 20:52:07 OK   202612080041_collection_creator_fee_quarantine.sql (6.37ms)
+migrate-1  | 2026/12/07 20:52:07 OK   202612080042_order_uint_quarantine.sql (7.67ms)
+migrate-1  | 2026/12/07 20:52:07 OK   202612080043_address_canonical.sql (160.3ms)
+migrate-1  | 2026/12/07 20:52:07 OK   202612080044_legacy_schema_defaults.sql (904.21µs)
+migrate-1  | 2026/12/07 20:52:07 OK   202612080050_poller_range_target.sql (1.69ms)
+migrate-1  | 2026/12/07 20:52:07 goose: successfully migrated database to version: 202612080050
+--- quarantine report
+ reason | table_name | count 
+--------+------------+-------
+(0 rows)
+
+--- health (after the recreate)
+api 200 frontend 200
+conch-backend-api-1 Up 16 seconds
+conch-event-poller-1 Up 16 seconds
+conch-event-poller-nft-transfer-1 Up 16 seconds
+conch-frontend-1 Up 15 seconds
+conch-postgres-1 Up 25 seconds (healthy)
+conch-redis-1 Up 25 seconds (healthy)
+/conch-backend-api-1 restarts=0
+/conch-event-poller-1 restarts=0
+/conch-event-poller-nft-transfer-1 restarts=0
+/conch-frontend-1 restarts=0
+/conch-postgres-1 restarts=0
+/conch-redis-1 restarts=0
+--- sweep line
+backend-api-1  | [20:52:14.052] INFO (1): OrderShapeSweepService order shape sweep (dry-run): 0 of 0 open order(s) fail the shape check (0.00 %; by rule {}; legacy rows 0); 0 shape_failing mark(s) changed
+--- secrets in logs (grep for keyed URL path / apikey)
+0

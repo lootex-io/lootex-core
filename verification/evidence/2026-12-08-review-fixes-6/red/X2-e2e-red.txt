@@ -1,0 +1,31 @@
+# X2 e2e red: e2e/tests/20-poller-lag.test.ts "20b" on stack A running the server as found (API started 00:38 UTC, before the X2 change; not rebuilt)
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/20-poller-lag.test.ts (2 tests | 1 failed | 1 skipped) 4680ms
+   × 20b. X2: an API node behind the order decides nothing > GET orders/sync from a node behind the listing leaves it active 4680ms
+     → expected 'invalidated' to be 'active' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/20-poller-lag.test.ts > 20b. X2: an API node behind the order decides nothing > GET orders/sync from a node behind the listing leaves it active
+AssertionError: expected 'invalidated' to be 'active' // Object.is equality
+
+Expected: "active"
+Received: "invalidated"
+
+ ❯ tests/20-poller-lag.test.ts:127:44
+    125|     });
+    126|     await syncOrder(order).catch(() => undefined);
+    127|     expect(orderStatus(hex32(order.hash))).toBe('active');
+       |                                            ^
+    128|     // POST orders recorded where its checks read the chain
+    129|     expect(readBlock).toBeGreaterThan(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  09:04:23
+   Duration  5.28s (transform 123ms, setup 13ms, collect 420ms, tests 4.68s, environment 0ms, prepare 23ms)
+

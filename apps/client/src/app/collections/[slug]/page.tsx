@@ -1,6 +1,7 @@
 import CollectionBrowser from '@/features/collection-browser';
-import { apiClient } from '@/lib/lootex';
+import { serverApiClient } from '@/lib/lootex-server';
 import { populateMetadata } from '@/utils/metadata';
+import { routeParam } from '@/utils/route-param';
 import type { LootexCollection } from '@/sdk/exports/collection';
 import { notFound } from 'next/navigation';
 
@@ -12,11 +13,14 @@ export async function generateMetadata({
   params: { slug: string };
 }) {
   try {
-    const data = await apiClient.collections.getCollection(params.slug);
+    const data = await serverApiClient().collections.getCollection(
+      routeParam(params.slug) as string,
+    );
     return populateMetadata({
       title: data.name,
       description: data.description,
       imageUrl: data.bannerImageUrl,
+      // reached only when getCollection accepted the slug (pattern-checked, X3)
       canonicalPath: `/collections/${params.slug}`,
     });
   } catch (error) {
@@ -30,8 +34,10 @@ export default async function CollectionPage({
   params: { slug: string };
 }) {
   try {
-    const data = (await apiClient.collections.getCollection(
-      params.slug
+    // the slug is checked and encoded as one path segment (X3); an
+    // invalid one is refused before any request -> 404
+    const data = (await serverApiClient().collections.getCollection(
+      routeParam(params.slug) as string
     )) as LootexCollection & {
       isRevealable: boolean;
       canRevealAt: string;

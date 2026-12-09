@@ -1,0 +1,17 @@
+(node:58852) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:58860) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[b7-2 dialog] Review Purchase Details 1 item(s) refused: the order is not the item you clicked. The order book answered with an order for another item. Nothing is bought for it; reload the page and try again. Items 0 No items You will pay + Estimated Gas Fee <0.000001 ETH Continue Close
+[b7-3 dialog] Review Purchase Details The price changed since you clicked #47: shown 0.001 ETH, now 0.03 ETH each Accept new price Items 1 #47 x1 Birunoko 0.03 ETH You will pay 0.03 ETH + Estimated Gas Fee <0.000001 ETH Continue Close
+[b7-3] seller received 30000000000000000 wei for the 0.03 listing
+  ✓  1 e2e/browser/b7-list-changes.spec.ts:114:5 › B7: the listing changes between the click and the confirmation (42.2s)
+  ✓  2 e2e/browser/flows.spec.ts:158:7 › browser flows › a. creator fee: the collection owner sets 5% and a new listing pays it (7.4s)
+  ✓  3 e2e/browser/flows.spec.ts:253:7 › browser flows › b. ERC-1155: the buyer takes 3 of a 10-unit listing (5.2s)
+  ✓  4 e2e/browser/flows.spec.ts:283:7 › browser flows › c. core trade: list from the asset page, buy from the asset page (7.0s)
+  ✓  5 e2e/browser/flows.spec.ts:319:7 › browser flows › d. S3: an offer on a profile page never opens the purchase modal; the holder accepts it (9.0s)
+
+  5 passed (1.2m)

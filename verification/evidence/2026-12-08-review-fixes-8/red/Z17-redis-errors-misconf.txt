@@ -1,0 +1,70 @@
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "redis-errors.z17"
+
+FAIL src/common/cache/redis-errors.z17.spec.ts
+  Z17: every "Redis can not do it now" reply is unavailable (503), never 500
+    ✕ MISCONF Redis is configured to save RDB snapshots, but it is currently not able to persist on disk. Commands that may modify the data set are disabled (2 ms)
+    ✓ OOM command not allowed when used memory > 'maxmemory'.
+    ✓ READONLY You can't write against a read only replica.
+    ✓ LOADING Redis is loading the dataset in memory
+    ✓ MASTERDOWN Link with MASTER is down and replica-serve-stale-data is set to no. (1 ms)
+    ✕ TRYAGAIN Multiple keys request during rehashing of slot
+    ✕ CLUSTERDOWN The cluster is down
+    ✓ a client without offline queue, not connected
+    ✓ a programming error is not
+
+  ● Z17: every "Redis can not do it now" reply is unavailable (503), never 500 › MISCONF Redis is configured to save RDB snapshots, but it is currently not able to persist on disk. Commands that may modify the data set are disabled
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      22 |     'CLUSTERDOWN The cluster is down',
+      23 |   ])('%s', (message) => {
+    > 24 |     expect(isRedisUnavailable(reply(message))).toBe(true);
+         |                                                ^
+      25 |   });
+      26 |
+      27 |   it('a client without offline queue, not connected', () => {
+
+
+  ● Z17: every "Redis can not do it now" reply is unavailable (503), never 500 › TRYAGAIN Multiple keys request during rehashing of slot
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      22 |     'CLUSTERDOWN The cluster is down',
+      23 |   ])('%s', (message) => {
+    > 24 |     expect(isRedisUnavailable(reply(message))).toBe(true);
+         |                                                ^
+      25 |   });
+      26 |
+      27 |   it('a client without offline queue, not connected', () => {
+
+
+  ● Z17: every "Redis can not do it now" reply is unavailable (503), never 500 › CLUSTERDOWN The cluster is down
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      22 |     'CLUSTERDOWN The cluster is down',
+      23 |   ])('%s', (message) => {
+    > 24 |     expect(isRedisUnavailable(reply(message))).toBe(true);
+         |                                                ^
+      25 |   });
+      26 |
+      27 |   it('a client without offline queue, not connected', () => {
+
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 6 passed, 9 total
+Snapshots:   0 total
+Time:        1.882 s
+Ran all test suites matching /redis-errors.z17/i.
+ ELIFECYCLE  Test failed. See above for more details.

@@ -1,0 +1,14 @@
+# Review of AuthJwtGuard + cookie flags (W6): Secure missing with the .env.example default AUTH_LOCAL_COOKIE=true behind https
+$ pnpm --filter @lootex-core/server test -- api/v3/auth/auth.decorator   (before the auth.decorator.ts change)
+RED:
+    ✓ is HttpOnly on path / in every mode (1 ms)
+    ✓ production (AUTH_LOCAL_COOKIE=false): SameSite=None and Secure
+    ✓ local mode over plain HTTP: SameSite=Lax, not Secure (the browser would drop it)
+    ✕ the .env.example default AUTH_LOCAL_COOKIE=true with an https APP_URL still sets Secure (2 ms)
+    ✓ a parent domain only when AUTH_COOKIE_DOMAIN is set
+    - Expected  - 1
+    + Received  + 1
+Tests:       1 failed, 4 passed, 5 total
+
+GREEN (same command):
+Tests:       26 passed, 26 total

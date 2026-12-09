@@ -1,0 +1,15 @@
+# X4 red: src/sdk/order/x4-net-offer.test.ts against the old trade-intent.ts / shape-check.ts / marketplace.ts (FeePolicy does not exist yet: a type only, vitest does not type-check), Tue Dec  8 08:50:07 CST 2026
+   × X4: a better offer is one that nets the seller more > a higher gross offer whose fee exceeds the policy is refused (client shape check with the fee context) 5ms
+     → expected function to throw an error, but it didn't
+   × X4: a better offer is one that nets the seller more > without a fee policy nothing can be judged better: the change must be accepted 2ms
+     → expected false to be true // Object.is equality
+   × X4: a better offer is one that nets the seller more > a higher offer within the policy is better, and the difference states the NET 0ms
+     → expected undefined to be 984750000000000000n // Object.is equality
+   × X4: a better offer is one that nets the seller more > listings: better is a lower total outflow for the buyer (the price paid, fees included) 0ms
+     → expected undefined to be 900000000000000000n // Object.is equality
+   × X4: Marketplace.acceptOffers refuses an offer whose fees exceed the policy > with the policy handed in 1ms
+     → expected error to be instance of OrderShapeError
+   × X4: Marketplace.acceptOffers refuses an offer whose fees exceed the policy > with the policy read from the API when the caller hands none 0ms
+     → expected error to be instance of OrderShapeError
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  6 failed | 3 passed (9)

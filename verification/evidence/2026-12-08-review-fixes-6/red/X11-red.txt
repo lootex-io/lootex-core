@@ -1,0 +1,61 @@
+# X11 red: order-queue.spec.ts against the ORIGINAL order-queue.service.ts and the original Order queue defaults (removeOnComplete: true, removeOnFail: 5)
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "order-queue.spec"
+
+FAIL src/core/bull-queue/queue/order-queue.spec.ts
+  X11: a failed best-order recompute never blocks the next ones of that asset
+    ✕ after a failed job, the next call queues a new one and it runs (5 ms)
+    ✕ a call while the job runs queues one more after it, whether it completes or fails
+    ✓ a call while the job waits adds nothing (one pending job per asset)
+
+  ● X11: a failed best-order recompute never blocks the next ones of that asset › after a failed job, the next call queues a new one and it runs
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        "asset-1",
+    -   "asset-1",
+      ]
+
+      45 |     await flush();
+      46 |     await consume();
+    > 47 |     expect(runs).toEqual(['asset-1', 'asset-1']);
+         |                  ^
+      48 |   });
+      49 |
+      50 |   it('a call while the job runs queues one more after it, whether it completes or fails', async () => {
+
+      at Object.<anonymous> (core/bull-queue/queue/order-queue.spec.ts:47:18)
+
+  ● X11: a failed best-order recompute never blocks the next ones of that asset › a call while the job runs queues one more after it, whether it completes or fails
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "asset-2",
+    - ]
+    + Array []
+
+      60 |       runs.push(j.data.assetId);
+      61 |     });
+    > 62 |     expect(runs).toEqual(['asset-2']);
+         |                  ^
+      63 |     expect(queue.jobs.size).toBe(0);
+      64 |   });
+      65 |
+
+      at Object.<anonymous> (core/bull-queue/queue/order-queue.spec.ts:62:18)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 1 passed, 3 total
+Snapshots:   0 total
+Time:        2.501 s, estimated 3 s
+Ran all test suites matching /order-queue.spec/i.
+ ELIFECYCLE  Test failed. See above for more details.

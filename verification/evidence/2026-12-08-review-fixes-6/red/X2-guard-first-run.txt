@@ -1,0 +1,43 @@
+# X2 guard first run: chain-reads.guard.review6.spec.ts against order.service.ts as found (the rest of the tree as now)
+ts-jest[ts-jest-transformer] (WARN) Define `ts-jest` config under `globals` is deprecated. Please do
+transform: {
+    <transform_regex>: ['ts-jest', { /* ts-jest config goes here in Jest */ }],
+},
+See more at https://kulshekhar.github.io/ts-jest/docs/getting-started/presets#advanced
+FAIL src/core/order-state/chain-reads.guard.review6.spec.ts
+  X2: every chain read that decides order state goes through the pinned helpers
+    ✕ no raw ownerOf / balanceOf / isApprovedForAll / getCounter / getOrderStatus read outside them (19 ms)
+    ✓ every exemption still matches a line (no stale exemption) (19 ms)
+    ✓ the guard sees each shape it is about
+
+  ● X2: every chain read that decides order state goes through the pinned helpers › no raw ownerOf / balanceOf / isApprovedForAll / getCounter / getOrderStatus read outside them
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "api/v3/order/order.service.ts:293 const owner = await this.gatewayService.nativeGetOwnerOf(",
+    +   "api/v3/order/order.service.ts:300 const balance = await this.gatewayService.nativeGetBalanceOf(",
+    +   "api/v3/order/order.service.ts:2357 const amount = await this.gatewayService.nativeGetBalanceOf(",
+    +   "api/v3/order/order.service.ts:2369 (await this.gatewayService.nativeGetOwnerOf(",
+    +   "api/v3/order/order.service.ts:2382 const amount = await this.gatewayService.nativeGetBalanceOf(",
+    + ]
+
+      102 |       .filter((f) => !f.exempt)
+      103 |       .map((f) => `${f.file}:${f.line} ${f.text}`);
+    > 104 |     expect(unpinned).toEqual([]);
+          |                      ^
+      105 |   });
+      106 |
+      107 |   it('every exemption still matches a line (no stale exemption)', () => {
+
+      at Object.<anonymous> (core/order-state/chain-reads.guard.review6.spec.ts:104:22)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 2 passed, 3 total
+Snapshots:   0 total
+Time:        1.868 s
+Ran all test suites matching /chain-reads.guard/i.

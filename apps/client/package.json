@@ -3,13 +3,15 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "predev": "pnpm --filter @lootex-core/sdk build",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "format": "biome format ./src --write",
     "fix": "biome check ./src --fix",
     "lint": "biome lint ./src",
+    "lint:fix": "biome lint --write ./src",
+    "check-types": "tsc --noEmit -p .",
+    "test": "vitest run",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "npx vercel --prod"
@@ -73,6 +75,7 @@
     "postcss": "^8",
     "postcss-load-config": "^6.0.1",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^2.1.8"
   }
 }

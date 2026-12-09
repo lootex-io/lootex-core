@@ -1,0 +1,79 @@
+FAIL src/api/v3/order/order.bulk-bounds.z6.review8.spec.ts
+  Z6: POST orders/bulk is bounded
+    ✕ one read session and one newer-block confirmation for the whole request (3 ms)
+    ✕ no node has a newer block: tried once per request, the first reads stand (2 ms)
+    ✓ the stated RPC bound of a full bulk request
+    ✕ at most 20 open unfunded orders per maker, counting the request (1 ms)
+    ✕ createOrders applies the cap before the transaction (2 ms)
+
+  ● Z6: POST orders/bulk is bounded › one read session and one newer-block confirmation for the whole request
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 100
+
+      56 |     }
+      57 |     // as found: 2 sessions per unfunded order (100 for the request)
+    > 58 |     expect(openReadSession).toHaveBeenCalledTimes(2);
+         |                             ^
+      59 |     expect(openReadSession.mock.calls[1][1]).toMatchObject({ atLeastBlock: 101, strict: true });
+      60 |     expect(readChainIn).toHaveBeenCalledTimes(2 * MAX_BULK_ORDERS);
+      61 |   });
+
+
+  ● Z6: POST orders/bulk is bounded › no node has a newer block: tried once per request, the first reads stand
+
+    HttpException: Could not read the chain at the latest block yet (RPC node behind or unavailable); try again
+
+      445 |         `createOrder ${order.hash}: chain not read now: ${redactUrls(`${e?.message ?? e}`).slice(0, 300)}`,
+      446 |       );
+    > 447 |       if (isTransientError(e)) throw new HttpException(CHAIN_NOT_READ, 503);
+          |                                      ^
+      448 |       throw new HttpException('Could not read the order on chain', 503);
+      449 |     }
+      450 |   }
+
+
+  ● Z6: POST orders/bulk is bounded › at most 20 open unfunded orders per maker, counting the request
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      90 |     ).resolves.toBeUndefined();
+      91 |     // three do not: 400, nothing stored (createOrders checks before the transaction)
+    > 92 |     await expect(
+         |           ^
+      93 |       service.assertUnfundedCap([1, 2, 3].map((n) => checked(OrderState.UNFUNDED, n))),
+      94 |     ).rejects.toMatchObject({ status: 400 });
+      95 |     expect(countOpenUnfundedOf).toHaveBeenCalledWith(OFFERER);
+
+
+  ● Z6: POST orders/bulk is bounded › createOrders applies the cap before the transaction
+
+    expect(received).rejects.toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Object {
+    -   "status": 400,
+    - }
+    + [TypeError: stored is not iterable]
+
+      105 |       .spyOn(service, 'checkOrderBeforeStoring')
+      106 |       .mockImplementation(async (o: any) => ({ order: o, state: OrderState.UNFUNDED }));
+    > 107 |     await expect(service.createOrders([offer(1)])).rejects.toMatchObject({ status: 400 });
+          |                                                            ^
+      108 |     expect(transaction).not.toHaveBeenCalled();
+      109 |   });
+      110 | });
+
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 1 passed, 5 total
+Snapshots:   0 total
+Time:        3.279 s, estimated 4 s
+Ran all test suites matching /src\/api\/v3\/order\/order.bulk-bounds/i.

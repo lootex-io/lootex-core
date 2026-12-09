@@ -1,0 +1,102 @@
+# Review fixes 4 (U1–U21 of the fourth independent review, guards B1–B11, orchestrator defaults)
+
+Work was split among eight workers with disjoint files (W1 errors and logging; W2 order API, order shape, sweep, order-dao, order-sync; W3 public reads, offerable definition, imports; W4 database, migrations, upgrade test; W5 client and browser flows; W6 hostile input, DTOs, route matrix; W7 pollers, locks, order-state, TLA+; W8 review of the unreviewed areas, configuration, cookie) and the coordinator. Each worker's record: `notes/W*.md` (per finding: real? red? fix, tests), `notes/W*-handoff.md` (requests and who applied them). Per-finding red/green output: `red/<id>.txt` (concatenated in `red-then-green.txt`). TLC counterexamples: `tlc/`.
+
+## What changed and why
+
+| id | real? | red seen | fix (where) | tests |
+|---|---|---|---|---|
+| U1 | yes (offerer without wallet row → lookup by `id=''` → DB error with SQL returned as `debug`, 200, cached 1 h) | yes (unit; the B1 guard on the baseline stack: `certification.debug` in e2e 18 and 23) | lookup skipped for empty ids; no `debug` field anywhere (`SimpleException.fail` lost it); unexpected errors go to the global filter, not cached | `order.certification.spec.ts`, lint `error-disclosure.cjs`, e2e response guard |
+| U2 | yes (zero recipient enforced by `checkFees`, dropped by the client → every UI order `fee-changed`; hand-built order paying 0x0 accepted) | yes (server and client, `red/U2*.txt`) | one predicate `isUsableFeeRecipient` + `creatorFeeRule` in `order-shape.ts` (server, byte-identical client mirror); stored unusable recipient = fee disabled on both sides; PUT collections refuses; boot check of `SERVICE_FEE_ADDRESS`; migration 202612080041 disables legacy zero recipients | `order-shape-fees.spec.ts`, client `helpers.test.ts`, `collection.update.spec.ts`, `service-fee.spec.ts`, upgrade test |
+| U3 | yes | yes (dbtest, 4 red) | sweep: compute → decide → act; nothing marked above the threshold or with no currency; dry-run marks only under it; the log says what was done | `order-shape-sweep.service.dbtest.ts` (one case per branch) |
+| U4 | yes (all-assets, statistics, explore served shape-failing / expired orders) | yes (dbtests) | one definition `core/dao/offerable-order.ts` (active, started, unexpired by the DB clock, not shape-failing) used by every fillable read | `offerable-order.spec.ts` (guard), `offerable-includes.dbtest.ts`, `collection-all-assets.dbtest.ts` |
+| U5 | yes (empty whitelist: 12 anonymous misses suspended a collection) | yes | only trusted callers (the NFT poller) count failures (`countFailures`) | `asset-dao.spec.ts`, `range-sync.spec.ts` |
+| U6 | yes (250k attributes stored; the contract import crashed with `RangeError` in a debug log) | yes | `core/dao/metadata-limits.ts` (200 traits, 256-char texts, 10,000-char description, long URLs dropped) on every import path (asset, contract, trait services) | `metadata-limits.spec.ts`, `contract-import-bounds.spec.ts` |
+| U7 | yes (upgrade from HEAD aborted in 202612080010 on fee 2.555) | yes (upgrade test) | 202612080010 no longer raises; 202612080041 rounds half-down within 0–10, otherwise disables the fee, reports each row | upgrade test |
+| U8 | yes (migration: 0020 aborted on counter "-1"; NOT VALID salt CHECK made the expiry batch fail for everyone) | yes (upgrade test, dbtest) | 202612080042 canonicalises or quarantines (`legacy_quarantined`, `shape_failing`) then validates; expiry / cancel / mark apply row by row when a batch fails, skip and report | upgrade test, `order-state.review4.dbtest.ts` "U8" |
+| U9 | yes (re-mined fill at another log index → second SALE row) | yes (unit, TLC) | superseded history rows of a re-read transaction deleted after the replacement exists | `reorg-review4.spec.ts`, TLC `PollerProgress.reorg*` (S9, S9a) |
+| U10 | yes (both pollers) | yes | progress row ensured lazily inside the round | `U10` specs (see W7) |
+| U11 | yes (intent built from the order it checked; offers column used `assets[0]`; accept execute/success showed API prices) | yes (unit; browser B7 step 2) | intent carries the clicked asset, unit price and currency from the originating component (`shown`); all amounts from the checked shape | `trade-intent.test.ts`, `offer-intents.test.ts`, browser `b7-list-changes.spec.ts` |
+| U12 | yes (130 crashes in DTO transforms; `accounts?foo=1` returned an account; `keywords=0x\`; `$or` string key) | yes (unit; route matrix on the baseline stack: 21 of 44 red) | safe transform helpers for every DTO; query values are strings or lists, never objects; `whitelist` + `forbidNonWhitelisted` (no exception left); `Op.or`; address-only lookups | `dto-wrong-types.spec.ts`, `route-matrix.spec.ts`, e2e `27-route-matrix`, `21-hostile-input` |
+| U13 | yes (checksummed vs lowercase stored tokens; unbounded statistic load) | yes | canonical lowercase storage (migration 202612080043, CHECK per column, entity hooks), `token-match.ts`, bounded `count(*) FILTER` statistic | `canonical-address.spec.ts`, `order-token-match.dbtest.ts`, `collection-order-statistic.dbtest.ts`, upgrade test |
+| U14 | yes | yes (server and client) | every asset / collection list shape carries the fee triple; the client refetches the full asset when a field is missing, never "no fee" | `U14` specs, client tests |
+| U15 | yes | yes | selection keyed by contract/token id; net per item shown | `offer-intents.test.ts` (U15) |
+| U16 | yes | yes | read-only guard answers a constant body with the correlation id; detail in the log | `u16-read-only-body.spec.ts` |
+| U17 | yes (negative / malformed fee failed open; DB allowed 0–100) | yes (7 of 11) | `creatorFeeRule` fails closed, cap 10 %; DB CHECK 0–10, 2 decimals | `order-shape-fees.spec.ts`, upgrade test |
+| U18 | yes | yes (unit, TLC) | watchdog after `MAX_RUN_TTLS` × TTL (pollers: 20 min); `run.check()` before every checkpoint / finalisation / rewind | `run-exclusive.u18.spec.ts`, `poller-writes.b10.spec.ts`, TLC JobLock L4, L5 |
+| U19 | yes | yes (unit, TLC) | every target a read names stored (`poller_range_target`, migration 202612080050) until final; every re-read syncs them | `reorg-review4.spec.ts`, `event-poller.range-target.dbtest.ts`, TLC S10 |
+| U20 | yes (console.error of raw viem errors; LIKE wildcards; unbounded held contracts; `force=false` truthy) | yes | redacting logger + no-console lint; `likeLiteral`; `HELD_CONTRACTS_MAX`; `QueryBoolPipe` (one boolean rule) | `order.signature-log.spec.ts`, `explore-hostile.dbtest.ts`, `query-bool.pipe.spec.ts` |
+| U21 | yes (API and both pollers logged the keyed RPC URL) | yes (e2e 23 on the baseline stack) | redaction inside the logger (`core/log/redact.ts`, pino hooks, AppLogger, pre-logger / crash output of every process incl. scripts); e2e 23 forces every chain-reading path during the outage | `u21-log-redaction.spec.ts` (ethers v5 / viem shapes, through the logger), e2e 23 (10 runs in a row green after own-C2) |
+| own-C1 (coordinator) | yes: the origin guard's 403 echoed the request's Origin / Referer | yes (found by the B1 guard in e2e 17; unit red against the baseline guard) | fixed reason category, no request value | `origin.guard.spec.ts` "review 4 (B1)" |
+| own-C2 (coordinator) | yes: `@Cacheable` stored a failed chain read (undefined from `@RpcCall`) for its lifetime; `PUT orders/sync/:chainId/:txHash` answered "not found" for 120 s after one failed receipt read; e2e 23 failed every second run | yes (`e2e23-x10-before.txt`: 5 of 10 red) | option `cacheUndefined: false` on every RPC / gateway `@Cacheable` (guarded) | `cacheable.decorator.spec.ts`; e2e 23 ten times in a row: 10 of 10 green (`e2e23-x10-after.txt`) |
+| own-C3 (coordinator) | yes: a poller killed mid-round left its 120 s lock; the restarted poller waited up to 2 min (e2e 12 F9, previously hidden because the held call sat outside the locked part of the round) | yes (e2e 12 F9 red twice) | poller lock TTL 30 s (renewed every 10 s), max run time kept at 20 min | e2e 12 F9 (applied ~22 s after restart) |
+| own-C4 (coordinator) | yes: operator view `orders/event-poller/dead-letters` answered the stored ethers dump | yes (found by the B1 guard in e2e 15) | the view answers a summary (first sentence + error code); full redacted text stays in the table | `dead-letter-summary.spec.ts` |
+| own-W2/W3/W5/W7/W8 | see `notes/W*.md`: history block filter, page tiebreak, started orders recompute, seller_inferred, counter lag (decideOpenState), start time, revalidate no-op, IPv6 /64 throttle, price-feed / gateway logs, traits-owned 500, trading hour window, Alchemy retry, contract import bounds, prod defaults, client cancel / transfer / approval units | each red in `red/own-*.txt` (page tiebreak: DB test also green on the old code, unit red only) | | |
+
+## Guards (B1–B11): what each found when first switched on
+
+* **B1 error disclosure** — lint `error-disclosure.cjs` (no `debug` field, no caught error / message / stack into a result, `no-console`): on the baseline 3 `debug` sites (`SimpleException.fail` ×2, order price 0) and the certification `debug`; 17 `console.*` files. e2e response guard (every answer of every scenario, any status, hooked into the harness HTTP client and the browser flows): on the baseline stack `POST orders/certification` 201 with `certification.debug` (e2e 18, 23); in the integrated run it found own-C1 (e2e 17) and own-C4 (e2e 15). Logger redaction: e2e 23 found the keyed RPC URL in all three processes' logs (U21).
+* **B2 hostile input** — route × field matrix generated from the Nest route table and DTO metadata (`test-support/route-matrix.ts`, `e2e/fixtures/route-matrix.json`, stale-check `route-matrix.spec.ts`), e2e 27: on the baseline 21 of 44 tests red — `limit[toString]=1` 500 on 15 list routes, `offerer` / `exchangeAddress` non-string 500 on `POST orders` / `bulk` (38 × 500), 130 transform crashes in the unit matrix, `accounts?foo=1` answering an account. `whitelist` + `forbidNonWhitelisted` on: senders of undeclared fields found in the client (creator-fee dialog, SDK `updateCollection` slug, `?search=` param) and e2e 07, 09, 23, flows.spec; all fixed, no exception left.
+* **B3 offerable order** — `offerable-order.spec.ts`: 29 hits on first run (W3 files 9, order.service ×8, order-dao, order-sync, order-state ×4 (3 exempt), sweep ×2 (exempt), entity mappings); all now use `core/dao/offerable-order.ts` or are exempt with a reason.
+* **B4 canonical addresses** — migration 202612080043 + CHECKs + hooks: 18 address columns in 9 tables; on the e2e DB 99 rows lowercased (52 recipients + 47 tokens of orders stored checksummed by `POST orders`); the hooks did not run on `bulkCreate` before (old per-entity `@BeforeSave`). Then the CHECK caught two DB tests writing checksummed tokens by raw SQL (order-list-filter fixed by the coordinator).
+* **B5 upgrade test** — `scripts/upgrade-test.sh` (verify stage): on HEAD → current migrations it aborted at 202512180084 (duplicate hours in a hand-made table), then 202612080010 (fee 2.555), then 202612080020 (counter "-1"); its own first version of 0042 failed on its own NOT VALID CHECK; the server did not boot from plain tsc output (resolver preload); final: 29 checks pass, 55 report rows equal the expected list.
+* **B6 public availability state** — public import paths: U5 (suspension) and U6 (unbounded metadata, also in `ContractService` / `TraitService` copies); `public-endpoints.md` worst-case column updated (asset page refresh bound 632 → 1132 rows declared).
+* **B7 client intent** — browser flow `b7-list-changes.spec.ts`: on the baseline frontend a substituted order under the clicked hash was offered with Continue enabled, and a list price lower than the order's was paid without a prompt.
+* **B8 fee recipients** — one predicate; found the zero address accepted at every layer, and (orchestrator default) marketplace contracts now refused too.
+* **B9 sweep** — DB tests per branch: 4 red on the baseline (marked above the threshold in enforce and dry-run).
+* **B10 pollers and locks** — TLC (PollerProgress reorg, JobLock watchdog, OrderLifecycle counter lag) and `poller-writes.b10.spec.ts`: found U9, U18 (no finalisation guard), U19, and the counter-lag cancel (S8, S8b, S9 violated with the old guard).
+* **B11 unreviewed areas** — server (W8): IPv6 throttling per address instead of /64, RPC keys in three more log lines, Alchemy retry bug, `traits/owned` 500, trading-data hour window double count, contract import (unawaited owner rows, swallowed page error, unbounded), history block filter; `@Refreshes` lists: asset page bound too low, a forced un-awaited best-offer call, `explore/assets/test` served `/assets` data from the queue. Client (W5): cancel-listing trusted the order book's hash and grouped actions by a case-sensitive string; transfer and approval units; see `notes/W5.md`, `notes/W8.md`.
+
+## Product-owner defaults (decisions.md 28–43)
+All recorded as **orchestrator default, NOT yet confirmed by product owner**: refresh GETs within declared bounded write lists (28); query limits kept (29); creator fee > 2 decimals: 400 on write, round half-down / disable + report on upgrade (30); seller inferred from the tx sender, flagged `seaport_order_history.seller_inferred` (31); SameSite Lax same-site / None cross-site, no revocation list (32); legacy schema: new collections not verified, fee ≤ 10 % in DB, canonical addresses; `real` prices, case-sensitive usernames, no FK on `seaport_order_asset` documented as known limitations (33); operator audit script `apps/server/src/scripts/audit-contract-standards.ts` (34); history shows contracts without a collection row, hides only explicitly blocked (35); not-yet-started orders not offerable (36); counter cancels only when the chain's is higher (37); clocks (38); production refuses to boot without `API_PUBLIC_URL` (39); marketplace contracts refused as fee recipients (40); metadata caps (41); unknown fields / non-canonical booleans → 400 (42); `revalidate` with no change writes nothing (43).
+
+## Migrations, dependencies, configuration
+* Migrations (new): 202612080040 report table `migration_quarantine`; 0041 creator fee quarantine + CHECKs; 0042 counter / salt canonicalise or quarantine (`legacy_quarantined`) + validated CHECKs; 0043 canonical addresses (18 columns, 9 tables, CHECK per column); 0044 legacy defaults (`verified_collection` default false, `seller_inferred`); 0050 `poller_range_target`. Edited applied files (only what a DB that has NOT yet run them does; the final schema is identical on both paths — `notes/W4.md`): 202512180084 (dedupe before the unique index), 202612080010 (no RAISE, CHECK NOT VALID; 0041 re-creates it validated), 202612080020 (counter CHECK NOT VALID; 0042 re-creates it validated). Applied to the existing normal-stack DB: `normal-stack.log` (202612080030 → 202612080050, 0 rows quarantined there).
+* Dependencies: none added or removed.
+* Configuration: `API_PUBLIC_URL` (required in production; prod compose sets it from `PUBLIC_API_BASE_URL`), `AUTH_COOKIE_SAMESITE` (optional override). `SERVICE_FEE_ADDRESS` must be a usable, non-marketplace address when the rate is > 0 (production refuses to start).
+
+## Invariants touched
+S9 (counter lag), S21 (route matrix, whitelist), S29 (watchdog, check before writes, poller lock TTL 30 s), L3 (skip and report), P11; new S33 (one sale row per re-mined fill), S34 (stale holder after a reorg), S35 (no disclosure in any answer or log), S36 (offerable definition), S37 (canonical addresses), S38 (migrations never abort / loop), S39 (public requests and shared availability), S40 (client intent), S41 (fee recipients), S42 (sweep compute → decide → act).
+
+## Transitions / model changed
+* PollerProgress: reorg scenarios (`PollerProgress.reorg*.cfg`, guards `supersedeSale`, `resyncFirstRead`; S9, S9a, S10 red on the old behaviour).
+* JobLock: watchdog (`L4_HungRunReleasesLock`, `JobLock.live.cfg`) and `L5_NoWriteAfterStop` (guard `checkBeforeWrite`).
+* OrderLifecycle: lagging-node counter reads (`ReadCounters`, guard `counterLag`): S8, S8b, S9 violated with the old guard in `counter.cfg` and `sync.cfg`, hold with the new. Statechart T9 (counter guard; no-op revalidate self-loop), T10 / "Buyable" (clocks).
+* TLC: 186 held, 2 violated = the 2 expected; `expected-violations.txt` unchanged. Counterexamples: `tlc/`.
+
+## What I ran (after the last change)
+| check | command | result | log |
+|---|---|---|---|
+| everything | `scripts/verify.sh --browser --label review-fixes-4` | **passed**, all stages: lint 405 + 300 files, types, unit 986 server + 321 client, TLC 186 held / 2 expected, 123 DB tests, 175 e2e, 5 browser, upgrade test 29 / 0 (55 report rows), prod-profile 60 / 0 | summary.md |
+| rules bite | `scripts/prove-rules.sh` | 45 of 45 (run before the last server edits; no lint rule or config changed after it) | lint-rule-proofs.md |
+| e2e 23 stability (U21) | `e2e/run.sh test tests/23-error-disclosure.test.ts` ten times in a row on one stack | 10 of 10 passed (after own-C2; before it 5 of 10 failed) | red/e2e23-x10-after.txt, red/e2e23-x10-before.txt |
+| normal stack | `docker compose up -d --force-recreate` | 6 migrations applied to the existing DB (now 202612080050); API 200, frontend 200; 0 restarts; sweep dry-run 0 failing; no keyed URL in the logs | normal-stack.log |
+
+## What I did NOT run, and why / not done
+* The 10 × e2e 23 and prove-rules ran on the rebuilt e2e stack before the final verify; after them only `order-list-filter.dbtest.ts` changed (test data), so they were not repeated.
+* The audit script's built form (`node dist/scripts/audit-contract-standards.js`) was not run; it ran once host-side (W4).
+* e2e does not exercise the currency price feed during the outage (it reads Ethereum mainnet, not through the proxy; W1 H7); its error shape is covered by the unit test only.
+* Wrapped native token as `SERVICE_FEE_ADDRESS` outside production: warned, fee NOT turned off (the rate is fixed at load; W8).
+* Bull queue consumers run handler bodies outside the read-only request context (W8 H2.4): not changed (design question).
+* `order-page-tiebreak.dbtest.ts` passed on the old code as well (Postgres returned ties in one order); its red is the unit test only.
+* W4 handoff #11 (`cancelAllOf` cast on a quarantined counter) not reproduced: every legacy value HEAD accepted casts to numeric; kept as a regression test.
+
+## Existing tests edited (and why)
+* `e2e/tests/07-creator-fee.test.ts` (coordinator + W1): sends only `CollectionUpdateDTO` fields through the SDK's `updateCollection`; case renamed "the update route accepts the read route's values of its fields" (undeclared fields are now a 400).
+* `e2e/tests/09-api-abuse.test.ts` (W1): strips the API-added `availableAmount` before re-posting, so the request reaches the cancelled-order check.
+* `e2e/tests/23-error-disclosure.test.ts` (W1): new U21 case; three cases send only declared keys; the outage log check is stricter.
+* `e2e/helpers/harness.ts`, `e2e/vitest.config.mts`, `global-setup.ts` (W1): response guard installed.
+* `e2e/browser/flows.spec.ts` (W5): goes through the SDK update call; response guard.
+* `order-list-filter.dbtest.ts` (coordinator): stores the token lowercase (the new CHECK refuses checksummed raw writes) and filters with a checksummed input.
+* `order-counter.dbtest.ts` (coordinator): case added (quarantined counter).
+* `origin.guard.spec.ts`, `cacheable.decorator.spec.ts` (coordinator): cases added.
+* `request-validation.pipe.spec.ts` (coordinator): `KNOWN_EXCEPTIONS` emptied (the client no longer sends extra fields).
+* `floor-price.spec.ts` (W3) and `order.force-bounds.spec.ts` (W2): asserted the literal `end_time > :now`; now assert the offerable definition. `core/order-state/shape-failing.spec.ts` deleted (replaced by `offerable-order.spec.ts`).
+* `order-sort.spec.ts` (W2): expectations end with `id ASC`; `order.query-dto.spec.ts` uses the new query parser.
+* `order.sync.service.spec.ts`, `order.sync.overlap.spec.ts` (W2): pass `null` for the new dependency.
+* `offer-intents.test.ts` (W5): the case asserting identity from `assets[0]` replaced.
+* `range-finality.spec.ts`, `reached-to-block.spec.ts` (W7): fakes need `rangeTargets`.
+* `auth.decorator.spec.ts` (W8): new env keys; one test renamed (same expectation).
+
+## Open questions raised (do not resolve here)
+In the final report and `notes/W*.md` "Product-owner questions".

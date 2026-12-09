@@ -1,0 +1,22 @@
+lint-config     ok    0s  {}
+lint-server     ok    8s  {"files":520}
+lint-client     ok    1s  {"files":327}
+types-server    ok    3s  {}
+types-client    ok    2s  {}
+ci-workflow     ok    0s  {}
+prod-config     ok    2s  {"passed":4,"failed":0}
+prove-rules     ok    190s  {"rules":45}
+prove-gates     ok    90s  {"gates":25}
+unit-server     ok    75s  {"passed":1661,"total":1661}
+unit-client     ok    3s  {"passed":782}
+tlc             ok    81s  {"held":352,"violated":2,"expectedViolations":2}
+fork-rpc        ok    1s  {}
+e2e-stack-up    ok    55s  {}
+db-tests        ok    51s  {"passed":236,"total":236}
+e2e             ok    1412s  {"passed":364}
+browser         ok    187s  {"passed":12}
+fault           ok    180s  {"passed":6}
+upgrade-test    ok    123s  {"passed":65,"failed":0,"reportedRows":80}
+prod-profile    ok    118s  {"passed":78,"failed":0}
+
+verify passed; evidence in verification/evidence/2026-12-08-review-fixes-10/

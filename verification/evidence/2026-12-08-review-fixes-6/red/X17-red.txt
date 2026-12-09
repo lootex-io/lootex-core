@@ -1,0 +1,34 @@
+# X17 red: settle-chain-time.review6.spec.ts against order-state.ts as found
+ts-jest[ts-jest-transformer] (WARN) Define `ts-jest` config under `globals` is deprecated. Please do
+transform: {
+    <transform_regex>: ['ts-jest', { /* ts-jest config goes here in Jest */ }],
+},
+See more at https://kulshekhar.github.io/ts-jest/docs/getting-started/presets#advanced
+FAIL src/core/order-state/settle-chain-time.review6.spec.ts
+  X17: the counter settle rule compares block timestamps only
+    ✕ a block less than the margin after the creation-time read is not settled, whatever created_at says (1 ms)
+    ✓ a block the margin (chain time) after it is settled
+    ✓ a row stored before the column existed keeps the created_at rule (documented limitation)
+
+  ● X17: the counter settle rule compares block timestamps only › a block less than the margin after the creation-time read is not settled, whatever created_at says
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      19 |   it('a block less than the margin after the creation-time read is not settled, whatever created_at says', () => {
+      20 |     const order = { counterReadBlockTime: readAt, createdAt };
+    > 21 |     expect(counterReadIsSettled(order, readAt + 60)).toBe(false);
+         |                                                      ^
+      22 |     expect(counterReadIsSettled(order, readAt + COUNTER_SETTLE_SECONDS - 1)).toBe(false);
+      23 |   });
+      24 |
+
+      at Object.<anonymous> (core/order-state/settle-chain-time.review6.spec.ts:21:54)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 2 passed, 3 total
+Snapshots:   0 total
+Time:        1.749 s
+Ran all test suites matching /settle-chain-time/i.

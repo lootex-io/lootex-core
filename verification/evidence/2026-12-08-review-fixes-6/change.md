@@ -1,0 +1,93 @@
+# Review fixes 6 (X1–X24 of the sixth independent review, classes 1–9, orchestrator defaults 54–62)
+
+Notes mention the working folder `2026-12-08-review-fixes-6-work/`; its `notes/` and `red/` were moved here after the final verify (verify recreates this folder). Seven workers with disjoint files plus the coordinator: WA (order state, pinned reads, TLA+: X2 X16 X17 X18, X23 NFT poller, X22 TLC), WB (secrets / logging: X1 X10 X14, boot canary), WC (signed order hash: X7 X21, X22 upgrade-test), WD (client: X3 X4 X5 X6 X20, defaults 61 / 62, X23 client quantities), WE (prod profile, gates, CI: X13 X22 X24), WF (queues, providers: X9 X11 X12 X19), WG (casts, collections, DTOs: X8 X15 X23, defaults 58 / 60). Each worker's record: `notes/W*.md` (per finding: real? severity measured, red, fix, tests, guard first-run, existing tests edited, questions) and `notes/W*-handoff.md` (requests for files it did not own; `notes/COORD.md` says who applied each). Red / green output per finding: `red/`. Work was done on two parallel e2e stacks (`lootex-e2e-a`, `-b`); only the final verify's stack counts as evidence.
+
+## What changed and why
+
+| id | real? severity as measured | red seen | fix (where) | tests |
+|---|---|---|---|---|
+| X1 | yes, exactly as claimed (a `%` in a URL secret → `URIError` → empty list cached, retried every 5 s, never redacted); MED (structural URL / credential / JWT redaction kept working) | yes, 14 / 15 (`red/X1-red.txt`) | `configuration/log-secrets.ts` every decode guarded, only the 4 RPC URL-list vars comma-split, unparsable var listed whole + reported; `core/log/redact.ts` never caches a failing source | `x1-log-secrets-fail-closed.spec.ts` |
+| X10 | yes; invalid JSON MED; class instances: NOT a leak on the pino path (test passed on old code, kept), a real leak on the console path (LOW–MED); found worse: credential after a JSON `\n` escape not redacted | yes, 16 / 19 | `shapeValue` walks every object (bounded); JSON non-string credential → `"<redacted>"`; escapes respected; KMP clip | `x10-redact-shapes-json`, `x10-redaction-properties` (fast-check), `x10-redact-linear-time` |
+| X2 | yes; MED–HIGH (needs a lagging / load-balanced node) | yes: TLC (`pinnedReads`: S9, S5, S6), unit 5 / 7, e2e 20b on the old server | `core/order-state/read-at.ts` `DecisionReadAt` REQUIRED on every decision read; node behind → transient; `chain_read_block` recorded; POST orders reads at the observed block (503 when behind) | `pinned-reads.review6.spec.ts`, dbtest `order-state.review6`, e2e 20b, TLC `OrderLifecycle.lag*.cfg` |
+| X3 | real in code; LOW on the running stack (Next 14.2.33 keeps params percent-encoded — e2e red NOT reproducible, `red/X3-e2e-red.txt`), MED where a value arrives decoded (unit red: `/api/v3/orders/platform-fee`) | unit yes; e2e no (explained) | `apps/client/src/sdk/api/path.ts` `apiPath` + `segment.<kind>`; request layer refuses unsafe paths | 23 traversal payloads × every dynamic endpoint (unit); e2e 11 reads the frontend fetch log |
+| X4 | yes; MED | yes | "better" = gross higher AND net higher under the fee policy; banner states net; over-policy fees refused in modal and SDK | `x4-net-offer.test.ts` |
+| X5 | yes; MED | yes (unit + browser) | page-owned filters applied last, not expressible in `?search=` | browser `review6-url-state.spec.ts` |
+| X6 | yes; LOW–MED | yes | `AcceptOfferButton.asset` required; no fallback; SDK refuses without caller asset | client unit |
+| X7 | yes; HIGH for affected legacy orders (two equal-amount consideration items), MED overall | yes (`red/X7-red.txt`: hash matches before 0043, not after) | `legacyCompare` deleted; start-up repair recovers `item_index` from the hash; unrecoverable open orders invalidated (share-limited); hash check of every open order (dry-run default) | `signed-order-hash.spec.ts`, `signed-order-repair.dbtest.ts`, upgrade test both paths |
+| X8 | yes; MED (boot crash on a non-UTF-8 currency row; counter-cancel aborted by one `abc` counter; trait range 500); NOT reproduced for closed rows (planner tested status first — not relied on) | yes (dbtests) | `core/dao/castable.ts` CASE-guarded helpers; every cast / decode through it | `castable.spec.ts` (guard), `castable.dbtest.ts`, `castable-traits.dbtest.ts` |
+| X9 | yes; LOW–MED | yes (unit + DB) | cursor bound from the DB clock in the same statement | `order.sync.started.spec.ts`, dbtest |
+| X11 | yes; MED | yes (unit + real Bull on stack B) | `enqueueUnique` removes a finished job before adding; queue defaults remove on complete / fail | `unique-jobs.spec.ts` (guard) |
+| X12 | yes; LOW–MED (only with a key) | yes, 16 / 19 | all provider HTTP through `provider-fetch.ts`; key hashed in Redis key; pages flat; unsupported chain = clear error | `provider-clients.spec.ts` (fake HTTP server + guard) |
+| X13 | yes; MED | yes (`red/X13-red.txt`) | prod compose forces `AUTH_LOCAL_COOKIE=false`, requires `PUBLIC_APP_URL`; `production-settings.ts` refusals | `production-settings.spec.ts`, prod-profile (env table, real Set-Cookie) |
+| X14 | yes; LOW for the documented deployment (Node gives dotted form; NAT64 edge needed) | yes, 13 / 15 | embedded IPv4 decoded in any text form | `x14-embedded-ipv4.spec.ts` |
+| X15 | yes | yes | effective recipient (sent ?? stored) checked whenever the fee is active | collection spec |
+| X16 | yes; MED where any contract is listable, else LOW | yes: TLC (`retryAfterRange`), unit 3 / 3 | retries after the range, 10 rows / 30 s per round, 15 s per row, per-contract breaker | `side-retry.review6.spec.ts`, TLC `PollerProgress.sideretry*.cfg` |
+| X17 | yes; LOW | yes: TLC (`chainTimeSettle`), unit 1 / 3 | settle against `counter_read_block_time` (chain time) | `settle-chain-time.review6.spec.ts` |
+| X18 | yes; LOW | yes: TLC (`hideParkedSide`), dbtest | parked side re-derivation excluded by `offerableSql` | dbtest "X18" |
+| X19 | yes; LOW | yes | `maxmemory` + `noeviction` (volatile-* would evict TTL'd locks / nonces); CacheOrQueue checks capacity before its lock | refresh-queue spec, redis config check |
+| X20 | yes; LOW (50 CJK traits ≈ 6.6 KB) | yes | per-value bound = query bound (12 KB); client caps 50 traits / 10 KB with a message | `request-bounds-x20.spec.ts`, e2e 30 |
+| X21 | yes; LOW | yes | 0043 Down removes stale quarantine rows; view `legacy_quarantine_children` | upgrade test |
+| X22 | yes, all three helpers | yes (`red/X22-*.txt`) | run-tlc exits 3 / 4 / 5; `refused()` asserts SQLSTATE 23514 + constraint; `published()` fixed; zero counts fail; new `prove-gates` | `prove-gates.sh` |
+| X23 | yes; one part worse than reported (client's `offerType=Collection` silently dropped → collection-offers tab listed every offer) | yes (guard first run: 17 silent drops) | `EnumField`, `limit` junk → 400, validated `SyncTransactionDto`, `creatorFeeAddress` non-string → 400, explore sorts by offerable orders, NFT range sync honours the run signal, client quantities refuse invalid | `dto-invalid-not-dropped.spec.ts`, `range-sync.spec.ts`, client quantity tests |
+| X24 | yes; LOW | yes (`red/X24-red.txt`) | `scripts/fork-rpc.sh`: comma list tried in order, must answer chain 1868 | ci-workflow check |
+| own-C1 (coordinator, final verify attempt 1) | yes, test bugs exposed by this round's changes | yes (`red/verify-attempt-1/`: e2e 3 / 324 failed) | e2e 13 put `?ids=` in the SDK path (X3 now refuses a query in a path) → `query`; e2e 23 "paging missing → 400" contradicts decision 61 → replaced by `limit=abc → 400`; e2e 23 B1 flagged e2e 11's `node:http` raw GET to the frontend → one narrow, shape-checked exemption | e2e 13, 23 |
+| own-C2 (WD, browser) | dangling `asset_extra.best_listing_order_id` after test cleanup made collection-controls "Buy Now" red on stack B | yes (WD's browser run, twice) | `test-support/db.ts deleteOrders` nulls best-order pointers to deleted rows (the test that left it was not pinned down) | browser 11 / 11 in the final verify |
+
+## The nine classes and their guards — what each found when first switched on
+
+1. **Fail-closed secrets (X1, X10).** Boot canary `core/log/redaction-self-test.ts` in the 3 processes and both operator scripts (guard spec checks the 3 entry points). First switch-on against `.env.example`, dev compose and e2e compose env: nothing survived, nothing too short, nothing unparsable. With the old loader/redactor the same canaries fail (X1 tests). Property tests (fast-check, seed 20261208 + 3 others) found two variants the corpus missed: pino's minimal escaping with lone surrogates, URL path keys with `}` / `%` / `@`.
+2. **Pinned decision reads (X2, X17).** Type `DecisionReadAt` (required) + `chain-reads.guard.review6.spec.ts`. First run: `OrderService.assertOffererHoldsOfferedNfts` (unpinned gateway `nativeGetOwnerOf` / `nativeGetBalanceOf`, the creation-time check) and `getOrderOffererAmount` (3 unpinned reads, no caller → deleted). Exemptions with reasons: the helpers, the RPC / gateway clients, NFT range-sync multicall (writes an owner only where none exists), backfill multicall builder, contract import owner.
+3. **Signed order hash (X7).** Start-up repair + hash check. First on the upgrade fixtures: 17 legacy orders → 11 recovered (1 needed reordering: the X7 case), 6 unrecoverable (5 quarantined rows whose values cannot be hashed + 1 deliberately fake hash) → invalidated; then 9 open, 0 failing. It also found two fixture defects (orders 313 / 314 identical → same hash; order 9's history row hash). e2e DB and the dev DB: 0 orders to repair, 0 failing. `offerer` / `zone` / `token` lowercasing and 0051's salt padding proved hash-neutral by test.
+4. **Path builder (X3, X5, X6, X20).** `architecture.test.ts` rule h: 42 offenders against the old endpoints (7 interpolated paths). Request layer refuses unsafe paths at run time — which then found own-C1 (e2e 13).
+5. **Prod env table (X13).** `scripts/prod-profile/expected-env.tsv` + `check-env.mjs` (compose config and `docker inspect`). First run: `AUTH_LOCAL_COOKIE=true` on the three server processes; then WF's new `REDIS_MAXMEMORY`. Real sign-in: `Secure; HttpOnly; SameSite=Lax; host-only; Path=/`.
+6. **prove-gates (X22).** 16 rows (15 breaks + 1 control), all red with their message in the final run. First (red) findings: old TLC gate passed a summary with a missing cfg; old `published()` passed with no container; zero collected tests passed; verify's count fallback produced invalid JSON.
+7. **Casts (X8).** `castable.spec.ts` first run: 38 sites outside the accessor (`red/X8-guard-first-run.txt`); now 0.
+8. **Queues (X11, X19).** `unique-jobs.spec.ts`: the Order queue recompute and CacheOrQueue were the only fixed-id producers; BiruStore queue has no producer / consumer (left registered).
+9. **Optional providers (X12).** `provider-clients.spec.ts` (fake HTTP server, guard against raw HTTP outside `provider-fetch.ts`): 16 / 19 red on the old code; also found the `.env.example` `MORAILS_URL` was wrong (path doubled).
+Also: `dto-invalid-not-dropped.spec.ts` (X23) first run: 17 request fields silently dropping invalid values, among them the client's `offerType=Collection`.
+
+## Product-owner defaults (decisions.md 54–62)
+All recorded as **orchestrator default, NOT yet confirmed by product owner**: 54 settle 120 s in chain time; 55 counter-ahead-invalidated stays closed; 56 0043 junk-address open orders invalidated (45 marked superseded); 57 sibling subdomains must set `AUTH_COOKIE_SAMESITE`; 58 refused stored creator-fee recipients disabled + reported (API start step, `migration_quarantine` `api-start:creator-fee-recipient`); 59 verified-by-default left; 60 non-owner `PUT collections/:slug` → 403; 61 `page` / `limit` optional (page 1, limit 20 everywhere); 62 another currency symbol always needs acceptance. Implementer choices in "Review 6 engineering choices" of decisions.md.
+
+## Migrations, dependencies, configuration
+* New migrations: `202612080080_signed_item_order_repair.sql` (repair log table), `202612080081_legacy_quarantine_children.sql` (operator view), `202612080089_order_counter_read_block.sql` (`chain_read_block`, `counter_read_block`, `counter_read_block_time`, bigint NULL). Edited: Down of `202612080043` (Up unchanged).
+* Dependencies: none added or removed (fast-check and pino-http were already there).
+* Configuration: production now requires `PUBLIC_APP_URL`; prod compose forces `AUTH_LOCAL_COOKIE=false`; production refuses `AUTH_LOCAL_COOKIE=true`, plain-http non-loopback `APP_URL` / `API_PUBLIC_URL` / `CORS_ORIGINS`, `THROTTLER_TRUST_PROXY=true`, unknown `ORDER_SHAPE_SWEEP` / out-of-range share, a secret-named value of 1–7 characters, a surviving log canary. New: `REDIS_MAXMEMORY` (compose, default 256mb, `noeviction`), `NFTSCAN_URL` (optional), `E2E_FORK_URL` is now a list. Test / gate only: `TLC_EXTRA_CFGS`, `UPGRADE_PROVE_BREAK`, `UPGRADE_PROJECT`, `E2E_PROVE_BREAK`, `PRODCHECK_ONLY`, `PRODCHECK_PROVE_BREAK`, `PRODCHECK_PROJECT` (the ci-workflow stage refuses `_PROVE_BREAK` / `PRODCHECK_ONLY` in CI). Constants (not env): `REVAL_RETRY_MAX_ROWS` 10, `REVAL_RETRY_BUDGET_MS` 30 s, `REVAL_RETRY_ROW_TIMEOUT_MS` 15 s, `REVAL_RETRY_BREAKER_OPEN_MS` 10 min. Request: one query value ≤ 12 KB (was 4 KB).
+
+## Invariants and model
+Touched: S43, S44, S45; new S47 (pinned decision reads), S48 (chain-time settle), S49 (parked side hidden), S50 (signed order hash). Statechart: T1 (creation reads, 503, recorded blocks), T9 (pinned reads, chain-time settle, retries after range, parked hidden), T13c (0043), T13d. TLA+ (model first, red with each guard set to the old behaviour, `red/X2-tlc-red/`, `X16-`, `X17-`, `X18-`): `OrderLifecycle` guards `pinnedReads`, `chainTimeSettle` (`NodeLag`; `OrderLifecycle.lag*.cfg`), `PollerProgress` guards `retryAfterRange`, `hideParkedSide` (`PollerProgress.sideretry*.cfg`; `S7i`). TLC: **256 held, 2 violated = the 2 of `specs/expected-violations.txt`** (unchanged; 226 / 2 before).
+
+## What I ran (after the last code change)
+| check | command | result | log |
+|---|---|---|---|
+| everything | `scripts/verify.sh --browser --label review-fixes-6` | **passed, all 19 stages**: lint-config, lint 462 + 322 files, types, ci-workflow, prod-config 4 / 0, prove-rules 45, prove-gates 16, unit 1487 server + 756 client, TLC 256 held / 2 expected, fork-rpc, db-tests 177, e2e 324, browser 11, upgrade-test 54 / 0 (77 report rows), prod-profile 68 / 0 | summary.md |
+| e2e 23 stability | `e2e/run.sh test tests/23-error-disclosure.test.ts` ×5 on one stack | 5 / 5 (6 / 6 each) | red/stability-e2e23-x5.txt |
+| e2e 28 stability | `e2e/run.sh test tests/28-legacy-live-chain.test.ts` ×5 on the same stack | 5 / 5 (9 / 9 each) | red/stability-e2e28-x5.txt |
+| normal stack | `docker compose up -d --force-recreate` on the existing dev DB | 0080, 0081, 0089 applied (was 0070); 0 NOT VALID constraints; API 200, frontend 200, 0 restarts; redis `noeviction`; repair 0 / hash check 0 failing | normal-stack.log |
+
+Order: stability loops ran after the last test edit and before the final verify (attempt 2); after the verify only a comment in `chain-reads.guard.review6.spec.ts` changed (stale folder path), re-checked with eslint + that spec (3 / 3). Attempt 1 of the final verify failed at e2e (own-C1).
+
+## What I did NOT run / not done / partly working
+* **X3 e2e red not reproducible** on this Next.js version (params stay encoded); red is unit-level only.
+* **X10 class-instance part on the pino path was not a leak** (old-code test passed; kept as regression).
+* **X8 for CLOSED quarantined rows not reproduced** (planner order); fixed anyway by the CASE accessor.
+* **X17 for rows stored before 0089** keeps the `created_at` comparison (no read block recorded) — documented limitation.
+* **X16 limitation:** `requeued()` still returns the 50 lowest-block due rows; hung rows back off.
+* **X19:** one Redis instance with `noeviction`; at the limit writes fail (locks / queues included). A separate evictable cache instance is designed (WF-handoff H5), not done.
+* **Boot canary in the prod profile:** refusal on a surviving canary is unit-tested, not exercised by prod-profile-check (no way to make a canary survive with the fixed redactor).
+* **prove-gates** does not break db-tests, e2e (test phase) or browser directly; those rely on the "count > 0" rule.
+* **own-C2 root cause** (which test left a dangling best-listing pointer) not identified; the helper now cleans pointers.
+* `dev-secrets` service still created (unused) in the prod profile; BiruStore queue still registered with no producer.
+* WF H4 (explicit prod `REDIS_MAXMEMORY` 512mb) not applied: prod inherits the dev command and 256mb default.
+
+## Existing tests edited (and why)
+* Coordinator: `common/validators/gap2-linear-time.spec.ts` (X20: 5 000-char value now allowed, 12 KB refused); `public-endpoints.spec.ts` + `test-support/handler-writes.spec.ts` (X11: `enqueueUnique → job.remove` on GET refreshes declared); `explore-queue.spec.ts` (fake queue `getJob`); `api/v3/trait/trait.service.spec.ts` (X8: expected SQL built from `decimalOfTextSql`); e2e `13-decisions` and `23-error-disclosure` (own-C1); `test-support/db.ts` (own-C2).
+* WA: `counter-ahead.review5.spec.ts`, `counter-lag.review4.spec.ts`, `revalidate-noop.review4.spec.ts`, `order-state.service.spec.ts`, `order-state.review5.dbtest.ts` (required read-block argument, `getCounterAt`); `range-sync.spec.ts` (run passed); `scripts/backfill_smart.spec.ts` (mocks the two new logging helpers); e2e `28` (legacy rows get NULL read-block columns, as old rows have; WC's item_index assertion flip).
+* WC: `signed-items.spec.ts` (legacyCompare cases replaced — that behaviour was the defect); `order-shape-sweep.service.dbtest.ts`; upgrade-test fixtures (314 salt, +10 expected rows).
+* WD: `trade-intent-shown.test.ts`, `trade-intent.test.ts` (net fields / fee policy); `quantity.test.ts`, `transfer-amounts.test.ts` (invalid → null, X23); `api-contract/client-requests.ts` (slug, 403); route-matrix fixture regenerated (WG, on the final tree).
+* WE: `configuration/cookie-site.spec.ts` (last case expected the X13 boot to succeed).
+* WF: `order.sync.started.spec.ts` (new SQL columns), `refresh-queue.spec.ts` (`getJob`).
+* WG: `common/utils/query-limit.spec.ts` (encoded the silent defaults X23 removes).
+
+## New product-owner questions
+None beyond the defaults above. Implementer choices that the product owner may want to revisit (recorded in decisions.md, not questions): `POST orders` answers 503 when the chain counter is lower than the order's; with an active creator fee, any `PUT collections/:slug` whose effective recipient is refused is a 400 even for a name-only edit; unrecoverable legacy orders are invalidated in every sweep mode.

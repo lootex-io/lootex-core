@@ -1,0 +1,10 @@
+ ✓ tests/32-redis-roles.test.ts (3 tests) 48159ms
+   ✓ 32 the two Redis roles (Y1) > A: the cache store full evicts; answers, sign-in and pollers are unaffected, no answer in the state store 19375ms
+   ✓ 32 the two Redis roles (Y1) > B: the cache store down is a miss: answers from the database, quickly; sign-in and pollers unaffected 11936ms
+   ✓ 32 the two Redis roles (Y1) > C: the state store full: sign-in 503 + Retry-After, poller rounds skipped loudly; both recover 16848ms
+      Tests  3 passed (3)
+ ✓ tests/32-redis-roles.test.ts (3 tests) 49316ms
+   ✓ 32 the two Redis roles (Y1) > A: the cache store full evicts; answers, sign-in and pollers are unaffected, no answer in the state store 20499ms
+   ✓ 32 the two Redis roles (Y1) > B: the cache store down is a miss: answers from the database, quickly; sign-in and pollers unaffected 12010ms
+   ✓ 32 the two Redis roles (Y1) > C: the state store full: sign-in 503 + Retry-After, poller rounds skipped loudly; both recover 16806ms
+      Tests  3 passed (3)

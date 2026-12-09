@@ -6,7 +6,6 @@ import { CancelListingModal } from '@/features/cancel-listing/cancel-listing-mod
 import { MakeOfferModal } from '@/features/make-offer/make-offer-modal';
 import { PurchaseModal } from '@/features/purchase/purchase-modal';
 import { SellModal } from '@/features/sell/sell-modal';
-import { Swap } from '@/features/swap/swap';
 import { TransferModal } from '@/features/transfer/transfer-modal';
 import { create } from 'zustand';
 
@@ -17,7 +16,6 @@ const modalComponents = {
   makeOffer: MakeOfferModal,
   acceptOffer: AcceptOfferModal,
   cancelListing: CancelListingModal,
-  swap: Swap,
   transfer: TransferModal,
 };
 
@@ -70,25 +68,35 @@ export const ModalManager = () => {
 
   return (
     <>
-      {Object.entries(modalComponents).map(([key, Component]) => (
-        <Component
-          key={key}
-          {...getModalProps(key as keyof typeof modalComponents)}
-        />
-      ))}
+      {Object.entries(modalComponents).map(([key, Component]) => {
+        // each modal gets the props stored under its own key (the store is
+        // typed per key; the map over the entries loses that pairing)
+        const Modal = Component as (
+          props: ReturnType<typeof getModalProps>,
+        ) => ReturnType<typeof PurchaseModal>;
+        return (
+          <Modal
+            key={key}
+            {...getModalProps(key as keyof typeof modalComponents)}
+          />
+        );
+      })}
     </>
   );
 };
 
-export const useModal = (modalKey: keyof typeof modalComponents) => {
+/**
+ * `onOpen` takes exactly the props of the modal named by `modalKey` (generic,
+ * not the union of every modal's props): the purchase modal can only be given
+ * `ListingOrder`s, the accept-offer modal only an `OfferOrder` (S3).
+ */
+export const useModal = <K extends keyof typeof modalComponents>(modalKey: K) => {
   const { setModal, modals } = useModalStore();
   const isOpen = modals[modalKey]?.isOpen || false;
   const onOpen = (
-    props: Omit<
-      Parameters<(typeof modalComponents)[typeof modalKey]>[0],
-      'isOpen' | 'setIsOpen'
-    >,
-  ) => setModal(modalKey)({ ...props, isOpen: true });
+    props: Omit<Parameters<(typeof modalComponents)[K]>[0], 'isOpen' | 'setIsOpen'>,
+  ) =>
+    setModal(modalKey)({ ...props, isOpen: true } as ModalStoreState['modals'][K]);
 
   const onClose = () => setModal(modalKey)({ isOpen: false });
 

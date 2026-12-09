@@ -1,45 +1,42 @@
-import { IsInt, IsOptional, IsString } from 'class-validator';
+import { IsTraitQuery, parseJsonQuery } from '@/common/validators/query-shapes';
+import { IsInt, IsOptional } from 'class-validator';
+import { QueryAddress, QueryChainId, QueryLimit,
+  QueryPage } from '@/common/validators/query-fields';
 import { Transform } from 'class-transformer';
 import { ChainId } from '@/common/utils/types';
 import { TraitQuery } from '@/api/v3/trait/trait.interface';
 import { ApiProperty } from '@nestjs/swagger';
-import { queryLimit } from '@/common/utils/utils.pure';
 
 export class ContractAssetsQueryDTO {
   @ApiProperty()
-  @IsString()
+  @QueryChainId({ optional: false })
   chainId: ChainId;
 
-  @ApiProperty({ default: 50 })
-  @Transform(({ value: limit }) => {
-    return parseInt(limit, 10);
-  })
-  @IsInt()
-  @Transform(queryLimit)
+  @ApiProperty({ required: false, default: 20 })
+  @QueryLimit()
   limit: number;
 
   @ApiProperty({ default: 1 })
-  @Transform(({ value: page }) => {
-    return parseInt(page, 10);
-  })
-  @IsInt()
+  @QueryPage()
   page: number;
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @Transform(({ value }) => JSON.parse(value))
+  @Transform(parseJsonQuery)
+  @IsTraitQuery()
   traits: TraitQuery;
 }
 
-export class ContractAssetsParamsDTO {
+/** `contracts/:contractAddress/all-assets` (the chain id is a query parameter) */
+export class ContractAddressParamsDTO {
   @ApiProperty()
-  @Transform(({ value: contractAddress }) => {
-    return contractAddress.toLowerCase();
-  })
-  @IsString()
+  @QueryAddress()
   contractAddress: string;
+}
 
+/** `contracts/:chainId/:contractAddress` */
+export class ContractAssetsParamsDTO extends ContractAddressParamsDTO {
   @ApiProperty()
-  @IsString()
+  @QueryChainId({ optional: false })
   chainId: ChainId;
 }

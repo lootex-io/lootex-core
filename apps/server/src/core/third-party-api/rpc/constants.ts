@@ -13,6 +13,11 @@ export const getChain = (chain: Chain) => {
 
 export const HTTP_FETCH_BATCH = 10;
 
+// balanceOf is called on a contract with this holder to tell ERC-721 from
+// ERC-1155 (which of the two signatures does not revert); any address works.
+export const CONTRACT_TYPE_PROBE_ADDRESS =
+  '0x9059B7c20390161aF7A8fD2aAc21f1b9ac7b22BE';
+
 export enum SupportedMethod {
   NAME = 'name',
   SYMBOL = 'symbol',

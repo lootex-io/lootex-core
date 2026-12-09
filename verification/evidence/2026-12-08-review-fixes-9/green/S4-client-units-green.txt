@@ -1,0 +1,19 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/client
+
+ ✓ src/sdk/marketplace/s4-units-encoded.test.ts > S4: units checked == units encoded (unitsToFill unset, partly filled ERC-1155) > listing of 10 with 3 left: checks and charges 3, and encodes 3
+ ✓ src/sdk/marketplace/s4-units-encoded.test.ts > S4: units checked == units encoded (unitsToFill unset, partly filled ERC-1155) > offer for 10 with 3 left: checks and hands over 3, and encodes 3
+ ✓ src/sdk/marketplace/s4-units-encoded.test.ts > S4: units checked == units encoded (unitsToFill unset, partly filled ERC-1155) > cart of two listings (10 with 3 left, 4 with 4 left): encodes 3 and 4
+ ✓ src/sdk/marketplace/s4-units-encoded.test.ts > S4 property: encoded units == checked units == value / approval units > listing: every (quantity, available, unitsToFill) of the grid
+ ✓ src/sdk/marketplace/s4-units-encoded.test.ts > S4 property: encoded units == checked units == value / approval units > listing cart: every pair of the grid (quantity <= 3)
+ ✓ src/sdk/marketplace/s4-units-encoded.test.ts > S4 property: encoded units == checked units == value / approval units > offer: every (quantity, available, unitsToFill) of the grid
+ ✓ src/sdk/marketplace/s4-units-encoded.test.ts > S4 property: encoded units == checked units == value / approval units > offer cart: every pair of the grid (quantity <= 3)
+ ✓ src/sdk/marketplace/s4-units-encoded.test.ts > S4 guard: the encoder never infers units > getAdvancedOrderNumeratorDenominator requires units (type and run time)
+ ✓ src/sdk/marketplace/s4-units-encoded.test.ts > S4 guard: the encoder never infers units > every call of the encoder in the SDK passes units decided by unitsOf
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  18:53:19
+   Duration  940ms (transform 60ms, setup 0ms, collect 199ms, tests 546ms, environment 0ms, prepare 28ms)
+

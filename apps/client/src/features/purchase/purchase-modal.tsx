@@ -9,31 +9,72 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { ProgressStep, ProgressSteps } from '@/components/ui/progress-steps';
 import { ViewTransactionLink } from '@/components/view-transaction-link';
 import { useToast } from '@/hooks/use-toast';
 import useWalletBalances from '@/hooks/use-wallet-balances';
 import { apiClient, lootex } from '@/lib/lootex';
 import { tokens } from '@/lib/tokens';
+import { defaultChain } from '@/lib/wagmi';
 import { summarizeOrders } from '@/utils/summarize-orders';
 import { extractTransferedTokensFromLogs } from '@/utils/transaction';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createAggregator } from '@/sdk/exports/aggregator';
-import type { LootexOrder } from '@/sdk/exports/order';
+import { ConfirmingNotice } from '@/components/confirming-notice';
+import {
+  type SyncUnconfirmed,
+  createMarketplace,
+  syncUntilApplied,
+} from '@/sdk/exports/marketplace';
+import {
+  type ListingOrder,
+  type ShownTrade,
+  assertOrderKind,
+} from '@/sdk/exports/order';
 import { AlertCircle, BadgeInfoIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { isAddressEqual } from 'viem';
 import { useConnection } from 'wagmi';
 import { useSelectionStore } from '../collection-browser/selection-store';
 import { useSendTransaction } from '../wallet/use-send-transaction';
+import {
+  OpenOffersIncompleteAlert,
+  isOpenOffersIncomplete,
+} from '@/components/open-offers-incomplete-alert';
+import { formatUnits } from 'viem';
+import {
+  exactAmount,
+  lineTokenId,
+  linePrice,
+  purchaseIntents,
+  reconcileWithShown,
+  runApprovals,
+  seenPriceChanges,
+  unitsShown,
+} from './purchase-steps';
+import {
+  DEFAULT_PURCHASE_UNITS,
+  clampPurchaseQuantity,
+  getAvailableUnits,
+  isErc1155Listing,
+} from './quantity';
 import { config } from '@/lib/config';
 
 export const PurchaseModal = ({
   orders,
+  shown,
   isOpen,
   setIsOpen,
 }: {
-  orders?: LootexOrder[];
+  /** listings only: the brand comes from the shape check (S3) */
+  orders?: ListingOrder[];
+  /**
+   * what the clicked card / cart line / row / price box showed for each
+   * order (review 4, U11): the NFT and the per-unit price. An order without
+   * one, or for another NFT, is refused; another price must be accepted.
+   */
+  shown?: ShownTrade[];
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
 }) => {
@@ -47,6 +88,15 @@ export const PurchaseModal = ({
   const { toast } = useToast();
   const { removeItemsByOrderHashes } = useSelectionStore();
   const [successTokenIds, setSuccessTokenIds] = useState<string[]>([]);
+  // set while the order book waits for the sale's confirmations
+  const [confirming, setConfirming] = useState<
+    { progress?: SyncUnconfirmed } | undefined
+  >();
+  const [quantities, setQuantities] = useState<Record<string, string>>({});
+  // hashes (lowercase) of the lines whose new price the user accepted
+  const [acceptedChanges, setAcceptedChanges] = useState<Set<string>>(
+    new Set(),
+  );
   const { mutateAsync: sendTransactionAsync } = useSendTransaction();
 
   const { data: balances, isSuccess: isLoadBalancesSuccess } =
@@ -67,8 +117,12 @@ export const PurchaseModal = ({
         };
       }
 
+      // run-time backing of the ListingOrder type: an offer handed to this
+      // modal by a cast is refused here, before anything is shown (S3)
+      assertOrderKind(orders, 'listing');
+
       const chainId = orders[0].chainId;
-      const aggregator = createAggregator({
+      const marketplace = createMarketplace({
         client: lootex,
       });
 
@@ -86,7 +140,7 @@ export const PurchaseModal = ({
       );
 
       if (ordersToValidate.length > 0) {
-        const validations = await aggregator.strictValidateOrders({
+        const validations = await marketplace.strictValidateOrders({
           chainId,
           orders: ordersToValidate,
         });
@@ -135,19 +189,80 @@ export const PurchaseModal = ({
 
       setStep('confirm');
     },
+    onError: (error) => {
+      toast({
+        title: 'Unable to purchase',
+        description: error.message,
+        variant: 'destructive',
+      });
+      setIsOpen(false);
+    },
   });
 
+  // the valid orders against what was clicked (U11 / B7): another NFT than
+  // the one clicked is refused, another price is shown and must be accepted
+  const reconciled = useMemo(
+    () =>
+      reconcileWithShown(
+        validateMutation.data?.orders.filter(
+          (_order, index) =>
+            validateMutation.data?.validationResults[index] === 'valid',
+        ) ?? [],
+        shown,
+      ),
+    [validateMutation.data, shown],
+  );
+
+  // a dearer (or unreadable) price waits for the buyer's "Accept new price";
+  // a cheaper one is shown and the purchase goes on at it (review 5,
+  // orchestrator default, NOT yet confirmed by the product owner)
+  const pendingChanges = reconciled.changed.filter(
+    ({ order, difference }) =>
+      difference.needsAcceptance &&
+      !acceptedChanges.has(order.hash.toLowerCase()),
+  );
+  const cheaperChanges = reconciled.changed.filter(
+    ({ difference }) => !difference.needsAcceptance,
+  );
+  // the lines whose checked price the buyer has seen and goes on with
+  const seenChanges = useMemo(
+    () => seenPriceChanges(reconciled.changed, acceptedChanges),
+    [reconciled.changed, acceptedChanges],
+  );
+
+  // X23: a typed quantity that is not a whole number of at least one is not
+  // bought as one unit: its line is named here and Continue is disabled
+  const invalidQuantities = useMemo(
+    () =>
+      reconciled.kept.filter(
+        (order) =>
+          isErc1155Listing(order) &&
+          clampPurchaseQuantity(quantities[order.hash], getAvailableUnits(order)) === null,
+      ),
+    [reconciled.kept, quantities],
+  );
+
   const validOrders = useMemo(() => {
-    return validateMutation.data?.orders.filter(
-      (order, index) =>
-        validateMutation.data?.validationResults[index] === 'valid',
+    if (!validateMutation.data) return undefined;
+    return reconciled.kept.map((order) =>
+      isErc1155Listing(order)
+        ? {
+            ...order,
+            // an invalid line shows one unit but can not be bought (above)
+            unitsToFill:
+              clampPurchaseQuantity(
+                quantities[order.hash],
+                getAvailableUnits(order),
+              ) ?? DEFAULT_PURCHASE_UNITS,
+          }
+        : order,
     );
-  }, [validateMutation.data]);
+  }, [validateMutation.data, reconciled.kept, quantities]);
 
   const prepareFulfillOrdersMutation = useMutation({
-    mutationFn: async () => {
-      
-
+    mutationFn: async ({
+      acceptIncompleteOpenOffers = false,
+    }: { acceptIncompleteOpenOffers?: boolean } = {}) => {
       if (!account) {
         throw new Error('No account found');
       }
@@ -156,21 +271,28 @@ export const PurchaseModal = ({
         throw new Error('No orders found');
       }
 
+      if (invalidQuantities.length > 0) {
+        throw new Error('Enter a whole number of units for every item first');
+      }
+
       const chainId = validOrders[0].chainId;
 
       if (connectionChainId !== chainId) {
         throw new Error('Please switch to the correct chain');
       }
 
-      const aggregator = createAggregator({
+      const marketplace = createMarketplace({
         client: lootex,
       });
 
-      const execution = await aggregator.fulfillOrders({
+      const execution = await marketplace.buyListings({
         chainId,
         orders: validOrders,
         accountAddress: account.address as `0x${string}`,
-        isFullfillOffer: false,
+        // what was clicked and what the lines and "You will pay" show (B5,
+        // U11): the SDK refuses a purchase that would move anything else
+        intents: purchaseIntents(validOrders, shown, seenChanges),
+        acceptIncompleteOpenOffers,
       });
 
       return execution;
@@ -187,6 +309,8 @@ export const PurchaseModal = ({
       setStep('execute');
     },
     onError: (error) => {
+      // shown as an explicit choice below, not as a passing toast (T14)
+      if (isOpenOffersIncomplete(error)) return;
       toast({
         title: 'Error',
         description: error.message,
@@ -195,17 +319,29 @@ export const PurchaseModal = ({
     },
   });
 
-  const approveAction = prepareFulfillOrdersMutation.data?.actions.filter(
-    (action) => action.type === 'approve',
-  )?.[0];
+  // every approval the fulfilment needs (one per currency), not only the
+  // first: a cart in two currencies needs two (S12)
+  const approveActions = useMemo(
+    () =>
+      prepareFulfillOrdersMutation.data?.actions.filter(
+        (action) => action.type === 'approve',
+      ) ?? [],
+    [prepareFulfillOrdersMutation.data],
+  );
 
-  const approveCurrency = useMemo(() => {
-    return tokens.find((t) => t.address === approveAction?.token);
-  }, [approveAction]);
+  const approveCurrencies = useMemo(
+    () =>
+      approveActions.map(
+        (action) =>
+          tokens.find((t) => isAddressEqual(t.address, action.token))?.symbol ??
+          action.token,
+      ),
+    [approveActions],
+  );
 
   const approveMutation = useMutation({
     mutationFn: async () => {
-      if (!approveAction) {
+      if (approveActions.length === 0) {
         throw new Error('No approve action found');
       }
 
@@ -213,9 +349,7 @@ export const PurchaseModal = ({
         throw new Error('No orders found');
       }
 
-      const tx = await approveAction.buildTransaction();
-
-      return await sendTransactionAsync(tx);
+      return await runApprovals(approveActions, sendTransactionAsync);
     },
     onSuccess: async () => {
       setExecuteStep(2);
@@ -254,23 +388,32 @@ export const PurchaseModal = ({
       return await sendTransactionAsync(tx);
     },
     onSuccess: async (txReceipt) => {
+      // the order book applies the sale only after EVENT_POLLER_CONFIRMATIONS
+      // blocks: show "confirming…" until then, not the stale listing
+      setStep('success');
+      setConfirming({});
       try {
-        const res = await apiClient.request({
-          method: 'PUT',
-          path: `/v3/orders/sync/${validOrders?.[0].chainId}/${txReceipt.transactionHash}`,
+        const outcome = await syncUntilApplied({
+          sync: () =>
+            apiClient.misc.syncTxHash<string[] | SyncUnconfirmed>({
+              chainId: validOrders?.[0].chainId ?? defaultChain.id,
+              txHash: txReceipt.transactionHash,
+            }),
+          onProgress: (progress) => setConfirming({ progress }),
         });
-
-        const tokenIds = extractTransferedTokensFromLogs(res as string[]);
-        setSuccessTokenIds(tokenIds);
+        if (outcome.applied && Array.isArray(outcome.result)) {
+          setSuccessTokenIds(extractTransferedTokensFromLogs(outcome.result));
+        }
       } catch (error) {
         console.error(error);
       }
-
-      setStep('success');
+      setConfirming(undefined);
 
       queryClient.invalidateQueries({ queryKey: ['my-items'] });
       queryClient.invalidateQueries({ queryKey: ['activity'] });
       queryClient.invalidateQueries({ queryKey: ['nfts'] });
+      queryClient.invalidateQueries({ queryKey: ['listings'] });
+      queryClient.invalidateQueries({ queryKey: ['asset-listings'] });
 
       if (validOrders) {
         // Track purchase event
@@ -306,9 +449,12 @@ export const PurchaseModal = ({
     return summarizeOrders(validOrders ?? []);
   }, [validOrders]);
 
-  const hasSkippedItems = useMemo(() => {
-    return validOrders?.length !== orders?.length;
-  }, [validOrders, orders]);
+  // unavailable or own orders (the refused ones are counted on their own)
+  const skippedCount =
+    (orders?.length ?? 0) -
+    (validOrders?.length ?? 0) -
+    reconciled.refused.length;
+  const hasSkippedItems = !!validOrders && skippedCount > 0;
 
   const insufficientFunds = useMemo(() => {
     if (
@@ -319,21 +465,19 @@ export const PurchaseModal = ({
       return [];
     }
 
-    return summary.currencyAmounts.reduce<any[]>((acc, currencyAmount) => {
+    return summary.currencyAmounts.reduce<
+      { formatted: string; symbol: string }[]
+    >((acc, currencyAmount) => {
       const requiredAmount = BigInt(currencyAmount.quotient());
       const balance = balances.find(
         (b) => b.token.symbol === currencyAmount.currency.symbol,
       );
 
       if (!balance || balance.raw < requiredAmount) {
-        acc.push(
-          balance ?? {
-            raw: BigInt(0),
-            decimals: 18,
-            formatted: '0',
-            symbol: 'Unknown',
-          },
-        );
+        acc.push({
+          formatted: balance?.formatted ?? '0',
+          symbol: currencyAmount.currency.symbol ?? 'Unknown',
+        });
       }
 
       return acc;
@@ -346,6 +490,8 @@ export const PurchaseModal = ({
       validateMutation.mutate();
       setStep('validate');
       setExecuteStep(1);
+      setQuantities({});
+      setAcceptedChanges(new Set());
     }
   }, [isOpen, orders]);
 
@@ -370,29 +516,176 @@ export const PurchaseModal = ({
                 <BadgeInfoIcon className="h-4 w-4" />
                 <AlertTitle className="text-base">
                   <span className="font-bold">
-                    {orders && validOrders
-                      ? orders.length - validOrders.length
-                      : 0}
+                    {skippedCount}
                   </span>{' '}
                   items were skipped as they are unavailable or already owned by
                   you.
                 </AlertTitle>
               </Alert>
             )}
+            {reconciled.refused.length > 0 && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle className="text-base">
+                  <span className="font-bold">
+                    {reconciled.refused.length}
+                  </span>{' '}
+                  item(s) refused: the order is not the item you clicked.
+                </AlertTitle>
+                <AlertDescription className="text-sm">
+                  The order book answered with an order for another item.
+                  Nothing is bought for it; reload the page and try again.
+                </AlertDescription>
+              </Alert>
+            )}
+            {cheaperChanges.length > 0 && (
+              <Alert>
+                <BadgeInfoIcon className="h-4 w-4" />
+                <AlertTitle className="text-base font-semibold">
+                  The price dropped since you clicked
+                </AlertTitle>
+                <AlertDescription className="text-sm">
+                  <ul>
+                    {cheaperChanges.map(({ order, difference }) => (
+                      <li key={order.hash}>
+                        #{lineTokenId(order)}: shown{' '}
+                        {difference.shown.price} {difference.shown.symbol},
+                        now{' '}
+                        <span className="font-bold">
+                          {formatUnits(
+                            difference.checked.amount,
+                            difference.checked.decimals,
+                          )}{' '}
+                          {difference.checked.symbol}
+                        </span>{' '}
+                        each — you pay the new price
+                      </li>
+                    ))}
+                  </ul>
+                </AlertDescription>
+              </Alert>
+            )}
+            {pendingChanges.length > 0 && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle className="text-base font-semibold">
+                  The price changed since you clicked
+                </AlertTitle>
+                <AlertDescription className="text-sm flex flex-col gap-2">
+                  <ul>
+                    {pendingChanges.map(({ order, difference }) => (
+                      <li key={order.hash}>
+                        #{lineTokenId(order)}: shown{' '}
+                        {difference.shown.price} {difference.shown.symbol},
+                        now{' '}
+                        <span className="font-bold">
+                          {formatUnits(
+                            difference.checked.amount,
+                            difference.checked.decimals,
+                          )}{' '}
+                          {difference.checked.symbol}
+                        </span>{' '}
+                        each
+                      </li>
+                    ))}
+                  </ul>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="self-start"
+                    onClick={() =>
+                      setAcceptedChanges(
+                        (previous) =>
+                          new Set([
+                            ...previous,
+                            ...pendingChanges.map(({ order }) =>
+                              order.hash.toLowerCase(),
+                            ),
+                          ]),
+                      )
+                    }
+                  >
+                    Accept new price
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
             <OrderDetails
               items={summary.orders.map((order) => ({
                 id: order.id,
                 imageUrl: order.assets[0].assetImageUrl ?? '',
-                price: order.perPrice?.toString() ?? '',
-                symbol: order.priceSymbol,
-                title: `#${order.assets[0].assetTokenId ?? ''}`,
+                ...linePrice(order),
+                title: `#${lineTokenId(order)}`,
                 subtitle: order.assets[0].assetName ?? '',
-                quantity: Number(
-                  order.seaportOrder?.parameters.offer[0].endAmount,
-                ),
+                quantity: unitsShown(order),
               }))}
               isOpen={true}
             />
+            {summary.orders.filter(isErc1155Listing).map((order) => {
+              const available = getAvailableUnits(order).toString();
+
+              return (
+                <div
+                  key={order.hash}
+                  className="flex items-center justify-between gap-2 text-sm"
+                >
+                  <label htmlFor={`quantity-${order.hash}`}>
+                    Quantity of #{lineTokenId(order)}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id={`quantity-${order.hash}`}
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={available}
+                      step={1}
+                      className="w-24"
+                      // V15: what is bought until the buyer asks for more (one unit)
+                      value={
+                        quantities[order.hash] ?? order.unitsToFill.toString()
+                      }
+                      onChange={(event) =>
+                        setQuantities((previous) => ({
+                          ...previous,
+                          [order.hash]: event.target.value,
+                        }))
+                      }
+                      onBlur={() =>
+                        // a valid number is shown as kept to what is
+                        // available; an invalid one stays, with its message
+                        !invalidQuantities.includes(order) &&
+                        setQuantities((previous) => ({
+                          ...previous,
+                          [order.hash]: order.unitsToFill.toString(),
+                        }))
+                      }
+                    />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        setQuantities((previous) => ({
+                          ...previous,
+                          [order.hash]: available,
+                        }))
+                      }
+                    >
+                      max {available}
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+            {invalidQuantities.length > 0 && (
+              <p role="alert" className="text-sm text-destructive">
+                Enter a whole number of units, 1 to{' '}
+                {invalidQuantities
+                  .map((order) => `${getAvailableUnits(order)} for #${lineTokenId(order)}`)
+                  .join(', ')}
+                .
+              </p>
+            )}
 
             <div className="flex flex-col gap-1">
               <div className="flex justify-between font-bold">
@@ -402,7 +695,7 @@ export const PurchaseModal = ({
                     <PriceCell
                       key={currencyAmount.currency.symbol}
                       exact
-                      price={currencyAmount.toSignificant()}
+                      price={exactAmount(currencyAmount)}
                       symbol={currencyAmount.currency.symbol}
                     />
                   ))}
@@ -410,7 +703,10 @@ export const PurchaseModal = ({
               </div>
               <div className="flex justify-between text-sm text-muted-foreground">
                 <div>+ Estimated Gas Fee</div>
-                <PriceCell price="0.0000001" symbol="ETH" />
+                <PriceCell
+                  price="0.0000001"
+                  symbol={defaultChain.nativeCurrency.symbol}
+                />
               </div>
             </div>
             {insufficientFunds.length > 0 && (
@@ -430,10 +726,20 @@ export const PurchaseModal = ({
                 </AlertDescription>
               </Alert>
             )}
+            {isOpenOffersIncomplete(prepareFulfillOrdersMutation.error) && (
+              <OpenOffersIncompleteAlert
+                isPending={prepareFulfillOrdersMutation.isPending}
+                onContinue={() =>
+                  prepareFulfillOrdersMutation.mutate({
+                    acceptIncompleteOpenOffers: true,
+                  })
+                }
+              />
+            )}
             <DialogFooter>
               <Button
                 size="lg"
-                onClick={() => prepareFulfillOrdersMutation.mutate()}
+                onClick={() => prepareFulfillOrdersMutation.mutate({})}
                 isLoading={
                   validateMutation.isPending ||
                   prepareFulfillOrdersMutation.isPending
@@ -442,6 +748,8 @@ export const PurchaseModal = ({
                 disabled={
                   validateMutation.isPending ||
                   insufficientFunds.length > 0 ||
+                  pendingChanges.length > 0 ||
+                  invalidQuantities.length > 0 ||
                   prepareFulfillOrdersMutation.isPending ||
                   validOrders?.length === 0
                 }
@@ -460,21 +768,19 @@ export const PurchaseModal = ({
               items={summary.orders.map((order) => ({
                 id: order.id,
                 imageUrl: order.assets[0].assetImageUrl ?? '',
-                price: order.perPrice?.toString() ?? '',
-                symbol: order.priceSymbol,
-                title: `#${order.assets[0].assetTokenId}`,
+                ...linePrice(order),
+                title: `#${lineTokenId(order)}`,
                 subtitle: order.assets[0].assetName,
-                quantity: Number(
-                  order.seaportOrder?.parameters.offer[0].endAmount,
-                ),
+                quantity: unitsShown(order),
               }))}
               isOpen={false}
             />
             <ProgressSteps currentStep={executeStep}>
               <ProgressStep title="Approve Currency">
                 <p>
-                  Approve {approveCurrency?.symbol} for purchases on{' '}
-                  {config.appName} (one-time only)
+                  Approve the {approveCurrencies.join(' and ')} this purchase
+                  spends on {config.appName}, plus what your open offers in it
+                  still need
                 </p>
                 <Button
                   onClick={() => approveMutation.mutate()}
@@ -505,28 +811,27 @@ export const PurchaseModal = ({
               <DialogTitle>Purchase Completed Successfully</DialogTitle>
             </DialogHeader>
             <div className="flex flex-col items-stretch gap-4">
-              <p className="text-gray-600">
-                Congratulations! You have successfully purchased{' '}
-                <span className="font-bold">{successTokenIds?.length}</span>{' '}
-                items.
-              </p>
+              {confirming ? (
+                <ConfirmingNotice progress={confirming.progress} />
+              ) : (
+                <p className="text-gray-600">
+                  Congratulations! You have successfully purchased{' '}
+                  <span className="font-bold">{successTokenIds?.length}</span>{' '}
+                  items.
+                </p>
+              )}
               <OrderDetails
                 items={summary.orders
                   .filter((order) =>
-                    successTokenIds.includes(
-                      order?.assets[0]?.assetTokenId ?? '',
-                    ),
+                    successTokenIds.includes(lineTokenId(order)),
                   )
                   .map((order) => ({
                     id: order.id,
                     imageUrl: order.assets[0].assetImageUrl ?? '',
-                    price: order.perPrice?.toString() ?? '',
-                    symbol: order.priceSymbol,
-                    title: `#${order.assets[0].assetTokenId}`,
+                    ...linePrice(order),
+                    title: `#${lineTokenId(order)}`,
                     subtitle: order.assets[0].assetName,
-                    quantity: Number(
-                      order.seaportOrder?.parameters.offer[0].endAmount,
-                    ),
+                    quantity: unitsShown(order),
                   }))}
                 isOpen={true}
               />

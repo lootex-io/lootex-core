@@ -16,7 +16,6 @@ import { AssetService } from '@/api/v3/asset/asset.service';
 import { AccountService } from '@/api/v3/account/account.service';
 import { CollectionService } from '@/api/v3/collection/collection.service';
 import {
-  AssetList,
   NewAssetList,
   NewAssetSimpleList,
 } from '@/api/v3/asset/asset.interceptor';
@@ -30,6 +29,15 @@ import { Throttle } from '@nestjs/throttler';
 import { Cacheable } from '@/common/decorator/cacheable.decorator';
 import { ExploreQuestService } from '@/api/v3/explore/explore-quest.service';
 import { ExploreProxyService } from '@/api/v3/explore/proxy/explore-proxy.service';
+import { ReadOnly, Refreshes } from '@/common/decorators/http-safety.decorator';
+import {
+  BEST_COLLECTION_OFFER,
+  CONTRACT_TOTALS,
+  queueRefresh,
+  refreshScope,
+} from '@/common/read-only/refresh-scopes';
+import { RESTRICTED_LIMIT } from '@/common/utils/constants';
+import { QueueExplore } from '@/core/bull-queue/bull-queue.constant';
 
 @Controller('api/v3')
 export class ExploreController {
@@ -44,25 +52,18 @@ export class ExploreController {
     private readonly collectionService: CollectionService,
   ) { }
 
-  @Get('/explore/assets_old')
-  @UseInterceptors(AssetList)
-  async getAssets(@Query() query: keywordsAssetsQueryDTO) {
-    try {
-      this.logger.debug('exploreAssets');
-      const { assets, count } =
-        await this.assetService.exploreAssetsByOpts(query);
-      return {
-        rows: assets,
-        count: count,
-      };
-    } catch (err) {
-      throw new HttpException(err.message, 400);
-    }
-  }
+  // B4 (review 3): GET explore/assets_old was removed. Unused by the client,
+  // it loaded every asset matching the keyword, every fillable order and
+  // every asset of up to 100 collections without a LIMIT on each request
+  // (AssetService.exploreAssetsByOpts); GET explore/assets replaces it.
 
   // getUsers removed as exploreService.users was removed due to missing social features in Core
 
   @Get('/explore/collections')
+  @Refreshes(
+    'cached collection totals and best orders',
+    refreshScope(RESTRICTED_LIMIT, CONTRACT_TOTALS),
+  )
   @UseGuards(AuthJwtGuardOptional)
   @UseInterceptors(CollectionListInterceptor)
   async getCollections(
@@ -73,11 +74,17 @@ export class ExploreController {
       const collections = await this.exploreService.collections(query, user);
       return collections;
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 
   @Get('/explore/assets')
+  // review 3: it re-checks the best collection offer of the listed assets'
+  // collections (OrderDao.getBestCollectionOffer) and queues a cache refresh
+  @Refreshes(
+    'best collection offer of the listed assets; cache-or-queue refresh',
+    refreshScope(RESTRICTED_LIMIT, BEST_COLLECTION_OFFER, queueRefresh(QueueExplore.name)),
+  )
   @UseInterceptors(NewAssetList)
   @Cacheable({ key: 'explore:assets', seconds: 5 })
   async assets(@Query() query: keywordsAssetsQueryDTO) {
@@ -86,6 +93,10 @@ export class ExploreController {
   }
 
   @Get('/explore/assets/test')
+  @Refreshes(
+    'cached counts; best collection offer of the listed assets',
+    refreshScope(RESTRICTED_LIMIT, BEST_COLLECTION_OFFER, queueRefresh(QueueExplore.name)),
+  )
   @UseInterceptors(NewAssetList)
   @Cacheable({ key: 'explore:assets', seconds: 5 })
   async assetsTest(@Query() query: keywordsAssetsQueryDTO) {
@@ -94,17 +105,25 @@ export class ExploreController {
   }
 
   @Get('/explore/assets/simple')
+  @Refreshes(
+    'best collection offer and its cache',
+    refreshScope(RESTRICTED_LIMIT, BEST_COLLECTION_OFFER),
+  )
   @UseInterceptors(NewAssetSimpleList)
   @Cacheable({ key: 'explore:assets:simple', seconds: 5 })
   async assetsSimple(@Query() query: keywordsAssetsQueryDTO) {
     try {
       return await this.exploreService.assetsSimple(query);
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 
   @Get('/explore/assets-by-daily')
+  @Refreshes(
+    'cached daily list; best collection offer',
+    refreshScope(RESTRICTED_LIMIT, BEST_COLLECTION_OFFER),
+  )
   @UseGuards(AuthJwtGuard)
   @UseInterceptors(NewAssetList)
   async dailyAssets(@CurrentUser() user: Account) {
@@ -112,7 +131,7 @@ export class ExploreController {
       return await this.exploreQuestService.dailyAssets(user.username);
       // return await this.exploreQuestService.dailyAssets('slider');
     } catch (err) {
-      throw new HttpException(err.message, 400);
+      throw err; // never err.message (review 3)
     }
   }
 }

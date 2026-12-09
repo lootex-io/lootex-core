@@ -1,0 +1,17 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/32-redis-roles.test.ts > 32 the two Redis roles (Y1) > D: the state store DOWN: no public GET hangs (cached 200 fast, uncached 200/503 fast); sign-in 503; all recover (Z1)
+32-D state store down: {"asset info #1":{"status":200,"ms":6},"asset info #2":{"status":200,"ms":6},"collection info #1":{"status":200,"ms":5},"collection info #2":{"status":200,"ms":6},"explore assets #1":{"status":200,"ms":5},"explore assets #2":{"status":200,"ms":5},"asset info (not cached)":{"status":200,"ms":12},"collections list":{"status":200,"ms":4712},"sign-in challenge":{"status":503,"ms":626}}
+
+ ✓ tests/32-redis-roles.test.ts (4 tests) 58061ms
+   ✓ 32 the two Redis roles (Y1) > A: the cache store full evicts; answers, sign-in and pollers are unaffected, no answer in the state store 17353ms
+   ✓ 32 the two Redis roles (Y1) > B: the cache store down is a miss: answers from the database, quickly; sign-in and pollers unaffected 12267ms
+   ✓ 32 the two Redis roles (Y1) > C: the state store full: sign-in 503 + Retry-After, poller rounds skipped loudly; both recover 17774ms
+   ✓ 32 the two Redis roles (Y1) > D: the state store DOWN: no public GET hangs (cached 200 fast, uncached 200/503 fast); sign-in 503; all recover (Z1) 10665ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:04:32
+   Duration  58.68s (transform 135ms, setup 18ms, collect 439ms, tests 58.06s, environment 0ms, prepare 24ms)
+

@@ -1,0 +1,11 @@
+# T18 (collection-dao bestOffer gross) RED — new DB test run against the BASELINE collection-dao.ts (copy of scratchpad/baseline/apps/server, e2e Postgres)
+$ NODE_ENV=test TEST_POSTGRES_PORT=15432 npx jest --runInBand --config jest.db.config.js collection-order-statistic
+    ✕ a higher gross offer whose fees eat it does not outrank a better net one (24 ms)
+    Expected: 2000000
+    Received: 3000000
+Tests:       1 failed, 1 total
+
+## GREEN
+$ e2e/run.sh db-test -- collection-order-statistic
+    ✓ a higher gross offer whose fees eat it does not outrank a better net one (28 ms)
+Tests:       1 passed, 1 total

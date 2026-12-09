@@ -1,0 +1,1 @@
+as-found shim for the Z12 / A2-auth red run: getOneTimeChallenge without 'await this.admitChallenge();' and the ERC-1271 catch without the infrastructure rethrow (an empty catch, as found). Restored after the run.

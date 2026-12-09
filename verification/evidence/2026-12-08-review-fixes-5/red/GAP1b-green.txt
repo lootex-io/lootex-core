@@ -1,0 +1,10 @@
+(node:98119) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:98138) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+  ✓  1 e2e/browser/collection-controls.spec.ts:125:5 › V3 / GAP 1(b): collection page controls render rows and no request fails (34.6s)
+
+  1 passed (36.0s)

@@ -1,0 +1,18 @@
+# T11 RED (unit: atLeastBlock not passed; ERC-1155 transfer decoding)
+# command: scratchpad/w2/red.sh api/v3/order <order.sync-bounds.spec.ts with the two constants inlined> nft-transfer-logs.ts
+    ✕ T11: Seaport events are applied as of the transaction block (4 ms)
+    ✓ ERC-1155 amounts with hex digits a-f
+    ✓ a batch is one transfer per id (1 ms)
+    ✓ an ERC-20 Transfer (same topic0, three topics) is not an NFT transfer; an ERC-721 one is
+    ✓ a log that only carries the topic is ignored
+    Expected: 100
+    Received: undefined
+The decoder tests pass on the baseline copy only because nft-transfer-logs.ts is new and was copied in; the baseline route read the ERC-1155 amount as new BigNumber(log.data.slice(66)) (unprefixed hex -> NaN for digits a-f), used only in a debug log line, so it had no effect on stored state; the route now reports and uses only ABI-decoded transfers.
+
+## GREEN: NODE_ENV=test npx jest --runInBand order.sync-bounds
+    ✓ T11: Seaport events are applied as of the transaction block (3 ms)
+    ✓ ERC-1155 amounts with hex digits a-f (1 ms)
+    ✓ a batch is one transfer per id
+    ✓ an ERC-20 Transfer (same topic0, three topics) is not an NFT transfer; an ERC-721 one is (1 ms)
+    ✓ a log that only carries the topic is ignored
+Tests:       12 passed, 12 total

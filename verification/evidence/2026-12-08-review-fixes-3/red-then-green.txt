@@ -1,0 +1,1513 @@
+# Red then green, review round 3 — one section per red/<id>.txt (each: the failing command on the old code, then the passing one)
+
+================================================================
+# red/B1-hostile-input.txt
+================================================================
+# B1 / T1 RED — e2e/tests/21-hostile-input.test.ts against the BASELINE e2e stack (2026-12-07T16:53:24Z)
+$ e2e/run.sh test tests/21-hostile-input.test.ts
+   × GET collections 441ms
+   × GET collections/personal 647ms
+   × GET collections/trading-board 272ms
+   × GET collections/{}/all-assets 459ms
+   × GET explore/collections 669ms
+   × GET explore/assets 737ms
+   × GET explore/assets/simple 484ms
+   × GET explore/assets/test 667ms
+   × GET explore/assets_old 729ms
+   × GET traits 251ms
+   × GET traits/account-owned 251ms
+   × GET assets 718ms
+   × GET assets/user/holding 250ms
+   × GET accounts 219ms
+   × GET accounts/list/by-asset 279ms
+   × GET contracts/1868/{} 232ms
+   × GET contracts/0xfc8e7bda94874f6baa591dd70af0fda1fca201ab/all-assets 289ms
+   × GET orders 761ms
+   × GET orders/history 352ms
+   ✓ GET orders/account/received-offer 332ms
+   ✓ GET orders/collection-offer 326ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  19 failed | 12 passed (31)
+
+## 5xx responses per route (status, parameter): count
+collections {('500', 'contractAddress'): 4}
+collections/personal {('500', 'keywords'): 7, ('500', 'username'): 29, ('500', 'walletAddress'): 4, ('500', 'page'): 4, ('500', 'chainId'): 26}
+collections/trading-board {('500', 'chainId'): 27, ('500', 'page'): 4}
+explore/collections {('500', 'keywords'): 4, ('500', 'walletAddress'): 4}
+explore/assets {('500', 'keywords'): 4, ('500', 'walletAddress'): 4}
+explore/assets/simple {('500', 'keywords'): 4, ('500', 'walletAddress'): 4}
+explore/assets/test {('500', 'keywords'): 4, ('500', 'walletAddress'): 4}
+explore/assets_old {('500', 'keywords'): 4, ('500', 'walletAddress'): 4}
+traits {('500', 'collectionSlug'): 29, ('500', 'collectionId'): 29}
+traits/account-owned {('500', 'collectionSlug'): 29, ('500', 'collectionId'): 30}
+assets {('500', 'ownerAddress'): 4}
+assets/user/holding {('500', 'contractAddress'): 4, ('500', 'ownerAddress'): 4}
+accounts {('500', 'walletAddress'): 4}
+orders {('500', 'hash'): 2, ('500', 'offererUsername'): 29, ('500', 'orderType'): 30, ('500', 'startTimeLt'): 30, ('500', 'startTimeGt'): 30, ('500', 'endTimeLt'): 30, ('500', 'endTimeGt'): 30, ('500', 'exchangeAddress'): 4, ('500', 'isFillable'): 32, ('500', 'isCancelled'): 32, ('500', 'isExpired'): 32, ('500', 'currencySymbol'): 33, ('500', 'priceBetween'): 5, ('500', 'priceNotBetween'): 33, ('500', 'page'): 4}
+orders/history {('500', 'contractAddress'): 4, ('500', 'fromAddress'): 4, ('500', 'toAddress'): 4, ('500', 'userAddress'): 4, ('500', 'recentDays'): 29, ('500', 'startTimeLt'): 33, ('500', 'startTimeGt'): 33, ('500', 'platformType'): 30, ('500', 'page'): 4}
+
+## database errors in the API log (all routes, de-duplicated, values elided): count
+ 107 "invalid input syntax for type integer: "…"",
+  27 "invalid input syntax for type uuid: "…"",
+  26 "invalid input syntax for type timestamp with time zone: "…"",
+  10 "invalid input syntax for type boolean: "…"",
+   4 "value "…" is out of range for type integer",
+   4 "invalid input syntax for type integer: \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   4 "invalid input syntax for type integer: "…"a"…"",
+   4 "bigint out of range",
+   4 "OFFSET must not be negative",
+   2 "invalid input value for enum seaport_order_category: "…"",
+   2 "invalid input syntax for type bytea",
+   2 "date/time field value out of range: "…"",
+   1 "syntax error at or near "…"",
+   1 "invalid input syntax for type uuid: \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   1 "invalid input syntax for type uuid: "…"a"…"",
+   1 "invalid input syntax for type timestamp with time zone: \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   1 "invalid input syntax for type timestamp with time zone: "…"a"…"",
+
+GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders
+
+================================================================
+# red/B4-explore-assets-simple.txt
+================================================================
+# explore/assets/simple (W6 §6 / W4 B4) RED — new spec against BASELINE explore.service.ts
+# (copy of scratchpad/baseline/apps/server; its escape-sql-string import replaced by an inline equivalent since the package is removed)
+$ NODE_ENV=test jest explore.assets-simple
+    ✕ no filter: a well-formed statement (was `where  limit`) (2 ms)
+    ✕ the count is a count, not every id
+    ✕ a sort is applied, with the join it needs
+Tests:       3 failed, 3 total
+
+## GREEN
+    ✓ no filter: a well-formed statement (was `where  limit`) (1 ms)
+    ✓ the count is a count, not every id
+    ✓ a sort is applied, with the join it needs (1 ms)
+Tests:       3 passed, 3 total
+
+================================================================
+# red/B5-T7-T13-T14.txt
+================================================================
+# B5 / T7 / T13 / T14 (client SDK) — worker W5
+
+## RED — the new tests against a temp copy of the BASELINE apps/client/src/sdk (trade-intent.ts copied in so the file loads; marketplace.ts, offer-approval.ts are baseline; copy removed)
+$ npx vitest run src/zzw5   # NEW tests against a copy of the BASELINE apps/client/src/sdk (trade-intent.ts copied in so the file loads; marketplace.ts, offer-approval.ts are baseline)
+   × getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book is surfaced (T13): refused unless the user accepted it, then exact (never unlimited) 4ms
+   × getOfferApprovals (reads the maker's open offers from the order book) > reads at most 50 pages of 100 (5,000 offers; product owner 2026-12-07): more is surfaced (T13), never unlimited 1ms
+   × getOfferApprovals (reads the maker's open offers from the order book) > right before approving, open offers and allowance are read again; the larger need wins (T13, parallel tabs) 0ms
+   × T13: the open offers read are shape-checked and bounded > an amount above 2^256 - 1 is not counted 3ms
+   × T13: the open offers read are shape-checked and bounded > a total above 2^256 - 1 is refused, never wrapped or saturated 1ms
+   × T13: the open offers read are shape-checked and bounded > a non-canonical amount ("0100") is not counted 0ms
+   × T13: the open offers read are shape-checked and bounded > an order signed by someone else, or whose NFT does not go to the maker, is not counted 0ms
+   × B5: Marketplace.buyListings / acceptOffers check the intent before reading the chain > a mismatching intent is refused first 3ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > buying a WETH listing: required = open offers in WETH + the price; the approval re-reads and covers both 2ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > accepting an offer whose fees are paid in WETH counts the open WETH offers too 0ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > an incomplete read of the open offers is surfaced, not ignored; accepted explicitly it goes on 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  11 failed | 23 passed (34)
+
+(T7/B5: the baseline Marketplace has no intent parameter at all; the 'mismatching intent is refused first' test resolves on the baseline = a collection offer is accepted for a token of another contract than the one shown.)
+
+## GREEN
+$ (apps/client) npx vitest run --reporter=verbose src/sdk/order/trade-intent src/sdk/marketplace/offer-approval src/features/accept-offer/offer-intents
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads every page and asks only for the maker's fillable offers
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book is surfaced (T13): refused unless the user accepted it, then exact (never unlimited)
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads at most 50 pages of 100 (5,000 offers; product owner 2026-12-07): more is surfaced (T13), never unlimited
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > right before approving, open offers and allowance are read again; the larger need wins (T13, parallel tabs)
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > a listing batch (NFT offered) reads nothing
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > no open offers: exactly the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > several open offers: their sum plus the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > a partially filled offer counts only what is left
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > other currencies, other makers, listings and expired offers are ignored
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unfunded (not fillable) offers are not counted (product owner 2026-12-07)
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unlimited only on opt-in; the required figure stays the real one
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > BigInt throughout: amounts beyond 2^53 are exact
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > an unreadable amount is skipped, never read through Number()
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > refuses a negative new amount
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an amount above 2^256 - 1 is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a total above 2^256 - 1 is refused, never wrapped or saturated
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a non-canonical amount ("0100") is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an order signed by someone else, or whose NFT does not go to the maker, is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a listing shape labelled "offer" is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an open offer with no signed parameters is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > property (seeded): the approval is the new amount plus exactly the valid offers, whatever junk is mixed in
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > purchase: the asset the order book links is checked against the listing
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a collection offer: an asset of another contract (same token number) is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept an item offer: another token id than the one the offer asks for is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a partial ERC-1155 fill: the units typed are the units filled
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a listing, an item offer, a collection offer with the picked token: accepted
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: a collection offer accepted for a token of ANOTHER contract (same number) is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: a collection offer resolved to another token than the one picked is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: an item offer for another token id than the one shown is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a listing shown with another price, currency, quantity or hash is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a partial ERC-1155 fill: the units and amounts shown must be those of the units filled
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a missing, short or reordered list of intents is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > property (seeded): any single field changed in an honest intent is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: Marketplace.buyListings / acceptOffers check the intent before reading the chain > a mismatching intent is refused first
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > buying a WETH listing: required = open offers in WETH + the price; the approval re-reads and covers both
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > accepting an offer whose fees are paid in WETH counts the open WETH offers too
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > an incomplete read of the open offers is surfaced, not ignored; accepted explicitly it goes on
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > a native purchase reads no open offers
+ Test Files  8 passed (8)
+      Tests  62 passed (62)
+
+================================================================
+# red/D6-sort.txt
+================================================================
+# Decision 6 (offers sort by net-to-seller) RED: scratchpad/w2/red.sh api/v3/order <order-sort.spec.ts, calls cast to any because the baseline orderSortOf takes no category> (baseline order dir)
+    ✓ listings, and lists not limited to offers, sort by the gross price columns
+    ✕ offers sort price / perPrice by what they net the seller; other keys unchanged (1 ms)
+Tests:       1 failed, 16 passed, 17 total
+
+## GREEN: NODE_ENV=test npx jest --runInBand order-sort.spec
+  decision 6 (product owner 2026-12-08): price sorts
+    ✓ listings, and lists not limited to offers, sort by the gross price columns
+    ✓ offers sort price / perPrice by what they net the seller; other keys unchanged
+Tests:       17 passed, 17 total
+
+DB check (order-sort.dbtest.ts "decision 6 …" with include + limit): NOT RUN, the e2e stack is broken this wave (coordinator).
+
+================================================================
+# red/T1.txt
+================================================================
+# T1 RED — collection keyword search
+
+## 1. Baseline e2e API (http://localhost:12999/api/v3), 2026-12-07T16:49:47Z
+$ curl "explore/collections?limit=5&page=1&keywords=" -> 400 {"statusCode":400,"message":"syntax error at or near \"THEN\""}
+$ curl "explore/collections?limit=5&page=1&keywords=," -> 400 {"statusCode":400,"message":"syntax error at or near \"THEN\""}
+$ curl "explore/collections?limit=5&page=1&keywords=a'b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "explore/collections?limit=5&page=1&keywords=a%5C'b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "explore/collections?limit=5&page=1&keywords=a%24%24b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "explore/collections?limit=5&page=1&keywords=abc%00" -> 400 {"statusCode":400,"message":"invalid message format"}
+$ curl "collections/personal?limit=5&page=1&keywords=" -> 500 {"name":"SequelizeDatabaseError","parent":{"length":95,"name":"error","severity":"ERROR","code":"42601","posit
+$ curl "collections/personal?limit=5&page=1&keywords=," -> 500 {"name":"SequelizeDatabaseError","parent":{"length":95,"name":"error","severity":"ERROR","code":"42601","posit
+$ curl "collections/personal?limit=5&page=1&keywords=a'b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "collections/personal?limit=5&page=1&keywords=a%5C'b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "collections/personal?limit=5&page=1&keywords=a%24%24b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "collections/personal?limit=5&page=1&keywords=abc%00" -> 500 {"name":"SequelizeDatabaseError","parent":{"length":81,"name":"error","severity":"ERROR","code":"08P01","file"
+
+(collections/personal returns the whole SequelizeDatabaseError incl. the SQL text in the body; explore/collections returns the DB error message as a 400.)
+Quote breakout NOT reproduced: escape-sql-string 1.2.2 by default doubles ' (correct only while standard_conforming_strings=on, which it is on the stack).
+
+## 2. DB test against real Postgres, removed implementation
+$ KEYWORD_SEARCH_IMPL=legacy e2e/run.sh db-test -- collection-keyword-search
+    ✓ precondition: the connection quotes strings the standard way (2 ms)
+    ✕ empty keyword lists neither filter nor break the query (17 ms)
+    ✓ "quote" is searched for literally, never run (4 ms)
+    ✕ "backslash-quote" is searched for literally, never run (3 ms)
+    ✓ "two quotes" is searched for literally, never run (1 ms)
+    ✓ "dollar quote" is searched for literally, never run (2 ms)
+    ✓ "dollar param" is searched for literally, never run (1 ms)
+    ✓ "comment" is searched for literally, never run (1 ms)
+    ✓ "block comment open" is searched for literally, never run (2 ms)
+    ✓ "block comment close" is searched for literally, never run (1 ms)
+    ✓ "semicolon" is searched for literally, never run (2 ms)
+    ✓ "percent" is searched for literally, never run (1 ms)
+    ✕ "underscore" is searched for literally, never run (2 ms)
+    ✕ "backslash" is searched for literally, never run (1 ms)
+    ✓ "left single quote" is searched for literally, never run (1 ms)
+    ✓ "right single quote" is searched for literally, never run (1 ms)
+    ✓ "left double quote" is searched for literally, never run (2 ms)
+    ✓ "right double quote" is searched for literally, never run (1 ms)
+    ✓ "fullwidth apostrophe" is searched for literally, never run (2 ms)
+    ✕ "NUL" is searched for literally, never run (1 ms)
+    ✓ "long" is searched for literally, never run (7 ms)
+    ✕ "breakout attempt" is searched for literally, never run (1 ms)
+    ✓ "backslash breakout" is searched for literally, never run (1 ms)
+    ✓ % and _ in a keyword match literally (4 ms)
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › empty keyword lists neither filter nor break the query
+    Rejected to value: [SequelizeDatabaseError: syntax error at or near "THEN"]
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › "backslash-quote" is searched for literally, never run
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › "underscore" is searched for literally, never run
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › "backslash" is searched for literally, never run
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › "NUL" is searched for literally, never run
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › "breakout attempt" is searched for literally, never run
+Tests:       6 failed, 18 passed, 24 total
+
+## GREEN (DB test, new implementation collection-keyword-search.ts)
+$ e2e/run.sh db-test -- collection-keyword-search
+    ✓ precondition: the connection quotes strings the standard way (1 ms)
+    ✓ empty keyword lists neither filter nor break the query (6 ms)
+    ✓ "quote" is searched for literally, never run (3 ms)
+    ✓ "backslash-quote" is searched for literally, never run (2 ms)
+    ✓ "two quotes" is searched for literally, never run (2 ms)
+    ✓ "dollar quote" is searched for literally, never run (2 ms)
+    ✓ "dollar param" is searched for literally, never run (1 ms)
+    ✓ "comment" is searched for literally, never run (2 ms)
+    ✓ "block comment open" is searched for literally, never run (2 ms)
+    ✓ "block comment close" is searched for literally, never run (1 ms)
+    ✓ "semicolon" is searched for literally, never run (2 ms)
+    ✓ "percent" is searched for literally, never run (1 ms)
+    ✓ "underscore" is searched for literally, never run (2 ms)
+    ✓ "backslash" is searched for literally, never run (1 ms)
+    ✓ "left single quote" is searched for literally, never run (2 ms)
+    ✓ "right single quote" is searched for literally, never run (1 ms)
+    ✓ "left double quote" is searched for literally, never run (2 ms)
+    ✓ "right double quote" is searched for literally, never run (3 ms)
+    ✓ "fullwidth apostrophe" is searched for literally, never run (1 ms)
+    ✓ "NUL" is searched for literally, never run (2 ms)
+    ✓ "long" is searched for literally, never run (11 ms)
+    ✓ "breakout attempt" is searched for literally, never run (1 ms)
+    ✓ "backslash breakout" is searched for literally, never run (1 ms)
+    ✓ % and _ in a keyword match literally (3 ms)
+Tests:       24 passed, 24 total
+
+e2e (tests/21-hostile-input.test.ts, routes explore/collections and collections/personal) GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders
+
+================================================================
+# red/T10.txt
+================================================================
+# T10 RED — new tests of apps/server/src/api/v3/collection/collection.update.spec.ts run against the BASELINE source
+# (copy of scratchpad/baseline/apps/server with node_modules symlinked; the spec file copied in)
+$ NODE_ENV=test npx jest --runInBand collection.update
+    ✕ takes no identity or marketplace-fee fields from the body (2 ms)
+    ✓ refuses a caller who is not the owner
+    ✕ the owner is read from the contract, not from the stored owner_address
+    ✓ GET collections/:slug does not create a row for an unknown slug
+    ✕ keeps the stored fee fields a body does not carry (1 ms)
+    ✕ stores a supplied fee in canonical fixed-decimal form
+    ✓ refuses a fee above 10 % and keeps the row
+    ✕ the DTO refuses 1e-7, a third decimal, a sign and junk (3 ms)
+    ✕ a former owner is refused at once: the chain is read uncached
+    ✕ nobody owns a contract without owner(): the zero-address wallet is not its owner
+  ● PUT collections/:slug (R10) › takes no identity or marketplace-fee fields from the body
+    Expected: "5"
+    Received: 5
+  ● collection ownership and lookup (R10) › the owner is read from the contract, not from the stored owner_address
+  ● PUT collections/:slug fee fields and owner check (T10) › keeps the stored fee fields a body does not carry
+    Expected: true
+    Received: false
+  ● PUT collections/:slug fee fields and owner check (T10) › stores a supplied fee in canonical fixed-decimal form
+    Expected: "5"
+    Received: 5
+  ● PUT collections/:slug fee fields and owner check (T10) › the DTO refuses 1e-7, a third decimal, a sign and junk
+    - Expected  - 3
+    + Received  + 1
+  ● PUT collections/:slug fee fields and owner check (T10) › a former owner is refused at once: the chain is read uncached
+    Expected: false
+    Received: true
+  ● PUT collections/:slug fee fields and owner check (T10) › nobody owns a contract without owner(): the zero-address wallet is not its owner
+    Expected: false
+    Received: true
+Tests:       7 failed, 3 passed, 10 total
+
+(the R10 tests '...from the body' / '...not from the stored owner_address' fail on baseline only because the spec now expects the canonical text '5' and mocks readContractOwner — both changed with this fix.)
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- collection.update
+    ✓ takes no identity or marketplace-fee fields from the body (2 ms)
+    ✓ refuses a caller who is not the owner (1 ms)
+    ✓ the owner is read from the contract, not from the stored owner_address
+    ✓ GET collections/:slug does not create a row for an unknown slug
+    ✓ keeps the stored fee fields a body does not carry
+    ✓ stores a supplied fee in canonical fixed-decimal form
+    ✓ refuses a fee above 10 % and keeps the row
+    ✓ the DTO refuses 1e-7, a third decimal, a sign and junk (3 ms)
+    ✓ a former owner is refused at once: the chain is read uncached
+    ✓ nobody owns a contract without owner(): the zero-address wallet is not its owner
+Tests:       10 passed, 10 total
+
+================================================================
+# red/T11.txt
+================================================================
+# T11 RED (unit: atLeastBlock not passed; ERC-1155 transfer decoding)
+# command: scratchpad/w2/red.sh api/v3/order <order.sync-bounds.spec.ts with the two constants inlined> nft-transfer-logs.ts
+    ✕ T11: Seaport events are applied as of the transaction block (4 ms)
+    ✓ ERC-1155 amounts with hex digits a-f
+    ✓ a batch is one transfer per id (1 ms)
+    ✓ an ERC-20 Transfer (same topic0, three topics) is not an NFT transfer; an ERC-721 one is
+    ✓ a log that only carries the topic is ignored
+    Expected: 100
+    Received: undefined
+The decoder tests pass on the baseline copy only because nft-transfer-logs.ts is new and was copied in; the baseline route read the ERC-1155 amount as new BigNumber(log.data.slice(66)) (unprefixed hex -> NaN for digits a-f), used only in a debug log line, so it had no effect on stored state; the route now reports and uses only ABI-decoded transfers.
+
+## GREEN: NODE_ENV=test npx jest --runInBand order.sync-bounds
+    ✓ T11: Seaport events are applied as of the transaction block (3 ms)
+    ✓ ERC-1155 amounts with hex digits a-f (1 ms)
+    ✓ a batch is one transfer per id
+    ✓ an ERC-20 Transfer (same topic0, three topics) is not an NFT transfer; an ERC-721 one is (1 ms)
+    ✓ a log that only carries the topic is ignored
+Tests:       12 passed, 12 total
+
+================================================================
+# red/T12.txt
+================================================================
+$ pnpm --filter @lootex-core/server test -- range-finality   (before the fix: poller-logs.ts / both pollers as baseline)
+    ✕ Seaport poller: a fill missed by a split batch (lagging logs node) is applied after the second read (2 ms)
+    ✕ NFT poller: a transfer missed by a split batch is synced after the second read
+    ✓ Seaport poller: a range whose second read has the same logs is not read again (1 ms)
+    Expected value: 107
+    Received array: []
+    Expected value: 107
+    Received array: []
+Tests:       2 failed, 1 passed, 3 total
+
+TLC: specs/run-tlc.sh --as-found-only rangeFinality PollerProgress.split.cfg PollerProgress.split.live.cfg
+VIOLATED  PollerProgress.split  S7f_FinalOnlyPastAppliedOrParked  (trace: specs/out/asfound-only-rangeFinality/PollerProgress.split.S7f_FinalOnlyPastAppliedOrParked.trace.out)
+VIOLATED  PollerProgress.split.live  L_EveryEventApplied  (trace: specs/out/asfound-only-rangeFinality/PollerProgress.split.live.L_EveryEventApplied.trace.out)
+
+GREEN
+$ pnpm --filter @lootex-core/server test -- range-finality
+    ✓ Seaport poller: a fill missed by a split batch (lagging logs node) is applied after the second read (3 ms)
+    ✓ NFT poller: a transfer missed by a split batch is synced after the second read (1 ms)
+    ✓ Seaport poller: a range whose second read has the same logs is not read again (1 ms)
+Tests:       3 passed, 3 total
+$ specs/run-tlc.sh PollerProgress.split.cfg PollerProgress.split.live.cfg
+HELD on every property (TypeOK, S7f, S7g, S7b, S7c, S7d; L_EveryEventApplied, L_PollerReachesHead, L_FinalReachesHead);
+full run: verification/evidence/2026-12-08-review-fixes-3/tlc/summary-now.txt
+
+================================================================
+# red/T13.txt
+================================================================
+# B5 / T7 / T13 / T14 (client SDK) — worker W5
+
+## RED — the new tests against a temp copy of the BASELINE apps/client/src/sdk (trade-intent.ts copied in so the file loads; marketplace.ts, offer-approval.ts are baseline; copy removed)
+$ npx vitest run src/zzw5   # NEW tests against a copy of the BASELINE apps/client/src/sdk (trade-intent.ts copied in so the file loads; marketplace.ts, offer-approval.ts are baseline)
+   × getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book is surfaced (T13): refused unless the user accepted it, then exact (never unlimited) 4ms
+   × getOfferApprovals (reads the maker's open offers from the order book) > reads at most 50 pages of 100 (5,000 offers; product owner 2026-12-07): more is surfaced (T13), never unlimited 1ms
+   × getOfferApprovals (reads the maker's open offers from the order book) > right before approving, open offers and allowance are read again; the larger need wins (T13, parallel tabs) 0ms
+   × T13: the open offers read are shape-checked and bounded > an amount above 2^256 - 1 is not counted 3ms
+   × T13: the open offers read are shape-checked and bounded > a total above 2^256 - 1 is refused, never wrapped or saturated 1ms
+   × T13: the open offers read are shape-checked and bounded > a non-canonical amount ("0100") is not counted 0ms
+   × T13: the open offers read are shape-checked and bounded > an order signed by someone else, or whose NFT does not go to the maker, is not counted 0ms
+   × B5: Marketplace.buyListings / acceptOffers check the intent before reading the chain > a mismatching intent is refused first 3ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > buying a WETH listing: required = open offers in WETH + the price; the approval re-reads and covers both 2ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > accepting an offer whose fees are paid in WETH counts the open WETH offers too 0ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > an incomplete read of the open offers is surfaced, not ignored; accepted explicitly it goes on 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  11 failed | 23 passed (34)
+
+(T7/B5: the baseline Marketplace has no intent parameter at all; the 'mismatching intent is refused first' test resolves on the baseline = a collection offer is accepted for a token of another contract than the one shown.)
+
+## GREEN
+$ (apps/client) npx vitest run --reporter=verbose src/sdk/order/trade-intent src/sdk/marketplace/offer-approval src/features/accept-offer/offer-intents
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads every page and asks only for the maker's fillable offers
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book is surfaced (T13): refused unless the user accepted it, then exact (never unlimited)
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads at most 50 pages of 100 (5,000 offers; product owner 2026-12-07): more is surfaced (T13), never unlimited
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > right before approving, open offers and allowance are read again; the larger need wins (T13, parallel tabs)
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > a listing batch (NFT offered) reads nothing
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > no open offers: exactly the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > several open offers: their sum plus the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > a partially filled offer counts only what is left
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > other currencies, other makers, listings and expired offers are ignored
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unfunded (not fillable) offers are not counted (product owner 2026-12-07)
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unlimited only on opt-in; the required figure stays the real one
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > BigInt throughout: amounts beyond 2^53 are exact
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > an unreadable amount is skipped, never read through Number()
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > refuses a negative new amount
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an amount above 2^256 - 1 is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a total above 2^256 - 1 is refused, never wrapped or saturated
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a non-canonical amount ("0100") is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an order signed by someone else, or whose NFT does not go to the maker, is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a listing shape labelled "offer" is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an open offer with no signed parameters is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > property (seeded): the approval is the new amount plus exactly the valid offers, whatever junk is mixed in
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > purchase: the asset the order book links is checked against the listing
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a collection offer: an asset of another contract (same token number) is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept an item offer: another token id than the one the offer asks for is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a partial ERC-1155 fill: the units typed are the units filled
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a listing, an item offer, a collection offer with the picked token: accepted
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: a collection offer accepted for a token of ANOTHER contract (same number) is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: a collection offer resolved to another token than the one picked is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: an item offer for another token id than the one shown is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a listing shown with another price, currency, quantity or hash is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a partial ERC-1155 fill: the units and amounts shown must be those of the units filled
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a missing, short or reordered list of intents is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > property (seeded): any single field changed in an honest intent is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: Marketplace.buyListings / acceptOffers check the intent before reading the chain > a mismatching intent is refused first
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > buying a WETH listing: required = open offers in WETH + the price; the approval re-reads and covers both
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > accepting an offer whose fees are paid in WETH counts the open WETH offers too
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > an incomplete read of the open offers is surfaced, not ignored; accepted explicitly it goes on
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > a native purchase reads no open offers
+ Test Files  8 passed (8)
+      Tests  62 passed (62)
+
+================================================================
+# red/T14.txt
+================================================================
+# B5 / T7 / T13 / T14 (client SDK) — worker W5
+
+## RED — the new tests against a temp copy of the BASELINE apps/client/src/sdk (trade-intent.ts copied in so the file loads; marketplace.ts, offer-approval.ts are baseline; copy removed)
+$ npx vitest run src/zzw5   # NEW tests against a copy of the BASELINE apps/client/src/sdk (trade-intent.ts copied in so the file loads; marketplace.ts, offer-approval.ts are baseline)
+   × getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book is surfaced (T13): refused unless the user accepted it, then exact (never unlimited) 4ms
+   × getOfferApprovals (reads the maker's open offers from the order book) > reads at most 50 pages of 100 (5,000 offers; product owner 2026-12-07): more is surfaced (T13), never unlimited 1ms
+   × getOfferApprovals (reads the maker's open offers from the order book) > right before approving, open offers and allowance are read again; the larger need wins (T13, parallel tabs) 0ms
+   × T13: the open offers read are shape-checked and bounded > an amount above 2^256 - 1 is not counted 3ms
+   × T13: the open offers read are shape-checked and bounded > a total above 2^256 - 1 is refused, never wrapped or saturated 1ms
+   × T13: the open offers read are shape-checked and bounded > a non-canonical amount ("0100") is not counted 0ms
+   × T13: the open offers read are shape-checked and bounded > an order signed by someone else, or whose NFT does not go to the maker, is not counted 0ms
+   × B5: Marketplace.buyListings / acceptOffers check the intent before reading the chain > a mismatching intent is refused first 3ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > buying a WETH listing: required = open offers in WETH + the price; the approval re-reads and covers both 2ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > accepting an offer whose fees are paid in WETH counts the open WETH offers too 0ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > an incomplete read of the open offers is surfaced, not ignored; accepted explicitly it goes on 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  11 failed | 23 passed (34)
+
+(T7/B5: the baseline Marketplace has no intent parameter at all; the 'mismatching intent is refused first' test resolves on the baseline = a collection offer is accepted for a token of another contract than the one shown.)
+
+## GREEN
+$ (apps/client) npx vitest run --reporter=verbose src/sdk/order/trade-intent src/sdk/marketplace/offer-approval src/features/accept-offer/offer-intents
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads every page and asks only for the maker's fillable offers
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book is surfaced (T13): refused unless the user accepted it, then exact (never unlimited)
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads at most 50 pages of 100 (5,000 offers; product owner 2026-12-07): more is surfaced (T13), never unlimited
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > right before approving, open offers and allowance are read again; the larger need wins (T13, parallel tabs)
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > a listing batch (NFT offered) reads nothing
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > no open offers: exactly the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > several open offers: their sum plus the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > a partially filled offer counts only what is left
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > other currencies, other makers, listings and expired offers are ignored
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unfunded (not fillable) offers are not counted (product owner 2026-12-07)
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unlimited only on opt-in; the required figure stays the real one
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > BigInt throughout: amounts beyond 2^53 are exact
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > an unreadable amount is skipped, never read through Number()
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > refuses a negative new amount
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an amount above 2^256 - 1 is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a total above 2^256 - 1 is refused, never wrapped or saturated
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a non-canonical amount ("0100") is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an order signed by someone else, or whose NFT does not go to the maker, is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a listing shape labelled "offer" is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an open offer with no signed parameters is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > property (seeded): the approval is the new amount plus exactly the valid offers, whatever junk is mixed in
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > purchase: the asset the order book links is checked against the listing
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a collection offer: an asset of another contract (same token number) is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept an item offer: another token id than the one the offer asks for is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a partial ERC-1155 fill: the units typed are the units filled
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a listing, an item offer, a collection offer with the picked token: accepted
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: a collection offer accepted for a token of ANOTHER contract (same number) is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: a collection offer resolved to another token than the one picked is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: an item offer for another token id than the one shown is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a listing shown with another price, currency, quantity or hash is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a partial ERC-1155 fill: the units and amounts shown must be those of the units filled
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a missing, short or reordered list of intents is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > property (seeded): any single field changed in an honest intent is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: Marketplace.buyListings / acceptOffers check the intent before reading the chain > a mismatching intent is refused first
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > buying a WETH listing: required = open offers in WETH + the price; the approval re-reads and covers both
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > accepting an offer whose fees are paid in WETH counts the open WETH offers too
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > an incomplete read of the open offers is surfaced, not ignored; accepted explicitly it goes on
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > a native purchase reads no open offers
+ Test Files  8 passed (8)
+      Tests  62 passed (62)
+
+================================================================
+# red/T15.txt
+================================================================
+# T15 RED (baseline order dir copied next to the current tree: scratchpad/w2/red.sh api/v3/order order.verify-hash.spec.ts)
+    ✕ IS_VERIFY_ORDER=false: an order whose hash is not its parameters' hash is refused (2 ms)
+    ✓ IS_VERIFY_ORDER=true: an order whose hash is not its parameters' hash is refused (1 ms)
+    ✓ IS_VERIFY_ORDER=undefined: an order whose hash is not its parameters' hash is refused
+    ✕ no server source reads IS_VERIFY_ORDER (8 ms)
+    Received promise resolved instead of rejected
+    + Received  + 3
+    +   "api/v3/order-w2red/order.service.ts",
+Tests:       2 failed, 2 passed, 4 total
+
+## GREEN: NODE_ENV=test npx jest --runInBand order.verify-hash
+    ✓ IS_VERIFY_ORDER=false: an order whose hash is not its parameters' hash is refused (1 ms)
+    ✓ IS_VERIFY_ORDER=true: an order whose hash is not its parameters' hash is refused
+    ✓ IS_VERIFY_ORDER=undefined: an order whose hash is not its parameters' hash is refused
+    ✓ no server source reads IS_VERIFY_ORDER (8 ms)
+Tests:       4 passed, 4 total
+
+================================================================
+# red/T16.txt
+================================================================
+$ pnpm --filter @lootex-core/server test -- common/guards/throttle   (before the env.ts change)
+RED:
+    ✕ T16: by default X-Forwarded-For is believed from nobody, private peers included (1 ms)
+    ✓ an explicit THROTTLER_TRUST_PROXY list (e.g. the old private-range default) is still honoured (1 ms)
+    ✓ THROTTLER_TRUST_PROXY=false ignores X-Forwarded-For; a number counts hops (1 ms)
+    ✓ POST auth/challenge/get
+    ✓ POST auth/web3/sign-in
+    ✓ POST orders
+    ✓ POST orders/bulk
+    ✓ POST orders/certification
+    ✓ PUT orders/sync/:chainId/:txHash
+    ✓ GET orders/sync (1 ms)
+    ✓ PUT orders/best-listing
+    ✓ PUT assets/fetch
+    ✓ POST assets/fetch
+    ✓ POST assets/syncCollection
+    ✓ POST assets/:chain/:contract/sync
+    ✓ POST assets/:chain/:contract/:tokenId/sync
+    ✓ PUT assets/user/holding
+    ✓ PUT collections/:slug
+    ✓ the strict limit is a tenth of the global one (at least 1) and is enforced (1 ms)
+    Expected: false
+    Received: "loopback, linklocal, uniquelocal"
+Tests:       1 failed, 18 passed, 19 total
+
+GREEN:
+    ✓ T16: by default X-Forwarded-For is believed from nobody, private peers included (3 ms)
+    ✓ an explicit THROTTLER_TRUST_PROXY list (e.g. the old private-range default) is still honoured (1 ms)
+    ✓ THROTTLER_TRUST_PROXY=false ignores X-Forwarded-For; a number counts hops (1 ms)
+    ✓ POST auth/challenge/get
+    ✓ POST auth/web3/sign-in
+    ✓ POST orders
+    ✓ POST orders/bulk
+    ✓ POST orders/certification
+    ✓ PUT orders/sync/:chainId/:txHash
+    ✓ GET orders/sync
+    ✓ PUT orders/best-listing
+    ✓ PUT assets/fetch
+    ✓ POST assets/fetch
+    ✓ POST assets/syncCollection
+    ✓ POST assets/:chain/:contract/sync
+    ✓ POST assets/:chain/:contract/:tokenId/sync
+    ✓ PUT assets/user/holding
+    ✓ PUT collections/:slug
+    ✓ the strict limit is a tenth of the global one (at least 1) and is enforced (1 ms)
+Tests:       19 passed, 19 total
+
+================================================================
+# red/T17.txt
+================================================================
+# T17 RED (baseline core/order-shape copied next to the current tree, e2e DB: scratchpad/w2/red-db.sh core/order-shape order-shape-sweep.service.dbtest.ts; `.marked` read through `as any` because the baseline SweepReport has no such field)
+    ✓ invalidates a stored open order the shape check refuses, keeps a good one, and is idempotent (55 ms)
+    ✓ dry-run (the default) changes nothing and reports what it would invalidate (13 ms)
+    ✓ aborts without changes when no supported currency is configured (10 ms)
+    ✓ aborts without changes when more than the allowed share would be invalidated (12 ms)
+    ✓ a legacy row (no signed position) is checked only by the fulfiller-protecting rules (27 ms)
+    ✕ T17: dry-run marks a failing order (state unchanged), unmarks a passing one, every run (12 ms)
+    ✕ T17: an order marked by the dry-run is not the asset best listing (floor) and not offered as fillable (20 ms)
+    Expected: true
+    Received: false
+    Expected: "77d814f9-1748-4ece-9e2a-052738d92ecf"
+    Received: "3ff130f5-3b86-46c0-a36b-842668a0339a"
+Tests:       2 failed, 5 passed, 7 total
+
+## GREEN (partial): e2e/run.sh db-test -- order-shape-sweep
+    ✓ invalidates a stored open order the shape check refuses, keeps a good one, and is idempotent (35 ms)
+    ✓ dry-run (the default) changes nothing and reports what it would invalidate (8 ms)
+    ✓ aborts without changes when no supported currency is configured (4 ms)
+    ✓ aborts without changes when more than the allowed share would be invalidated (14 ms)
+    ✓ a legacy row (no signed position) is checked only by the fulfiller-protecting rules (14 ms)
+    ✓ T17: dry-run marks a failing order (state unchanged), unmarks a passing one, every run (15 ms)
+    ✕ T17: an order marked by the dry-run is not the asset best listing (floor) and not offered as fillable (14 ms)
+    Expected: "fb7bbac4-c617-4019-992f-8a22e9268d7b"
+    Received: "d5c2fd2d-1701-4739-83fa-6e2937df68e9"
+Tests:       1 failed, 6 passed, 7 total
+
+The second T17 test (asset best listing / floor) stays red until the coordinator applies handoff W2-H3 (asset-extra-dao BEST_LISTING_WHERE / BEST_OFFER_WHERE exclude shape_failing). Received = the cheaper, shape-failing listing.
+Note: the dbtest applies the Up of migration 202612080021 (ADD COLUMN IF NOT EXISTS, additive) to the e2e database in beforeAll.
+
+## T17 in GET orders (fillable listings) and B4 filter as sub-select
+### RED: scratchpad/w2/red-db.sh api/v3/order order-list-filter.dbtest.ts (baseline order dir)
+    ✕ the token filter finds the listings of that token only, and leaves out a marked one (28 ms)
+    ✕ a value that is not an address or number is data, never SQL (22 ms)
+    Expected value: not "6d9a73f4-6df4-45fe-95dd-01684ce54c07"
+    Received array:     ["1fd766a7-e06b-4bc0-b7d6-b99bd6ab971d", "6d9a73f4-6df4-45fe-95dd-01684ce54c07"]
+Tests:       2 failed, 2 total
+### GREEN: e2e/run.sh db-test -- order-list-filter
+    ✓ the token filter finds the listings of that token only, and leaves out a marked one (22 ms)
+    ✓ a value that is not an address or number is data, never SQL (6 ms)
+Tests:       2 passed, 2 total
+
+================================================================
+# red/T18-bestOffer.txt
+================================================================
+# T18 (collection-dao bestOffer gross) RED — new DB test run against the BASELINE collection-dao.ts (copy of scratchpad/baseline/apps/server, e2e Postgres)
+$ NODE_ENV=test TEST_POSTGRES_PORT=15432 npx jest --runInBand --config jest.db.config.js collection-order-statistic
+    ✕ a higher gross offer whose fees eat it does not outrank a better net one (24 ms)
+    Expected: 2000000
+    Received: 3000000
+Tests:       1 failed, 1 total
+
+## GREEN
+$ e2e/run.sh db-test -- collection-order-statistic
+    ✓ a higher gross offer whose fees eat it does not outrank a better net one (28 ms)
+Tests:       1 passed, 1 total
+
+================================================================
+# red/T18-origin.txt
+================================================================
+$ NODE_ENV=test npx jest --runInBand --globals {"ts-jest":{"diagnostics":false}} common/guards/origin   (before the origin.guard.ts / env.ts change; diagnostics off because the new 4th argument does not type-check on the old signature)
+RED:
+    ✓ defaults to the origin of APP_URL (1 ms)
+    ✓ reads CORS_ORIGINS and refuses entries that are not origins (4 ms)
+    ✓ normalises origins (1 ms)
+    ✓ refuses a cookie-carrying PUT from a foreign or opaque origin
+    ✓ refuses any state-changing request from a foreign origin, cookie or not
+    ✓ refuses a cookie-carrying GET from a foreign origin
+    ✓ lets through the app, clients without Origin/Referer, and anonymous GETs
+    ✓ S5: refuses a cookie-carrying write with neither Origin nor a same-site Sec-Fetch-Site (1 ms)
+    ✕ T18: a cookie-carrying write with Sec-Fetch-Site: same-site (a sibling subdomain) is refused by default
+    ✕ T18: ORIGIN_GUARD_ALLOW_SAME_SITE is off unless exactly "true"
+    ✓ CORS reflects only allowed origins (1 ms)
+    Received: null
+    TypeError: env_1.env.originGuardAllowSameSite is not a function
+Tests:       2 failed, 9 passed, 11 total
+
+GREEN ($ pnpm --filter @lootex-core/server test -- common/guards/origin):
+    ✓ defaults to the origin of APP_URL (3 ms)
+    ✓ reads CORS_ORIGINS and refuses entries that are not origins (4 ms)
+    ✓ normalises origins
+    ✓ refuses a cookie-carrying PUT from a foreign or opaque origin (1 ms)
+    ✓ refuses any state-changing request from a foreign origin, cookie or not
+    ✓ refuses a cookie-carrying GET from a foreign origin
+    ✓ lets through the app, clients without Origin/Referer, and anonymous GETs
+    ✓ S5: refuses a cookie-carrying write with neither Origin nor a same-site Sec-Fetch-Site
+    ✓ T18: a cookie-carrying write with Sec-Fetch-Site: same-site (a sibling subdomain) is refused by default
+    ✓ T18: ORIGIN_GUARD_ALLOW_SAME_SITE is off unless exactly "true"
+    ✓ CORS reflects only allowed origins
+Tests:       11 passed, 11 total
+
+================================================================
+# red/T18-prod-check.txt
+================================================================
+$ python3 scratchpad/w6-shellcheck.py <tree>   (extracts the prod-check command of docker-compose.prod.yml and the redis command of docker-compose.yml, runs them with /bin/sh and /bin/dash; redis-server replaced by cat of the generated config)
+RED (baseline tree):
+/bin/sh   all good                 prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   upper placeholder pg     prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   mixed placeholder redis  prod-check exit=1 'prod-check: REDIS_PASSWORD is shorter than 16 characters' | redis exit=0 'requirepass "LootexPassword"'
+/bin/sh   ChangeMe jwt             prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   quote redis              prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abcdefgh"ijklmnopq"'
+/bin/sh   backslash redis          prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abcdefgh\\ijklmnopq"'
+/bin/sh   newline redis            prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abcdefghijklmnop\nrequirepass x"'
+/bin/sh   tab redis                prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abcdefghij\tklmnop"'
+/bin/sh   dollar/single quote ok   prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abc$def\'ghijklmnop"'
+
+GREEN (current tree):
+/bin/sh   all good                 prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   upper placeholder pg     prod-check exit=1 'prod-check: POSTGRES_PASSWORD is a placeholder value' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   mixed placeholder redis  prod-check exit=1 'prod-check: REDIS_PASSWORD is a placeholder value' | redis exit=0 'requirepass "LootexPassword"'
+/bin/sh   ChangeMe jwt             prod-check exit=1 'prod-check: JWT_SECRET is a placeholder value' | redis exit=0 'requirepass "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+/bin/sh   quote redis              prod-check exit=1 'prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)' | redis exit=1 'redis: REDIS_PASSWORD must not contain a double quote, a backslash or a control character
+/bin/sh   backslash redis          prod-check exit=1 'prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)' | redis exit=1 'redis: REDIS_PASSWORD must not contain a double quote, a backslash or a control character
+/bin/sh   newline redis            prod-check exit=1 'prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)' | redis exit=1 'redis: REDIS_PASSWORD must not contain a double quote, a backslash or a control character
+/bin/sh   tab redis                prod-check exit=1 'prod-check: REDIS_PASSWORD must not contain a double quote, a backslash or a control character such as a newline (use openssl rand -hex 24)' | redis exit=1 'redis: REDIS_PASSWORD must not contain a double quote, a backslash or a control character
+/bin/sh   dollar/single quote ok   prod-check exit=0 'prod-check: ok' | redis exit=0 'requirepass "abc$def\'ghijklmnop"'
+
+================================================================
+# red/T2-W6-e2e.txt
+================================================================
+$ e2e/run.sh test tests/23-error-disclosure.test.ts   (e2e stack running the BASELINE server)
+RED:
+   × error answers disclose nothing (T2 / B2) > unknown routes, malformed bodies, validation and session errors 78ms
+   × error answers disclose nothing (T2 / B2) > database errors and our own runtime errors 34ms
+   × error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11124ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
++   "app: unknown route (URL in the query) (GET v3/no-such-route?u=https://x.example/k) -> 404: body discloses a URL: {\"statusCode\":404,\"message\":\"Cannot GET /api/v3/no-such-route?u=https://x.example/k\",\"error\":\"Not Found\"}",
++   "app: unknown route (URL in the query) (GET v3/no-such-route?u=https://x.example/k) -> 404: body discloses an echo of the unknown route: {\"statusCode\":404,\"message\":\"Cannot GET /api/v3/no-such-route?u=https://x.example/k\",\"error\":\"Not Found\"}",
++   "app: unknown route (URL in the query) (GET v3/no-such-route?u=https://x.example/k) -> 404: no X-Correlation-Id header",
++   "app: unknown route outside v3 (POST no/such/route) -> 404: body discloses an echo of the unknown route: {\"statusCode\":404,\"message\":\"Cannot POST /api/no/such/route\",\"error\":\"Not Found\"}",
++   "app: unknown route outside v3 (POST no/such/route) -> 404: no X-Correlation-Id header",
++   "order: malformed JSON body (POST v3/orders) -> 400: no X-Correlation-Id header",
++   "order: validation: unknown sort (GET v3/orders?sortBy=bogus&page=1&limit=10) -> 400: no X-Correlation-Id header",
++   "order: empty bulk (POST v3/orders/bulk) -> 400: no X-Correlation-Id header",
++   "order: operator view without token (GET v3/orders/event-poller/dead-letters) -> 401: no X-Correlation-Id header",
++   "order: sync of a malformed tx hash (PUT v3/orders/sync/1868/0xzz) -> 400: no X-Correlation-Id header",
++   "collection: validation: unknown time range (GET v3/collections/trading-board?timeRange=bogus&page=1&limit=10) -> 400: no X-Correlation-Id header",
++   "collection: edit without session (PUT v3/collections/x) -> 401: no X-Correlation-Id header",
++   "asset: validation: bad contract address (GET v3/assets/soneium/0xzz/1) -> 400: no X-Correlation-Id header",
++   "asset: fetch without session (POST v3/assets/fetch) -> 401: no X-Correlation-Id header",
++   "auth: sign-in with a message that is not EIP-4361 (POST v3/auth/web3/sign-in) -> 401: no X-Correlation-Id header",
++   "auth: me without session (GET v3/auth/accounts/me) -> 401: no X-Correlation-Id header",
++   "explore: daily assets without session (GET v3/explore/assets-by-daily) -> 401: no X-Correlation-Id header",
++   "explore: validation: paging missing (GET v3/explore/collections?keywords=x) -> 400: no X-Correlation-Id header",
++   "account: profile edit without session (PUT v3/accounts/profile) -> 401: no X-Correlation-Id header",
++   "wallet: unknown username (GET v3/wallets/') -> 400: no X-Correlation-Id header",
++   "asset: non-uuid asset id (GET v3/assets/not-a-uuid) -> 400: body discloses SQL: {\"statusCode\":400,\"message\":\"invalid input syntax for type uuid: \\\"not-a-uuid\\\"\"}",
++   "asset: non-uuid asset id (GET v3/assets/not-a-uuid) -> 400: no X-Correlation-Id header",
++   "contract: non-numeric chain in all-assets (GET v3/contracts/0xzz/all-assets) -> 400: body discloses SQL: {\"statusCode\":400,\"message\":\"invalid input syntax for type integer: \\\"0xzz\\\"\"}",
++   "contract: non-numeric chain in all-assets (GET v3/contracts/0xzz/all-assets) -> 400: no X-Correlation-Id header",
++   "explore: simple asset list by collection (GET v3/explore/assets/simple?page=1&limit=2&collectionSlug=x) -> 400: body discloses SQL: {\"statusCode\":400,\"message\":\"syntax error at or near \\\"limit\\\"\"}",
++   "explore: simple asset list by collection (GET v3/explore/assets/simple?page=1&limit=2&collectionSlug=x) -> 400: no X-Correlation-Id header",
++   "collection: floor price of a quote slug (GET v3/collections/order/floor-price?collectionSlug=') -> 400: body discloses a JavaScript runtime error: {\"statusCode\":400,\"message\":\"Cannot read properties of undefined (reading 'toLowerCase')\"}",
++   "collection: floor price of a quote slug (GET v3/collections/order/floor-price?collectionSlug=') -> 400: no X-Correlation-Id header",
++   "account: owners of a malformed asset id (GET v3/accounts/list/by-asset?assetId=zz&page=1&limit=10) -> 400: body discloses a JavaScript runtime error: {\"statusCode\":400,\"message\":\"Cannot destructure property 'accounts' of '(intermediate value)' as it 
++   "account: owners of a malformed asset id (GET v3/accounts/list/by-asset?assetId=zz&page=1&limit=10) -> 400: no X-Correlation-Id header",
++   "trait: traits of an unknown collection (GET v3/traits?collectionSlug=') -> 500: no X-Correlation-Id header",
++   "trait: owned traits without wallet (GET v3/traits/account-owned?collectionSlug=x) -> 500: no X-Correlation-Id header",
++   "order: create an order (POST v3/orders) -> 400: no X-Correlation-Id header",
++   "order: bulk create (POST v3/orders/bulk) -> 400: no X-Correlation-Id header",
++   "order: sync a transaction (PUT v3/orders/sync/1868/0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd) -> 404: no X-Correlation-Id header",
++   "order: poller status (GET v3/orders/event-poller/status) -> 200: body discloses a serialised error: [{\"chainName\":\"soneium\",\"error\":{}}]",
++   "asset: sync an unknown token (POST v3/assets/soneium/0xfc8e7bda94874f6baa591dd70af0fda1fca201ab/999991/sync) -> 404: no X-Correlation-Id header",
++   "collection: owner of a collection (GET v3/collections/x/owner) -> 400: no X-Correlation-Id header",
+      Tests  3 failed (3)
+
+GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 10. ERC-1155 listing with partial fills > sells 3 of 10, then the remaining 7
+   ✓ 12. findings of the model-checking pass > F3: events that only look like Seaport events are ignored
+   ✓ 12. findings of the model-checking pass > F5: a fill whose first handling stopped after the history row is completed on retry
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders
+ ✓ tests/23-error-disclosure.test.ts (3 tests)
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer
+
+================================================================
+# red/T2-W6-global-filter.txt
+================================================================
+# T2 / B2 global exception filter (W6)
+$ (baseline core/exception/all-exception.filter.ts + the new specs copied to src/core/exception/__w6_baseline__/; redact.ts is new, copied too) pnpm --filter @lootex-core/server test -- __w6_baseline__
+RED (baseline filter):
+    Expected: "INTERNAL_SERVER_ERROR"
+    Received: undefined
+    Expected: "Bad Request"
+    Received: "missing response (url=\"https://rpc.example/v2/KEY123\", code=SERVER_ERROR, version=web/5.7.1)"
+    Expected: "Not Found"
+    Received: "Cannot GET /nope?u=https%3A%2F%2Frpc.example%2Fv2%2FKEY123"
+    Expected: "Internal Server Error"
+    Received: "Internal server error"
+    Received string:      "{\"statusCode\":400,\"message\":\"missing response (requestBody=\\\"{\\\\\\\"method\\\\\\\":\\\\\\\"eth_getTransactionReceipt\\\\\\\"}\\\", requestMethod=\\\"POST\\\", serverError={}, url=\\\"https://user:pw@rpc.example/v2/KEY123?apikey=KEY456\\\", code=SERVER_ERROR, versi
+    Received string:      "{\"name\":\"SequelizeDatabaseError\",\"parent\":{\"sql\":\"SELECT \\\"id\\\" FROM \\\"secret_table\\\" WHERE \\\"x\\\" = '1';\",\"code\":\"42P01\"},\"original\":{\"sql\":\"SELECT \\\"id\\\" FROM \\\"secret_table\\\" WHERE \\\"x\\\" = '1';\",\"code\":\"42P01\"},\"sql\":\"SE
+    Received string:      "{\"statusCode\":400,\"message\":\"relation \\\"secret_table\\\" does not exist\"}"
+    Received string:      "{\"statusCode\":400,\"message\":\"Error: boom\\n    at Object.<anonymous> (/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/src/core/exception/__w6_baseline__/all-exception.filter.spec.ts:140:19)\\n    at Promise.then.completed (/Users/dtsneg/orca/workspaces/loo
+    Expected: "token uri <url> is not allowed"
+    Received: "token uri https://user:pw@rpc.example/v2/KEY123?apikey=KEY456 is not allowed"
+    Received: undefined
+    Expected: "Not Found"
+    Received: "Cannot GET /api/v3/nope?u=https://evil.example/x"
+Tests:       16 failed, 3 passed, 19 total
+
+GREEN ($ pnpm --filter @lootex-core/server test -- core/exception):
+Tests:       19 passed, 19 total
+
+================================================================
+# red/T2.txt
+================================================================
+# T2 RED (baseline order dir copied next to the current tree; scratchpad/w2/red.sh api/v3/order order.error-disclosure.spec.ts)
+    Received string:      "\"missing response (requestBody=\\\"{}\\\", requestMethod=\\\"POST\\\", serverError={}, url=\\\"https://rpc.example.invalid/v2/SECRET-API-KEY-123\\\", code=SERVER_ERROR, version=web/5.7.1)\""
+    Received string:      "\"missing response (requestBody=\\\"{}\\\", requestMethod=\\\"POST\\\", serverError={}, url=\\\"https://rpc.example.invalid/v2/SECRET-API-KEY-123\\\", code=SERVER_ERROR, version=web/5.7.1)\""
+    Received string:      "\"missing response (requestBody=\\\"{}\\\", requestMethod=\\\"POST\\\", serverError={}, url=\\\"https://rpc.example.invalid/v2/SECRET-API-KEY-123\\\", code=SERVER_ERROR, version=web/5.7.1)\""
+    +   "order.controller.ts:84: HttpException(error.message",
+    +   "order.controller.ts:144: HttpException(error.message",
+    +   "order.controller.ts:190: HttpException(error.message",
+    +   "order.controller.ts:254: HttpException(error.message",
+    +   "order.service.ts:502: HttpException( `Could not check the collection contract: ${error?.message",
+    +   "order.service.ts:2529: error: e,",
+Tests:       6 failed, 1 passed, 7 total
+
+## GREEN (current tree): NODE_ENV=test npx jest --runInBand order.error-disclosure
+    ✓ GET orders/event-poller/status answers no part of a failed chain read (1 ms)
+    ✓ POST orders: an RPC failure is answered without its URL (1 ms)
+    ✓ POST orders/bulk: an RPC failure is answered without its URL (1 ms)
+    ✓ GET orders/sync: an RPC failure is answered without its URL
+    ✓ PUT orders/sync/:chainId/:txHash: an RPC failure is answered without its URL
+    ✓ a refusal of the route itself (HttpException) keeps its message
+    ✓ no file of the order API builds an HttpException from a caught error text (1 ms)
+Tests:       7 passed, 7 total
+
+================================================================
+# red/T3.txt
+================================================================
+# T3 — GET is read-only (W4)
+
+## RED 1: runtime guard, unit (Nest + Sequelize with fake pg connection + ioredis-shaped client)
+$ READ_ONLY_GUARD=off pnpm --filter @lootex-core/server test -- read-only-guard   # off = baseline: no runtime guard
+    ✕ runs in throw mode under NODE_ENV=test (2 ms)
+    ✓ reads and cache population pass (10 ms)
+    ✕ refuses findOrCreate in a @ReadOnly GET (4 ms)
+    ✕ fails the request even when the handler swallows the refusal (1 ms)
+    ✕ sees a write hidden in a WITH ... SELECT (1 ms)
+    ✕ refuses a Redis write that is not cache population (1 ms)
+    ✕ catches a write of background work started by the request (106 ms)
+    ✕ allows a @Refreshes GET its declared table, up to maxRows (4 ms)
+    ✕ refuses a @Refreshes GET a table it did not declare (2 ms)
+    ✕ treats a @Refreshes without a declaration as read-only (1 ms)
+    ✓ allows a @Refreshes GET its declared Redis keys (1 ms)
+    ✓ finds the ioredis copies of bull and the cache store (27 ms)
+    ✓ reads: SELECT * FROM asset WHERE id = 1
+    ✓ reads: SELECT 'INSERT INTO x' AS s (1 ms)
+    ✓ reads: WITH a AS (SELECT 1) SELECT * FROM a
+    ✓ reads: SELECT * FROM seaport_order FOR UPDATE
+    ✓ reads: SELECT * FROM t FOR NO KEY UPDATE
+    ✓ reads: START TRANSACTION;
+    ✓ reads: SET LOCAL statement_timeout = 1000
+    ✓ reads: COMMIT;
+    ✓ reads: -- UPDATE x SET a=1
+    ✓ writes: INSERT INTO "collections" ("id") VALUES (1) (1 ms)
+    ✓ writes: UPDATE "asset_extra" SET "x"=1 WHERE "id"=2
+    ✓ writes: DELETE FROM seaport_order WHERE id = 1
+    ✓ writes: INSERT INTO t (a) VALUES (1) ON CONFLICT (a) DO UPDATE SET a = 2
+    ✓ writes: WITH x AS (DELETE FROM s RETURNING *) SELECT * FROM x
+    ✓ writes: REFRESH MATERIALIZED VIEW CONCURRENTLY mv_x
+    ✓ writes: SELECT nextval('s')
+    ✓ writes: CREATE OR REPLACE FUNCTION pg_temp.testfunc() RETURNS SETOF x AS $func$ BEGIN INSERT INTO "t" VALUES (1); END $func$ LANGUAGE plpgsql;
+    ✓ writes: TRUNCATE TABLE x
+    ✓ writes: SELECT 1; DELETE FROM y
+    ✓ reads (1 ms)
+    ✓ writes, with keys and TTL
+    Expected: "throw"
+    Received: "off"
+    - Expected  - 1
+    + Received  + 3
+Tests:       9 failed, 24 passed, 33 total
+
+## RED 2: static checker, baseline version on the T3 fixtures
+$ jest test-support/zzold   # baseline checker (scratchpad/baseline/.../handler-writes.ts) against test-support/fixtures/handler-writes.fixture.ts
+  ✕ old: free function + findOrCreate in the background (1 ms)
+  ✕ old: destroy below a write-capable call (1 ms)
+  ✕ old: inherited method + .save() on a local instance
+  ✕ old: @CacheOrQueue queue add
+  ✕ old: @UseInterceptors
+    Expected pattern: /findOrCreate/
+    Received string:  ""
+    Expected pattern: /destroy/
+    Received string:  "FixtureController.refreshThatDestroys -> dao.syncSomething"
+    Expected pattern: /save/
+    Received string:  ""
+    Expected pattern: /add/
+    Received string:  ""
+    Expected pattern: /del/
+    Received string:  ""
+Tests:       5 failed, 5 total
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- read-only-guard test-support/handler-writes
+PASS src/test-support/handler-writes.spec.ts
+    ✓ follows a free function started in the background to findOrCreate (71 ms)
+    ✓ keeps going below a write-capable call (3 ms)
+    ✓ follows inherited methods and .save() on a local instance (5 ms)
+    ✓ cache population is not a write (8 ms)
+    ✓ follows method decorators: @CacheOrQueue adds a queue job (3 ms)
+    ✓ follows @UseInterceptors (1 ms)
+PASS src/common/read-only/read-only-guard.spec.ts
+    ✓ runs in throw mode under NODE_ENV=test
+    ✓ reads and cache population pass (16 ms)
+    ✓ refuses findOrCreate in a @ReadOnly GET (5 ms)
+    ✓ fails the request even when the handler swallows the refusal (1 ms)
+    ✓ sees a write hidden in a WITH ... SELECT (1 ms)
+    ✓ refuses a Redis write that is not cache population (1 ms)
+    ✓ catches a write of background work started by the request (103 ms)
+    ✓ allows a @Refreshes GET its declared table, up to maxRows (3 ms)
+    ✓ refuses a @Refreshes GET a table it did not declare (1 ms)
+    ✓ treats a @Refreshes without a declaration as read-only (1 ms)
+    ✓ allows a @Refreshes GET its declared Redis keys
+    ✓ finds the ioredis copies of bull and the cache store (33 ms)
+    ✓ reads: SELECT * FROM asset WHERE id = 1 (1 ms)
+    ✓ reads: SELECT 'INSERT INTO x' AS s
+    ✓ reads: WITH a AS (SELECT 1) SELECT * FROM a
+    ✓ reads: SELECT * FROM seaport_order FOR UPDATE
+    ✓ reads: SELECT * FROM t FOR NO KEY UPDATE
+    ✓ reads: START TRANSACTION;
+    ✓ reads: SET LOCAL statement_timeout = 1000
+    ✓ reads: COMMIT;
+    ✓ reads: -- UPDATE x SET a=1
+    ✓ writes: INSERT INTO "collections" ("id") VALUES (1)
+    ✓ writes: UPDATE "asset_extra" SET "x"=1 WHERE "id"=2
+    ✓ writes: DELETE FROM seaport_order WHERE id = 1
+    ✓ writes: INSERT INTO t (a) VALUES (1) ON CONFLICT (a) DO UPDATE SET a = 2 (1 ms)
+    ✓ writes: WITH x AS (DELETE FROM s RETURNING *) SELECT * FROM x
+    ✓ writes: REFRESH MATERIALIZED VIEW CONCURRENTLY mv_x
+    ✓ writes: SELECT nextval('s')
+    ✓ writes: CREATE OR REPLACE FUNCTION pg_temp.testfunc() RETURNS SETOF x AS $func$ BEGIN INSERT INTO "t" VALUES (1); END $func$ LANGUAGE plpgsql;
+    ✓ writes: TRUNCATE TABLE x
+    ✓ writes: SELECT 1; DELETE FROM y
+    ✓ reads
+    ✓ writes, with keys and TTL (1 ms)
+Tests:       39 passed, 39 total
+
+$ e2e/run.sh db-test -- read-only-guard   (01:01, e2e Postgres up)
+PASS src/common/read-only/read-only-guard.dbtest.ts
+    ✓ reads pass under a @ReadOnly policy (5 ms)
+    ✓ findOrCreate of a missing collection is refused and creates nothing (20 ms)
+    ✓ a raw UPDATE is refused before it runs (3 ms)
+    ✓ a @Refreshes policy writes its declared table, nothing else (3 ms)
+    ✓ log mode lets the write run and records it (1 ms)
+Tests:       5 passed, 5 total
+(a re-run at ~01:20 got ECONNREFUSED 127.0.0.1:15432: the e2e stack was down then; not a test result)
+
+## GREEN of the e2e run with READ_ONLY_GUARD=throw: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+READ_ONLY_GUARD=throw was set for backend-api during the whole e2e + browser run (docker-compose.e2e.yml); all 127 e2e and 4 browser flows passed under it.
+
+================================================================
+# red/T4-e2e.txt
+================================================================
+# T4 e2e: e2e/run.sh test e2e/tests/24-erc1155-offer-seller.test.ts
+
+RED: NOT CAPTURED. At 01:04 the Docker daemon stopped (no ~/.docker/run/docker.sock, anvil on 18545 unreachable) just before the run; the first attempt failed in global setup ("http://127.0.0.1:18545 is not an anvil node"). The unit red in T4.txt (recorded receipt) shows the defect.
+Expected red on the baseline stack: the sale row from_address = the payment recipient (wallets.stranger) instead of the seller.
+
+GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 24. ERC-1155 item offer accepted, payment sent elsewhere > records the seller and the buyer of the sale, and both balances
+
+================================================================
+# red/T4.txt
+================================================================
+# T4 RED (unit, recorded receipt: ERC-1155 item offer accepted, payment sent to another recipient)
+# command: scratchpad/w2/red.sh api/v3/order <order.sync-bounds.spec.ts with the two constants inlined> nft-transfer-logs.ts  (baseline order dir copied next to the current tree)
+    ✕ TransferSingle: seller in the sale row and in the balance re-read, as of the event block (2 ms)
+    ✕ TransferBatch: the same (1 ms)
+    ✕ a transfer of the same token to someone else, or of another token, is not the sale
+    ✕ never the payment recipient, even when no NFT event can be decoded (1 ms)
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        Array [
+    -     "0x1111111111111111111111111111111111111111",
+    +     "0x3333333333333333333333333333333333333333",
+    Expected: not "0x3333333333333333333333333333333333333333"
+
+e2e: e2e/tests/24-erc1155-offer-seller.test.ts, see T4-e2e.txt
+
+## GREEN: NODE_ENV=test npx jest --runInBand order.sync-bounds
+    ✓ TransferSingle: seller in the sale row and in the balance re-read, as of the event block (2 ms)
+    ✓ TransferBatch: the same
+    ✓ a transfer of the same token to someone else, or of another token, is not the sale (1 ms)
+    ✓ never the payment recipient, even when no NFT event can be decoded (1 ms)
+Tests:       12 passed, 12 total
+
+================================================================
+# red/T5-e2e.txt
+================================================================
+# T5 e2e: e2e/run.sh test e2e/tests/22-order-sync-bounds.test.ts
+
+RED: NOT CAPTURED (Docker daemon down since 01:04, see T4-e2e.txt). On the baseline stack it would fail at rpcCounts.reset(): the running rpc-proxy container loaded the old e2e/helpers/rpc-proxy.mjs without /__control/counts (W2-H10). Red for T5 is the unit test with a mocked provider counting calls (T5.txt).
+
+GREEN: pending coordinator rebuild + rpc-proxy restart
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 22. PUT orders/sync/:chainId/:txHash does bounded work > an airdrop of 100 ERC-1155 mints costs at most 6 chain reads
+   ✓ 22. PUT orders/sync/:chainId/:txHash does bounded work > a marketplace sale is still applied, and reported with its transfer, in at most 30 chain reads
+
+================================================================
+# red/T5.txt
+================================================================
+# T5 RED (unit, mocked provider counting chain reads and ownership syncs; the running baseline rpc-proxy has no counter, see T5-e2e.txt)
+# command: scratchpad/w2/red.sh api/v3/order <order.sync-bounds.spec.ts with the two constants inlined> nft-transfer-logs.ts
+    ✕ an airdrop of 300 ERC-1155 transfers costs no ownership sync and at most 3 chain reads (33 ms)
+    ✕ at most 16 Seaport events per request, 2 at a time (43 ms)
+    ✕ reports the NFT transfers of the fills it applied (the client reads the token ids) (2 ms)
+    Expected length: 0
+    Expected number of calls: 16
+    Received number of calls: 40
+
+## GREEN: NODE_ENV=test npx jest --runInBand order.sync-bounds
+    ✓ an airdrop of 300 ERC-1155 transfers costs no ownership sync and at most 3 chain reads (27 ms)
+    ✓ at most 16 Seaport events per request, 2 at a time (57 ms)
+    ✓ reports the NFT transfers of the fills it applied (the client reads the token ids) (2 ms)
+Tests:       12 passed, 12 total
+
+================================================================
+# red/T6.txt
+================================================================
+# T6 (+ B6 fee arithmetic) — worker W5
+
+## RED (server) — new apps/server/src/core/order-shape/order-shape-fees.spec.ts next to the BASELINE order-shape.ts (temp copy, removed)
+$ pnpm --filter @lootex-core/server test -- zz-baseline-w5/order-shape-fees   # new spec next to the BASELINE order-shape.ts
+    ✕ the creator-fee recipient makes an offer on its own collection (no fee to itself) (1 ms)
+    ✕ the creator-fee recipient makes an collection-offer on its own collection (no fee to itself)
+    ✕ the marketplace fee recipient makes an offer
+    ✕ the marketplace fee recipient makes an collection-offer
+    ✕ a maker who receives both fees makes an offer with no fee item at all (1 ms)
+    ✓ the creator-fee recipient lists: its own share stays in its proceeds
+    ✓ the marketplace fee recipient lists: its own share stays in its proceeds (1 ms)
+    ✓ both fee recipients lists: its own share stays in its proceeds
+    ✓ a listing by a fee recipient that still carries a fee item to itself is accepted (its own money; older clients built it)
+    ✓ listing: one merged item of both fees
+    ✓ offer: one merged item of both fees
+    ✓ collection-offer: one merged item of both fees (1 ms)
+    ✓ two separate items of the same sum are accepted as well (the check is on the sum)
+    ✓ the due sum is each fee rounded on its own, not the summed percentage rounded once
+    ✓ zero percentages need no fee item
+    ✕ a creator fee raised after signing: "fee-changed", naming the fee and the new percentage
+    ✕ a fee recipient changed after signing: "fee-changed" (1 ms)
+    ✕ a fee lowered after signing: "fee-changed", more than its fee
+    ✕ a misconfigured fee percentage (1e-7) refuses every order (fee-policy), never a float guess (1 ms)
+    ✕ a misconfigured fee percentage (-0) refuses every order (fee-policy), never a float guess
+    ✕ a misconfigured fee percentage (2.555) refuses every order (fee-policy), never a float guess
+    ✕ a misconfigured fee percentage (101) refuses every order (fee-policy), never a float guess
+    ✕ a misconfigured fee percentage (NaN) refuses every order (fee-policy), never a float guess (1 ms)
+    ✕ feeDue refuses what parseFeePercent refuses (2 ms)
+    ✕ accepted, no fee to the maker, each recipient paid exactly its due (33 ms)
+Tests:       37 failed, 18 passed, 55 total
+
+## RED (client) — new src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts against BASELINE fees.ts + format-order-params.ts + order-shape.ts (temp copy, removed)
+$ pnpm --filter @lootex-core/client test -- zzw5   # new test against BASELINE fees.ts + format-order-params.ts + order-shape.ts
+   × fee items when the maker is a fee recipient (T6) > the creator-fee recipient makes a OFFER on its own collection: no item to itself, accepted by the server rules 5ms
+   × fee items when the maker is a fee recipient (T6) > the creator-fee recipient makes a COLLECTION_OFFER on its own collection: no item to itself, accepted by the server rules 0ms
+   × fee items when the maker is a fee recipient (T6) > the marketplace fee recipient lists: its share stays in its proceeds 0ms
+   × fee items when the maker is a fee recipient (T6) > a zero fee and a fee to the maker build nothing 1ms
+   × fee items when the maker is a fee recipient (T6) > fees that take the whole price of a listing are refused when building 1ms
+   × property (seeded): every combination of coinciding recipients passes the server rules > 600 random orders 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ …(3) ] to deeply equal [ …(2) ]
+AssertionError: expected [ …(3) ] to deeply equal [ …(2) ]
+AssertionError: expected [ { itemType: 1, …(4) } ] to deeply equal []
+AssertionError: expected [Function] to throw an error
+AssertionError: {"i":44,"orderType":"LISTING","maker":"0x1000000000000000000000000000000000000001","fees":[{"percentage":7.77,"recipient":"0x1000000000000000000000000000000000000001"}],"quantity":1,"native":true}: expected 2 to be 1 // Object.is equality
+      Tests  6 failed | 2 passed (8)
+
+## RED (e2e) e2e/tests/26-fee-recipients.test.ts — NOT captured: from this worker the e2e anvil (127.0.0.1:18545) did not answer (global-setup: 'is not an anvil node'). Expected red on the baseline stack: the first scenario fails at makeOffer with 'Order shape not accepted: the order pays <bidder> 0, less than its fee'.
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- order-shape-fees fee-percent order-shape.spec
+Test Suites: 3 passed, 3 total
+Tests:       189 passed, 189 total
+$ (apps/client) npx vitest run --reporter=verbose ...fee-recipients ...order-shape.test ...listing-breakdown ...fee-changed
+ ✓ src/utils/fee-changed.test.ts > the modals recognise the server refusing a stale fee > matches the reason the validator gives (as the API error carries it)
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > the creator-fee recipient makes a OFFER on its own collection: no item to itself, accepted by the server rules
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > the creator-fee recipient makes a COLLECTION_OFFER on its own collection: no item to itself, accepted by the server rules
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > the marketplace fee recipient lists: its share stays in its proceeds
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > one address due both fees: one merged item, each fee rounded on its own
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > a zero fee and a fee to the maker build nothing
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > a percentage the parser refuses (1e-7) throws instead of being guessed
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > fee items when the maker is a fee recipient (T6) > fees that take the whole price of a listing are refused when building
+ ✓ src/sdk/marketplace/helpers/seaport/fee-recipients.test.ts > property (seeded): every combination of coinciding recipients passes the server rules > 600 random orders
+ ✓ src/sdk/order/order-shape.test.ts > order-shape.ts and fee-percent.ts are each one file in two places > the client copy of order-shape.ts is byte-identical to the server original
+ ✓ src/sdk/order/order-shape.test.ts > order-shape.ts and fee-percent.ts are each one file in two places > the client copy of fee-percent.ts is byte-identical to the server original
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > LISTING (native: true), 300 random prices, quantities and fees
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > LISTING (native: false), 300 random prices, quantities and fees
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > OFFER (native: false), 300 random prices, quantities and fees
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > COLLECTION_OFFER (native: false), 300 random prices, quantities and fees
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > what the purchase modal shows is what Seaport takes: the listing total, all of it in one currency
+ ✓ src/sdk/order/order-shape.test.ts > every order the client builds passes the validator the server applies > what the accept-offer modal shows: the offer minus the fees the order itself carries
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 1 x 1
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 0.000000000000000039 x 1
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 0.333333333333333333 x 7
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 1 x 1
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 1 x 3
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > 1 x 1
+ ✓ src/features/sell/listing-breakdown.test.ts > "You will receive" in the sell modal is what the signed listing pays the seller > the old formula showed a creator-fee recipient its own fee deducted (and rounded differently)
+ Test Files  8 passed (8)
+      Tests  62 passed (62)
+
+GREEN (e2e 26): pending coordinator rebuild (also needs the harness handoff W5-H1)
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 26. fee recipients who trade (T6) > the creator-fee recipient makes an offer on its own collection; accepting it pays the seller the whole offer
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > the marketplace fee recipient lists: its share stays in its proceeds, the creator fee is paid
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > the marketplace fee recipient makes an offer: only the creator fee item
+   ✓ 26. fee recipients who trade (T6) > SERVICE_FEE_ADDRESS = the trader (2.5 %) > one address due both fees (marketplace = creator recipient) is paid once, the sum, in one item
+
+================================================================
+# red/T7.txt
+================================================================
+# B5 / T7 / T13 / T14 (client SDK) — worker W5
+
+## RED — the new tests against a temp copy of the BASELINE apps/client/src/sdk (trade-intent.ts copied in so the file loads; marketplace.ts, offer-approval.ts are baseline; copy removed)
+$ npx vitest run src/zzw5   # NEW tests against a copy of the BASELINE apps/client/src/sdk (trade-intent.ts copied in so the file loads; marketplace.ts, offer-approval.ts are baseline)
+   × getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book is surfaced (T13): refused unless the user accepted it, then exact (never unlimited) 4ms
+   × getOfferApprovals (reads the maker's open offers from the order book) > reads at most 50 pages of 100 (5,000 offers; product owner 2026-12-07): more is surfaced (T13), never unlimited 1ms
+   × getOfferApprovals (reads the maker's open offers from the order book) > right before approving, open offers and allowance are read again; the larger need wins (T13, parallel tabs) 0ms
+   × T13: the open offers read are shape-checked and bounded > an amount above 2^256 - 1 is not counted 3ms
+   × T13: the open offers read are shape-checked and bounded > a total above 2^256 - 1 is refused, never wrapped or saturated 1ms
+   × T13: the open offers read are shape-checked and bounded > a non-canonical amount ("0100") is not counted 0ms
+   × T13: the open offers read are shape-checked and bounded > an order signed by someone else, or whose NFT does not go to the maker, is not counted 0ms
+   × B5: Marketplace.buyListings / acceptOffers check the intent before reading the chain > a mismatching intent is refused first 3ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > buying a WETH listing: required = open offers in WETH + the price; the approval re-reads and covers both 2ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > accepting an offer whose fees are paid in WETH counts the open WETH offers too 0ms
+   × T14: a fulfilment in an ERC-20 keeps the open offers in it funded > an incomplete read of the open offers is surfaced, not ignored; accepted explicitly it goes on 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  11 failed | 23 passed (34)
+
+(T7/B5: the baseline Marketplace has no intent parameter at all; the 'mismatching intent is refused first' test resolves on the baseline = a collection offer is accepted for a token of another contract than the one shown.)
+
+## GREEN
+$ (apps/client) npx vitest run --reporter=verbose src/sdk/order/trade-intent src/sdk/marketplace/offer-approval src/features/accept-offer/offer-intents
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads every page and asks only for the maker's fillable offers
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > an unreachable order book is surfaced (T13): refused unless the user accepted it, then exact (never unlimited)
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > reads at most 50 pages of 100 (5,000 offers; product owner 2026-12-07): more is surfaced (T13), never unlimited
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > right before approving, open offers and allowance are read again; the larger need wins (T13, parallel tabs)
+ ✓ src/sdk/marketplace/offer-approval-fetch.test.ts > getOfferApprovals (reads the maker's open offers from the order book) > a listing batch (NFT offered) reads nothing
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > no open offers: exactly the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > several open offers: their sum plus the new offer
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > a partially filled offer counts only what is left
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > other currencies, other makers, listings and expired offers are ignored
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unfunded (not fillable) offers are not counted (product owner 2026-12-07)
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > unlimited only on opt-in; the required figure stays the real one
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > BigInt throughout: amounts beyond 2^53 are exact
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > an unreadable amount is skipped, never read through Number()
+ ✓ src/sdk/marketplace/offer-approval.test.ts > getOfferApprovalAmount (open item: no unlimited WETH approval by default) > refuses a negative new amount
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an amount above 2^256 - 1 is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a total above 2^256 - 1 is refused, never wrapped or saturated
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a non-canonical amount ("0100") is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an order signed by someone else, or whose NFT does not go to the maker, is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > a listing shape labelled "offer" is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > an open offer with no signed parameters is not counted
+ ✓ src/sdk/marketplace/offer-approval.test.ts > T13: the open offers read are shape-checked and bounded > property (seeded): the approval is the new amount plus exactly the valid offers, whatever junk is mixed in
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > purchase: the asset the order book links is checked against the listing
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a collection offer: an asset of another contract (same token number) is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept an item offer: another token id than the one the offer asks for is refused
+ ✓ src/features/accept-offer/offer-intents.test.ts > the modals hand the SDK what they show (B5, T7) > accept a partial ERC-1155 fill: the units typed are the units filled
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a listing, an item offer, a collection offer with the picked token: accepted
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: a collection offer accepted for a token of ANOTHER contract (same number) is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: a collection offer resolved to another token than the one picked is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > T7: an item offer for another token id than the one shown is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a listing shown with another price, currency, quantity or hash is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a partial ERC-1155 fill: the units and amounts shown must be those of the units filled
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > a missing, short or reordered list of intents is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: the trade the UI shows is the trade the order makes > property (seeded): any single field changed in an honest intent is refused
+ ✓ src/sdk/order/trade-intent.test.ts > B5: Marketplace.buyListings / acceptOffers check the intent before reading the chain > a mismatching intent is refused first
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > buying a WETH listing: required = open offers in WETH + the price; the approval re-reads and covers both
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > accepting an offer whose fees are paid in WETH counts the open WETH offers too
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > an incomplete read of the open offers is surfaced, not ignored; accepted explicitly it goes on
+ ✓ src/sdk/order/trade-intent.test.ts > T14: a fulfilment in an ERC-20 keeps the open offers in it funded > a native purchase reads no open offers
+ Test Files  8 passed (8)
+      Tests  62 passed (62)
+
+================================================================
+# red/T8-shape.txt
+================================================================
+# T8 (shape part: counter / salt canonical) — worker W5
+
+## RED — order-shape-fees.spec.ts 'T8' block against the BASELINE order-shape.ts
+$ pnpm --filter @lootex-core/server test -- zz-baseline-w5/order-shape-fees   # new spec next to the BASELINE order-shape.ts
+    ✓ counter 0 is accepted
+    ✓ counter 7 is accepted
+    ✓ counter 115792089237316195423570985008687907853269984665640564039457584007913129639935 is accepted
+    ✕ counter "-0" is refused (1 ms)
+    ✕ counter "+0" is refused
+    ✕ counter "00" is refused
+    ✕ counter "01" is refused
+    ✕ counter "1e3" is refused
+    ✕ counter " 1" is refused
+    ✕ counter "1 " is refused
+    ✕ counter "0x1" is refused
+    ✕ counter "" is refused
+    ✕ counter "115792089237316195423570985008687907853269984665640564039457584007913129639936" is refused
+    ✕ counter null is refused
+    ✕ counter -1 is refused
+    ✕ counter 1.5 is refused
+    ✓ salt 0x0000000000000000000000000000000000000000000000000000000000000000 is accepted
+    ✓ salt 0xAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAb is accepted
+    ✓ salt 123 is accepted
+    ✓ salt 0 is accepted
+    ✕ salt "-0" is refused
+    ✕ salt "+1" is refused (1 ms)
+    ✕ salt "0x12" is refused
+    ✕ salt "0x00000000000000000000000000000000000000000000000000000000000000000" is refused
+    ✕ salt "0xgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg" is refused
+    ✕ salt "01" is refused
+    ✕ salt "" is refused
+    ✕ salt null is refused
+    ✕ property: any non-canonical decimal spelling of a counter is refused (2 ms)
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- order-shape-fees
+
+================================================================
+# red/T8.txt
+================================================================
+# T8 RED
+## 1. DTO (baseline order dir copied next to the current tree: scratchpad/w2/red.sh api/v3/order order.dto-uint.spec.ts)
+Tests:       15 failed, 16 passed, 31 total
+
+## 2. cancelAllOf on Postgres (baseline core/order-state copied next to the current tree, e2e DB: scratchpad/w2/red-db.sh core/order-state order-counter.dbtest.ts)
+    ✓ an order whose counter is written "00" does not stay active after CounterIncremented(1) (9 ms)
+    ✕ an order whose counter is written " 0" does not stay active after CounterIncremented(1) (4 ms)
+    ✓ migration 202612080020 rewrites integer spellings, then refuses every non-canonical counter and salt (26 ms)
+    Expected: "cancelled"
+    Received: "active"
+    Expected: "cancelled"
+    Received: "active"
+    Expected: "cancelled"
+    Received: "active"
+Tests:       3 failed, 2 passed, 5 total
+
+# GREEN
+## 1. NODE_ENV=test npx jest --runInBand order.dto-uint
+Tests:       31 passed, 31 total
+## 2. e2e/run.sh db-test -- order-counter
+    ✓ an order whose counter is written "-0" does not stay active after CounterIncremented(1) (16 ms)
+    ✓ an order whose counter is written "+0" does not stay active after CounterIncremented(1) (8 ms)
+    ✓ an order whose counter is written "00" does not stay active after CounterIncremented(1) (7 ms)
+    ✓ an order whose counter is written " 0" does not stay active after CounterIncremented(1) (6 ms)
+    ✓ migration 202612080020 rewrites integer spellings, then refuses every non-canonical counter and salt (27 ms)
+Tests:       5 passed, 5 total
+(the CHECK constraints themselves are exercised inside a rolled-back transaction by the migration test; on the e2e DB after the coordinator rebuild the four "-0" cases are refused by the DB instead)
+
+================================================================
+# red/T9.txt
+================================================================
+$ e2e/run.sh db-test -- run-exclusive   (run-exclusive.ts = baseline, real Redis of the e2e stack on 16379)
+    ✕ a run longer than its TTL keeps its lock: a second replica does not start (2205 ms)
+    ✕ a holder whose lock expired never deletes the next holder's lock (and is told to stop) (1606 ms)
+  ● runExclusive against Redis (two contenders, TTL expiry) › a run longer than its TTL keeps its lock: a second replica does not start
+    Expected: false
+    Received: true
+      at Object.<anonymous> (common/utils/run-exclusive.dbtest.ts:65:22)
+  ● runExclusive against Redis (two contenders, TTL expiry) › a holder whose lock expired never deletes the next holder's lock (and is told to stop)
+    Expected: 1
+    Received: 0
+      at Object.<anonymous> (common/utils/run-exclusive.dbtest.ts:93:37)
+Tests:       2 failed, 2 total
+
+GREEN
+$ e2e/run.sh db-test -- run-exclusive   (new run-exclusive.ts; run 3 times)
+    ✓ a run longer than its TTL keeps its lock: a second replica does not start (2212 ms)
+    ✓ a holder whose lock expired never deletes the next holder's lock (and is told to stop) (1615 ms)
+Tests:       2 passed, 2 total
+
+TLC: specs/run-tlc.sh --as-found-only ownerToken JobLock.cfg
+VIOLATED  JobLock  L1_NoForeignRelease  (trace: specs/out/asfound-only-ownerToken/JobLock.L1_NoForeignRelease.trace.out)
+VIOLATED  JobLock  L2_OverlapOnlyAfterExpiry  (trace: specs/out/asfound-only-ownerToken/JobLock.L2_OverlapOnlyAfterExpir
+HELD      JobLock  TypeOK  | 180 states generated, 101 distinct states found, 0 states left on queue. | Finished in 00s 
+HELD      JobLock  L3_KeyHasRunningHolder  | 180 states generated, 101 distinct states found, 0 states left on queue. | 
+
+================================================================
+# red/W2-query-dto.txt
+================================================================
+# W1-H5 order query DTOs (hostile input -> 400) RED: scratchpad/w2/red.sh api/v3/order order.query-dto.spec.ts (baseline order dir); failing tests:
+  ● GET orders query fields › endTimeGt: hostile values are a 400
+  ● GET orders query fields › endTimeLt: hostile values are a 400
+  ● GET orders query fields › exchangeAddress: hostile values are a 400
+  ● GET orders query fields › free text: too long or with NUL is a 400
+  ● GET orders query fields › isCancelled: hostile values are a 400
+  ● GET orders query fields › isExpired: hostile values are a 400
+  ● GET orders query fields › isFillable: hostile values are a 400
+  ● GET orders query fields › page: hostile values are a 400
+  ● GET orders query fields › priceBetween: hostile values are a 400
+  ● GET orders query fields › priceGt: hostile values are a 400
+  ● GET orders query fields › priceNotBetween: hostile values are a 400
+  ● GET orders query fields › the values the client sends are accepted and typed
+  ● GET orders query fields › tokenId: hostile values are a 400
+  ● GET orders/account/received-offer query fields › caps the wallets and rejects hostile page / days / username
+  ● GET orders/history query fields › accepts addresses, days, ISO times and a platform type
+  ● GET orders/history query fields › contractAddress: hostile values are a 400
+  ● GET orders/history query fields › fromAddress: hostile values are a 400
+  ● GET orders/history query fields › page: hostile values are a 400
+  ● GET orders/history query fields › platformType: hostile values are a 400
+  ● GET orders/history query fields › recentDays: hostile values are a 400
+  ● GET orders/history query fields › startTimeGt: hostile values are a 400
+  ● GET orders/history query fields › startTimeLt: hostile values are a 400
+  ● GET orders/history query fields › toAddress: hostile values are a 400
+  ● GET orders/history query fields › userAddress: hostile values are a 400
+Tests:       28 failed, 28 total
+Tests:       28 failed, 28 total
+
+## GREEN: NODE_ENV=test npx jest --runInBand order.query-dto
+Tests:       28 passed, 28 total
+e2e/tests/21-hostile-input.test.ts: NOT RUN (e2e stack broken this wave).
+
+================================================================
+# red/W6-cookie-secure.txt
+================================================================
+# Review of AuthJwtGuard + cookie flags (W6): Secure missing with the .env.example default AUTH_LOCAL_COOKIE=true behind https
+$ pnpm --filter @lootex-core/server test -- api/v3/auth/auth.decorator   (before the auth.decorator.ts change)
+RED:
+    ✓ is HttpOnly on path / in every mode (1 ms)
+    ✓ production (AUTH_LOCAL_COOKIE=false): SameSite=None and Secure
+    ✓ local mode over plain HTTP: SameSite=Lax, not Secure (the browser would drop it)
+    ✕ the .env.example default AUTH_LOCAL_COOKIE=true with an https APP_URL still sets Secure (2 ms)
+    ✓ a parent domain only when AUTH_COOKIE_DOMAIN is set
+    - Expected  - 1
+    + Received  + 1
+Tests:       1 failed, 4 passed, 5 total
+
+GREEN (same command):
+Tests:       26 passed, 26 total
+
+================================================================
+# red/W6-service-fee-rate.txt
+================================================================
+# W5-H2 applied by W6: SERVICE_FEE_RATE through parseFeePercent
+$ pnpm --filter @lootex-core/server test -- configuration/service-fee   (before the env.ts / constants.ts change)
+RED:
+    ✕ refuses at start what the shape check cannot accept (192 ms)
+    ✓ serves a valid rate canonically and treats unset / 0 / 100 / no address as no fee (225 ms)
+  ● SERVICE_FEE_RATE (W5-H2) › refuses at start what the shape check cannot accept
+    Received function did not throw
+Tests:       1 failed, 1 passed, 2 total
+
+GREEN (same command):
+    ✓ refuses at start what the shape check cannot accept (1291 ms)
+    ✓ serves a valid rate canonically and treats unset / 0 / 100 / no address as no fee (706 ms)
+Tests:       2 passed, 2 total
+
+================================================================
+# red/W6-ssr-visitor-ip.txt
+================================================================
+# Decision 2026-12-08: SSR forwards the visitor IP (W6)
+$ (baseline common/guards/throttle.ts + the new spec copied to src/common/guards/__w6_baseline__/) pnpm --filter @lootex-core/server test -- __w6_baseline__/throttle.ssr
+RED (baseline guard counts every SSR visitor under the frontend server):
+    ✕ two visitors rendered by the same frontend server get separate buckets (2 ms)
+    ✓ a direct caller sending X-Visitor-IP without the secret stays in its own bucket (1 ms)
+    ✓ without a usable SSR_FORWARD_SECRET the headers are ignored, even when they "match"
+    ✓ a malformed visitor address falls back to the caller address (1 ms)
+    Expected: 3
+    Received: 0
+Tests:       1 failed, 3 passed, 4 total
+
+GREEN ($ pnpm --filter @lootex-core/server test -- common/guards/throttle.ssr common/guards/ssr-visitor):
+Tests:       9 passed, 9 total
+
+================================================================
+# red/W6-wave3-client-errors-and-log.txt
+================================================================
+# Coordinator wave 3: body-parser 4xx became 500; DB 500s logged without message (W6)
+$ (filter as of wave 2, i.e. without clientErrorStatus and with the old logDetail, + current specs, copied to src/core/exception/__w6_prev__/) pnpm --filter @lootex-core/server test -- __w6_prev__
+RED:
+    Expected: 413
+    Received: 500
+    Expected substring: "SequelizeDatabaseError: column \"foo\" does not exist"
+    Received string:    "[57066aaa-b5a6-47c8-bdde-0d211697fcdf] PUT /api/v3/orders 500: Error
+    Expected: 413
+    Received: 500
+Tests:       3 failed, 20 passed, 23 total
+
+GREEN ($ pnpm --filter @lootex-core/server test -- core/exception):
+Tests:       23 passed, 23 total
+
+$ e2e/run.sh test tests/17-auth.test.ts tests/23-error-disclosure.test.ts   (stack running the wave-2 build, before this fix)
+RED (17): refuses a request body over 1 MB -> expected 500 to be 413; 23-error-disclosure: 3/3 passed.
+GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 10. ERC-1155 listing with partial fills > sells 3 of 10, then the remaining 7
+   ✓ 12. findings of the model-checking pass > F3: events that only look like Seaport events are ignored
+   ✓ 12. findings of the model-checking pass > F5: a fill whose first handling stopped after the history row is completed on retry
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders
+ ✓ tests/23-error-disclosure.test.ts (3 tests)
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer
+
+================================================================
+# red/account-service.txt
+================================================================
+# Account service (unreviewed area) RED — new spec against BASELINE source
+$ NODE_ENV=test npx jest --runInBand account.service   # in a copy of scratchpad/baseline/apps/server
+    ✕ an unknown username is a 4xx, not a 500 (1 ms)
+    ✕ owners of an unknown asset: none
+    ✕ owners without chainId / contractAddress / tokenId: a 400
+    TypeError: Cannot read properties of null (reading 'toJSON')
+    TypeError: Cannot read properties of null (reading 'id')
+Tests:       3 failed, 3 total
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- account.service
+    ✓ an unknown username is a 4xx, not a 500 (1 ms)
+    ✓ owners of an unknown asset: none (1 ms)
+    ✓ owners without chainId / contractAddress / tokenId: a 400
+Tests:       3 passed, 3 total
+
+================================================================
+# red/asset-contract-standard.txt
+================================================================
+# syncAssetOnChain review: ERC-20 recorded as ERC-721 — RED (new spec against BASELINE collection-dao.ts)
+$ NODE_ENV=test npx jest --runInBand collection-dao.contract-type   # copy of scratchpad/baseline/apps/server
+    ✕ an ERC-20 (balanceOf(address) answers, no ERC-165) gets no contract row (3 ms)
+    ✕ a caller-supplied or probed type never overrides the declared one (1 ms)
+    ✕ a declared ERC-721 is stored as ERC721 (1 ms)
+    Received promise resolved instead of rejected
+    Expected: ObjectContaining {"schemaName": "ERC1155"}
+    Received: {"address": "0x00000000000000000000000000000000000000cc", "blockchainId": "b1", "chainId": "1868", "name": "n", "schemaName": "ERC721", "symbol": "s", "totalSupply": 1}
+Tests:       3 failed, 3 total
+
+## GREEN
+$ pnpm --filter @lootex-core/server test -- collection-dao.contract-type
+    ✓ an ERC-20 (balanceOf(address) answers, no ERC-165) gets no contract row (5 ms)
+    ✓ a caller-supplied or probed type never overrides the declared one
+    ✓ a declared ERC-721 is stored as ERC721
+Tests:       3 passed, 3 total
+
+================================================================
+# red/e2e21-all-assets.txt
+================================================================
+# GET collections/:slug/all-assets 500 on every request — RED: new DB test against BASELINE collection.service.ts (scratch copy, e2e Postgres)
+    TypeError: Cannot read properties of undefined (reading 'push')
+    ✕ a page of assets with their holders, no error (44 ms)
+    TypeError: Cannot read properties of undefined (reading 'push')
+Tests:       1 failed, 1 total
+
+## GREEN
+$ e2e/run.sh db-test -- collection-all-assets
+    ✓ a page of assets with their holders, no error (30 ms)
+Tests:       1 passed, 1 total
+e2e 21 GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders
+
+================================================================
+# red/e2e21-explore-assets-test-isVerified.txt
+================================================================
+RED: scripts/verify.sh --browser --label review-fixes-3 (first full run), stage e2e, e2e/tests/21-hostile-input.test.ts
+    at startTests (file:///Users/dtsneg/orca/workspaces/lootex-core/conch/node_modules/.pnpm/@vitest+runner@2.1.9/node_modules/@vitest/runner/dist/index.js:1271:3)
+   × 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test 615ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 126 passed (127)
++     "[456d7d31-1e1f-410b-bd28-bdf1be14730f] GET /api/v3/explore/assets/test 500: SequelizeDatabaseError: column ae.collection_is_verified does not exist",
++     "[4d0126d0-513a-44bf-843e-5491d814264a] GET /api/v3/explore/assets/test 500: SequelizeDatabaseError: column ae.collection_is_verified does not exist",
++     "[976e572e-2253-4cce-aec1-5951e0b18d6d] GET /api/v3/explore/assets/test 500: SequelizeDatabaseError: column ae.collection_is_verified does not exist",
+
+Cause: explore.service.ts filtered on ae.collection_is_verified (no such column; pre-existing, also at baseline line 554). Fixed: c.is_verified (collections is joined).
+GREEN: see e2e.log of the final verify run in this folder (21-hostile-input all routes pass)
+
+================================================================
+# red/e2e21-explore.txt
+================================================================
+# explore/assets/test keywords, explore/assets/simple isVerified / excludeUsername — RED: new DB test against BASELINE explore.service.ts (scratch copy, e2e Postgres)
+    ✕ explore/assets/test with keywords (14 ms)
+    ✕ explore/assets/simple with isVerified / excludeUsername / username / walletAddress (7 ms)
+    +   "column ae.asset_name does not exist ::  select ae.asset_id as id from asset_extra ae left join collections c on c.id = ae.collection_id where ae.chain_id = :chainId and (lower(ae.asset_name) 
+    +   "threw: column ae.asset_name does not exist",
+    +   "missing FROM-clause entry for table \"c\" ::  select ae.asset_id as id from asset_extra ae  where ae.chain_id = :chainId and c.is_verified = :isVerified limit :limit offset :offset",
+    +   "threw: missing FROM-clause entry for table \"c\"",
+    +   "Named replacement \":excludeUsername\" has no entry in the replacement map. :: with ids as (select aea.asset_id as id from asset_as_eth_account aea inner join user_wallets uw on aea.owner_add
+    +   "threw: Named replacement \":excludeUsername\" has no entry in the replacement map.",
+    +   "syntax error at or near \"limit\" ::  select ae.asset_id as id from asset_extra ae  where  limit :limit offset :offset",
+    +   "threw: syntax error at or near \"limit\"",
+Tests:       2 failed, 2 total
+
+## GREEN
+$ e2e/run.sh db-test -- explore-hostile
+    ✓ explore/assets/test with keywords (17 ms)
+    ✓ explore/assets/simple with isVerified / excludeUsername / username / walletAddress (9 ms)
+Tests:       2 passed, 2 total
+e2e 21 GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders

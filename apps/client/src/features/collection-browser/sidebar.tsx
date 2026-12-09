@@ -30,7 +30,13 @@ import { useQuery } from '@tanstack/react-query';
 import type { TraitValue } from '@/sdk/exports/api/endpoints/collection';
 import type { LootexCollection } from '@/sdk/exports/collection';
 import { XIcon } from 'lucide-react';
+import { useState } from 'react';
 import { useUiStore } from './browser-store';
+import {
+  ORDER_STATUS_OPTIONS,
+  personalCollectionsQueryParams,
+  traitSelectionProblem,
+} from './query-params';
 import { useSearch } from './search';
 
 const Collections = ({ accountAddress }: { accountAddress?: string }) => {
@@ -38,13 +44,12 @@ const Collections = ({ accountAddress }: { accountAddress?: string }) => {
   const { data } = useQuery({
     queryKey: ['account-collections', accountAddress],
     queryFn: () =>
-      apiClient.collections.personal({
-        // @ts-ignore
-        walletAddress: accountAddress ?? '',
-        page: 1,
-        limit: 20,
-        chainId: defaultChain.id,
-      }),
+      apiClient.collections.personal(
+        personalCollectionsQueryParams({
+          walletAddress: accountAddress ?? '',
+          chainId: defaultChain.id,
+        }),
+      ),
     enabled: !!accountAddress,
   });
 
@@ -105,18 +110,17 @@ const Status = () => {
           }
         }}
       >
-        <div className="flex items-center gap-2 justify-between cursor-pointer">
-          <RadioGroupItem value="all" id="all" />
-          <Label htmlFor="all" className="flex-1 cursor-pointer">
-            All
-          </Label>
-        </div>
-        <div className="flex items-center gap-2 justify-between cursor-pointer">
-          <RadioGroupItem value="listing" id="listing" />
-          <Label htmlFor="listing" className="flex-1 cursor-pointer">
-            Buy Now
-          </Label>
-        </div>
+        {ORDER_STATUS_OPTIONS.map((option) => (
+          <div
+            key={option.value}
+            className="flex items-center gap-2 justify-between cursor-pointer"
+          >
+            <RadioGroupItem value={option.value} id={option.value} />
+            <Label htmlFor={option.value} className="flex-1 cursor-pointer">
+              {option.label}
+            </Label>
+          </div>
+        ))}
       </RadioGroup>
     </div>
   );
@@ -125,7 +129,7 @@ const Status = () => {
 const PriceRange = ({ collection }: { collection?: LootexCollection }) => {
   const { search, setSearch, setSearchParam } = useSearch();
 
-  const defaultSymbol = collection?.priceSymbol || 'ETH';
+  const defaultSymbol = collection?.priceSymbol || defaultChain.nativeCurrency.symbol;
   const symbol = search.priceSymbol || defaultSymbol;
 
   return (
@@ -134,6 +138,8 @@ const PriceRange = ({ collection }: { collection?: LootexCollection }) => {
       <div className="flex gap-2">
         <Input
           type="number"
+          min={0}
+          step="any"
           placeholder="Min"
           value={search.priceMin ?? ''}
           onChange={(e) => {
@@ -155,6 +161,8 @@ const PriceRange = ({ collection }: { collection?: LootexCollection }) => {
         />
         <Input
           type="number"
+          min={0}
+          step="any"
           placeholder="Max"
           value={search.priceMax ?? ''}
           onChange={(e) => {
@@ -281,6 +289,7 @@ export const Sidebar = ({
 }) => {
   const { search, setSearchParam } = useSearch();
   const { setIsSidebarOpen } = useUiStore();
+  const [traitProblem, setTraitProblem] = useState<string | undefined>();
 
   const { data } = useQuery({
     queryKey: ['traits', collection?.slug],
@@ -321,8 +330,18 @@ export const Sidebar = ({
           <Traits
             traits={data.traits}
             params={search.traits ?? []}
-            onChange={(nextParams) => setSearchParam('traits', nextParams)}
+            onChange={(nextParams) => {
+              // X20: a selection the API would refuse is not applied
+              const problem = traitSelectionProblem(nextParams);
+              setTraitProblem(problem);
+              if (!problem) setSearchParam('traits', nextParams);
+            }}
           />
+          {traitProblem && (
+            <p role="alert" className="text-sm text-destructive">
+              {traitProblem}
+            </p>
+          )}
         </>
       )}
       {accountAddress && (

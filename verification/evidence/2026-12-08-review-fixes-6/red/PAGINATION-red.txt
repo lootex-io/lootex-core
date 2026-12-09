@@ -1,0 +1,42 @@
+# pagination defaults red: pnpm --filter @lootex-core/server test -- pagination-defaults (PAGINATION_DEFAULTS added first, QueryPage and the DTOs unchanged), Tue Dec  8 08:55:15 CST 2026
+    ✓ finds the paginated request DTOs (1 ms)
+    ✕ GetAccountsQueryDTO (AccountController.getAssetOwners): absent page / limit are page 1, limit 20 (3 ms)
+    ✓ GetAccountsQueryDTO: an invalid page / limit is still refused (2 ms)
+    ✕ AssetListQueryDTO (AssetController.getAssets): absent page / limit are page 1, limit 20
+    ✓ AssetListQueryDTO: an invalid page / limit is still refused (1 ms)
+    ✕ GetAssetsByUsernameQueryDTO (AssetController.getAssetsByUsername): absent page / limit are page 1, limit 20
+    ✓ GetAssetsByUsernameQueryDTO: an invalid page / limit is still refused (1 ms)
+    ✕ CollectionListQueryDTO (CollectionController.collectionList): absent page / limit are page 1, limit 20
+    ✓ CollectionListQueryDTO: an invalid page / limit is still refused (1 ms)
+    ✕ keywordsBaseQueryDTO (CollectionController.getPersonalCollections): absent page / limit are page 1, limit 20
+    ✓ keywordsBaseQueryDTO: an invalid page / limit is still refused (1 ms)
+    ✕ GetTradingBoardDTO (CollectionController.getTradingBoard): absent page / limit are page 1, limit 20
+    ✓ GetTradingBoardDTO: an invalid page / limit is still refused
+    ✕ CollectionAssetsDTO (CollectionController.getCollectionAssets): absent page / limit are page 1, limit 20
+    ✓ CollectionAssetsDTO: an invalid page / limit is still refused
+    ✕ ContractAssetsQueryDTO (ContractController.getContractAssets): absent page / limit are page 1, limit 20
+    ✓ ContractAssetsQueryDTO: an invalid page / limit is still refused (1 ms)
+    ✕ collectionQueryDTO (ExploreController.getCollections): absent page / limit are page 1, limit 20
+    ✓ collectionQueryDTO: an invalid page / limit is still refused (1 ms)
+    ✕ keywordsAssetsQueryDTO (ExploreController.assets): absent page / limit are page 1, limit 20
+    ✓ keywordsAssetsQueryDTO: an invalid page / limit is still refused (1 ms)
+    ✕ GetOrderDTO (OrderController.getSeaportOrder): absent page / limit are page 1, limit 20
+    ✓ GetOrderDTO: an invalid page / limit is still refused (3 ms)
+    ✕ GetOrderHistoryDTO (OrderController.getSeaportOrderHistory): absent page / limit are page 1, limit 20
+    ✓ GetOrderHistoryDTO: an invalid page / limit is still refused (2 ms)
+    ✕ GetAccountOrderReceiveDTO (OrderController.getAccountReceived): absent page / limit are page 1, limit 20
+    ✓ GetAccountOrderReceiveDTO: an invalid page / limit is still refused (1 ms)
+  ● page / limit are optional with the documented defaults › GetAccountsQueryDTO (AccountController.getAssetOwners): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › AssetListQueryDTO (AssetController.getAssets): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › GetAssetsByUsernameQueryDTO (AssetController.getAssetsByUsername): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › CollectionListQueryDTO (CollectionController.collectionList): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › keywordsBaseQueryDTO (CollectionController.getPersonalCollections): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › GetTradingBoardDTO (CollectionController.getTradingBoard): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › CollectionAssetsDTO (CollectionController.getCollectionAssets): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › ContractAssetsQueryDTO (ContractController.getContractAssets): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › collectionQueryDTO (ExploreController.getCollections): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › keywordsAssetsQueryDTO (ExploreController.assets): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › GetOrderDTO (OrderController.getSeaportOrder): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › GetOrderHistoryDTO (OrderController.getSeaportOrderHistory): absent page / limit are page 1, limit 20
+  ● page / limit are optional with the documented defaults › GetAccountOrderReceiveDTO (OrderController.getAccountReceived): absent page / limit are page 1, limit 20
+Tests:       13 failed, 14 passed, 27 total

@@ -9,10 +9,15 @@ import { defaultChain } from '@/lib/wagmi';
 import { useItemsQuery } from '@/lib/use-items-query';
 import { cn } from '@/lib/utils';
 import type { LootexCollection } from '@/sdk/exports/collection';
-import type { LootexOrder } from '@/sdk/exports/order';
+import {
+  type LootexOrder,
+  orderUnits,
+  sortOffersByNet,
+} from '@/sdk/exports/order';
 import { ChartBarBigIcon, ListIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useConnection } from 'wagmi';
+import { collectionOffersQueryParams } from '../query-params';
 import { columns } from './columns';
 
 export const Offers = ({
@@ -29,22 +34,11 @@ export const Offers = ({
   const { address } = useConnection();
   const account = address ? { address } : undefined;
 
-  const params = {
+  const params = collectionOffersQueryParams({
     chainId: defaultChain.id,
     contractAddress: collection?.contractAddress,
-    category: 'OFFER',
-    offerType: 'Collection',
-    isFillable: true,
-    isExpired: false,
-    isCancelled: false,
-    sortBy: [
-      ['perPrice', 'DESC'],
-      ['endTime', 'ASC'],
-    ],
-    limit: 20,
-    page: 1,
-    ...(showMyOffers && account && { offerer: account.address }),
-  };
+    offerer: showMyOffers ? account?.address : undefined,
+  });
 
   const itemsQuery = useItemsQuery<
     typeof apiClient.orders.getOrders,
@@ -58,11 +52,11 @@ export const Offers = ({
   });
   const aggregatedOrders = useMemo(() => {
     return Object.entries(
-      itemsQuery.items?.reduce(
+      // groups in the order the seller is paid (net per unit, decision 6)
+      sortOffersByNet(itemsQuery.items ?? []).reduce(
         (acc, order) => {
-          const availableAmount = Number(
-            order.seaportOrder.parameters.consideration[0].availableAmount
-          );
+          // from the checked shape (S2); a refused shape counts nothing
+          const availableAmount = Number(orderUnits(order)?.available ?? 0n);
           const price = Number(order.perPrice);
           const symbol = order.priceSymbol;
 
@@ -136,7 +130,7 @@ export const Offers = ({
       {viewMode === 'all-offers' ? (
         <DataTable
           columns={columns}
-          data={itemsQuery.items ?? []}
+          data={sortOffersByNet(itemsQuery.items ?? [])}
           className="flex-1 min-h-0"
           isLoading={itemsQuery.isLoading}
           skeletonRows={10}

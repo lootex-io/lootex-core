@@ -1,0 +1,74 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js
+
+PASS src/common/utils/run-exclusive.dbtest.ts (5.335 s)
+[95m[Nest] 48044  - [39m12/08/2026, 4:56:37 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 48044  - [39m12/08/2026, 4:56:37 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 1 asset(s), 0 collection(s) for orders started in (1796673397, 1796676997][39m
+[95m[Nest] 48044  - [39m12/08/2026, 4:56:37 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+PASS src/tasks/order-sync/order-sync-started.dbtest.ts
+[95m[Nest] 48044  - [39m12/08/2026, 4:56:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder found 0 assets to update[39m
+[95m[Nest] 48044  - [39m12/08/2026, 4:56:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95mrecomputeStartedOrders: 1 asset(s), 0 collection(s) for orders started in (1796676997, 1796677000][39m
+[95m[Nest] 48044  - [39m12/08/2026, 4:56:40 AM [95m  DEBUG[39m [38;5;3m[OrderTasksService] [39m[95m_checkExtraOrder - [] logRunDuration : 0 s[39m
+PASS src/core/dao/best-collection-offer.dbtest.ts
+PASS src/api/v3/order/order-list-filter.dbtest.ts
+PASS src/core/order-state/order-state.service.dbtest.ts
+PASS src/core/dao/asset-extra-dao.dbtest.ts
+PASS src/api/v3/order/order-page-tiebreak.dbtest.ts
+PASS src/api/v3/collection/collection-holder-filter.dbtest.ts
+[31m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [31m  ERROR[39m [38;5;3m[OrderShapeSweepService] [39m[31morder shape sweep ABORTED: no supported currency is configured for chain 1868: every order would fail; nothing checked or changed[39m
+[31m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [31m  ERROR[39m [38;5;3m[OrderShapeSweepService] [39m[31morder shape sweep ABORTED: 1 of 2 open order(s) fail the shape check (50.00 %; by rule {"zone":1}; legacy rows 1) exceeds ORDER_SHAPE_SWEEP_MAX_SHARE 0.05: share too high, nothing marked shape_failing, nothing invalidated (enforce); sample:
+  0x5fbd2ee720aab3cf3d2a7a325780b2d52f3837e367e9487b64d34f667ceaac47 [zone, legacy] zone must be the zero address[39m
+[31m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [31m  ERROR[39m [38;5;3m[OrderShapeSweepService] [39m[31morder shape sweep ABORTED: no supported currency is configured for chain 1868: every order would fail; nothing checked or changed[39m
+[31m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [31m  ERROR[39m [38;5;3m[OrderShapeSweepService] [39m[31morder shape sweep ABORTED: no supported currency is configured for chain 1868: every order would fail; nothing checked or changed[39m
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder 0xce22679f0a202f9e20f6977fc4d88f2852b698d88dfe1c3b141099fee6e60079 fails the shape check (zone: zone must be the zero address): invalidating it[39m
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder 0x44761ae6f675c8bbd128b67b1e185176aafb1ab47c1388e216a893be8c6be9c2 fails the shape check (zone: zone must be the zero address): invalidating it[39m
+[32m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [32m    LOG[39m [38;5;3m[OrderShapeSweepService] [39m[32morder shape sweep (enforce): 2 of 3 open order(s) fail the shape check (66.67 %; by rule {"zone":2}; legacy rows 2); 2 shape_failing mark(s) changed; 2 order(s) invalidated[39m
+[32m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [32m    LOG[39m [38;5;3m[OrderShapeSweepService] [39m[32morder shape sweep (enforce): 0 of 1 open order(s) fail the shape check (0.00 %; by rule {}; legacy rows 0); 0 shape_failing mark(s) changed[39m
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder shape sweep DRY-RUN: 1 of 2 open order(s) fail the shape check (50.00 %; by rule {"zone":1}; legacy rows 1); failing orders are marked shape_failing (hidden from the book, state unchanged; 1 shape_failing mark(s) changed); none invalidated (ORDER_SHAPE_SWEEP=enforce invalidates them); sample:
+  0x1382e72fbf140c17a0cbcc4602e895fb246e12862c86e6f26a89458c880c50b9 [zone, legacy] zone must be the zero address[39m
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder 0xc7947e5cb8eb7466c9bbda855bd5bfa4aa0b10d58175017092bda526800ef0fc fails the shape check (quantity-multiple: consideration[0] is not a multiple of the quantity): invalidating it[39m
+[32m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [32m    LOG[39m [38;5;3m[OrderShapeSweepService] [39m[32morder shape sweep (enforce): 1 of 2 open order(s) fail the shape check (50.00 %; by rule {"quantity-multiple":1}; legacy rows 0); 1 shape_failing mark(s) changed; 1 order(s) invalidated[39m
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder shape sweep DRY-RUN: 1 of 2 open order(s) fail the shape check (50.00 %; by rule {"zone":1}; legacy rows 1); failing orders are marked shape_failing (hidden from the book, state unchanged; 2 shape_failing mark(s) changed); none invalidated (ORDER_SHAPE_SWEEP=enforce invalidates them); sample:
+  0xa007f41ce51c81fe72303b67e0907f5403c0f7cbf85a03575c47905d53fc01bf [zone, legacy] zone must be the zero address[39m
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder shape sweep DRY-RUN: 1 of 2 open order(s) fail the shape check (50.00 %; by rule {"zone":1}; legacy rows 1); failing orders are marked shape_failing (hidden from the book, state unchanged; 0 shape_failing mark(s) changed); none invalidated (ORDER_SHAPE_SWEEP=enforce invalidates them); sample:
+  0xa007f41ce51c81fe72303b67e0907f5403c0f7cbf85a03575c47905d53fc01bf [zone, legacy] zone must be the zero address[39m
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33morder shape sweep DRY-RUN: 1 of 2 open order(s) fail the shape check (50.00 %; by rule {"zone":1}; legacy rows 1); failing orders are marked shape_failing (hidden from the book, state unchanged; 1 shape_failing mark(s) changed); none invalidated (ORDER_SHAPE_SWEEP=enforce invalidates them); sample:
+  0xe131632663236b7916bf0fb69b12fbd3693093d0d88d94fffd8f2e1c9dfd7c9b [zone, legacy] zone must be the zero address[39m
+PASS src/core/order-shape/order-shape-sweep.service.dbtest.ts
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33mcollection offer target 0xbc8268c13dedfe97ce2d71a9c3d9e1d92ce5fe52: chain not asked (node down); kept until the next start[39m
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33mcollection offer 0xa076fde7042faf30474f78543d6ded3f338c6434b17493f2b918377184462044 invalidated: 0xed451ca4807d2beea75aedf1b192486eee820b04 is not an NFT collection this marketplace imports (decision 5, 2026-12-08)[39m
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33mcollection offer 0xa55485016cd38b0110d909ceba840bad854f3b599e5e0f8b6027801ce0914c79 invalidated: 0x6c83bcc52d979826d329b41b86270c55adcbd2a8 is not an NFT collection this marketplace imports (decision 5, 2026-12-08)[39m
+[32m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [32m    LOG[39m [38;5;3m[OrderShapeSweepService] [39m[32mcollection offer targets: 4 open collection offer(s) checked, 2 invalidated, 1 not decidable now (chain not answering)[39m
+[33m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [33m   WARN[39m [38;5;3m[OrderShapeSweepService] [39m[33mcollection offer target 0xbc8268c13dedfe97ce2d71a9c3d9e1d92ce5fe52: chain not asked (node down); kept until the next start[39m
+[32m[Nest] 48044  - [39m12/08/2026, 4:56:47 AM [32m    LOG[39m [38;5;3m[OrderShapeSweepService] [39m[32mcollection offer targets: 2 open collection offer(s) checked, 0 invalidated, 1 not decidable now (chain not answering)[39m
+PASS src/api/v3/order/order-cancel-history.dbtest.ts
+PASS src/api/v3/order/order-history-block.dbtest.ts
+PASS src/api/v3/collection/collection-all-assets.dbtest.ts
+PASS src/api/v3/explore/explore-hostile.dbtest.ts
+PASS src/core/dao/order-token-match.dbtest.ts
+PASS src/core/dao/offerable-includes.dbtest.ts
+PASS src/core/dao/collection-order-statistic.dbtest.ts
+PASS src/core/order-state/order-counter.dbtest.ts
+PASS src/api/v3/order/order-sort.dbtest.ts
+PASS src/core/order-state/order-state.review4.dbtest.ts
+PASS src/core/order-shape/net-price.dbtest.ts
+PASS src/core/dao/floor-price.dbtest.ts
+PASS src/core/dao/event-poller.dao.dbtest.ts
+PASS src/api/v3/collection/collection-keyword-search.dbtest.ts
+PASS src/core/dao/event-poller.range-target.dbtest.ts
+PASS src/core/dao/poller-dead-letter-dao.dbtest.ts
+[31m[Nest] 48044  - [39m12/08/2026, 4:56:50 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler Test.readOnly wrote table collections (Create): model Create on collections[39m
+[31m[Nest] 48044  - [39m12/08/2026, 4:56:50 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler Test.readOnly wrote table collections (UPDATE): UPDATE collections SET name = name WHERE slug = 'ro-guard-none'[39m
+[31m[Nest] 48044  - [39m12/08/2026, 4:56:50 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: refreshes handler Test.refresh wrote table asset_extra (UPDATE): UPDATE asset_extra SET asset_id = asset_id WHERE false[39m
+[31m[Nest] 48044  - [39m12/08/2026, 4:56:50 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD log: read-only handler Test.readOnly wrote table collections (UPDATE): UPDATE collections SET name = name WHERE slug = 'ro-guard-none'[39m
+PASS src/common/read-only/read-only-guard.dbtest.ts
+
+Test Suites: 26 passed, 26 total
+Tests:       123 passed, 123 total
+Snapshots:   0 total
+Time:        19.301 s
+Ran all test suites.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.

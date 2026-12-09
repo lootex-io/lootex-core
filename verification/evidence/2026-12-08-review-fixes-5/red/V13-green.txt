@@ -1,0 +1,28 @@
+.                                        |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+.                                        |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/bull-queue" "src/api/v3/explore/proxy" "src/public-endpoints" "src/common/read-only" "src/test-support"
+
+[31m[Nest] 67685  - [39m12/08/2026, 5:31:10 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: refreshes handler Consumer.run (bull job) wrote table seaport_order (UPDATE): UPDATE seaport_order SET status = 1[39m
+[31m[Nest] 67685  - [39m12/08/2026, 5:31:10 AM [31m  ERROR[39m [38;5;3m[JobWrites] [39m[31mConsumer.run (bull job) failed: READ_ONLY_GUARD throw: refreshes handler Consumer.run (bull job) wrote table seaport_order (UPDATE): UPDATE seaport_order SET status = 1[39m
+PASS src/core/bull-queue/refresh-queue.spec.ts
+PASS src/public-endpoints.spec.ts
+PASS src/test-support/handler-writes.spec.ts
+[31m[Nest] 67685  - [39m12/08/2026, 5:31:15 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler GuardedController.findOrCreate wrote table ro_thing (Create): model Create on ro_thing[39m
+[31m[Nest] 67685  - [39m12/08/2026, 5:31:15 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler GuardedController.swallowed wrote table ro_thing (Create): model Create on ro_thing[39m
+[31m[Nest] 67685  - [39m12/08/2026, 5:31:15 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler GuardedController.rawSql wrote table ro_other (UPDATE): WITH moved AS (UPDATE ro_other SET name = 'y' RETURNING id) SELECT * FROM moved[39m
+[31m[Nest] 67685  - [39m12/08/2026, 5:31:15 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler GuardedController.redisLock wrote Redis key lock:x (SET): set lock:x[39m
+[31m[Nest] 67685  - [39m12/08/2026, 5:31:15 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: read-only handler GuardedController.background wrote table ro_other (Create) (background work after the response): model Create on ro_other[39m
+[31m[Nest] 67685  - [39m12/08/2026, 5:31:15 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: refreshes handler GuardedController.refresh wrote more than maxRows=1 rows: 2 rows after: UPDATE "ro_thing" SET "name"=$1 WHERE "name" = $2[39m
+[31m[Nest] 67685  - [39m12/08/2026, 5:31:15 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: refreshes handler GuardedController.refreshOther wrote table ro_other (BulkUpdate): model BulkUpdate on ro_other[39m
+[31m[Nest] 67685  - [39m12/08/2026, 5:31:15 AM [31m  ERROR[39m [38;5;3m[ReadOnlyGuard] [39m[31mREAD_ONLY_GUARD throw: refreshes handler GuardedController.refreshUndeclared wrote table ro_thing (BulkUpdate): model BulkUpdate on ro_thing[39m
+PASS src/common/read-only/read-only-guard.spec.ts
+PASS src/api/v3/explore/proxy/explore-queue.spec.ts
+PASS src/common/read-only/u16-read-only-body.spec.ts
+
+Test Suites: 6 passed, 6 total
+Tests:       57 passed, 57 total
+Snapshots:   0 total
+Time:        7.502 s
+Ran all test suites matching /src\/core\/bull-queue|src\/api\/v3\/explore\/proxy|src\/public-endpoints|src\/common\/read-only|src\/test-support/i.

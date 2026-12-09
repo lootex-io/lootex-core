@@ -1,0 +1,54 @@
+# RED, U21: e2e 23 (new U21 case) against the BASELINE e2e stack (server built before this round), 2026-12-08 03:03 local
+# command: e2e/run.sh test tests/23-error-disclosure.test.ts
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ❯ tests/23-error-disclosure.test.ts (6 tests | 1 failed) 21195ms
+   ✓ error answers disclose nothing (T2 / B2) > the RPC endpoint down: no URL, node text or error object in any answer 11342ms
+   × error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL 9753ms
+     → expected { notRun: [], leaks: [ …(37) ] } to deeply equal { notRun: [], leaks: [] }
+     → API answers disclosed internals (e2e/helpers/response-guard.ts):
+23-error-disclosure.test.ts > error answers disclose nothing (T2 / B2) > U21: every chain-reading path runs during the outage and no log of any process carries the key or a node URL: POST http://localhost:12999/api/v3/orders/certification -> 201: [0].certification.debug: a "debug" field carries "asset not find, ": expected [ { …(6) } ] to deeply equal []
+7:     → expected { notRun: [], leaks: [ …(37) ] } to deeply equal { notRun: [], leaks: [] }
+14:AssertionError: expected { notRun: [], leaks: [ …(37) ] } to deeply equal { notRun: [], leaks: [] }
+54:+     "lootex-e2e-event-poller-1: [19:03:57.263] WARN (1): chain 1868 RPC Error: processing response error (body=\"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":42,\\\"error\\\":{\\\"code\\\":-32000,\\\"message\\\":\\\"node down at https://rpc.example/v2/E2EKEY0123 (apikey=E2EKEY0123)\\\"}}\", error={\"code\":-32000}, requestBody=\"{\\\"method\\\":\\\"eth_getBlockByNumber\\\",\\\"params\\\":[\\\"latest\\\",false],\\\"id\\\":42,\\\"jsonrpc\\\":\\\"2.0\\\"}\", requestMethod=\"POST\", url=\"http://rpc
+56:+     "lootex-e2e-event-poller-nft-transfer-1: [19:03:52.475] WARN (1): NFT_Transfer_soneium: second read of a block range failed (1 time(s) in a row), the final checkpoint waits: eth_getBlockByNumber 31768044-31768048: node down at https://rpc.example/v2/E2EKEY0123 (apikey=E2EKEY0123) (code -32000)",
+57:+     "lootex-e2e-event-poller-nft-transfer-1: [19:03:57.486] WARN (1): chain 1868 RPC Error: processing response error (body=\"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":42,\\\"error\\\":{\\\"code\\\":-32000,\\\"message\\\":\\\"node down at https://rpc.example/v2/E2EKEY0123 (apikey=E2EKEY0123)\\\"}}\", error={\"code\":-32000}, requestBody=\"{\\\"method\\\":\\\"eth_getBlockByNumber\\\",\\\"params\\\":[\\\"latest\\\",false],\\\"id\\\":42,\\\"jsonrpc\\\":\\\"2.0\\\"}\", requestMethod=\"POST\", url
+60:    "notRun": Array [],
+66:    350|       expect({ notRun: missing, leaks }).toEqual({ notRun: [], leaks: …
+(+ 30 more lines: RpcHandlerService switchRpcIndex ... : http://rpc-proxy:8545/api|poller|nft — the configured RPC URL with its path)
+
+# GREEN: not yet run (needs a server rebuild, coordinator)
++     "lootex-e2e-backend-api-1: [19:03:51.906] WARN (1): getBestCollectionOffer: revalidate f4a6b205-ba0a-47e0-b341-76008e8a6c79: chain read getOrderStatus on 0xa313d4f11e69a320a68167e7aafacea8f3413593 failed: eth_call getOrderStatus on 0xa313d4f11e69a320a68167e7aafacea8f3413593: missing revert dat
+
+## RED, U21 unit (apps/server/src/core/log/u21-log-redaction.spec.ts, 'the logger path' cases run against the BASELINE AppLogger + baseline nestjs-pino settings, temporary copy, removed)
+FAIL src/core/log/zz-red.spec.ts
+  U21 log redaction (BASELINE logger: core/log/app-log.ts and the nestjs-pino settings of the baseline)
+    ○ skipped the raw errors do carry the keys (else this test proves nothing)
+    ○ skipped redactText: URLs to host, key parameters, configured secrets
+    ○ skipped redactForLog: ethers v5 errors (call exception, server error) and nested fields
+    ○ skipped redactForLog: viem errors (url, details, metaMessages, cause chain)
+    ○ skipped redactForLog: plain objects, headers, cycles
+    the logger path (LoggerModule + loggerParams + AppLogger)
+      ✕ every way of logging is redacted (production settings) (88 ms)
+      ✕ every way of logging is redacted (development settings) (12 ms)
+  ● U21 log redaction (BASELINE logger: core/log/app-log.ts and the nestjs-pino settings of the baseline) › the logger path (LoggerModule + loggerParams + AppLogger) › every way of logging is redacted (production settings)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  -  1
+    + Received  + 62
+    - Array []
+    + Array [
+    +   "SECRETKEY0123abc",
+    +   "E2EKEY0123",
+    +   "https://links.ethers.org/v5-errors-CALL_EXCEPTION",
+    +   "https://rpc.example/v2/E2EKEY0123",
+    +   "http://127.0.0.1:54978/v2/SECRETKEY0123abc",
+    +   "https://links.ethers.org/v5-errors-CALL_EXCEPTION",
+    +   "https://rpc.example/v2/E2EKEY0123",
+    +   "http://127.0.0.1:54978/v2/SECRETKEY0123abc",
+    +   "https://links.ethers.org/v5-errors-CALL_EXCEPTION",
+    +   "https://rpc.example/v2/E2EKEY0123",
+    +   "http://127.0.0.1:54978/v2/SECRETKEY0123abc",
+    +   "https://rpc.example/v2/E2EKEY0123",
+## GREEN, U21 unit (current tree): pnpm --filter @lootex-core/server test -- src/core/log/u21
+PASS src/core/log/u21-log-redaction.spec.ts — 7 passed (both 'logger path' cases included)

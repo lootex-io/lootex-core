@@ -1,0 +1,4 @@
+# upgrade cell, real stack: the as-found server left 50 cached answers in the state store; after the rebuild the API start deleted them
+before: 50 CacheOrQueue answers in redis (state store)
+API log: [03:49:46.573] INFO (1): RedisRoles upgrade: 50 cached answer(s) of the old single-Redis layout deleted from the state store (they are cached in redis-cache from now on)
+after: 0

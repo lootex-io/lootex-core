@@ -8,6 +8,7 @@ import dynamic from 'next/dynamic';
 import { Image } from '@/components/image';
 import useMimeType from '@/hooks/use-mime-type';
 import { getCloudfrontUrl, getImageUrl } from '@/lib/image';
+import { safeUrl } from '@/utils/safe-url';
 
 const ReactPlayer = dynamic(() => import('react-player/lazy'), { ssr: false });
 
@@ -94,7 +95,7 @@ const AssetViewer = ({
           <ReactPlayer
             width="100%"
             height="100%"
-            url={src}
+            url={safeUrl(src)}
             loop
             muted
             playsinline

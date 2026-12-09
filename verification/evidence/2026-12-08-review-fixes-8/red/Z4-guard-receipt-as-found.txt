@@ -1,0 +1,30 @@
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "EventPollerService.*: EventPollerService.setEvmPollTasks > EventPollerService.evmPoll > EventPollerService.pollRound > EventPollerService.retryRequeued > EventPollerService.handleEvent > EventPollerService.applyEvent > OrderService.handleOrderFulfilledEvent > OrderService.buildFulfilledOrderHistory > (function) -> GatewayService.getTransactionReceipt (@Cacheable) (api/v3/order/order.service.ts:3204)",
+    +   "OrderService.syncSeaportOrderByTxHash: OrderService.syncSeaportOrderByTxHash -> GatewayService.getTransactionReceipt (@Cacheable) (api/v3/order/order.service.ts:2540)",
+    +   "OrderService.syncSeaportOrderByTxHash: OrderService.syncSeaportOrderByTxHash > OrderService.handleOrderFulfilledEvent > OrderService.buildFulfilledOrderHistory > (function) -> GatewayService.getTransactionReceipt (@Cacheable) (api/v3/order/order.service.ts:3204)",
+    + ]
+
+      290 |
+      291 |   it('nothing reachable from an authorisation check or a state decision is @Cacheable / @CacheOrQueue / @WaitAndCache or a response cache read', () => {
+    > 292 |     expect(allHits.filter((h) => !exemptionOf(h)).map(show)).toEqual([]);
+          |                                                              ^
+      293 |   });
+      294 |
+      295 |   it('every exemption still matches a hit (no stale exemption)', () => {
+
+      at Object.<anonymous> (core/order-state/decision-reads-uncached.review8.spec.ts:292:62)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 passed, 5 total
+Snapshots:   0 total
+Time:        3.366 s, estimated 4 s
+Ran all test suites matching /decision-reads-uncached/i.
+/Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @lootex-core/server@0.0.1 test: `NODE_ENV=test jest --runInBand "decision-reads-uncached"`
+Exit status 1

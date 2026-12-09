@@ -1,0 +1,13 @@
+# review6 dbtest green (X2, X17, X18, 0043)
+PASS src/core/order-state/order-state.review6.dbtest.ts
+  review 6: pinned reads, chain-time settle, parked = hidden, junk-address quarantine (Postgres)
+    ✓ X2: the re-derivation reads at or past the creation-time reads; a node behind them decides nothing (37 ms)
+    ✓ X17: settled is counted in chain time from the creation-time counter read, not from created_at (16 ms)
+    ✓ X18: an order whose side re-derivation is parked is not offerable while parked, offerable again once resolved (43 ms)
+    ✓ 0043: an open order quarantined for an address that is not an address is invalidated at start, once (16 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        1.943 s, estimated 2 s
+Ran all test suites matching /order-state.review6/i.

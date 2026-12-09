@@ -1,0 +1,45 @@
+apps/server                              |  WARN  The field "pnpm" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "pnpm" at the root of the workspace instead.
+apps/server                              |  WARN  The field "resolutions" was found in /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server/package.json. This will not take effect. You should configure "resolutions" at the root of the workspace instead.
+
+> @lootex-core/server@0.0.1 test /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand "src/core/log/v2-redact-linear-time.spec.ts"
+
+PASS src/core/log/v2-redact-linear-time.spec.ts
+  V2: the log redactor takes linear time on any input
+    ✓ redactText / redactLine / redactForLog: one letter (8 ms)
+    ✓ redactText / redactLine / redactForLog: dotted words (a.a.a.) (6 ms)
+    ✓ redactText / redactLine / redactForLog: JSON key of dotted words (5 ms)
+    ✓ redactText / redactLine / redactForLog: colons (11 ms)
+    ✓ redactText / redactLine / redactForLog: at signs (5 ms)
+    ✓ redactText / redactLine / redactForLog: percents (4 ms)
+    ✓ redactText / redactLine / redactForLog: slashes (4 ms)
+    ✓ redactText / redactLine / redactForLog: backslashes (12 ms)
+    ✓ redactText / redactLine / redactForLog: escaped quotes (11 ms)
+    ✓ redactText / redactLine / redactForLog: mixed separators (5 ms)
+    ✓ redactText / redactLine / redactForLog: whitespace run (10 ms)
+    ✓ redactText / redactLine / redactForLog: scheme without body (4 ms)
+    ✓ redactText / redactLine / redactForLog: long scheme then URL (5 ms)
+    ✓ redactText / redactLine / redactForLog: long host (10 ms)
+    ✓ redactText / redactLine / redactForLog: long userinfo (many @) (5 ms)
+    ✓ redactText / redactLine / redactForLog: many URLs (13 ms)
+    ✓ redactText / redactLine / redactForLog: credential name, no value (5 ms)
+    ✓ redactText / redactLine / redactForLog: credential name then spaces (6 ms)
+    ✓ redactText / redactLine / redactForLog: credential name, spaces, colon (3 ms)
+    ✓ redactText / redactLine / redactForLog: quoted credential names (9 ms)
+    ✓ redactText / redactLine / redactForLog: escaped quoted credential names (10 ms)
+    ✓ redactText / redactLine / redactForLog: unterminated quoted value (3 ms)
+    ✓ redactText / redactLine / redactForLog: query keys without values (5 ms)
+    ✓ redactText / redactLine / redactForLog: Bearer runs (5 ms)
+    ✓ redactText / redactLine / redactForLog: JWT-like prefixes (5 ms)
+    ✓ redactText / redactLine / redactForLog: JWT-like dots (4 ms)
+    ✓ redactText / redactLine / redactForLog: PEM headers without end (4 ms)
+    ✓ redactText / redactLine / redactForLog: digits and dots (5 ms)
+    ✓ redactText / redactLine / redactForLog: brackets (query lists) (3 ms)
+    ✓ redactText / redactLine / redactForLog: percent-encoded brackets (3 ms)
+    ✓ the exception filter: a whitelist error naming a 1 MB key (7 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       31 passed, 31 total
+Snapshots:   0 total
+Time:        1.327 s
+Ran all test suites matching /src\/core\/log\/v2-redact-linear-time.spec.ts/i.

@@ -1,5 +1,6 @@
 import type { Account } from '../../account/types';
 import type { Asset } from '../../asset/types';
+import { apiPath } from '../path';
 import type { createRequest } from '../request';
 
 import type { GetAssetsParams, GetAssetsResponse } from './asset';
@@ -8,12 +9,6 @@ import type {
   GetCollectionsResponse,
 } from './collection';
 import type { PaginatedParams, PaginatedResponse } from './utils';
-
-export type GetAccountsParams = PaginatedParams<{
-  keywords?: string;
-}>;
-export type GetAccountsResponse = PaginatedResponse<Account, 'accounts'>;
-
 
 export type ExploreDailyAssetsResponse = {
   items: Asset[];
@@ -31,28 +26,21 @@ export const createExploreEndpoints = (
   assets: (params: GetAssetsParams) => {
     return request<GetAssetsResponse>({
       method: 'GET',
-      path: '/v3/explore/assets',
+      path: apiPath('v3', 'explore', 'assets'),
       query: params,
     });
   },
   collections: (params: Partial<GetCollectionsParams>) => {
     return request<GetCollectionsResponse>({
       method: 'GET',
-      path: '/v3/explore/collections',
-      query: params,
-    });
-  },
-  accounts: (params: GetAccountsParams) => {
-    return request<GetAccountsResponse>({
-      method: 'GET',
-      path: '/v3/explore/users',
+      path: apiPath('v3', 'explore', 'collections'),
       query: params,
     });
   },
   dailyAssets: () => {
     return request<ExploreDailyAssetsResponse>({
       method: 'GET',
-      path: '/v3/explore/assets-by-daily',
+      path: apiPath('v3', 'explore', 'assets-by-daily'),
     });
   },
 });

@@ -1,0 +1,6 @@
+VIOLATED  AssetOwnership  O6_NoParkedOwnerEvent  (trace: specs/out/asfound-only-ownerOneRow/AssetOwnership.O6_NoParkedOwnerEvent.trace.out)
+VIOLATED  AssetOwnership  O5_OneOwnerRow  (trace: specs/out/asfound-only-ownerOneRow/AssetOwnership.O5_OneOwnerRow.trace.out)
+HELD      AssetOwnership  TypeOK  | 801 states generated, 460 distinct states found, 0 states left on queue. | Finished in 00s at (2026-12-08 11:04:05)
+VIOLATED  AssetOwnership.live  L_OwnerConverges  (trace: specs/out/asfound-only-ownerOneRow/AssetOwnership.live.L_OwnerConverges.trace.out)
+
+Summary written to specs/out/asfound-only-ownerOneRow/summary.txt

@@ -1,0 +1,13 @@
+(node:5511) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:5520) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+  ✓  1 e2e/browser/flows.spec.ts:153:7 › browser flows › a. creator fee: the collection owner sets 5% and a new listing pays it (9.7s)
+  ✓  2 e2e/browser/flows.spec.ts:245:7 › browser flows › b. ERC-1155: the buyer takes 3 of a 10-unit listing (4.0s)
+  ✓  3 e2e/browser/flows.spec.ts:275:7 › browser flows › c. core trade: list from the asset page, buy from the asset page (8.1s)
+  ✓  4 e2e/browser/flows.spec.ts:311:7 › browser flows › d. S3: an offer on a profile page never opens the purchase modal; the holder accepts it (10.5s)
+
+  4 passed (34.1s)

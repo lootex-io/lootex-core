@@ -37,12 +37,19 @@ import { type EnhancedToken, tokens } from '@/lib/tokens';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
 import { erc1155Abi } from '@/sdk/exports/abi';
-import { createAggregator } from '@/sdk/exports/aggregator';
+import { createMarketplace } from '@/sdk/exports/marketplace';
 import { type Asset, isErc1155Asset } from '@/sdk/exports/asset';
 import { getChain } from '@/sdk/exports/chains';
 import type { LootexCollection } from '@/sdk/exports/collection';
-import { SERVICE_FEE_ADDRESS } from '@/sdk/exports/order';
-import type { LootexOrder } from '@/sdk/exports/order';
+import {
+  fetchPlatformFees,
+  usePlatformFeePercentage,
+  usePlatformFees,
+} from '@/hooks/use-platform-fee';
+import { feeChangedToast, isFeeChanged } from '@/utils/fee-changed';
+import { listingBreakdown } from './listing-breakdown';
+import { completeFeeAssets, useFeeCompleteAssets } from './fee-complete';
+import { type LootexOrder, getAssetCreatorFees, orderUnits } from '@/sdk/exports/order';
 import { NATIVE } from '@/sdk/exports/token';
 import { CurrencyAmount, Fraction } from '@/sdk/exports/utils';
 import { ChevronDownIcon } from 'lucide-react';
@@ -54,6 +61,7 @@ import { z } from 'zod';
 import { useSelectionStore } from '../collection-browser/selection-store';
 import { useSendTransaction } from '../wallet/use-send-transaction';
 import { config } from '@/lib/config';
+import { priceString, quantityString } from '../make-offer/offer-form';
 
 const durationOptions = [
   { id: '24_HOURS', value: 1000 * 60 * 60 * 24 * 1, label: '24H' },
@@ -69,9 +77,11 @@ const formSchema = z.object({
     z.object({
       collectionSlug: z.string(),
       assetId: z.string(),
-      price: z.string().pipe(z.coerce.number().gt(0).max(100000)),
-      quantity: z.string().pipe(z.coerce.number().gt(0).max(100000)),
-      currencySymbol: z.string().default('ETH'),
+      // the strings the order is built from (no Number(): "1.5" and "1e3"
+      // used to pass and then fail, or sign something else, in BigInt)
+      price: priceString,
+      quantity: quantityString,
+      currencySymbol: z.string().default(defaultChain.nativeCurrency.symbol),
     }),
   ),
 });
@@ -94,6 +104,8 @@ export const SellModal = ({
   const account = address ? { address } : undefined;
   const { mutateAsync: sendTransactionAsync } = useSendTransaction();
   const queryClient = useQueryClient();
+  const platformFeePercentage = usePlatformFeePercentage();
+  const platformFees = usePlatformFees();
   const chainId =
     assets?.[0]?.contractChainId || assets?.[0]?.collectionChainShortName
       ? getChain(assets?.[0]?.collectionChainShortName).id
@@ -103,6 +115,12 @@ export const SellModal = ({
     'execute',
   );
   const selectionStore = useSelectionStore();
+  // each asset with its collection's full creator-fee triple (U14): a list
+  // answer without it is loaded again, never listed without the fee
+  const { data: feeAssets, error: feeAssetsError } = useFeeCompleteAssets(
+    assets,
+    isOpen,
+  );
 
   const defaultCurrency = useMemo(() => {
     const id = chainId ?? defaultChain.id;
@@ -140,7 +158,9 @@ export const SellModal = ({
           currencySymbol: defaultCurrency.symbol,
         })) || [],
     });
-  }, [isOpen, assets]);
+    // form.reset is stable and defaultCurrency is derived from assets, so
+    // the form still only resets when the modal opens or the assets change
+  }, [isOpen, assets, form.reset, defaultCurrency.symbol]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     // Do something with the form values.
@@ -169,13 +189,17 @@ export const SellModal = ({
         throw new Error('No chain id found');
       }
 
-      const aggregator = createAggregator({
+      const marketplace = createMarketplace({
         client: lootex,
       });
+      const platformFees = await fetchPlatformFees(queryClient);
+      // the full creator-fee triple of each asset (U14), loaded now if the
+      // modal was opened from a list answer that lacked it
+      const withFees = await completeFeeAssets(assets);
 
       const listings = form.getValues('listings');
 
-      const execution = await aggregator.createOrders({
+      const execution = await marketplace.createOrders({
         chainId,
         orders: assets?.map((asset, index) => {
           const currency = defaultCurrency;
@@ -193,22 +217,7 @@ export const SellModal = ({
             ),
             tokenType: isErc1155Asset(asset) ? 'ERC1155' : 'ERC721',
             orderType: 'LISTING',
-            fees: [
-              {
-                recipient: SERVICE_FEE_ADDRESS,
-                percentage: 2,
-              },
-              ...(asset?.collectionCreatorFee &&
-              asset?.collectionCreatorFeeAddress
-                ? [
-                    {
-                      recipient:
-                        asset?.collectionCreatorFeeAddress as `0x${string}`,
-                      percentage: Number(asset?.collectionCreatorFee),
-                    },
-                  ]
-                : []),
-            ],
+            fees: [...platformFees, ...getAssetCreatorFees(withFees[index])],
           };
         }),
         accountAddress: account.address as `0x${string}`,
@@ -294,14 +303,16 @@ export const SellModal = ({
         queryClient.setQueriesData<{ pages: { items: Asset[] }[] }>(
           { queryKey: [queryKey] },
           (oldData) => {
-            if (oldData?.pages && oldData?.pages.length) {
+            if (oldData?.pages?.length) {
               const { pages } = oldData;
-              const newPages = JSON.parse(JSON.stringify(pages));
+              const newPages: { items: Asset[] }[] = JSON.parse(
+                JSON.stringify(pages),
+              );
 
               if (!Array.isArray(result?.lootexOrders)) return oldData;
 
-              newPages.forEach((page: any) => {
-                if (!Array.isArray(page.items)) return;
+              for (const page of newPages) {
+                if (!Array.isArray(page.items)) continue;
                 page.items = page.items.map((asset: Asset) => {
                   const matchingAsset = result.lootexOrders.find(
                     (order: LootexOrder) =>
@@ -314,7 +325,7 @@ export const SellModal = ({
                     }),
                   };
                 });
-              });
+              }
               return { ...oldData, pages: newPages };
             }
             return oldData;
@@ -353,6 +364,14 @@ export const SellModal = ({
       return result;
     },
     onError: (error) => {
+      if (isFeeChanged(error)) {
+        // the signed listing pays fees that are not the current ones: read
+        // the fees again and go back to the form, so Continue builds a new one
+        queryClient.invalidateQueries();
+        setStep('confirm');
+        toast(feeChangedToast(error));
+        return;
+      }
       toast({
         title: 'Error',
         description: error.message,
@@ -366,6 +385,8 @@ export const SellModal = ({
       if (!chainId) {
         throw new Error('No chain id found');
       }
+      // no breakdown (and no Continue) until the creator fees are known (U14)
+      if (!feeAssets) return undefined;
 
       // Group listings by currency
       const listingsByCurrency = listings.reduce(
@@ -404,34 +425,34 @@ export const SellModal = ({
 
         const currencyBreakdown = listingsByCurrency[currency.symbol];
 
-        const price = CurrencyAmount.fromFormattedAmount(
+        // the fee items the order is signed with: per unit, rounded down,
+        // none to the seller itself (listingBreakdown)
+        const amounts = listingBreakdown({
           currency,
-          listing.price || '0',
-        ).multiply(listing.quantity);
+          price: listing.price,
+          quantity: listing.quantity,
+          platformFees,
+          creatorFees: getAssetCreatorFees(feeAssets[index]),
+          seller: account?.address,
+        });
+        const add = (base: CurrencyAmount, raw: bigint) =>
+          base.add(CurrencyAmount.fromRawAmount(currency, raw));
 
-        currencyBreakdown.totalPrice = currencyBreakdown.totalPrice.add(price);
-
-        const listingServiceFee = price.multiply(new Fraction(2, 100));
-        currencyBreakdown.serviceFee =
-          currencyBreakdown.serviceFee.add(listingServiceFee);
-
-        if (
-          assets?.[index]?.collectionCreatorFee &&
-          assets?.[index]?.collectionCreatorFeeAddress
-        ) {
-          const creatorFee = price.multiply(
-            Fraction.fromDecimal(
-              assets[index].collectionCreatorFee ?? '0',
-            ).divide(100),
-          );
-          currencyBreakdown.creatorFees =
-            currencyBreakdown.creatorFees.add(creatorFee);
-        }
-
-        currencyBreakdown.revenue = currencyBreakdown.revenue.add(
-          price
-            .subtract(listingServiceFee)
-            .subtract(currencyBreakdown.creatorFees),
+        currencyBreakdown.totalPrice = add(
+          currencyBreakdown.totalPrice,
+          amounts.totalPrice,
+        );
+        currencyBreakdown.serviceFee = add(
+          currencyBreakdown.serviceFee,
+          amounts.serviceFee,
+        );
+        currencyBreakdown.creatorFees = add(
+          currencyBreakdown.creatorFees,
+          amounts.creatorFee,
+        );
+        currencyBreakdown.revenue = add(
+          currencyBreakdown.revenue,
+          amounts.revenue,
         );
       });
 
@@ -439,7 +460,7 @@ export const SellModal = ({
     } catch (error) {
       return undefined;
     }
-  }, [listings, chainId, assets]);
+  }, [listings, chainId, feeAssets, platformFees, defaultCurrency, account?.address]);
 
   // Add helper function to update all prices
   const updateAllPrices = (price: string) => {
@@ -479,7 +500,7 @@ export const SellModal = ({
       return defaultCurrency.symbol;
     }
     return symbols[0];
-  }, [listings]);
+  }, [listings, defaultCurrency.symbol]);
 
   const balances = useQueries({
     queries:
@@ -692,7 +713,7 @@ export const SellModal = ({
                               </div>
                               <div className="flex justify-between">
                                 <div className="text-sm text-muted-foreground">
-                                  Platform fee (2%)
+                                  Platform fee ({platformFeePercentage}%)
                                 </div>
                                 <div className="text-sm font-bold">
                                   <PriceCell
@@ -728,11 +749,16 @@ export const SellModal = ({
                   </div>
                 )}
 
+                {feeAssetsError && (
+                  <p className="text-sm text-destructive">
+                    {feeAssetsError.message}
+                  </p>
+                )}
                 <DialogFooter>
                   <Button
                     type="submit"
                     size="lg"
-                    disabled={!form.formState.isValid}
+                    disabled={!form.formState.isValid || !feeAssets}
                     isLoading={prepareCreateOrdersMutation.isPending}
                     className="font-brand"
                   >
@@ -794,9 +820,8 @@ export const SellModal = ({
                   symbol: order.priceSymbol,
                   title: `#${order.assets[0].assetTokenId}`,
                   subtitle: order.assets[0].assetName,
-                  quantity: Number(
-                    order.seaportOrder.parameters.offer[0].endAmount,
-                  ),
+                  // from the checked shape (S2), not offer[0]
+                  quantity: Number(orderUnits(order)?.quantity ?? 0n),
                   id: order.id,
                 }))}
                 isOpen={true}

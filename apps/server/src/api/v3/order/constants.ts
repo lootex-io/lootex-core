@@ -15,15 +15,6 @@ export const UNISWAP_V3_SWAP_TOPIC0 =
 export const FUSIONX_V3_FRENS_WMNT_POOL_ADDRESS =
   '0xb0af0176877736d0e61ba0554f7c8f2d9aea3a7f';
 
-export const OpenseaSeaportAddresses = [
-  '0x00000000006c3852cbEf3e08E8dF289169EdE581', // Seaport 1.1
-  '0x00000000000006c7676171937C444f6BDe3D6282', // Seaport 1.2*
-  '0x0000000000000aD24e80fd803C6ac37206a45f15', // Seaport 1.3*
-  '0x00000000000001ad428e4906aE43D8F9852d0dD6', // Seaport 1.4*
-  '0x00000000000000ADc04C56Bf30aC9d3c0aAF14dC', // Seaport 1.5
-  '0x0000000000000068F116a894984e2DB1123eB395', // Seaport 1.6
-];
-
 export const COLLECTION_BEST_LISTING_KEY = 'collectionBestListing';
 export const COLLECTION_BEST_OFFER_KEY = 'collectionBestOffer';
 

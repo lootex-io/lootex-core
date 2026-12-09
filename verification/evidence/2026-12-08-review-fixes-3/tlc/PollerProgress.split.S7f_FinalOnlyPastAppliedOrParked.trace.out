@@ -1,0 +1,64 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 103 and seed 4867659880991336503 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 16] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/PollerProgress.tla
+Parsing file /tmp/tlc-9761275504939696346/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module PollerProgress
+Linting of module PollerProgress
+Starting... (2026-12-07 16:50:08)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 16:50:08.
+Error: Invariant S7f_FinalOnlyPastAppliedOrParked is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ prog = 0
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, FALSE>>
+/\ rd = <<"none", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 1, split |-> 1]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 2: <PollSplit line 262, col 3 to line 266, col 97 of module PollerProgress>
+/\ prog = 0
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 1
+/\ pc = "save"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, FALSE>>
+/\ rd = <<"empty", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 1, split |-> 0]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 0
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+State 3: <Save line 194, col 3 to line 198, col 95 of module PollerProgress>
+/\ prog = 1
+/\ stalled = <<FALSE, FALSE>>
+/\ attempts = <<0, 0>>
+/\ cur = 0
+/\ pc = "idle"
+/\ tfails = <<0, 0>>
+/\ applied = <<FALSE, FALSE>>
+/\ rd = <<"empty", "none">>
+/\ poisoned = {}
+/\ bud = [fail |-> 1, crash |-> 1, requeue |-> 0, lag |-> 1, split |-> 0]
+/\ parked = <<FALSE, FALSE>>
+/\ fin = 1
+/\ requeued = <<FALSE, FALSE>>
+/\ key = <<FALSE, FALSE>>
+
+71 states generated, 61 distinct states found, 28 states left on queue.
+The depth of the complete state graph search is 7.
+Finished in 00s at (2026-12-07 16:50:08)

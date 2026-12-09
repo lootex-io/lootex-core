@@ -1,0 +1,30 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped)
+T1 burn at block 31802852, stored read block 31802901: owner row before the chain passes it [["0x70997970c51812dc3a010c7d01b50e0d17dc79c8","31802901"]]
+
+ ❯ tests/38-stale-observations.test.ts (2 tests | 1 failed | 1 skipped) 79399ms
+   × 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped) 79398ms
+     → Timed out after 60000ms waiting for the owner row to record the burn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/38-stale-observations.test.ts > 38 review 10: older / unknown-age observations never override a newer chain fact > T1: a burn whose stored owner read block is above the poller head is applied once the chain passes it (never dropped)
+Error: Timed out after 60000ms waiting for the owner row to record the burn
+ ❯ Module.waitFor helpers/harness.ts:277:9
+    275|     await sleep(intervalMs);
+    276|   }
+    277|   throw new Error(
+       |         ^
+    278|     `Timed out after ${timeoutMs}ms waiting for ${what}${lastError ? `…
+    279|   );
+ ❯ tests/38-stale-observations.test.ts:99:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  22:26:15
+   Duration  79.97s (transform 127ms, setup 12ms, collect 410ms, tests 79.40s, environment 0ms, prepare 22ms)
+

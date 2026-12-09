@@ -1,0 +1,123 @@
+OpenJDK 64-Bit Server VM warning: Unable to get SVE vector length on this system. Disabling SVE. Specify -XX:UseSVE=0 to shun this warning.
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+Running breadth-first search Model-Checking with fp 47 and seed 2648100816158213233 with 12 workers on 12 cores with 1742MB heap and 64MB offheap memory [pid: 80] (Linux 6.12.5-linuxkit aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /specs/AssetOwnership.tla
+Parsing file /tmp/tlc-11976407639539617498/Naturals.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-11976407639539617498/FiniteSets.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-11976407639539617498/Sequences.tla (jar:file:/specs/.tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module AssetOwnership
+Linting of module AssetOwnership
+Starting... (2026-12-08 11:04:06)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 11:04:07.
+Progress(8) at 2026-12-08 11:04:07: 201 states generated, 107 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 107 total distinct states at (2026-12-08 11:04:07)
+Error: Temporal property L_OwnerConverges was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "idle"
+/\ pBlock = 0
+/\ rpc = "idle"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 2: <RangeRead line 118, col 3 to line 120, col 99 of module AssetOwnership>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "idle"
+/\ pBlock = 0
+/\ rpc = "write"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "a"
+/\ tbud = 2
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 0
+
+State 3: <Transfer("b") line 74, col 3 to line 78, col 69 of module AssetOwnership>
+/\ pending = TRUE
+/\ parked = FALSE
+/\ ppc = "idle"
+/\ pBlock = 0
+/\ rpc = "write"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "b"
+/\ tbud = 1
+/\ pSawNone = FALSE
+/\ pOwner = "a"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 1
+
+State 4: <PollRead line 82, col 3 to line 85, col 90 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "write"
+/\ pBlock = 1
+/\ rpc = "write"
+/\ rows = {}
+/\ rOwner = "a"
+/\ chainOwner = "b"
+/\ tbud = 1
+/\ pSawNone = FALSE
+/\ pOwner = "b"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 1
+
+State 5: <PollUpsert line 89, col 3 to line 92, col 109 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "idle"
+/\ pBlock = 1
+/\ rpc = "write"
+/\ rows = {[b |-> 1, o |-> "b"]}
+/\ rOwner = "a"
+/\ chainOwner = "b"
+/\ tbud = 1
+/\ pSawNone = FALSE
+/\ pOwner = "b"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 1
+
+State 6: <RangeUpsert line 123, col 3 to line 126, col 109 of module AssetOwnership>
+/\ pending = FALSE
+/\ parked = FALSE
+/\ ppc = "idle"
+/\ pBlock = 1
+/\ rpc = "done"
+/\ rows = {[b |-> 0, o |-> "a"]}
+/\ rOwner = "a"
+/\ chainOwner = "b"
+/\ tbud = 1
+/\ pSawNone = FALSE
+/\ pOwner = "b"
+/\ rSawNone = FALSE
+/\ rBlock = 0
+/\ chainBlock = 1
+
+State 7: Stuttering
+Finished checking temporal properties in 00s at 2026-12-08 11:04:07
+201 states generated, 107 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 8.
+Finished in 00s at (2026-12-08 11:04:07)

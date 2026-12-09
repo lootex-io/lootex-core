@@ -1,0 +1,130 @@
+# e2e/tests/30-client-contract.test.ts on stack B after rebuild (V3 + V14 server fixes, SDK fixes)
+      Tests  128 passed (128)
+passed every endpoint function of the API client has at least one valid sample
+passed accounts.me: own profile -> 200
+passed accounts.updateMe: every field of the SDK type -> 200
+passed accounts.getAccount: by username -> 200
+passed accounts.getAccount: by wallet address -> 200
+passed accounts.getAccountsByAsset: owners of an asset (asset page) -> 200
+passed assets.getAsset: asset page -> 200
+passed assets.syncAsset: refresh metadata -> 200
+passed assets.syncMyAssets: sync my assets -> 200
+passed assets.syncCollectionMetadata: sync a collection -> 403 (only the contract owner may resync its metadata)
+passed assets.syncContractAssets: sync a contract nobody uses -> 403 (a contract this marketplace does not index)
+passed assets.getAssetsCount: count of an account -> 200
+passed auth.getChallenge: challenge -> 200
+passed auth.signIn: wallet sign-in (lib/auth.ts) -> 200
+passed auth.me: session account -> 200
+passed collections.personal: sidebar: collections of an account -> 200
+passed collections.personal: every parameter of the SDK type -> 200
+passed collections.getMetadata: simple -> 200
+passed collections.getTraits: sidebar traits -> 200
+passed collections.getTraits: traits an owner holds -> 200
+passed collections.getCollection: collection page -> 200
+passed collections.getCollectionsBySlugs: one slug -> 200
+passed collections.getAccountCollections: collections of an account -> 200
+passed collections.updateCollection: creator-fee dialog body, by a wallet that does not own the collection -> 400 (not the owner: "you are not contract owner")
+passed collections.getTradingBoard: home page tab one_day -> 200
+passed collections.getTradingBoard: home page tab one_week -> 200
+passed collections.getTradingBoard: home page tab one_month -> 200
+passed collections.getTradingBoard: SDK time range one_hour -> 200
+passed collections.getTradingBoard: SDK time range one_day -> 200
+passed collections.getTradingBoard: SDK time range one_week -> 200
+passed collections.getTradingBoard: SDK time range one_month -> 200
+passed explore.assets: collection grid: no filter -> 200
+passed explore.assets: account grid: no filter -> 200
+passed explore.assets: collection grid: sort bestListPrice -> 200
+passed explore.assets: account grid: sort bestListPrice -> 200
+passed explore.assets: collection grid: sort -bestListPrice -> 200
+passed explore.assets: account grid: sort -bestListPrice -> 200
+passed explore.assets: collection grid: sort rarityRanking -> 200
+passed explore.assets: account grid: sort rarityRanking -> 200
+passed explore.assets: collection grid: sort -rarityRanking -> 200
+passed explore.assets: account grid: sort -rarityRanking -> 200
+passed explore.assets: collection grid: status all -> 200
+passed explore.assets: account grid: status all -> 200
+passed explore.assets: collection grid: status listing -> 200
+passed explore.assets: account grid: status listing -> 200
+passed explore.assets: collection grid: min 0.5 -> 200
+passed explore.assets: account grid: min 0.5 -> 200
+passed explore.assets: collection grid: max 2.25 -> 200
+passed explore.assets: account grid: max 2.25 -> 200
+passed explore.assets: collection grid: min 0.001 max 10 -> 200
+passed explore.assets: account grid: min 0.001 max 10 -> 200
+passed explore.assets: collection grid: min 0 (integer) -> 200
+passed explore.assets: account grid: min 0 (integer) -> 200
+passed explore.assets: collection grid: min .5 as typed -> 200
+passed explore.assets: account grid: min .5 as typed -> 200
+passed explore.assets: collection grid: keywords -> 200
+passed explore.assets: account grid: keywords -> 200
+passed explore.assets: collection grid: trait -> 200
+passed explore.assets: account grid: trait -> 200
+passed explore.assets: collection grid: collection filter -> 200
+passed explore.assets: account grid: collection filter -> 200
+passed explore.assets: collection grid: every filter at once -> 200
+passed explore.assets: account grid: every filter at once -> 200
+passed explore.assets: my items -> 200
+passed explore.assets: offers received: offer -> 200
+passed explore.assets: offers received: collection_offer -> 200
+passed explore.assets: SDK sort -createdAt -> 200
+passed explore.assets: SDK sort -bestListPrice -> 200
+passed explore.assets: SDK sort bestListPrice -> 200
+passed explore.assets: SDK sort -bestOfferPrice -> 200
+passed explore.assets: SDK sort -likeCount -> 200
+passed explore.assets: SDK sort lastCreatedListingAt -> 200
+passed explore.assets: SDK sort rarityRanking -> 200
+passed explore.assets: SDK sort -rarityRanking -> 200
+passed explore.assets: SDK order status listing -> 200
+passed explore.assets: SDK order status offer -> 200
+passed explore.assets: SDK order status collection_offer -> 200
+passed explore.assets: every parameter of the SDK type -> 200
+passed explore.collections: home page (SSR) -> 200
+passed explore.collections: search bar "" -> 200
+passed explore.collections: search bar "  " -> 200
+passed explore.collections: search bar "cat" -> 200
+passed explore.collections: SDK sort -tradingVolume -> 200
+passed explore.collections: SDK sort -tradingCount -> 200
+passed explore.collections: SDK sort -likes -> 200
+passed explore.collections: SDK trading days today -> 200
+passed explore.collections: SDK trading days 7days -> 200
+passed explore.collections: SDK trading days 30days -> 200
+passed explore.collections: every parameter of the SDK type -> 200
+passed explore.dailyAssets: daily assets -> 200
+passed orders.getOrders: SDK sort price ASC -> 200
+passed orders.getOrders: SDK sort price DESC -> 200
+passed orders.getOrders: SDK sort perPrice ASC -> 200
+passed orders.getOrders: SDK sort perPrice DESC -> 200
+passed orders.getOrders: SDK sort endTime ASC -> 200
+passed orders.getOrders: SDK sort endTime DESC -> 200
+passed orders.getOrders: SDK sort createdAt ASC -> 200
+passed orders.getOrders: SDK sort createdAt DESC -> 200
+passed orders.getOrders: SDK category LISTING -> 200
+passed orders.getOrders: SDK category OFFER -> 200
+passed orders.getOrders: SDK offer type Normal -> 200
+passed orders.getOrders: SDK offer type Collection -> 200
+passed orders.getOrders: collection offers tab -> 200
+passed orders.getOrders: collection offers tab, only mine -> 200
+passed orders.getOrders: offers made (account) -> 200
+passed orders.getOrders: every parameter of the SDK type -> 200
+passed orders.createOrder: sell modal, one NFT -> 200
+passed orders.createBulkOrders: sell modal, two NFTs -> 200
+passed orders.getPlatformFeeInfo: fee -> 200
+passed orders.getOrdersHistory: collection activity tab all -> 200
+passed orders.getOrdersHistory: account activity tab all -> 200
+passed orders.getOrdersHistory: collection activity tab sale -> 200
+passed orders.getOrdersHistory: account activity tab sale -> 200
+passed orders.getOrdersHistory: collection activity tab list -> 200
+passed orders.getOrdersHistory: account activity tab list -> 200
+passed orders.getOrdersHistory: collection activity tab offer -> 200
+passed orders.getOrdersHistory: account activity tab offer -> 200
+passed orders.getOrdersHistory: SDK category list -> 200
+passed orders.getOrdersHistory: SDK category offer -> 200
+passed orders.getOrdersHistory: SDK category collection_offer -> 200
+passed orders.getOrdersHistory: SDK category sale -> 200
+passed orders.getOrdersHistory: SDK category cancel -> 200
+passed orders.getOrdersHistory: every parameter of the SDK type -> 200
+passed orders.verifyListingOrders: one listing -> 200
+passed orders.getReceivedOffers: every parameter of the SDK type -> 200
+passed misc.syncTxHash: a mined transaction -> 200
+passed misc.syncOrder: purchase modal re-check -> 200
+passed auth.signOut: sign out -> 200

@@ -9,46 +9,101 @@ import {
 } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { useAuthGuard } from '@/hooks/use-auth-guard';
+import { useToast } from '@/hooks/use-toast';
 import { apiClient } from '@/lib/lootex';
 import { PopoverClose } from '@radix-ui/react-popover';
 import { useMutation } from '@tanstack/react-query';
 import { ShoppingCartIcon, Trash2Icon, XIcon } from 'lucide-react';
-import { useSelectionStore } from '../collection-browser/selection-store';
+import {
+  maxSelectedItems,
+  useSelectionStore,
+} from '../collection-browser/selection-store';
+import { isErc1155Asset } from '@/sdk/exports/asset';
+import { cartTotals, listingsForCheckout } from './checkout';
 
 export const Cart = () => {
-  const { selectedItems, setSelectedItems, removeItemByOrderHash } =
-    useSelectionStore();
+  const {
+    selectedItems,
+    setSelectedItems,
+    removeItemByOrderHash,
+    removeItemsByOrderHashes,
+  } = useSelectionStore();
+  const { toast } = useToast();
   const { onOpen: onOpenPurchaseModal } = useModal('purchase');
   const authGuard = useAuthGuard();
 
   const mutation = useMutation({
     mutationFn: async () => {
+      // the selection is shared with the owner's list / transfer mode: an
+      // item without a listing has no order to buy
+      const requested = new Set(
+        selectedItems
+          .map((item) => item.orderHash.toLowerCase())
+          .filter((hash) => hash !== '0x'),
+      );
+      if (requested.size > maxSelectedItems) {
+        throw new Error(
+          `At most ${maxSelectedItems} items can be bought at once; remove ${requested.size - maxSelectedItems}.`,
+        );
+      }
       const { orders } = await apiClient.orders.getOrders({
-        hashes: selectedItems.map((item) => item.orderHash),
+        hashes: [...requested] as `0x${string}`[],
         limit: 20,
         page: 1,
       });
 
-      return orders;
+      const { listings, refused } = listingsForCheckout(orders, requested);
+      return {
+        listings,
+        refused: refused + (selectedItems.length - requested.size),
+      };
     },
-    onSuccess: (orders) => {
-      onOpenPurchaseModal({
-        orders,
+    onSuccess: ({ listings, refused }) => {
+      if (refused > 0) {
+        removeItemsByOrderHashes(
+          selectedItems
+            .map((item) => item.orderHash)
+            .filter(
+              (hash) =>
+                !listings.some(
+                  (listing) => listing.hash.toLowerCase() === hash.toLowerCase(),
+                ),
+            ),
+        );
+        toast({
+          title: `${refused} cart item(s) removed`,
+          description: 'They are no longer listings that can be bought.',
+          variant: 'destructive',
+        });
+      }
+      if (listings.length > 0) {
+        // what each cart line shows: its NFT and per-unit price (U11)
+        onOpenPurchaseModal({
+          orders: listings,
+          shown: selectedItems
+            .filter((item) => item.orderHash !== '0x')
+            .map((item) => ({
+              orderHash: item.orderHash,
+              contract: item.contractAddress,
+              tokenId: item.assetTokenId,
+              unitPrice: item.perPrice,
+              currencySymbol: item.priceSymbol,
+            })),
+        });
+      }
+    },
+    onError: (error) => {
+      toast({
+        title: 'Unable to check out',
+        description: error.message,
+        variant: 'destructive',
       });
     },
   });
 
-  const totalPriceBreakdown = Object.entries(
-    selectedItems.reduce<Record<string, number>>((acc, curr) => {
-      const symbol = curr.priceSymbol;
-      const price = parseFloat(curr.perPrice);
-      acc[symbol] = (acc[symbol] ?? 0) + price;
-      return acc;
-    }, {}),
-  ).map(([priceSymbol, total]) => ({
-    priceSymbol,
-    totalPrice: Math.round(total * 10000000) / 10000000,
-  }));
+  // V15: Σ quantity × unit price, exact; each line counts the one unit the
+  // purchase modal buys of it by default
+  const totalPriceBreakdown = cartTotals(selectedItems);
 
   return (
     <div className="flex items-center gap-2">
@@ -71,7 +126,7 @@ export const Cart = () => {
               {totalPriceBreakdown.map((breakdown) => (
                 <PriceCell
                   key={breakdown.priceSymbol}
-                  price={breakdown.totalPrice.toFixed(18)}
+                  price={breakdown.totalPrice}
                   symbol={breakdown.priceSymbol}
                   symbolClassName="text-primary-foreground"
                 />
@@ -133,6 +188,7 @@ export const Cart = () => {
                     <PriceCell
                       price={item.perPrice?.toString() ?? ''}
                       symbol={item.priceSymbol}
+                      perUnit={isErc1155Asset(item)}
                       className="text-sm"
                     />
                     <Button
@@ -155,7 +211,7 @@ export const Cart = () => {
                   {totalPriceBreakdown.map((breakdown) => (
                     <PriceCell
                       key={breakdown.priceSymbol}
-                      price={breakdown.totalPrice.toFixed(18)}
+                      price={breakdown.totalPrice}
                       symbol={breakdown.priceSymbol}
                     />
                   ))}

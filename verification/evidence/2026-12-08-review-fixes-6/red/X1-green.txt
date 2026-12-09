@@ -1,0 +1,27 @@
+!! log redaction: the secret list could not be loaded (Error); secret values are NOT redacted until it loads
+!! log redaction: the secret list could not be loaded (Error); keeping the last loaded list
+PASS src/configuration/x1-log-secrets-fail-closed.spec.ts
+  X1: a `%` in a secret URL does not empty the secret list
+    ✓ secretPartsOfUrl keeps a part it cannot decode, raw (1 ms)
+    ✓ a decodable part is listed raw AND decoded (1 ms)
+    ✓ the other secrets of the process are still redacted (the reviewer scenario) (2 ms)
+    ✓ a source that throws is never cached as an empty list: the next line retries
+    ✓ a source that throws later keeps the last good list
+  X1: values are comma-split only for URL-list variables
+    ✓ a secret with a `,` is redacted whole
+    ✓ a URL-list variable is split (each URL and its key) and listed whole
+    ✓ the URL-list variables are exactly those chain.config.ts reads as lists
+  X1: odd values
+    ✓ unicode: listed, and loading reports no problem (1 ms)
+    ✓ lone surrogate: listed, and loading reports no problem
+    ✓ quotes and backslashes: listed, and loading reports no problem
+    ✓ URL-reserved: listed, and loading reports no problem
+    ✓ percent: listed, and loading reports no problem
+    ✓ very long: listed, and loading reports no problem (1 ms)
+    ✓ a variable whose value can not be parsed is still listed raw (and reported)
+
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        1.781 s
+Ran all test suites matching /x1-log-secrets/i.

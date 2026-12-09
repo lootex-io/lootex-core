@@ -1,0 +1,91 @@
+
+> @lootex-core/server@0.0.1 test:db /Users/dtsneg/orca/workspaces/lootex-core/conch/apps/server
+> NODE_ENV=test jest --runInBand --config jest.db.config.js "src/core/dao/erc721-owner-row.review9.dbtest.ts"
+
+  console.log
+    S3 interleaving: second insert -> inserted; owner rows: 0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1, 0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2
+
+      at Object.<anonymous> (core/dao/erc721-owner-row.review9.dbtest.ts:90:13)
+
+FAIL src/core/dao/erc721-owner-row.review9.dbtest.ts
+  review 9 S3: one owner row per ERC-721 token (Postgres)
+    ✕ two writers that both found no row (range sync read A, poller read B): at most one owner row (20 ms)
+    ✕ the one writer: the newer read wins whatever the order of the writes; never a second row (8 ms)
+    ✕ a row of unknown age (written before the migration) is replaced by any chain read (4 ms)
+    ✕ two concurrent writers: one row, the newer read (5 ms)
+
+  ● review 9 S3: one owner row per ERC-721 token (Postgres) › two writers that both found no row (range sync read A, poller read B): at most one owner row
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "23505"
+    Received: "inserted"
+
+      90 |     console.log(`S3 interleaving: second insert -> ${second}; owner rows: ${rows.map((r) => r.owner).join(', ')}`);
+      91 |     // the database itself refuses a second owner row of an ERC-721 token
+    > 92 |     expect(second).toBe('23505');
+         |                    ^
+      93 |     expect(rows).toEqual([{ owner: B }]);
+      94 |   });
+      95 |
+
+      at Object.<anonymous> (core/dao/erc721-owner-row.review9.dbtest.ts:92:20)
+
+  ● review 9 S3: one owner row per ERC-721 token (Postgres) › the one writer: the newer read wins whatever the order of the writes; never a second row
+
+
+
+      713 |     // V9 (review 5): a poller run told to stop writes no owner
+      714 |     assertRunActive('owner row');
+    > 715 |     const [rows] = await this.assetAsEthAccountRepository.sequelize.query(
+          |                    ^
+      716 |       `INSERT INTO asset_as_eth_account AS t
+      717 |               (id, asset_id, owner_address, quantity, contract_id, owner_read_block, created_at, updated_at)
+      718 |        VALUES (uuid_generate_v1(), :assetId, :ownerAddress, '1', :contractId, :readBlock, now(), now())
+
+      at Query.run (../../../node_modules/.pnpm/sequelize@6.37.7_pg@8.16.3/node_modules/sequelize/src/dialects/postgres/query.js:76:25)
+      at ../../../node_modules/.pnpm/sequelize@6.37.7_pg@8.16.3/node_modules/sequelize/src/sequelize.js:650:28
+      at AssetDao.replaceErc721Owner (core/dao/asset-dao.ts:715:20)
+      at Object.<anonymous> (core/dao/erc721-owner-row.review9.dbtest.ts:98:12)
+
+  ● review 9 S3: one owner row per ERC-721 token (Postgres) › a row of unknown age (written before the migration) is replaced by any chain read
+
+
+
+      713 |     // V9 (review 5): a poller run told to stop writes no owner
+      714 |     assertRunActive('owner row');
+    > 715 |     const [rows] = await this.assetAsEthAccountRepository.sequelize.query(
+          |                    ^
+      716 |       `INSERT INTO asset_as_eth_account AS t
+      717 |               (id, asset_id, owner_address, quantity, contract_id, owner_read_block, created_at, updated_at)
+      718 |        VALUES (uuid_generate_v1(), :assetId, :ownerAddress, '1', :contractId, :readBlock, now(), now())
+
+      at Query.run (../../../node_modules/.pnpm/sequelize@6.37.7_pg@8.16.3/node_modules/sequelize/src/dialects/postgres/query.js:76:25)
+      at ../../../node_modules/.pnpm/sequelize@6.37.7_pg@8.16.3/node_modules/sequelize/src/sequelize.js:650:28
+      at AssetDao.replaceErc721Owner (core/dao/asset-dao.ts:715:20)
+      at Object.<anonymous> (core/dao/erc721-owner-row.review9.dbtest.ts:111:12)
+
+  ● review 9 S3: one owner row per ERC-721 token (Postgres) › two concurrent writers: one row, the newer read
+
+
+
+      713 |     // V9 (review 5): a poller run told to stop writes no owner
+      714 |     assertRunActive('owner row');
+    > 715 |     const [rows] = await this.assetAsEthAccountRepository.sequelize.query(
+          |                    ^
+      716 |       `INSERT INTO asset_as_eth_account AS t
+      717 |               (id, asset_id, owner_address, quantity, contract_id, owner_read_block, created_at, updated_at)
+      718 |        VALUES (uuid_generate_v1(), :assetId, :ownerAddress, '1', :contractId, :readBlock, now(), now())
+
+      at Query.run (../../../node_modules/.pnpm/sequelize@6.37.7_pg@8.16.3/node_modules/sequelize/src/dialects/postgres/query.js:76:25)
+      at ../../../node_modules/.pnpm/sequelize@6.37.7_pg@8.16.3/node_modules/sequelize/src/sequelize.js:650:28
+      at AssetDao.replaceErc721Owner (core/dao/asset-dao.ts:715:20)
+          at async Promise.all (index 0)
+      at Object.<anonymous> (core/dao/erc721-owner-row.review9.dbtest.ts:116:5)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 4 total
+Snapshots:   0 total
+Time:        2.263 s
+Ran all test suites matching /src\/core\/dao\/erc721-owner-row.review9.dbtest.ts/i.
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,0 +1,18 @@
+# X22 red (verify.sh / prod-profile-check.sh side), 2026-12-08T00:46:22Z
+
+## 1. old tlc_gate (review 5) on a summary where run-tlc.sh (old) wrote 'missing OrderLifecycle.cfg' and exited 0, OrderLifecycle having no verdict:
+old tlc_gate: PASS (exit 0) -- vacuous
+
+## new tlc_summary_check on the same summary:
+TLC configs without a HELD / VIOLATED verdict in the summary: OrderLifecycle 
+exit 1
+
+## 2. old prod-profile-check.sh published(): a service with NO container reads as 'not published' (pass):
+old: PASS Postgres is not published on the host  <- although there is no postgres container at all
+
+## 3. old verify.sh counts for tlc when the summary is missing: grep -c ... || echo 0 gives two lines -> invalid JSON:
+valid
+
+## 4. old verify.sh: a stage that ran zero tests passes (jest --passWithNoTests exit 0, no count); there was no count check at all (see prove-gates rows unit-server-zero / unit-client-zero for the new one)
+## 3b. (corrected) old counts when the summary exists but has no HELD line: grep -c prints 0 AND exits 1, so '|| echo 0' adds a second 0:
+invalid JSON: "{\"held\":0\n0}"

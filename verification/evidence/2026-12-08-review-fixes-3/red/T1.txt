@@ -1,0 +1,94 @@
+# T1 RED — collection keyword search
+
+## 1. Baseline e2e API (http://localhost:12999/api/v3), 2026-12-07T16:49:47Z
+$ curl "explore/collections?limit=5&page=1&keywords=" -> 400 {"statusCode":400,"message":"syntax error at or near \"THEN\""}
+$ curl "explore/collections?limit=5&page=1&keywords=," -> 400 {"statusCode":400,"message":"syntax error at or near \"THEN\""}
+$ curl "explore/collections?limit=5&page=1&keywords=a'b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "explore/collections?limit=5&page=1&keywords=a%5C'b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "explore/collections?limit=5&page=1&keywords=a%24%24b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "explore/collections?limit=5&page=1&keywords=abc%00" -> 400 {"statusCode":400,"message":"invalid message format"}
+$ curl "collections/personal?limit=5&page=1&keywords=" -> 500 {"name":"SequelizeDatabaseError","parent":{"length":95,"name":"error","severity":"ERROR","code":"42601","posit
+$ curl "collections/personal?limit=5&page=1&keywords=," -> 500 {"name":"SequelizeDatabaseError","parent":{"length":95,"name":"error","severity":"ERROR","code":"42601","posit
+$ curl "collections/personal?limit=5&page=1&keywords=a'b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "collections/personal?limit=5&page=1&keywords=a%5C'b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "collections/personal?limit=5&page=1&keywords=a%24%24b" -> 200 {"collections":[],"pagination":{"page":1,"limitPerPage":5,"count":0,"totalPage":0}}
+$ curl "collections/personal?limit=5&page=1&keywords=abc%00" -> 500 {"name":"SequelizeDatabaseError","parent":{"length":81,"name":"error","severity":"ERROR","code":"08P01","file"
+
+(collections/personal returns the whole SequelizeDatabaseError incl. the SQL text in the body; explore/collections returns the DB error message as a 400.)
+Quote breakout NOT reproduced: escape-sql-string 1.2.2 by default doubles ' (correct only while standard_conforming_strings=on, which it is on the stack).
+
+## 2. DB test against real Postgres, removed implementation
+$ KEYWORD_SEARCH_IMPL=legacy e2e/run.sh db-test -- collection-keyword-search
+    ✓ precondition: the connection quotes strings the standard way (2 ms)
+    ✕ empty keyword lists neither filter nor break the query (17 ms)
+    ✓ "quote" is searched for literally, never run (4 ms)
+    ✕ "backslash-quote" is searched for literally, never run (3 ms)
+    ✓ "two quotes" is searched for literally, never run (1 ms)
+    ✓ "dollar quote" is searched for literally, never run (2 ms)
+    ✓ "dollar param" is searched for literally, never run (1 ms)
+    ✓ "comment" is searched for literally, never run (1 ms)
+    ✓ "block comment open" is searched for literally, never run (2 ms)
+    ✓ "block comment close" is searched for literally, never run (1 ms)
+    ✓ "semicolon" is searched for literally, never run (2 ms)
+    ✓ "percent" is searched for literally, never run (1 ms)
+    ✕ "underscore" is searched for literally, never run (2 ms)
+    ✕ "backslash" is searched for literally, never run (1 ms)
+    ✓ "left single quote" is searched for literally, never run (1 ms)
+    ✓ "right single quote" is searched for literally, never run (1 ms)
+    ✓ "left double quote" is searched for literally, never run (2 ms)
+    ✓ "right double quote" is searched for literally, never run (1 ms)
+    ✓ "fullwidth apostrophe" is searched for literally, never run (2 ms)
+    ✕ "NUL" is searched for literally, never run (1 ms)
+    ✓ "long" is searched for literally, never run (7 ms)
+    ✕ "breakout attempt" is searched for literally, never run (1 ms)
+    ✓ "backslash breakout" is searched for literally, never run (1 ms)
+    ✓ % and _ in a keyword match literally (4 ms)
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › empty keyword lists neither filter nor break the query
+    Rejected to value: [SequelizeDatabaseError: syntax error at or near "THEN"]
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › "backslash-quote" is searched for literally, never run
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › "underscore" is searched for literally, never run
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › "backslash" is searched for literally, never run
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › "NUL" is searched for literally, never run
+  ● collection keyword search is injection-proof on PostgreSQL (T1) › "breakout attempt" is searched for literally, never run
+Tests:       6 failed, 18 passed, 24 total
+
+## GREEN (DB test, new implementation collection-keyword-search.ts)
+$ e2e/run.sh db-test -- collection-keyword-search
+    ✓ precondition: the connection quotes strings the standard way (1 ms)
+    ✓ empty keyword lists neither filter nor break the query (6 ms)
+    ✓ "quote" is searched for literally, never run (3 ms)
+    ✓ "backslash-quote" is searched for literally, never run (2 ms)
+    ✓ "two quotes" is searched for literally, never run (2 ms)
+    ✓ "dollar quote" is searched for literally, never run (2 ms)
+    ✓ "dollar param" is searched for literally, never run (1 ms)
+    ✓ "comment" is searched for literally, never run (2 ms)
+    ✓ "block comment open" is searched for literally, never run (2 ms)
+    ✓ "block comment close" is searched for literally, never run (1 ms)
+    ✓ "semicolon" is searched for literally, never run (2 ms)
+    ✓ "percent" is searched for literally, never run (1 ms)
+    ✓ "underscore" is searched for literally, never run (2 ms)
+    ✓ "backslash" is searched for literally, never run (1 ms)
+    ✓ "left single quote" is searched for literally, never run (2 ms)
+    ✓ "right single quote" is searched for literally, never run (1 ms)
+    ✓ "left double quote" is searched for literally, never run (2 ms)
+    ✓ "right double quote" is searched for literally, never run (3 ms)
+    ✓ "fullwidth apostrophe" is searched for literally, never run (1 ms)
+    ✓ "NUL" is searched for literally, never run (2 ms)
+    ✓ "long" is searched for literally, never run (11 ms)
+    ✓ "breakout attempt" is searched for literally, never run (1 ms)
+    ✓ "backslash breakout" is searched for literally, never run (1 ms)
+    ✓ % and _ in a keyword match literally (3 ms)
+Tests:       24 passed, 24 total
+
+e2e (tests/21-hostile-input.test.ts, routes explore/collections and collections/personal) GREEN: pending coordinator rebuild
+
+## GREEN (coordinator, after rebuild): final `scripts/verify.sh --browser --label review-fixes-3` passed; e2e 127/127, db-tests 87/87 (see ../e2e.log, ../db-tests.log). Relevant lines:
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/personal
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET collections/{}/all-assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/collections
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/simple
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET explore/assets/test
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET assets
+   ✓ 21. hostile input: no 5xx, no SQL error, no disclosure > GET orders

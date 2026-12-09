@@ -1,0 +1,40 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+stdout | tests/39-burn-remint.test.ts > 39 review 11: a late burn log never closes the listing of a re-minted token > burn, re-mint to the buyer, the buyer lists, then the poller applies the range: listing stays active and is bought; owner row is the buyer
+U1 burn at 31809460, re-mint to the buyer at 31809461; NFT progress 31809456
+
+stdout | tests/39-burn-remint.test.ts > 39 review 11: a late burn log never closes the listing of a re-minted token > burn, re-mint to the buyer, the buyer lists, then the poller applies the range: listing stays active and is bought; owner row is the buyer
+U1 after the range: owner row [["0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc","31809467"]], listing invalidated
+
+stdout | tests/39-burn-remint.test.ts > 39 review 11: a late burn log never closes the listing of a re-minted token > plain burn: the owner row ends as the zero address and the former owner's listing is invalidated
+U1 plain burn at 31809481: owner row [["0x0000000000000000000000000000000000000000","31809486"]]
+
+ ❯ tests/39-burn-remint.test.ts (2 tests | 1 failed) 36000ms
+   × 39 review 11: a late burn log never closes the listing of a re-minted token > burn, re-mint to the buyer, the buyer lists, then the poller applies the range: listing stays active and is bought; owner row is the buyer 16407ms
+     → expected 'invalidated' to be 'active' // Object.is equality
+   ✓ 39 review 11: a late burn log never closes the listing of a re-minted token > plain burn: the owner row ends as the zero address and the former owner's listing is invalidated 19592ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/39-burn-remint.test.ts > 39 review 11: a late burn log never closes the listing of a re-minted token > burn, re-mint to the buyer, the buyer lists, then the poller applies the range: listing stays active and is bought; owner row is the buyer
+AssertionError: expected 'invalidated' to be 'active' // Object.is equality
+
+Expected: "active"
+Received: "invalidated"
+
+ ❯ tests/39-burn-remint.test.ts:97:37
+     95|     console.log(`U1 after the range: owner row ${JSON.stringify(row.va…
+     96|     expect(Number(row.value[0][1])).toBeGreaterThanOrEqual(mintBlock);
+     97|     expect(orderStatus(order.hash)).toBe('active');
+       |                                     ^
+     98|     const owners = await apiOwners(tokenId, ERC721_BURNABLE);
+     99|     expect(owners.map((o) => o.address?.toLowerCase())).toEqual([addre…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  02:13:37
+   Duration  36.79s (transform 132ms, setup 13ms, collect 594ms, tests 36.00s, environment 0ms, prepare 28ms)
+

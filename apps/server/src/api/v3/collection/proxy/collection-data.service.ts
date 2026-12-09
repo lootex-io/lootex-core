@@ -94,21 +94,10 @@ export class CollectionDataService {
       /*
       this.collectionService.autoUpdateCollectionLogoImage(collection.id);
       */
-      this.orderService.updateCollectionBestListingToCache(
-        collection.contractAddress,
-        collection.chainId.toString(),
-        {
-          force: true,
-        },
-      );
-      this.orderService.updateCollectionBestOfferToCache(
-        collection.contractAddress,
-        collection.chainId.toString(),
-        {
-          force: true,
-        },
-      );
-      this.orderService.getBestCollectionOffer(collection.slug, true);
+      // review 4 (W8 H2): a second, FORCED and un-awaited best-collection-
+      // offer recompute ran after the awaited one on every page view (a chain
+      // read per offer for any visitor, outside the declared write list). The
+      // awaited call above is the one refresh.
 
       return {
         id: collection.id,
@@ -135,7 +124,8 @@ export class CollectionDataService {
 
         featured: randomAssets,
         listingPercents,
-        floorPrice: orderStatistic.floorPrice,
+        // one definition of the floor everywhere (decision 8)
+        floorPrice: bestListing?.perPrice || 0,
         bestListing: bestListing,
         bestOffer: orderStatistic.bestOffer,
         currentListing: orderStatistic.currentListing,
@@ -151,11 +141,9 @@ export class CollectionDataService {
         bestCollectionOffer,
       };
     } catch (err) {
-      if (err instanceof HttpException) {
-        throw err;
-      } else {
-        throw new HttpException(err.message, 400);
-      }
+      // a 4xx we raised keeps its message; anything else is a
+      // generic 500 from the exception filter (never err.message)
+      throw err;
     }
   }
 

@@ -1,0 +1,9 @@
+PASS src/common/guards/x14-embedded-ipv4.spec.ts
+PASS src/common/guards/throttle-ipv6.spec.ts
+PASS src/common/guards/ssr-visitor.spec.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       24 passed, 24 total
+Snapshots:   0 total
+Time:        1.459 s
+Ran all test suites matching /x14-embedded|throttle-ipv6|ssr-visitor.spec/i.

@@ -1,0 +1,13 @@
+# RED: service-fee-recipient.spec.ts written first; the boot check did not exist
+    [96msrc/configuration/service-fee-recipient.spec.ts[0m:[93m12[0m:[93m8[0m - [91merror[0m[90m TS2307: [0mCannot find module './service-fee' or its corresponding type declarations.
+Tests:       0 total
+# baseline behaviour (baseline4/server/src/common/utils/constants.ts:75-81 and configuration.module.ts): a zero / malformed
+# SERVICE_FEE_ADDRESS with SERVICE_FEE_RATE=2.5 loads without error in every NODE_ENV and the fee is silently 0
+# (asserted by the pre-existing service-fee.spec.ts: load('2.5', '0x000…0').SERVICE_FEE_RATE === 0, no throw).
+
+# GREEN
+PASS src/configuration/cookie-site.spec.ts
+PASS src/configuration/auth-secrets.spec.ts
+PASS src/configuration/service-fee.spec.ts
+PASS src/configuration/service-fee-recipient.spec.ts
+Tests:       64 passed, 64 total

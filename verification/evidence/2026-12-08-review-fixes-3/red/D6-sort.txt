@@ -1,0 +1,12 @@
+# Decision 6 (offers sort by net-to-seller) RED: scratchpad/w2/red.sh api/v3/order <order-sort.spec.ts, calls cast to any because the baseline orderSortOf takes no category> (baseline order dir)
+    ✓ listings, and lists not limited to offers, sort by the gross price columns
+    ✕ offers sort price / perPrice by what they net the seller; other keys unchanged (1 ms)
+Tests:       1 failed, 16 passed, 17 total
+
+## GREEN: NODE_ENV=test npx jest --runInBand order-sort.spec
+  decision 6 (product owner 2026-12-08): price sorts
+    ✓ listings, and lists not limited to offers, sort by the gross price columns
+    ✓ offers sort price / perPrice by what they net the seller; other keys unchanged
+Tests:       17 passed, 17 total
+
+DB check (order-sort.dbtest.ts "decision 6 …" with include + limit): NOT RUN, the e2e stack is broken this wave (coordinator).

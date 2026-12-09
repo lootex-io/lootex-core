@@ -1,0 +1,45 @@
+
+ RUN  v2.1.9 /Users/dtsneg/orca/workspaces/lootex-core/conch/e2e
+
+ ✓ tests/27-route-matrix.test.ts (54 tests) 60447ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/accounts (110 probes) 615ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/accounts/:username (29 probes) 309ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/accounts/list/by-asset (275 probes) 560ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/assets (330 probes) 1468ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/assets/:chainShortName/:contractAddress/:tokenId (87 probes) 577ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/assets/:id (29 probes) 385ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/assets/count (55 probes) 478ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/assets/user/holding (275 probes) 470ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/assets/username/:username (194 probes) 783ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections (495 probes) 1510ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/:slug (29 probes) 367ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/:slug/all-assets (194 probes) 531ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/:slug/owner (29 probes) 495ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/:slug/simple (29 probes) 537ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/by-collection-slugs (55 probes) 363ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/order/floor-price (110 probes) 460ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/personal (880 probes) 4924ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/collections/trading-board (275 probes) 1102ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/contracts/:chainId/:contractAddress (58 probes) 358ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/contracts/:contractAddress/all-assets (249 probes) 857ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets (935 probes) 3187ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets/simple (935 probes) 2977ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/assets/test (935 probes) 2715ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/explore/collections (990 probes) 3540ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders (1760 probes) 4042ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders/account/received-offer (385 probes) 352ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > GET api/v3/orders/history (715 probes) 548ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/auth/web3/sign-in (407 probes) 377ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders (1446 probes) 1188ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > POST api/v3/orders/bulk (1446 probes) 1490ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > PUT api/v3/assets/user/holding (282 probes) 359ms
+   ✓ 27. route x parameter matrix: hostile and wrong-type input on every public route field > PUT api/v3/orders/sync/:chainId/:txHash (361 probes) 17499ms
+   ✓ 27b. route x JSON-valued parameter: structured variants from the validator shape (review 8, Z8) > GET api/v3/assets ?traits (isTraitsQueryList) (38 structured variants) 315ms
+   ✓ 27b. route x JSON-valued parameter: structured variants from the validator shape (review 8, Z8) > GET api/v3/contracts/:contractAddress/all-assets ?traits (isTraitQuery) (94 structured variants) 315ms
+   ✓ 27b. route x JSON-valued parameter: structured variants from the validator shape (review 8, Z8) > GET api/v3/orders ?traits (isTraitQuery) (94 structured variants) 309ms
+
+ Test Files  1 passed (1)
+      Tests  54 passed (54)
+   Start at  15:10:54
+   Duration  69.02s (transform 328ms, setup 31ms, collect 1.18s, tests 60.45s, environment 0ms, prepare 44ms)
+

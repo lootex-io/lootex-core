@@ -1,0 +1,11 @@
+# RED: w8-prod-defaults.spec.ts written first; against the tree before the change it did not compile (helpers missing):
+Tests:       0 total
+    [96msrc/configuration/w8-prod-defaults.spec.ts[0m:[93m12[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"@/configuration/cookie-site"' has no exported member 'apiPublicUrlProblems'.
+    [96msrc/configuration/w8-prod-defaults.spec.ts[0m:[93m19[0m:[93m8[0m - [91merror[0m[90m TS2307: [0mCannot find module '@/configuration/marketplace-contracts' or its corresponding type declarations.
+    [96msrc/configuration/w8-prod-defaults.spec.ts[0m:[93m68[0m:[93m76[0m - [91merror[0m[90m TS2554: [0mExpected 1 arguments, but got 2.
+    [96msrc/configuration/w8-prod-defaults.spec.ts[0m:[93m71[0m:[93m70[0m - [91merror[0m[90m TS2554: [0mExpected 1 arguments, but got 2.
+# behaviour before: validateConfig accepted NODE_ENV=production without API_PUBLIC_URL and SERVICE_FEE_ADDRESS = a Seaport address (no check existed)
+
+# GREEN
+Test Suites: 31 passed, 31 total
+Tests:       199 passed, 199 total

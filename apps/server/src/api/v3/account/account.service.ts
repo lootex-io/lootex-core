@@ -19,8 +19,11 @@ import {
   GetAccountsQuery,
   GetAccountsResponse,
 } from '@/api/v3/account/account.interface';
-import { cast, col, Op, Sequelize, WhereOptions } from 'sequelize';
-import * as _ from 'lodash';
+import { literal, Op, Sequelize, WhereOptions } from 'sequelize';
+import { uintOfTextSql } from '@/core/dao/castable';
+
+/** X8 (review 6): the stored quantity text as a number, NULL when it is not a uint */
+const QUANTITY_UINT_SQL = uintOfTextSql('"AssetAsEthAccount"."quantity"');
 import { InjectModel } from '@nestjs/sequelize';
 import { BlockStatus } from '@/model/entities/constant-model';
 import { ProviderTokens } from '@/model/providers';
@@ -30,6 +33,21 @@ import { QUEUE_ENV, QUEUE_STATUS } from '@/common/utils';
 import { SimpleException } from '@/common/utils/simple.util';
 
 export interface ReturnAccount extends Account {}
+
+/**
+ * The lookup an account query names: a non-empty username and / or a wallet
+ * address (lower-cased), nothing else; null when it names neither (U12).
+ */
+export const accountLookupKey = (query: GetAccountQuery | undefined): GetAccountQuery | null => {
+  const key: GetAccountQuery = {};
+  if (typeof query?.username === 'string' && query.username !== '') {
+    key.username = query.username;
+  }
+  if (typeof query?.walletAddress === 'string' && query.walletAddress !== '') {
+    key.walletAddress = query.walletAddress.toLowerCase();
+  }
+  return key.username === undefined && key.walletAddress === undefined ? null : key;
+};
 
 @Injectable()
 export class AccountService {
@@ -53,7 +71,15 @@ export class AccountService {
   ) {}
 
   async getOwners(options: GetAccountsQuery): Promise<GetAccountsResponse> {
-    if (options.chainId && options.contractAddress && options.tokenId) {
+    // review 3: without the three parameters this answered undefined, which
+    // the controller destructured into a 500
+    if (!(options.chainId && options.contractAddress && options.tokenId)) {
+      throw new HttpException(
+        'chainId, contractAddress and tokenId are required',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    {
       try {
         const asset = await this.assetRepository.findOne({
           attributes: ['id'],
@@ -72,6 +98,11 @@ export class AccountService {
           ],
         });
 
+        // an unknown asset has no owners (was: asset.id of null, a 500)
+        if (!asset) {
+          return { accounts: [], count: 0 };
+        }
+
         const { rows, count } =
           await this.assetAsEthAccountRepository.findAndCountAll({
             attributes: ['ownerAddress', 'quantity', 'updatedAt'],
@@ -85,6 +116,7 @@ export class AccountService {
               {
                 attributes: ['id'],
                 model: Wallet,
+                required: false,
                 include: [
                   {
                     attributes: ['id', 'username', 'avatarUrl'],
@@ -95,7 +127,7 @@ export class AccountService {
             ],
             limit: options.limit,
             offset: (options.page - 1) * options.limit,
-            order: [[cast(col('quantity'), 'DECIMAL(78, 0)'), 'DESC']], // quantity is a string
+            order: [[literal(QUANTITY_UINT_SQL), 'DESC NULLS LAST']], // quantity is a string; a non-uint sorts last (X8)
           });
 
         const accounts = rows.map((owner) => {
@@ -119,18 +151,16 @@ export class AccountService {
     try {
       const account = await this.getAccountByUsername(username);
       if (!account) {
-        throw new Error(`account username ${username} not found`);
+        throw new HttpException('account not found', HttpStatus.BAD_REQUEST);
       }
       if (account.block === BlockStatus.BLOCKED) {
         throw new HttpException('Account FORBIDDEN', HttpStatus.FORBIDDEN);
       }
       return account;
     } catch (err) {
-      if (err instanceof HttpException) {
-        throw err;
-      } else {
-        throw new HttpException(err.message, 400);
-      }
+      // a 4xx we raised keeps its message; anything else is a
+      // generic 500 from the exception filter (never err.message)
+      throw err;
     }
   }
 
@@ -145,6 +175,7 @@ export class AccountService {
         include: [
           {
             model: Wallet,
+            required: true,
             where: {
               status: 'ACTIVE',
             },
@@ -153,6 +184,11 @@ export class AccountService {
         ],
       });
 
+      // an unknown username is "not found" for the caller (was: toJSON of
+      // null, a 500)
+      if (!account) {
+        return null;
+      }
       const returnAccount = account.toJSON() as ReturnAccount;
 
       return returnAccount;
@@ -163,10 +199,13 @@ export class AccountService {
 
   async getUserInfo(query: GetAccountQuery) {
     try {
-      if (_.isEmpty(query)) {
-        throw new Error('query parameter is required');
+      // U12: a username or a wallet address, or nothing is looked up (was
+      // `_.isEmpty(query)`: `?foo=1` passed it and answered the first account)
+      const key = accountLookupKey(query);
+      if (!key) {
+        throw new HttpException('username or walletAddress is required', HttpStatus.BAD_REQUEST);
       }
-      const account = await this.getAccountByQuery(query);
+      const account = await this.getAccountByQuery(key);
       if (!account) {
         throw new HttpException('Account NOT FOUND', HttpStatus.NOT_FOUND);
       }
@@ -176,15 +215,17 @@ export class AccountService {
 
       return account;
     } catch (err) {
-      if (err instanceof HttpException) {
-        throw err;
-      } else {
-        throw new HttpException(err.message, 400);
-      }
+      // a 4xx we raised keeps its message; anything else is a
+      // generic 500 from the exception filter (never err.message)
+      throw err;
     }
   }
 
-  async getSimpleAccountByQuery(query: GetAccountQuery) {
+  async getSimpleAccountByQuery(lookup: GetAccountQuery) {
+    // U12: without a username / wallet the where clauses were empty and the
+    // first account in the table was answered
+    const query = accountLookupKey(lookup);
+    if (!query) return null;
     try {
       return await this.accountRepository.findOne({
         subQuery: false,
@@ -192,6 +233,7 @@ export class AccountService {
         include: [
           {
             model: Wallet,
+            required: true,
             where: query.walletAddress
               ? {
                   address: query.walletAddress.toLowerCase(),
@@ -207,15 +249,15 @@ export class AccountService {
           : {},
       });
     } catch (err) {
-      if (err instanceof HttpException) {
-        throw err;
-      } else {
-        throw new HttpException(err.message, 400);
-      }
+      // a 4xx we raised keeps its message; anything else is a
+      // generic 500 from the exception filter (never err.message)
+      throw err;
     }
   }
 
-  async getAccountByQuery(query: GetAccountQuery): Promise<ReturnAccount> {
+  async getAccountByQuery(lookup: GetAccountQuery): Promise<ReturnAccount> {
+    const query = accountLookupKey(lookup);
+    if (!query) return;
     const where: WhereOptions = {};
 
     if (query.username) {
@@ -240,6 +282,7 @@ export class AccountService {
         include: [
           {
             model: Wallet,
+            required: true,
             where: {
               status: 'ACTIVE',
             },
