@@ -769,12 +769,24 @@ export const REVERT_ERROR = {
   data: '0xdeadbeef',
 };
 
-const proxy = async <T>(method: string, path: string, body?: unknown) => {
-  const response = await fetch(`${proxyUrl}/__control/${path}`, {
-    method,
-    headers: { 'content-type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+const proxy = async <T>(method: string, path: string, body?: unknown): Promise<T> => {
+  const call = () =>
+    fetch(`${proxyUrl}/__control/${path}`, {
+      method,
+      headers: { 'content-type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  let response: Response;
+  try {
+    response = await call();
+  } catch (e) {
+    // a kept-alive control socket the proxy closed while idle (e.g. during a
+    // slow `compose kill`) fails with "other side closed" before the request
+    // is read; GET / DELETE are idempotent, so they are sent once more
+    const code = (e as { cause?: { code?: string } }).cause?.code;
+    if (method === 'POST' || code !== 'UND_ERR_SOCKET') throw e;
+    response = await call();
+  }
   return (await response.json()) as T;
 };
 
