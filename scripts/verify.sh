@@ -107,6 +107,15 @@ FAILED=""
 
 # counts <stage> <log>: what the stage checked, as JSON
 counts() {
+  # CI forces colour output (vitest on GitHub Actions); parse the text
+  # without ANSI escapes, or "Tests  782 passed" is not found
+  local log
+  log="$(mktemp)"
+  sed -E $'s/\x1b\\[[0-9;]*m//g' "$2" > "$log"
+  counts_of "$1" "$log"
+  rm -f "$log"
+}
+counts_of() {
   local log="$2"
   case "$1" in
     unit-server|db-tests)

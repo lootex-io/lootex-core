@@ -1,7 +1,7 @@
 # Backlog (hand-over list for the product owner)
 
 Written 2026-12-08 at the end of review round 9; items 35-46 added at the
-end of round 10, 47-48 at the end of round 11 (R11; the round-11 reviewer's
+end of round 10, 47-48 at the end of round 11, 49 from the first GitHub CI run (R11; the round-11 reviewer's
 judgements on 35, 36 and 42 are noted in those rows) (R10a = `final10_neon.md` finding n, R10b = the other
 round-10 reviewer, R10 = found while fixing round 10, incl. its pattern
 search). Everything a reviewer of
@@ -66,6 +66,7 @@ round 6/7/8.
 | 46 | INFO | review 10 e2e: T1's reorg is simulated (the stored `owner_read_block` is set above the head; the fork is not reorganised); T2 runs with the scaled-down side budget (5) and holds the retry's balance read in the RPC proxy to place the NFT poller's deferral inside the retry | `e2e/tests/38-stale-observations.test.ts` | a real reorg on the fork (`anvil_reorg`) | R10 |
 | 47 | LOW | dead-letter `attempts` / `transient_failures` are never reset when a row is resolved: 20 deterministic failures spread over an order's lifetime park it, although each was retried successfully | `core/dao/poller-dead-letter-dao.ts` (`resolve`, `recordFailure`, `recordTransientFailure`) | reset both counters on resolve (or count per episode) | R11 (reviewer) |
 | 48 | LOW | a retry row is resolved when `revalidate` gave up after three version conflicts (returns `null`: "left to the other writer"), although nothing re-derived the order at the row's block | `core/order-state/order-state.service.ts` `revalidate` / `retryFailedRevalidations`; `common/utils/poller-retry.ts` | treat `null` as not applied (keep the row due) | R11 (reviewer) |
+| 49 | MED | with the state Redis unreachable on Linux (connect timeout, not a refused connection) routes answer 503 only after the 5 s `connectTimeout`; `GET orders/event-poller/status` and `PUT orders/sync/:chainId/:txHash` wait for it twice (12 s). The fault test's bound was loosened from 5 s to 15 s to keep CI green (first GitHub full verify, run 48253289688) | `core/clients/redis-clients.ts` (`connectTimeout: 5_000`), the two routes' Redis calls; `e2e/fault/33-fault-injection.test.ts` `BOUND_MS` | shorter connect timeout for the state client (e.g. 2 s) and answer 503 on the first failure; then restore the 5 s bound | CI (2026-12-09) |
 
 Product questions still open (not defects): an order stored `unfunded` that
 becomes `active` now gets its activity row (R1, orchestrator default, NOT yet
