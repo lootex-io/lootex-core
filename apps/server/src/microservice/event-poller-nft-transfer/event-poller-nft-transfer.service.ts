@@ -1127,16 +1127,13 @@ export class EventPollerNftTransferService {
           const syncToken = async (k: number) => {
             const ownerRes = returnValues[k * 2];
             const uriRes = returnValues[k * 2 + 1];
-            if (!ownerRes.success || !uriRes.success) {
-              // the token does not exist (not minted, burned)
-              return;
-            }
+            // Decision 14: curated identities do not depend on an optional URI.
+            const curated = !!env.curatedProjects();
+            if (!ownerRes.success || (!curated && !uriRes.success)) return;
 
             const ownerAddress = ownerRes.returnValues[0].toLowerCase();
-            const uri = uriRes.returnValues[0];
-            const rangeRead = env.curatedProjects()
-              ? { owner: ownerAddress, uri }
-              : undefined;
+            const uri = uriRes.success ? uriRes.returnValues[0] ?? '' : '';
+            const rangeRead = curated ? { owner: ownerAddress, uri } : undefined;
             // Ensure the asset exists, ownership is written below
             check('asset import');
             const asset = await this.assetDao.syncAssetOnChain(
@@ -1160,21 +1157,17 @@ export class EventPollerNftTransferService {
               await this.assetAsEthAccountRepository.findOne({
                 where: { assetId: asset.id, contractId: asset.contractId },
               });
-            if (assetEthAccount) {
-              // The multicall answer may be older than what the transfer
-              // poller wrote since: never overwrite with it. A row that
-              // disagrees is read from chain again (with the listings).
-              if (assetEthAccount.ownerAddress?.toLowerCase() !== ownerAddress) {
-                await this.assetDao.syncOwnershipFromChain({
-                  contractAddress,
-                  tokenId: tokenIds[k],
-                  chainId: chainId.toString() as ChainId,
-                  // ERC-721: the owner is read from chain, no party needed
-                  fromAddress: undefined,
-                  toAddress: undefined,
-                });
-              }
-            } else {
+            if (assetEthAccount && assetEthAccount.ownerAddress?.toLowerCase() !== ownerAddress) {
+              // Re-read a conflicting owner together with its listings.
+              await this.assetDao.syncOwnershipFromChain({
+                contractAddress,
+                tokenId: tokenIds[k],
+                chainId: chainId.toString() as ChainId,
+                fromAddress: undefined,
+                toAddress: undefined,
+              });
+            } else if (!assetEthAccount || readBlock !== null) {
+              // A matching owner can still have an older or unknown block.
               check('owner row');
               // review 9 S3: one statement, never a second owner row (the
               // transfer poller may have written one since the findOne), and

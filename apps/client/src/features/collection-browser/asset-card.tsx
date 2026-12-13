@@ -121,6 +121,8 @@ export const AssetCard = ({
           >
             <Button
               size="icon-sm"
+              aria-label={`Select #${asset.assetTokenId}`}
+              aria-pressed={!!isSelected}
               variant="outline"
               onClick={(e) => {
                 e.stopPropagation();

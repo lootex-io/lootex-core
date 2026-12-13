@@ -173,8 +173,8 @@ export class AssetDao {
        * when `rethrowTransient` (only the poller passes it), else not.
        */
       countFailures?: boolean;
-      /** Internal curated poller only. Both values came from the same successful
-       * ERC-721 multicall. Ownership is written separately with its read block. */
+      /** Internal curated poller only. The ERC-721 multicall returned an owner
+       * and an optional URI. Ownership is written separately with its read block. */
       rangeRead?: { owner: string; uri: string };
       hardRefresh?: boolean;
     },
@@ -847,8 +847,8 @@ export class AssetDao {
    * start). The provider's answer has no block (unknown age), so only a
    * row that still names that wallet AND whose owner is of unknown age is
    * deleted: never one the NFT poller rewrote in place to another owner
-   * meanwhile, never an owner read from chain (a lagging provider). ERC-1155
-   * balance rows carry no read block and are deleted as before. One
+   * meanwhile, never an owner read from chain (a lagging provider). The same rule
+   * applies to versioned ERC-1155 balance rows. One
    * statement (compare-and-delete). Model: specs/AssetOwnership.tla
    * "provDeleteGuard".
    */

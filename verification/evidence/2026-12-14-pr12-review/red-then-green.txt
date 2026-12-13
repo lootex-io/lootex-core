@@ -1,0 +1,22 @@
+Before the fixes on af192d0 with the regression tests added
+FAIL src/core/third-party-api/gateway/provider-clients.spec.ts
+  ● curated provider selection › uses RPC for wallet and contract imports even with a configured NFT provider
+  ● curated provider selection › ignores optional provider data for curated collection and owner statistics
+Tests:       2 failed, 19 passed, 21 total
+FAIL src/microservice/event-poller-nft-transfer/range-sync.spec.ts (11.093 s)
+  ● whitelist range sync (decision 14) › records the range block even when an unversioned import already named the same owner
+  ● whitelist range sync (decision 14) › imports a confirmed curated owner and ID even when tokenURI reverts
+Tests:       2 failed, 10 passed, 12 total
+    TimeoutError: locator.click: Timeout 60000ms exceeded.
+    > 266 |     await page.getByRole('button', { name: 'Transfer', exact: true }).click();
+  1 failed
+  12 passed (4.3m)
+
+After the fixes
+PASS src/microservice/event-poller-nft-transfer/range-sync.spec.ts (10.628 s)
+PASS src/core/third-party-api/gateway/provider-clients.spec.ts
+Tests:       33 passed, 33 total
+PASS src/core/dao/erc721-owner-row.review9.dbtest.ts
+Tests:       5 passed, 5 total
+  ✓  1 e2e/browser/review5-trade-defaults.spec.ts:244:5 › (b) ERC-1155 transfer: quantity 1 by default, at most what is held, moves what was typed (13.1s)
+  1 passed (14.7s)

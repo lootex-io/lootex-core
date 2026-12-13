@@ -24,6 +24,7 @@ import * as path from 'path';
 import { MoralisNftApiService } from '../moralis/moralis-nft-api.service';
 import { NftscanNftApiService } from '../nftscan/nftscan-nft-api.service';
 import { AlchemyNftApiService } from '../alchemy/alchemy-nft-api.service';
+import { env } from '@/configuration/env';
 import { GatewayService } from './gateway.service';
 
 const KEY = 'SECRET-PROVIDER-KEY-0123456789';
@@ -289,6 +290,40 @@ describe('X12: Alchemy against a fake HTTP server', () => {
       `Alchemy does not serve chain ${UNSUPPORTED_CHAIN}`,
     );
     expect(srv.requests).toHaveLength(0);
+  });
+});
+
+describe('curated provider selection', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('uses RPC for wallet and contract imports even with a configured NFT provider', async () => {
+    const provider = { supports: () => true, getNftsByContract: jest.fn(), getNftsByOwner: jest.fn() };
+    const gateway = new GatewayService(provider as any, provider as any, provider as any, {} as any);
+    const mode = jest.spyOn(env, 'curatedProjects').mockReturnValue(undefined);
+    expect(gateway.hasNftApi(soneium)).toBe(true);
+    mode.mockReturnValue('[{}]');
+    const chain = String(soneium) as any;
+    const rpc = jest.spyOn(gateway, 'getNftsByContractOnChain').mockResolvedValue({ result: [] } as any);
+    const onPage = jest.fn();
+    expect(gateway.hasNftApi(soneium)).toBe(false);
+    await expect(gateway.getNftsByOwner(chain, CONTRACT, 1, onPage)).rejects.toThrow('no NFT API');
+    await gateway.getNftsByContract(chain, CONTRACT, 1, onPage);
+    expect(rpc).toHaveBeenCalledWith(chain, CONTRACT, 1, onPage);
+    expect(provider.getNftsByOwner).not.toHaveBeenCalled();
+    expect(provider.getNftsByContract).not.toHaveBeenCalled();
+  });
+
+  it('ignores optional provider data for curated collection and owner statistics', async () => {
+    jest.spyOn(env, 'curatedProjects').mockReturnValue('[{}]');
+    const provider = { supports: () => true, getContractMetadata: jest.fn() };
+    const gateway = new GatewayService(provider as any, provider as any, provider as any, {} as any);
+    const chain = String(soneium) as any;
+    jest.spyOn(gateway, 'getOnchainTotalSupply').mockResolvedValue('42' as any);
+    expect(await gateway.getContractMetadata(chain, CONTRACT)).toBeUndefined();
+    expect(provider.getContractMetadata).not.toHaveBeenCalled();
+    expect(await gateway.getAssetTotalOwners(chain, CONTRACT, '1')).toBeNull();
+    expect(await gateway.getCollectionStats(chain, CONTRACT)).toBeNull();
+    expect(await gateway.getContractTotalSupply(chain, CONTRACT)).toBe(42);
   });
 });
 

@@ -71,7 +71,7 @@ from an event argument (the former O2).
 
 | # | transition | trigger | writer | guard | where |
 |---|---|---|---|---|---|
-| A1 | Unknown → Known, owner written | start of `event-poller-nft-transfer`: for each `ADDRESS:START:END` entry of `NFT_POLLER_WHITELIST_<CHAIN>`, batches of 50 token ids, multicall `ownerOf` + `tokenURI` | nft | a token whose calls revert does not exist and is skipped; a token whose import fails is tried twice more, then the checkpoint `NFT_RangeSync_…` in `poller_progress_project` stays in front of it (later tokens are still imported; a restart resumes there) | `microservice/event-poller-nft-transfer/event-poller-nft-transfer.service.ts:606`, `:738` |
+| A1 | Unknown → Known, owner written | start of `event-poller-nft-transfer`: for each `ADDRESS:START:END` entry of `NFT_POLLER_WHITELIST_<CHAIN>`, batches of 50 token ids, multicall `ownerOf` + `tokenURI` | nft | a reverting ownerOf skips the token. A reverting tokenURI skips it only outside curated mode; a token whose import fails is tried twice more, then the checkpoint `NFT_RangeSync_…` in `poller_progress_project` stays in front of it (later tokens are still imported; a restart resumes there) | `microservice/event-poller-nft-transfer/event-poller-nft-transfer.service.ts:606`, `:738` |
 | A2 / O1 | metadata refreshed (best effort); owner := chain owner; open listings of the token re-derived | `Transfer` / `TransferSingle` / `TransferBatch` log of a whitelisted contract, polled every 5 s in batches of 100 blocks up to `latest − 1 − EVENT_POLLER_CONFIRMATIONS` | nft | contract on the whitelist; one sync per `(chain, contract, token, from, to)` per batch; de-dup key `poller:nft_transfer_synced:…` holds the head block of the last successful sync for 600 s, set only after success (`:528`) | `…event-poller-nft-transfer.service.ts:492`; `core/dao/asset-dao.ts:722` |
 | A3 / O1 | Unknown → Known (or refresh) | on demand: `POST orders` for a token without a row; asset detail request for a missing asset; `POST assets/:chain/:contract/:tokenId/sync`; a transfer log of an unknown token in a synced transaction | api | **whitelisted contracts only** when a whitelist is configured (`core/dao/asset-dao.ts:183`); not on `RefreshBlacklist`; metadata readable | `core/dao/asset-dao.ts:145` |
 | O1' | owner / balances := chain | (a) the fill handler; (b) any ERC-721 `Transfer` or ERC-1155 `TransferSingle` log in a tx given to `PUT orders/sync/:chainId/:txHash` | poller / api | ERC-721: `ownerOf` (a reverting `ownerOf` means the token does not exist → zero address); ERC-1155: `balanceOf` of the two addresses of the log. The log's addresses are never stored | `api/v3/asset/asset.service.ts:2142` → `core/dao/asset-dao.ts:722` |
@@ -116,10 +116,13 @@ chunk was visited and never permits skipping a retry. A restart or later pass
 resumes incomplete chunks. Owner ordering, event finalization and the transfer
 checkpoint are unchanged.
 
-The curated poller reuses the same successful multicall owner and URI for a
+The curated poller reuses the multicall owner and optional URI for a
 range token. Remote artwork is optional. A token with a confirmed owner and
 unavailable metadata is indexed by ID. A metadata failure never blanks
 existing metadata. The ownership write still uses the original read block.
+When the stored owner agrees, A1 still applies O5 so a newer read advances
+the block even if an earlier import recorded the same owner at unknown age.
+A different stored owner requires a fresh ownership and listing sync.
 
 Only transfer and Seaport checkpoints name observed chain blocks (S31).
 Both NFT_RangeSync and NFT_Scanned are excluded from observedBlock. Scan

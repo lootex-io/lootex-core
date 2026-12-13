@@ -39,7 +39,9 @@ per-token metadata. A token can appear with only its ID.
 on that card or below the artwork in the token detail view to fetch metadata. Opening, reloading or scrolling the page
 does not trigger the request. A failed refresh keeps the previous data.
 The API rate-limits refreshes per token. The collection covers and rankings
-are separate, cached OpenSea directory data.
+are separate, cached OpenSea directory data. The curated profile uses RPC for
+wallet and contract imports even if optional NFT API credentials are present.
+A token with a confirmed owner can be indexed without a working token URI.
 
 **Image unavailable** means the browser could not display a stored URL.
 **Retry image** retries only the file. The default image loader retries a

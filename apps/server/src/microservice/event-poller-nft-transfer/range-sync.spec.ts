@@ -1,3 +1,4 @@
+import { env } from '@/configuration/env';
 import { EventPollerNftTransferService } from './event-poller-nft-transfer.service';
 
 declare const describe: any, it: any, expect: any, jest: any;
@@ -5,8 +6,7 @@ declare const describe: any, it: any, expect: any, jest: any;
 // Decision 14 (verification/decisions.md): the whitelist range sync tries a
 // token that could not be imported twice more; if it still fails, the
 // checkpoint stays in front of it (later tokens are still imported) and a
-// restart resumes there. A token whose ownerOf / tokenURI reverts does not
-// exist and is skipped.
+// restart resumes there. Curated imports require an owner but tolerate a missing URI.
 
 const CONTRACT = '0xfc8e7bda94874f6baa591dd70af0fda1fca201ab';
 const owner = (id: number) => `0x${id.toString(16).padStart(40, '0')}`;
@@ -19,6 +19,7 @@ const owner = (id: number) => `0x${id.toString(16).padStart(40, '0')}`;
 const setup = (opts: {
   failures?: (id: number) => number;
   missing?: (id: number) => boolean;
+  uriFailure?: boolean;
   checkpoint?: number;
   /** how many multicalls fail on the RPC endpoint before it answers */
   rpcFailures?: number;
@@ -43,16 +44,14 @@ const setup = (opts: {
             rpcFailures -= 1;
             throw Object.assign(new Error('missing response'), { code: 'SERVER_ERROR' });
           }
-          return [
-          {
-            value: req.callData.map(({ param }) => {
+          return Object.assign([{
+            value: req.callData.map(({ param }, index) => {
               const id = Number(param[0]);
-              return opts.missing?.(id)
+              return opts.missing?.(id) || (opts.uriFailure && index % 2 === 1)
                 ? { success: false, returnValues: [] }
                 : { success: true, returnValues: [owner(id)] };
             }),
-          },
-          ];
+          }], { blockNumber: 123 });
         },
       },
       assetDao: {
@@ -102,6 +101,37 @@ const setup = (opts: {
 };
 
 describe('whitelist range sync (decision 14)', () => {
+  it('records the range block even when an unversioned import already named the same owner', async () => {
+    const { service, resynced } = setup({ storedOwner: owner(4) });
+    const write = jest.spyOn(service.assetDao, 'replaceErc721Owner');
+    await service.runBatchSync(CONTRACT, 4, 4, 'range');
+    expect(write).toHaveBeenCalledWith('asset-4', owner(4), 'contract', 123);
+    expect(resynced).toEqual([]);
+  });
+
+  it('imports a confirmed curated owner and ID even when tokenURI reverts', async () => {
+    const mode = jest.spyOn(env, 'curatedProjects').mockReturnValue('[{}]');
+    try {
+      const { service, imported, checkpoints } = setup({ uriFailure: true });
+      const write = jest.spyOn(service.assetDao, 'replaceErc721Owner');
+      const sync = jest.spyOn(service.assetDao, 'syncAssetOnChain');
+      await service.runBatchSync(CONTRACT, 4, 4, 'range');
+      expect([...imported]).toEqual([4]);
+      expect(sync.mock.calls[0][1].rangeRead).toEqual({ owner: owner(4), uri: '' });
+      expect(write).toHaveBeenCalledWith('asset-4', owner(4), 'contract', 123);
+      expect(checkpoints.at(-1)).toBe(4);
+    } finally {
+      mode.mockRestore();
+    }
+  });
+
+  it('preserves the default profile skip when tokenURI reverts', async () => {
+    const { service, imported, checkpoints } = setup({ uriFailure: true });
+    await service.runBatchSync(CONTRACT, 4, 4, 'range');
+    expect(imported.size).toBe(0);
+    expect(checkpoints.at(-1)).toBe(4);
+  });
+
   it('a token that fails once is imported on the retry and the checkpoint reaches the end', async () => {
     const { service, attempts, imported, checkpoints } = setup({
       failures: (id) => (id === 3 ? 1 : 0),
