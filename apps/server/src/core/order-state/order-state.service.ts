@@ -1627,7 +1627,9 @@ export class OrderStateService {
                 COALESCE((SELECT max(last_polled_block) FROM poller_progress
                            WHERE chain_id = :chainId), 0),
                 COALESCE((SELECT max(last_polled_block) FROM poller_progress_project
-                           WHERE chain_id = :chainId AND project_name NOT LIKE 'NFT\\_RangeSync\\_%'), 0)
+                           WHERE chain_id = :chainId
+                             AND NOT starts_with(project_name, 'NFT_RangeSync_')
+                             AND NOT starts_with(project_name, 'NFT_Scanned_')), 0)
               )::bigint AS block`,
       { replacements: { chainId }, type: QueryTypes.SELECT },
     )) as { block: string | number }[];

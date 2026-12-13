@@ -11,7 +11,31 @@ is no closed-source contract on the path.
 Runtime dependencies: **PostgreSQL, Redis, one RPC endpoint** for the
 configured chain, and a public IPFS gateway for media. Nothing else is on the
 critical path; optional services (keyed NFT data APIs, an image CDN, the USD
-price feed) are skipped quietly when their settings are empty.
+price feed) are optional. The USD feed defaults to public Ethereum RPCs.
+
+## Choose a network
+
+| Goal | Start here |
+|---|---|
+| Browse 14 curated Ethereum projects | [Ethereum mainnet guide and contract directory](docs/ethereum.md) |
+| Launch the original Soneium demo | [Quick start](#quick-start) |
+| Try a trade with test funds | [Local Anvil fork](e2e/README.md) |
+| Build a storefront or change the API | [Client guide](apps/client/README.md) · [Server guide](apps/server/README.md) |
+| Submit a patch | [Contributing](CONTRIBUTING.md) |
+
+Each deployment follows one chain. Start Ethereum in a **separate Compose project**.
+The preset scans all configured IDs for 14 projects including BAYC, Azuki, Wrapped CryptoPunks,
+Fidenza and Chromie Squiggle. Cards show import progress and rank by OpenSea 24h volume. It starts an independent
+order book. Signing and trading on mainnet involves real assets.
+
+```bash
+git clone https://github.com/lootex-io/lootex-core.git
+cd lootex-core
+docker compose -p lootex-ethereum -f docker-compose.yml -f docker-compose.ethereum.yml up -d
+```
+
+Open [Collections](http://localhost:3000/collections) after the first build.
+[Custom ports, RPC settings and import ranges](docs/ethereum.md#import-behavior).
 
 ## Contents
 
@@ -214,7 +238,7 @@ production `JWT_SECRET`, `AUTH_COOKIE_SECRET`, `SSR_FORWARD_SECRET`,
 | origin | `APP_URL` (default `http://localhost:3000`; under Compose taken from `PUBLIC_APP_URL`), `CORS_ORIGINS` (default: the origin of `APP_URL`), `API_PUBLIC_URL` (the API's public URL; production compose sets it from `PUBLIC_API_BASE_URL`; required in production), `AUTH_COOKIE_SAMESITE` (`lax` / `none`; empty = derived) | `APP_URL` must be the frontend's public URL: the wallet sign-in message (EIP-4361) is bound to its host, and only allowed origins may use the login cookie. The production session cookie is `SameSite=Lax` when `APP_URL` and `API_PUBLIC_URL` are certainly the same site (same host, or one host under the other) and `None` (+ `Secure`) when they are certainly not; for sibling hosts (`app.example.com` + `api.example.com`) the server cannot tell without the Public Suffix List, and a production process with `AUTH_LOCAL_COOKIE=false` refuses to start until `AUTH_COOKIE_SAMESITE` is `lax` (your own domain) or `none` (rule in `.env.example`; review 5, V12); there is no session revocation list: a session cookie stays valid until it expires |
 | API | `PORT`, `EVENT_POLLER_PORT`, `EVENT_POLLER_NFT_PORT`, `THROTTLER_TTL`, `THROTTLER_LIMIT`, `THROTTLER_TRUST_PROXY`, `ORIGIN_GUARD_ALLOW_SAME_SITE` (default off), `SSR_FORWARD_SECRET` (`SSR_FORWARD_SECRET_FILE`), `READ_ONLY_GUARD` (`throw` / `log` / `off`), `OPERATOR_TOKEN` (operator views; unset = 404), `ADMIN_WALLET` | `THROTTLER_TRUST_PROXY`: empty = trust no proxy (X-Forwarded-For ignored); production compose sets 1 (one TLS reverse proxy); behind a CDN plus a proxy set 2. `ORIGIN_GUARD_ALLOW_SAME_SITE=true` lets a cookie-carrying write without Origin / Referer pass with `Sec-Fetch-Site: same-site` (sibling subdomains); default only `same-origin`. `SSR_FORWARD_SECRET`: shared with the frontend server; with it, server-rendered requests are rate-limited per visitor; at least 32 characters, different from the JWT / cookie secrets; required in production. `READ_ONLY_GUARD`: default `throw` with `NODE_ENV` development / test, `off` otherwise. `IS_VERIFY_ORDER` no longer exists (the order hash is always checked) |
 | database / cache | `POSTGRES_*`, `REDIS_*`, `REDIS_CACHE_HOST`, `REDIS_CACHE_PORT` | set by `docker-compose.yml` under Compose (passwords from the compose variables `POSTGRES_PASSWORD` / `REDIS_PASSWORD`; dev defaults, required in production). `REDIS_*` is the state store, `REDIS_CACHE_*` the cache store (a second Redis; same password); compose-level sizes `REDIS_MAXMEMORY` (256mb) and `REDIS_CACHE_MAXMEMORY` (128mb) |
-| optional | `PRICE_FEED_RPC_URL` (Chainlink USD prices, Ethereum mainnet RPC), `ALCHEMY_API_KEY`, `MORAILS_API_KEY`, `NFTSCAN_API_KEY` | nothing is called while empty |
+| optional | `PRICE_FEED_RPC_URL` (Chainlink USD prices, Ethereum mainnet RPC), `ALCHEMY_API_KEY`, `MORAILS_API_KEY`, `NFTSCAN_API_KEY` | empty price feed uses public RPCs. Empty provider keys disable those providers |
 
 Client-only settings (`apps/client/.env.example`): `NEXT_PUBLIC_LOOTEX_API_BASE_URL`,
 `NEXT_PUBLIC_CHAIN_ID` (a chain known to viem), `NEXT_PUBLIC_CHAIN_SHORT_NAME`,
@@ -868,8 +892,8 @@ units, the currency or the approval — offered again once that changes),
 
 ```bash
 pnpm install
-pnpm verify:quick   # lint, type check, unit tests of both apps (~30 s)
-pnpm verify         # + TLA+ model check, Postgres-backed tests, e2e on a fork (needs Docker; ~15 min)
+pnpm verify:quick   # lint, types, unit tests, Compose config (no containers)
+pnpm verify         # + TLA+ model check, Postgres-backed tests, e2e on a fork (needs Docker and RPC access, allow 45–60 min)
 ```
 
 `scripts/verify.sh` stops at the first failing stage and writes

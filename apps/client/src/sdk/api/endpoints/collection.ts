@@ -144,6 +144,20 @@ export type GetCollectionTradingBoardParams = PaginatedParams<{
 }>;
 export type GetCollectionTradingBoardResponse = PaginatedResponse<
   {
+    openSeaVolume?: number | null;
+    openSeaSales?: number | null;
+    openSeaSlug?: string;
+    openSeaBanner?: string;
+    volumeUpdatedAt?: number | null;
+    indexing?: {
+      total: number;
+      scanned: number;
+      indexed: number;
+      pendingChunks: number;
+      lastScanAt: string | null;
+      transferBlock: number | null;
+      transferUpdatedAt: string | null;
+    };
     truncatedTime: string;
     chainId: number;
     contractAddress: `0x${string}`;

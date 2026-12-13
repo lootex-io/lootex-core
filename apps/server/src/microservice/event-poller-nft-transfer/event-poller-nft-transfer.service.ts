@@ -1,3 +1,4 @@
+import { backfillChunks, curatedProjects, Project } from '@/common/utils/curated-projects';
 import { reportProgressAhead } from '@/common/utils/progress-ahead';
 import { CacheService } from '@/common/cache';
 import { Inject, Logger, Optional } from '@nestjs/common';
@@ -19,6 +20,8 @@ import { RpcService } from '@/core/third-party-api/rpc/rpc.service';
 import { ChainUtil } from '@/common/utils/chain.util';
 import { ActiveChainConfig } from '@/common/utils/chain.config';
 import {
+  inProject,
+  NftWhitelistEntry,
   nftWhitelistEnvName,
   parseNftWhitelist,
 } from '@/common/utils/nft-whitelist';
@@ -78,6 +81,7 @@ const SYNC_DEDUP_TTL_SECONDS = 600;
 
 export class EventPollerNftTransferService {
   // Only contracts in this set are polled and synced.
+  private readonly scopes = new Map<string, NftWhitelistEntry['scope']>();
   private whitelist: Set<string> = new Set();
 
   // first pause before a range-sync batch the RPC endpoint failed is read again
@@ -122,6 +126,7 @@ export class EventPollerNftTransferService {
     const entries = parseNftWhitelist(this.configService.get(envVarName));
     for (const entry of entries) {
       this.whitelist.add(entry.address);
+      if (entry.scope) this.scopes.set(entry.address, entry.scope);
       if (entry.ranges.length > 0) {
         this.whitelistRangeConfig.set(entry.address, entry.ranges);
       }
@@ -713,6 +718,9 @@ export class EventPollerNftTransferService {
       }
       const chainId = project.chainId.toString() as ChainId;
 
+      const scope = this.scopes?.get(contractAddress);
+      // Scoped projects are ERC-721 only. Ignore other projects before scheduling work.
+      if (scope && event.topics[0] !== this.ERC721_TRANSFER_TOPIC) return [];
       // ERC20 Transfer has the same topic0 but only 3 topics
       if (
         event.topics[0] === this.ERC721_TRANSFER_TOPIC &&
@@ -721,6 +729,7 @@ export class EventPollerNftTransferService {
         const from = ('0x' + event.topics[1].slice(26)).toLowerCase();
         const to = ('0x' + event.topics[2].slice(26)).toLowerCase();
         const tokenId = BigInt(event.topics[3]).toString();
+        if (!inProject(scope, tokenId)) return [];
 
         this.logger.log(
           `[event-poller-nft-transfer] erc721TransferEvent contractAddress: ${contractAddress}, from: ${from}, to: ${to}, tokenId: ${tokenId}, chain: ${chainId}, hash: ${event.transactionHash}`,
@@ -916,8 +925,59 @@ export class EventPollerNftTransferService {
     });
   }
 
+  /** Two outstanding chunks at most. A missed import is retried on the next
+   * pass, independently of every other chunk and of live transfer polling. */
+  private stopping = false;
+
+  onModuleDestroy() {
+    this.stopping = true;
+  }
+
+  private async backfill(projects: Project[]) {
+    const visit = async ({ address, start, end }: { address: string; start: number; end: number }) => {
+      const key = this.getRangeProgressName(address, { start, end });
+      try {
+        const row = await this.pollerProgressProjectRepository.findOne({ where: { projectName: key } });
+        const next = row ? Number(row.lastPolledBlock) + 1 : start;
+        if (next > end) return false;
+        await runExclusive(this.cacheService, `nft-range-sync:${key}`, 180, async (run) => {
+          const scanned = await this.withSideFailures(() =>
+            this.runBatchSync(address, next, end, key, run),
+          );
+          run.check();
+          if (scanned) {
+            await this.saveRangeProgress(key.replace('NFT_RangeSync_', 'NFT_Scanned_'), 0);
+          }
+        }, this.logger);
+      } catch (error) {
+        this.logger.warn(`Backfill ${key} pending retry: ${error.name}`);
+      }
+      return true;
+    };
+    // Make each collection visible before starting the longer sweep.
+    for (const { address, sample } of projects) {
+      if (this.stopping) return;
+      await visit({ address, start: sample, end: sample });
+    }
+    while (!this.stopping) {
+      const chunks = backfillChunks(projects);
+      const worker = async () => {
+        for (const chunk of chunks) {
+          if (this.stopping) return;
+          if (!await visit(chunk)) continue;
+          // Keep historical scanning below live polling priority.
+          await new Promise(resolve => setTimeout(resolve, 1500));
+        }
+      };
+      await Promise.all([worker(), worker()]);
+      if (!this.stopping) await new Promise(resolve => setTimeout(resolve, 15 * 60_000).unref());
+    }
+  }
+
   async syncWhitelistRanges() {
     this.logger.log('Starting syncWhitelistRanges...');
+    const projects = curatedProjects();
+    if (projects.length) return this.backfill(projects);
 
     for (const [address, ranges] of this.whitelistRangeConfig) {
       for (const range of ranges) {
@@ -998,6 +1058,7 @@ export class EventPollerNftTransferService {
     };
     const chainId = ActiveChainConfig.id;
     const BATCH_SIZE = 50;
+    const concurrency = env.curatedProjects() ? 3 : RANGE_SYNC_CONCURRENCY;
     const rpcChain = ChainUtil.chainIdToRpcChain(chainId);
 
     // The checkpoint stops in front of the first token that could not be
@@ -1071,6 +1132,11 @@ export class EventPollerNftTransferService {
               return;
             }
 
+            const ownerAddress = ownerRes.returnValues[0].toLowerCase();
+            const uri = uriRes.returnValues[0];
+            const rangeRead = env.curatedProjects()
+              ? { owner: ownerAddress, uri }
+              : undefined;
             // Ensure the asset exists, ownership is written below
             check('asset import');
             const asset = await this.assetDao.syncAssetOnChain(
@@ -1083,14 +1149,13 @@ export class EventPollerNftTransferService {
               // trusted caller - token ids from the configured whitelist
               // ranges whose ownerOf / tokenURI answered - so its metadata
               // failures count like the transfer poller's
-              { rpcEnd: RpcEnd.default, syncOwnerShip: false, countFailures: true },
+              { rpcEnd: RpcEnd.default, syncOwnerShip: false, countFailures: true, rangeRead },
             );
             if (!asset) {
               failed.push(k);
               return;
             }
 
-            const ownerAddress = ownerRes.returnValues[0].toLowerCase();
             const assetEthAccount =
               await this.assetAsEthAccountRepository.findOne({
                 where: { assetId: asset.id, contractId: asset.contractId },
@@ -1130,12 +1195,12 @@ export class EventPollerNftTransferService {
           for (
             let k = 1;
             k < tokenIds.length;
-            k += RANGE_SYNC_CONCURRENCY
+            k += concurrency
           ) {
             const chunk = [];
             for (
               let n = k;
-              n < Math.min(k + RANGE_SYNC_CONCURRENCY, tokenIds.length);
+              n < Math.min(k + concurrency, tokenIds.length);
               n++
             ) {
               chunk.push(syncToken(n));
@@ -1176,7 +1241,10 @@ export class EventPollerNftTransferService {
         await new Promise((r) => setTimeout(r, 200));
       }
 
-      this.logger.log(`Range Sync Completed: ${progressName} (End: ${end})`);
+      if (firstFailedTokenId === null) {
+        this.logger.log(`Range Sync Completed: ${progressName} (End: ${end})`);
+      }
+      return true;
     } catch (err) {
       // a lost lock ends the run (runExclusive reports it), never swallowed
       if (err instanceof JobLockLostError || run?.signal.aborted) throw err;

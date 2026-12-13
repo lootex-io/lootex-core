@@ -3,6 +3,7 @@ import type { Asset } from '@/sdk/exports/asset';
 import type { LootexCollection } from '@/sdk/exports/collection';
 import {
   assetCreatorFeeInfo,
+  getAssetCreatorFees,
   withCompleteCreatorFee,
 } from '@/sdk/exports/order';
 import { useQuery } from '@tanstack/react-query';
@@ -43,10 +44,31 @@ export const completeFeeCollection = (
     () => getCollection(collection.slug),
   );
 
+type Fees = ReturnType<typeof getAssetCreatorFees>;
+
+export const feeAssetKey = (assets: readonly Asset[]) =>
+  ['fee-complete-assets', assets.map(assetApiId)] as const;
+
+/** A changed recipient matters even when the displayed total is unchanged. */
+export const sameListingFees = (
+  shown: readonly Asset[], fresh: readonly Asset[], platform: Fees, current: Fees,
+) => {
+  const same = (a: Fees, b: Fees) =>
+    a.length === b.length && a.every((fee, i) =>
+      fee.percentage === b[i].percentage &&
+      fee.recipient.toLowerCase() === b[i].recipient.toLowerCase(),
+    );
+  return same(platform, current) && shown.length === fresh.length &&
+    shown.every((asset, i) =>
+      assetApiId(asset).toLowerCase() === assetApiId(fresh[i]).toLowerCase() &&
+      same(getAssetCreatorFees(asset), getAssetCreatorFees(fresh[i])),
+    );
+};
+
 /** The fee-complete assets, for what the modal shows before Continue. */
 export const useFeeCompleteAssets = (assets: Asset[] | undefined, enabled: boolean) =>
   useQuery({
-    queryKey: ['fee-complete-assets', (assets ?? []).map(assetApiId)],
+    queryKey: feeAssetKey(assets ?? []),
     queryFn: () => completeFeeAssets(assets ?? []),
     enabled: enabled && !!assets?.length,
   });

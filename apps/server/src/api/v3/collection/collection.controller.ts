@@ -430,7 +430,7 @@ export class CollectionController {
     refreshScope(RESTRICTED_LIMIT, CONTRACT_TOTALS, BEST_COLLECTION_OFFER),
   )
   @UseInterceptors(TradingBoardListInterceptor)
-  @Cacheable({ key: 'collections:trading-board' })
+  @Cacheable({ key: 'collections:trading-board', seconds: 15 })
   async getTradingBoard(@Query() query: GetTradingBoardDTO) {
     if (query.isAllCollection) {
       return await this.collectionService.getTradingBoardAllCollection({

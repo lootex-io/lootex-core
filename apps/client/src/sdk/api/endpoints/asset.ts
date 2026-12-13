@@ -79,7 +79,7 @@ export const createAssetEndpoints = (
     });
   },
   syncAsset: async (asset: AssetRef | string) => {
-    return request({
+    return request<GetAssetResponse>({
       method: 'POST',
       path: apiPath('v3', 'assets', ...assetSegments(asset), 'sync'),
     });

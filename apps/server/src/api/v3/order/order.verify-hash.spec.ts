@@ -25,7 +25,10 @@ describe('T15: the order hash is always checked', () => {
         configService: { get: jest.fn((key: string) => (key === 'IS_VERIFY_ORDER' ? setting : undefined)) },
       });
       service.assertOrderTarget = jest.fn();
-      service.assertOrderShape = jest.fn(async () => ({ kind: 'listing' }));
+      service.assertOrderShape = jest.fn(async () => ({
+        kind: 'listing',
+        nft: { token: '0x' + 'ab'.repeat(20), identifier: '1' },
+      }));
       service.assertCollectionOfferTarget = jest.fn(async () => undefined);
       service.getOrderHash = jest.fn(async () => `0x${'22'.repeat(32)}`);
       // everything after the hash check would pass

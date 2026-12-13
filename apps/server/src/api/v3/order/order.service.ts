@@ -786,6 +786,10 @@ export class OrderService {
   ): Promise<CheckedOrder> {
     this.assertOrderTarget(order);
     const shape = await this.assertOrderShape(order);
+    if (shape.kind !== 'collection-offer' &&
+        !isImportableNftContract(shape.nft.token, String(shape.nft.identifier))) {
+      throw new HttpException('Token outside the indexed collections', 400);
+    }
     await this.assertCollectionOfferTarget(shape);
 
     // T15 (review 3): always. The hash an order is stored under is the hash

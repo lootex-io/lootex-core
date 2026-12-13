@@ -79,6 +79,7 @@ export const MakeOfferModal = ({
   setIsOpen: (open: boolean) => void;
 }) => {
   const isCollectionOffer = !!collection;
+  const projectOnly = collection?.collectionOffersAllowed === false;
   const itemTitle = isCollectionOffer
     ? collection?.name
     : `#${asset?.assetTokenId}`;
@@ -176,6 +177,7 @@ export const MakeOfferModal = ({
         throw new Error('No asset found');
       }
 
+      if (projectOnly) throw new Error('Choose an individual item in this project.');
       if (isCollectionOffer && !collection) {
         throw new Error('No collection found');
       }
@@ -616,11 +618,15 @@ export const MakeOfferModal = ({
                   />
                 )}
 
+                {projectOnly && (
+                  <p role="alert">This collection shares a contract. Make an offer on an individual item instead.</p>
+                )}
                 <DialogFooter>
                   <Button
                     type="submit"
                     size="lg"
                     disabled={
+                      projectOnly ||
                       !form.formState.isValid ||
                       insufficientFunds ||
                       prepareCreateOrdersMutation.isPending

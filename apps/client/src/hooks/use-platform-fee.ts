@@ -3,7 +3,7 @@ import { getPlatformFees } from '@/sdk/exports/order';
 import { type QueryClient, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-const platformFeeQuery = {
+export const platformFeeQuery = {
   queryKey: ['platform-fee'],
   queryFn: () => apiClient.orders.getPlatformFeeInfo(),
   staleTime: 60 * 1000,
@@ -16,7 +16,7 @@ export const fetchPlatformFees = async (queryClient: QueryClient) =>
 /** The marketplace fee list (recipient and percentage), as new orders use it. */
 export const usePlatformFees = () => {
   const { data } = useQuery(platformFeeQuery);
-  return useMemo(() => getPlatformFees(data), [data]);
+  return useMemo(() => data ? getPlatformFees(data) : undefined, [data]);
 };
 
 /** Marketplace fee rate in percent for price breakdowns (0 when none). */

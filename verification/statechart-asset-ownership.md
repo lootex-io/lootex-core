@@ -89,3 +89,42 @@ owner): 13 owner only from chain; 14 the range checkpoint does not pass a failed
 token; 15 whitelisted collections are never suspended; 16 on-demand import only
 for whitelisted contracts; 17 a complete ERC-1155 holder list is not required
 (documented limitation).
+
+### Scoped ERC-721 projects
+
+An optional whitelist suffix `@first-last` confines a shared contract to one
+inclusive token interval. Startup seeds must lie inside it. A transfer outside
+the interval has no local asset transition and does not hold up the cursor.
+In-scope events use the existing retry and ownership rules. See
+`specs/CollectionScope.tla` for project isolation and cursor progress.
+
+### ERC-1155 holder observations
+
+O1 and O1' read the quantity and its block together. Writes serialize per
+(asset, holder). A newer observation supersedes an older or unversioned
+one, including when zero deletes the visible holder row. A separate block
+record survives that deletion. Equal-height observations may replace each
+other. Model `specs/HolderBalance.tla`.
+
+### Curated range scheduling
+
+The curated preset partitions each configured range into independent runs of
+up to 50 IDs, rotating across projects. Each runs the existing range transition
+under its own renewable lock. P14 still applies to every chunk. A failed ID
+stops that chunk's import checkpoint. A separate scan marker records that the
+chunk was visited and never permits skipping a retry. A restart or later pass
+resumes incomplete chunks. Owner ordering, event finalization and the transfer
+checkpoint are unchanged.
+
+The curated poller reuses the same successful multicall owner and URI for a
+range token. Remote artwork is optional. A token with a confirmed owner and
+unavailable metadata is indexed by ID. A metadata failure never blanks
+existing metadata. The ownership write still uses the original read block.
+
+Only transfer and Seaport checkpoints name observed chain blocks (S31).
+Both NFT_RangeSync and NFT_Scanned are excluded from observedBlock. Scan
+markers use zero for the numeric field, with the range in the row name.
+
+The curated range transition never dereferences the URI. Background ownership
+updates remain independent of metadata. Only the existing rate-limited
+single-asset refresh endpoint requests fresh metadata for the curated preset.

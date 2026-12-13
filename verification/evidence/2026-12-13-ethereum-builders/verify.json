@@ -1,0 +1,106 @@
+{
+  "ok": false,
+  "startedAt": "2026-12-13T04:01:08Z",
+  "finishedAt": "2026-12-13T04:07:37Z",
+  "commit": "e295841728c2d8525087e95deab18fc0f051dd04",
+  "uncommittedFiles": 46,
+  "mode": {
+    "quick": false,
+    "tlc": true,
+    "e2e": true,
+    "browser": true,
+    "prodProfile": true,
+    "upgradeTest": true,
+    "proveRules": true,
+    "proveGates": true,
+    "fault": true
+  },
+  "totalSeconds": 387,
+  "stages": [
+    {
+      "stage": "lint-config",
+      "exitCode": 0,
+      "seconds": 0,
+      "counts": {},
+      "log": "lint-config.log"
+    },
+    {
+      "stage": "lint-server",
+      "exitCode": 0,
+      "seconds": 10,
+      "counts": {
+        "files": 524
+      },
+      "log": "lint-server.log"
+    },
+    {
+      "stage": "lint-client",
+      "exitCode": 0,
+      "seconds": 0,
+      "counts": {
+        "files": 328
+      },
+      "log": "lint-client.log"
+    },
+    {
+      "stage": "types-server",
+      "exitCode": 0,
+      "seconds": 4,
+      "counts": {},
+      "log": "types-server.log"
+    },
+    {
+      "stage": "types-client",
+      "exitCode": 0,
+      "seconds": 3,
+      "counts": {},
+      "log": "types-client.log"
+    },
+    {
+      "stage": "ci-workflow",
+      "exitCode": 0,
+      "seconds": 0,
+      "counts": {},
+      "log": "ci-workflow.log"
+    },
+    {
+      "stage": "prod-config",
+      "exitCode": 0,
+      "seconds": 1,
+      "counts": {
+        "passed": 4,
+        "failed": 0
+      },
+      "log": "prod-config.log"
+    },
+    {
+      "stage": "prove-rules",
+      "exitCode": 0,
+      "seconds": 190,
+      "counts": {
+        "rules": 45
+      },
+      "log": "prove-rules.log"
+    },
+    {
+      "stage": "prove-gates",
+      "exitCode": 0,
+      "seconds": 99,
+      "counts": {
+        "gates": 25
+      },
+      "log": "prove-gates.log"
+    },
+    {
+      "stage": "unit-server",
+      "exitCode": 1,
+      "seconds": 80,
+      "counts": {
+        "failed": 4,
+        "passed": 1666,
+        "total": 1670
+      },
+      "log": "unit-server.log"
+    }
+  ]
+}

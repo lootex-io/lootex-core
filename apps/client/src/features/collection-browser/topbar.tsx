@@ -77,16 +77,18 @@ export const Topbar = ({
       <div className="flex gap-2 items-center">
         <Toggle
           variant="outline"
+          aria-label="Filters"
           pressed={isSidebarOpen}
           onPressedChange={setIsSidebarOpen}
-          className="hidden md:flex"
+          className="hidden lg:flex rounded-full"
         >
           <FilterIcon />
         </Toggle>
         <Button
           variant="outline"
           size="icon"
-          className="md:hidden"
+          className="lg:hidden rounded-full"
+          aria-label="Filters"
           onClick={() => setIsMobileSidebarOpen(true)}
         >
           <FilterIcon />
@@ -96,17 +98,17 @@ export const Topbar = ({
           onValueChange={(value) => setDisplayMode(value as DisplayMode)}
         >
           <TabsList>
-            <TabsTrigger value="grid">
+            <TabsTrigger aria-label="Grid" value="grid">
               <Grid2X2Icon size={16} />
             </TabsTrigger>
-            <TabsTrigger value="list">
+            <TabsTrigger aria-label="List" value="list">
               <ListIcon size={16} />
             </TabsTrigger>
           </TabsList>
         </Tabs>
         <Input
           placeholder="Search items"
-          className="flex-1"
+          className="flex-1 min-w-0 rounded-full border-transparent bg-neutral-50 px-4"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
         />
@@ -117,13 +119,14 @@ export const Topbar = ({
         >
           {isMobile ? (
             <SelectTrigger
+              aria-label="Sort by"
               className="flex md:hidden w-9 py-0 px-0 justify-center items-center"
               showIcon={false}
             >
               <ArrowDownUpIcon size={16} />
             </SelectTrigger>
           ) : (
-            <SelectTrigger className="w-[160px] hidden md:flex">
+            <SelectTrigger className="w-[160px] rounded-full hidden md:flex">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
           )}
@@ -148,6 +151,7 @@ export const Topbar = ({
           <>
             <Toggle
               variant="outline"
+              aria-label="Activity panel"
               pressed={isActivityOpen}
               onPressedChange={setIsActivityOpen}
               className="hidden lg:flex"
@@ -157,6 +161,7 @@ export const Topbar = ({
             {account && (
               <Toggle
                 variant="outline"
+                aria-label="My items panel"
                 pressed={isMyItemsOpen}
                 onPressedChange={setIsMyItemsOpen}
                 className="hidden lg:flex"
@@ -224,7 +229,7 @@ export const Topbar = ({
         )}
         <div className="flex-1" />
         <span className="text-muted-foreground text-sm whitespace-nowrap">
-          {resultsCount} results
+          {resultsCount?.toLocaleString('en-US')} results
         </span>
       </div>
     </div>

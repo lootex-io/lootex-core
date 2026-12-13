@@ -74,7 +74,7 @@ x-frontend-volumes: &frontend-volumes
 x-server-env-files: &server-env-files
   - path: ./apps/server/configs/.env.example
     required: true
-  - path: ./apps/server/configs/.env
+  - path: ${SERVER_ENV_FILE:-./apps/server/configs/.env}
     required: false
 
 # Every server process (API + pollers) runs the same compiled output from `backend-build`.

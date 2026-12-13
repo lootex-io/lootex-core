@@ -11,7 +11,7 @@ const config: Config = {
   theme: {
     fontFamily: {
       body: ['var(--font-lato)'],
-      brand: ['var(--font-poetsen-one)'],
+      brand: ['var(--font-lato)'],
       mono: 'monospace',
     },
     fontSize: {

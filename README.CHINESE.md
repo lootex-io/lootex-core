@@ -4,7 +4,23 @@
 
 一個自行託管、單鏈的 NFT 交易市集，擁有自己的訂單簿。使用者可以瀏覽白名單內的收藏集、上架、購買（也可一次購買多件，或購買 ERC-1155 上架中的部分數量）、出價與接受出價，以及取消訂單；伺服器會讓每筆訂單的狀態與鏈上保持一致。交易在 **Seaport 1.6** 上結算，路徑上沒有任何閉源合約。
 
-執行期相依：已設定之鏈的 **PostgreSQL、Redis、一個 RPC 端點**，以及供媒體使用的公開 IPFS 閘道。除此之外，關鍵路徑上沒有其他東西；可選服務（需金鑰的 NFT 資料 API、圖片 CDN、USD 價格來源）在對應設定為空時會被靜默略過。
+執行期相依：已設定之鏈的 **PostgreSQL、Redis、一個 RPC 端點**，以及供媒體使用的公開 IPFS 閘道。除此之外，關鍵路徑上沒有其他東西；可選服務（需金鑰的 NFT 資料 API、圖片 CDN、USD 價格來源）可獨立運作。USD 價格來源留空時會使用公開 Ethereum RPC。
+
+## 選擇部署網路
+
+- **[Ethereum 主網 14 個精選專案](docs/ethereum.md)** 包含 Wrapped CryptoPunks、BAYC、Azuki、Fidenza、The Currency、Cool Cats、Invisible Friends 等。啟動後會掃描完整的 token ID 範圍，並持續追蹤轉帳。首頁依 OpenSea 24 小時成交量排序，顯示已收錄數、掃描進度與重試批次。藍勾代表本站白名單。背景索引只讀取鏈上資料。需要個別 NFT 的圖片與屬性時，在詳情頁點 **Hard Refresh**。
+- **[Soneium](#快速開始)** 沿用原本的示範設定。
+- **[本機測試鏈](e2e/README.md)** 可用測試資產演練交易。
+
+每個部署只服務一條鏈。請用獨立的 Compose 專案和資料庫，避免沿用其他鏈的資料。主網交易會動用真實資產，訂單簿從空白開始。
+
+```bash
+git clone https://github.com/lootex-io/lootex-core.git
+cd lootex-core
+docker compose -p lootex-ethereum -f docker-compose.yml -f docker-compose.ethereum.yml up -d
+```
+
+編譯後可開啟[收藏集頁面](http://localhost:3000/collections)。若同時執行兩套服務，請先依[部署說明](docs/ethereum.md)調整連接埠。Fidenza 僅限指定 ID 範圍內的單品交易，原生 CryptoPunks 不在白名單內。
 
 ## 目錄
 
@@ -102,7 +118,7 @@ docker compose --env-file /srv/marketplace/secrets \
 | 來源 | `APP_URL`（預設 `http://localhost:3000`；Compose 下取自 `PUBLIC_APP_URL`）、`CORS_ORIGINS`（預設為 `APP_URL` 的 origin）、`API_PUBLIC_URL`（API 的公開網址；正式環境 compose 由 `PUBLIC_API_BASE_URL` 設定；正式環境必填）、`AUTH_COOKIE_SAMESITE`（`lax`／`none`；留空 = 自動推導） | `APP_URL` 必須是前端的公開網址：錢包登入訊息（EIP-4361）綁定其 host，只有允許的 origin 能使用登入 cookie。正式環境的 session cookie 在 `APP_URL` 與 `API_PUBLIC_URL` 同站時為 `SameSite=Lax`，跨站時為 `None`（+ `Secure`）（規則見 `.env.example`）；沒有 session 撤銷清單：session cookie 在過期前一直有效。第五輪審查（V12）：只有在確定同站時（同一 host，或一個 host 在另一個之下）才推導為 `SameSite=Lax`；兄弟子網域（`app.example.com` + `api.example.com`）無法在沒有 Public Suffix List 的情況下判斷，`AUTH_LOCAL_COOKIE=false` 的正式環境程序會拒絕啟動，直到 `AUTH_COOKIE_SAMESITE` 設為 `lax` 或 `none` |
 | API | `PORT`、`EVENT_POLLER_PORT`、`EVENT_POLLER_NFT_PORT`、`THROTTLER_TTL`、`THROTTLER_LIMIT`、`THROTTLER_TRUST_PROXY`、`ORIGIN_GUARD_ALLOW_SAME_SITE`（預設關閉）、`SSR_FORWARD_SECRET`（`SSR_FORWARD_SECRET_FILE`）、`READ_ONLY_GUARD`（`throw`／`log`／`off`）、`OPERATOR_TOKEN`（維運檢視；未設定 = 404）、`ADMIN_WALLET` | `THROTTLER_TRUST_PROXY`：留空 = 不信任任何代理（忽略 X-Forwarded-For）；正式環境 compose 設為 1（一層 TLS 反向代理）；CDN 加一層代理時設為 2。`ORIGIN_GUARD_ALLOW_SAME_SITE=true` 讓沒有 Origin／Referer、帶 cookie 的寫入請求在 `Sec-Fetch-Site: same-site`（同站的兄弟子網域）時也能通過；預設只接受 `same-origin`。`SSR_FORWARD_SECRET`：與前端伺服器共用；設定後，伺服器端渲染的請求會依訪客分別限流；至少 32 字元，且不同於 JWT／cookie secret；正式環境必填。`READ_ONLY_GUARD`：`NODE_ENV` 為 development／test 時預設 `throw`，其他情況為 `off`。`IS_VERIFY_ORDER` 已不存在（訂單 hash 一律檢查） |
 | 資料庫／快取 | `POSTGRES_*`、`REDIS_*`、`REDIS_CACHE_HOST`、`REDIS_CACHE_PORT` | 在 Compose 下由 `docker-compose.yml` 設定（密碼來自 compose 變數 `POSTGRES_PASSWORD`／`REDIS_PASSWORD`；開發有預設值，正式環境必填）。`REDIS_*` 是狀態儲存，`REDIS_CACHE_*` 是快取儲存（第二個 Redis，同一組密碼）；compose 層級的大小設定為 `REDIS_MAXMEMORY`（256mb）與 `REDIS_CACHE_MAXMEMORY`（128mb） |
-| 可選 | `PRICE_FEED_RPC_URL`（Chainlink USD 價格，以太坊主網 RPC）、`ALCHEMY_API_KEY`、`MORAILS_API_KEY`、`NFTSCAN_API_KEY` | 留空時不會呼叫 |
+| 可選 | `PRICE_FEED_RPC_URL`（Chainlink USD 價格，以太坊主網 RPC）、`ALCHEMY_API_KEY`、`MORAILS_API_KEY`、`NFTSCAN_API_KEY` | 價格來源留空時使用公開 RPC，其餘服務未設金鑰時停用 |
 
 僅用戶端的設定（`apps/client/.env.example`）：`NEXT_PUBLIC_LOOTEX_API_BASE_URL`、`NEXT_PUBLIC_CHAIN_ID`（viem 認得的鏈）、`NEXT_PUBLIC_CHAIN_SHORT_NAME`、`NEXT_PUBLIC_RPC_URL`、`NEXT_PUBLIC_SEAPORT_ADDRESS`、`NEXT_PUBLIC_WRAPPED_NATIVE_ADDRESS`（在 viem 不認得其包裝代幣的鏈上為必填）、品牌設定（`NEXT_PUBLIC_APP_NAME`、`…_DESCRIPTION`、`…_URL`）、`NEXT_PUBLIC_IPFS_GATEWAY`、可選的圖片 CDN；僅伺服器端（絕不可加 `NEXT_PUBLIC_` 前綴）：`API_INTERNAL_BASE_URL`（Next.js 伺服器看到的 API 位址）與 `SSR_FORWARD_SECRET`（與 API 相同的值；未設定 = 不送訪客標頭）。前端從 `X-Forwarded-For` 最右邊的項目（否則 `X-Real-IP`）取得訪客位址，因此前端必須恰好位於一層反向代理之後，且不可被直接連線。前端讀取 `SSR_FORWARD_SECRET`，未設定時改讀 `SSR_FORWARD_SECRET_FILE` 所指的檔案（開發用 compose stack 會掛載一個自動產生的檔案）。
 

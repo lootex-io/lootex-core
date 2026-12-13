@@ -91,6 +91,9 @@ export PUBLIC_APP_URL="http://localhost:$FRONTEND_PORT"
 export PUBLIC_API_BASE_URL="http://localhost:$API_PORT/api"
 # never inherit a caller's BIND_ADDRESS: this check must not be reachable from the LAN
 export BIND_ADDRESS=127.0.0.1
+# Test the shipped configuration even in a customized builder checkout.
+export SERVER_ENV_FILE=./apps/server/configs/.env.example
+unset FRONTEND_RPC_URL THROTTLER_TRUST_PROXY REDIS_MAXMEMORY REDIS_CACHE_MAXMEMORY
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/prodcheck.XXXXXX")"
 # The NFT poller would import 6,666 token ids from the public RPC: two are enough.

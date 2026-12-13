@@ -63,7 +63,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 if [[ ${#CFGS[@]} -eq 0 ]]; then
-  CFGS=(OrderLifecycle.cfg OrderLifecycle.sync.cfg OrderLifecycle.transfer.cfg
+  CFGS=(HolderBalance.cfg CollectionScope.cfg OrderLifecycle.cfg OrderLifecycle.sync.cfg OrderLifecycle.transfer.cfg
         OrderLifecycle.replay.cfg OrderLifecycle.forge.cfg OrderLifecycle.best.cfg
         OrderLifecycle.erc1155.cfg OrderLifecycle.erc1155x.cfg OrderLifecycle.live.cfg
         OrderLifecycle.closed.cfg OrderLifecycle.product.cfg OrderLifecycle.strict.cfg

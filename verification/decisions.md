@@ -469,3 +469,27 @@ Not product questions, recorded so that they are not mistaken for accidents.
   per burn log, and one re-derivation per open listing (the former trusted
   path closed them without reads).
 
+
+### Ethereum collection preset
+
+The builder preset indexes Fidenza only within the shared Art Blocks contract.
+A contract-wide criteria offer could settle for an unrelated project, so a
+scoped address accepts only exact token orders. Whole-contract background
+imports are disabled there. Existing whitelist entries without a suffix
+still limit startup work only. Use a fresh database per preset.
+
+### ERC-1155 freshness (backlog 35)
+
+Apply the existing newer-read rule per holder. Zero is an observation too.
+Keep the last block outside the visible ownership rows so a late result cannot
+recreate a sold balance. Same-height reorg detection remains backlog 36.
+
+The Ethereum operator selected 14 contracts, full range backfill, local curated
+badges and OpenSea as the only external volume reference. A badge indicates
+directory membership only. Volume does not affect eligibility or execution.
+
+The operator wants per-token metadata fetched only after a Hard Refresh
+action in the NFT UI. In the curated preset the background imports, transfer
+poller and ordinary asset reads only collect the on-chain identity, URI and
+ownership. They preserve any previously stored metadata. OpenSea market
+statistics and directory artwork are separate from individual token metadata.

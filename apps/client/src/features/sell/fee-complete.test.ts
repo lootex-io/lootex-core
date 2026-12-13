@@ -5,7 +5,7 @@ vi.mock('@/lib/lootex', () => ({ apiClient: { assets: {}, collections: {} } }));
 import type { Asset } from '@/sdk/exports/asset';
 import type { LootexCollection } from '@/sdk/exports/collection';
 import { getAssetCreatorFees, getOfferFees } from '@/sdk/exports/order';
-import { assetApiId, completeFeeAssets, completeFeeCollection } from './fee-complete';
+import { assetApiId, completeFeeAssets, completeFeeCollection, sameListingFees } from './fee-complete';
 
 const recipient = '0x976EA74026E726554dB657fA54763abd0C3a0aa9';
 const listed = {
@@ -49,4 +49,14 @@ describe('U14: the sell / make-offer modal loads the full asset when the list an
       { percentage: 2, recipient },
     ]);
   });
+});
+
+it('requires a new preview for changed fees, recipients, flags or assets', () => {
+  const same = (asset: Asset) => sameListingFees([full], [asset], [], []);
+  expect(same({ ...full })).toBe(true);
+  expect(same({ ...full, collectionCreatorFee: '10' })).toBe(false);
+  expect(same({ ...full, collectionCreatorFeeAddress: listed.contractAddress })).toBe(false);
+  expect(same({ ...full, collectionIsCreatorFee: false })).toBe(false);
+  expect(same({ ...full, assetTokenId: '8' })).toBe(false);
+  expect(sameListingFees([full], [full], [], [{ recipient, percentage: 1 }])).toBe(false);
 });

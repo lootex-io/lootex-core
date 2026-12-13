@@ -280,6 +280,35 @@ test.describe('browser flows', () => {
     expect(orderRow(order.hash)?.isFillable).toBe(true);
   });
 
+  test('sell: a creator fee change after preview stops before wallet approval or signing', async ({ browser }) => {
+    const tokenId = 44;
+    await giveNft(tokenId, addressOf(seller));
+    await waitForApiOwner(tokenId, addressOf(seller));
+    const { page, context } = await openAs(browser, asWallet('seller'), assetUrl(tokenId));
+    try {
+      await page.getByRole('button', { name: /^(List|List Again)$/ }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByPlaceholder('Enter price').fill('1');
+      const next = dialog.getByRole('button', { name: 'Continue' });
+      await expect(next).toBeEnabled();
+      await page.route('**/v3/assets/**', async (route) => {
+        if (!new URL(route.request().url()).pathname.endsWith('/' + tokenId)) return route.fallback();
+        const response = await route.fetch();
+        const asset = await response.json();
+        await route.fulfill({ response, json: {
+          ...asset, collectionCreatorFee: '10', collectionCreatorFeeAddress: addressOf(creator),
+          collectionIsCreatorFee: true,
+        } });
+      });
+      await next.click();
+      await expect(dialog.getByText(/Fees changed. Review the updated proceeds/)).toBeVisible();
+      await expect(dialog.getByText('Submit Listing')).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Sign Listings' })).toHaveCount(0);
+    } finally {
+      await context.close();
+    }
+  });
+
   test('c. core trade: list from the asset page, buy from the asset page', async ({ browser }) => {
     const tokenId = 44;
     await giveNft(tokenId, addressOf(seller));

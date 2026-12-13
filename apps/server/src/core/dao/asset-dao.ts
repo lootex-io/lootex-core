@@ -1,3 +1,4 @@
+import { env } from '@/configuration/env';
 import { ConfigurationService } from '@/configuration';
 import { CacheService } from '@/common/cache';
 import { Injectable, Logger } from '@nestjs/common';
@@ -172,6 +173,10 @@ export class AssetDao {
        * when `rethrowTransient` (only the poller passes it), else not.
        */
       countFailures?: boolean;
+      /** Internal curated poller only. Both values came from the same successful
+       * ERC-721 multicall. Ownership is written separately with its read block. */
+      rangeRead?: { owner: string; uri: string };
+      hardRefresh?: boolean;
     },
   ): Promise<Asset> {
     optionsExtra = {
@@ -204,7 +209,7 @@ export class AssetDao {
       }
 
       // Asset rows are only created for the collections the operator indexes
-      if (!isImportableNftContract(options.contractAddress)) {
+      if (!isImportableNftContract(options.contractAddress, options.tokenId)) {
         this.logger.debug(
           `asset ${options.chainId}/${options.contractAddress}/${options.tokenId} is not of a whitelisted collection`,
         );
@@ -232,21 +237,45 @@ export class AssetDao {
         options.tokenId,
       );
 
-      if (shouldSkipAsset) {
+      const curated = !!env.curatedProjects();
+      if (shouldSkipAsset && !curated) {
         this.logger.warn(
           `Asset ${options.chainId}/${options.contractAddress}/${options.tokenId} skipped due to repeated metadata failures.`,
         );
         return null;
       }
 
-      const nft: Nft =
-        await this.gatewayService.getNftByTokenIdByContractOnChain(
+      const range = optionsExtra.rangeRead;
+      if (range && (optionsExtra.syncOwnerShip || !countFailures ||
+          !/^0x[0-9a-f]{40}$/i.test(range.owner) || /^0x0{40}$/i.test(range.owner))) {
+        throw new Error('Invalid range observation');
+      }
+      const nft: Nft = range ? {
+        tokenId: options.tokenId,
+        tokenUri: range.uri,
+        owner: { ownerAddress: range.owner },
+        contract: { contractType: ContractType.ERC721, contractAddress: options.contractAddress, name: '', symbol: '' },
+        metadata: null,
+        isSpam: false,
+      } : await this.gatewayService.getNftByTokenIdByContractOnChain(
           options.chainId,
           options.contractAddress,
           options.tokenId,
           optionsExtra.rpcEnd,
+          optionsExtra.hardRefresh,
         );
-      if (!nft?.metadata) {
+      const identityOnly = curated && !optionsExtra.hardRefresh;
+      if (identityOnly && (!nft?.owner?.ownerAddress ||
+          !/^0x[0-9a-f]{40}$/i.test(nft.owner.ownerAddress) || /^0x0{40}$/i.test(nft.owner.ownerAddress))) {
+        return null;
+      }
+      if (curated && optionsExtra.hardRefresh && (!nft?.metadata ||
+          typeof nft.metadata !== 'object' || Array.isArray(nft.metadata) ||
+          !Object.keys(nft.metadata).length)) {
+        // An HTML error page or empty object must not erase existing artwork.
+        return null;
+      }
+      if (!nft?.metadata && !identityOnly) {
         this.logger.warn(
           `asset ${options.chainId}/${options.contractAddress}/${options.tokenId} can not be found on chain`,
         );
@@ -359,6 +388,7 @@ export class AssetDao {
   }
 
   async syncAssetByNft(options: AssetKey, nft: Nft): Promise<Asset> {
+    if (!isImportableNftContract(nft.contract.contractAddress, nft.tokenId)) return null;
     try {
       const isInBlacklist = RefreshBlacklist.some(
         (item) =>
@@ -445,6 +475,9 @@ export class AssetDao {
     },
     nft: Nft,
   ): Promise<Asset> {
+    if (!isImportableNftContract(options.contractAddress, nft.tokenId)) {
+      throw new Error('Token outside the indexed project');
+    }
     let totalOwners = null;
     if (nft.contract.contractType == ContractType.ERC1155) {
       try {
@@ -467,6 +500,8 @@ export class AssetDao {
       },
     });
 
+    // Chain ownership can be known when the artwork host is unavailable.
+    if (asset && !nft.metadata) return asset;
     // U6: every column taken from the token's metadata is bounded
     const meta = boundedAssetMetadata(nft.metadata as any, nft.tokenUri);
     if (!asset) {
@@ -750,6 +785,53 @@ export class AssetDao {
     return written;
   }
 
+  /** Serialize per holder. The observation survives a zero-balance deletion.
+   * A provider without a block may only replace another unversioned result.
+   * owner_read_block also protects the visible row from wallet refresh cleanup.
+   */
+  async replaceErc1155Balance(
+    assetId: string, owner: string, contractId: string, quantity: string, readBlock: number | null,
+  ): Promise<string | null> {
+    if (readBlock !== null && !(Number.isSafeInteger(readBlock) && readBlock > 0)) {
+      throw new Error('Invalid ERC-1155 observation block');
+    }
+    if (!/^\d+$/.test(quantity)) throw new Error('Invalid ERC-1155 quantity');
+    const db = this.assetAsEthAccountRepository.sequelize;
+    const replacements = { assetId, owner: owner.toLowerCase(), contractId, quantity, readBlock };
+    return db.transaction(async (transaction) => {
+      assertRunActive('balance observation');
+      const [accepted] = await db.query(
+        `INSERT INTO erc1155_balance_observation AS obs (asset_id, owner_address, read_block)
+         VALUES (:assetId, :owner, :readBlock)
+         ON CONFLICT (asset_id, owner_address) DO UPDATE SET read_block = EXCLUDED.read_block
+           WHERE obs.read_block IS NULL OR EXCLUDED.read_block >= obs.read_block
+         RETURNING asset_id`,
+        { transaction, replacements },
+      );
+      if (!accepted.length) return null;
+      assertRunActive('balance row');
+      if (BigInt(quantity) === 0n) {
+        await db.query(
+          `DELETE FROM asset_as_eth_account WHERE asset_id = :assetId AND owner_address = :owner AND NOT erc721`,
+          { transaction, replacements },
+        );
+        return null;
+      }
+      const [rows] = await db.query(
+        `INSERT INTO asset_as_eth_account AS holder
+           (asset_id, owner_address, quantity, contract_id, owner_read_block)
+         VALUES (:assetId, :owner, :quantity, :contractId, :readBlock)
+         ON CONFLICT (asset_id, owner_address) DO UPDATE
+           SET quantity = EXCLUDED.quantity, contract_id = EXCLUDED.contract_id,
+               owner_read_block = EXCLUDED.owner_read_block, updated_at = now()
+           WHERE NOT holder.erc721
+         RETURNING id`,
+        { transaction, replacements },
+      );
+      return (rows[0] as { id: string }).id;
+    });
+  }
+
   /** Review 10 T1: the block the stored ERC-721 owner was read at (null: none / unknown). */
   async erc721OwnerReadBlock(assetId: string): Promise<number | null> {
     const [row] = (await this.assetAsEthAccountRepository.sequelize.query(
@@ -882,37 +964,10 @@ export class AssetDao {
         ),
       ];
       for (const ownerAddress of holders) {
-        const quantity = await this.orderStateService.getErc1155BalanceOnChain(
-          +chainId,
-          contractAddress,
-          ownerAddress,
-          tokenId,
-          at,
+        const read = await this.orderStateService.getErc1155BalanceAt(
+          +chainId, contractAddress, ownerAddress, tokenId, at,
         );
-        assertRunActive('balance row');
-        const row = await this.assetAsEthAccountRepository.findOne({
-          attributes: ['id'],
-          where: { assetId, ownerAddress },
-        });
-        if (quantity === '0') {
-          if (row) {
-            await this.assetAsEthAccountRepository.destroy({
-              where: { id: row.id },
-            });
-          }
-        } else if (row) {
-          await this.assetAsEthAccountRepository.update(
-            { quantity, contractId: asset.contractId },
-            { where: { id: row.id } },
-          );
-        } else {
-          await this.assetAsEthAccountRepository.create({
-            assetId,
-            ownerAddress,
-            quantity,
-            contractId: asset.contractId,
-          });
-        }
+        await this.replaceErc1155Balance(assetId, ownerAddress, asset.contractId, read.value, read.block);
       }
       // too few units left -> not offered; enough again -> offered again
       // (review 5 V1: each listing on its own, a failure recorded and retried)

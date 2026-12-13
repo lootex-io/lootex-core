@@ -1,5 +1,10 @@
 'use client';
 
+import {
+  IndexProgress,
+  useDirectory,
+  volumeText,
+} from '../collections/indexing';
 import { CopyButton } from '@/components/copy-button';
 import {
   CollectionCell,
@@ -28,9 +33,13 @@ import { useOrigin } from '@/utils/use-origin';
 import type { LootexCollection } from '@/sdk/exports/collection';
 import { formatAddress } from '@/sdk/exports/utils';
 import { ChevronDown, ExternalLinkIcon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { safeImageUrl } from '@/utils/safe-url';
+import { ProjectLogo } from '../collections/rankings';
 import { useState } from 'react';
-import { CreatorFeeDialog, type CreatorFeeSettings } from './creator-fee-dialog';
+import {
+  CreatorFeeDialog,
+  type CreatorFeeSettings,
+} from './creator-fee-dialog';
 
 const AddressLink = ({
   address,
@@ -89,7 +98,126 @@ export const Header = ({ data: collection }: { data: LootexCollection }) => {
   // the page is cached for a while, so keep what the owner just saved
   const [savedCreatorFee, setSavedCreatorFee] = useState<CreatorFeeSettings>();
   const data = { ...collection, ...savedCreatorFee };
-  const router = useRouter();
+  const project = useDirectory(data.isVerified).find(
+    (row) => row.slug === data.slug,
+  );
+
+  if (project?.indexing) {
+    return (
+      <header className="shrink-0 mb-2">
+        {project.openSeaBanner && (
+          <img
+            src={safeImageUrl(`${project.openSeaBanner}?w=1920`)}
+            alt=""
+            onError={(e) => {
+              const original = safeImageUrl(project.openSeaBanner);
+              if (original && e.currentTarget.src !== original)
+                e.currentTarget.src = original;
+              else e.currentTarget.hidden = true;
+            }}
+            className="w-full h-[11vh] md:h-[19vh] max-h-[208px] object-cover rounded-xl mb-[-16px] md:mb-[-24px] [@media(max-height:620px)]:hidden"
+          />
+        )}
+        <div className="flex gap-3 md:gap-5 items-end pl-1.5">
+          <ProjectLogo
+            row={project}
+            className="size-14 md:size-[84px] rounded-xl ring-4 ring-white"
+          />
+          <div className="flex-1 min-w-0 flex items-center gap-2 pb-1">
+            <CollectionCell
+              collection={data}
+              showLogo={false}
+              isLink={false}
+              titleComponent="h1"
+              titleClassName="text-lg md:text-2xl font-bold tracking-tight"
+              className="max-w-full min-w-0"
+            />
+            <CreatorFeeDialog collection={data} onSaved={setSavedCreatorFee} />
+          </div>
+          <AddressLink
+            address={data.contractAddress}
+            name={data.name}
+            slug={data.slug}
+            className="hidden md:flex text-muted-foreground"
+          />
+        </div>
+        <div className="mt-4 flex items-center justify-between sm:justify-start gap-2 md:gap-9 px-3 sm:px-4 py-3 md:py-4 border rounded-xl overflow-x-auto whitespace-nowrap">
+          {[
+            ['Floor', volumeText(project.openSeaFloor)],
+            ['24h volume', volumeText(project.openSeaVolume)],
+            ['24h sales', project.openSeaSales?.toLocaleString('en-US')],
+            ['Owners', project.openSeaOwners?.toLocaleString('en-US')],
+            ['Indexed', project.indexing.indexed.toLocaleString('en-US')],
+          ].map(([label, value]) => (
+            <div
+              key={label}
+              className={cn(
+                label === 'Indexed' && 'hidden sm:block',
+                label === 'Owners' && 'hidden min-[365px]:block',
+              )}
+            >
+              <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+                {label}
+              </p>
+              <strong className="block mt-1 text-sm sm:text-base tabular-nums">
+                {value ?? '—'}
+              </strong>
+            </div>
+          ))}
+          {data.bestCollectionOffer?.hasBestCollectionOrder && (
+            <div>
+              <p className="text-[11px] text-muted-foreground uppercase">
+                Best offer
+              </p>
+              <PriceCell
+                price={data.bestCollectionOffer.bestSeaportOrder?.perPrice?.toString()}
+                symbol={
+                  data.bestCollectionOffer.priceSymbol ??
+                  WETH9[defaultChain.id].symbol
+                }
+              />
+            </div>
+          )}
+          {data.isCreatorFee && Number(data.creatorFee) > 0 && (
+            <div>
+              <p className="text-[11px] text-muted-foreground uppercase">
+                Creator fee
+              </p>
+              <PercentageCell percentage={data.creatorFee} />
+            </div>
+          )}
+          <span className="hidden md:block ml-auto text-xs text-muted-foreground">
+            Market data from OpenSea
+          </span>
+        </div>
+        <details className="mt-2 text-xs text-muted-foreground">
+          <summary className="cursor-pointer w-fit">
+            Indexing{' '}
+            {project.indexing.scanned < project.indexing.total ||
+            project.indexing.pendingChunks
+              ? 'in progress'
+              : 'complete'}
+            {project.imageCount != null &&
+              ` · ${project.imageCount.toLocaleString('en-US')} image URLs`}
+          </summary>
+          <div className="py-3 max-w-xl space-y-2">
+            <IndexProgress state={project.indexing} detail />
+            <p>
+              Market data comes from OpenSea. Ownership is indexed separately.
+              Image counts include all stored URLs. Choose Hard Refresh on a
+              token to fetch its metadata.
+            </p>
+            <AddressLink
+              address={data.contractAddress}
+              name={data.name}
+              slug={data.slug}
+              className="md:hidden"
+            />
+          </div>
+        </details>
+      </header>
+    );
+  }
 
   return (
     <div className="flex justify-between flex-col gap-2 md:gap-4 md:flex-row md:flex-wrap">
@@ -97,7 +225,7 @@ export const Header = ({ data: collection }: { data: LootexCollection }) => {
         <div className="w-9 h-9 md:w-[60px] md:h-[60px] relative">
           {data.logoImageUrl ? (
             <Image
-              src={data.logoImageUrl}
+              src={data.logoImageUrl || ''}
               alt={data.name}
               fill
               className="w-full h-full rounded md:rounded-md"
@@ -164,7 +292,10 @@ export const Header = ({ data: collection }: { data: LootexCollection }) => {
             <PriceCell
               className="text-base md:text-xl font-bold"
               price={data.bestCollectionOffer?.bestSeaportOrder?.perPrice?.toString()}
-              symbol={data.bestCollectionOffer?.priceSymbol ?? WETH9[defaultChain.id].symbol}
+              symbol={
+                data.bestCollectionOffer?.priceSymbol ??
+                WETH9[defaultChain.id].symbol
+              }
             />
           </div>
         )}

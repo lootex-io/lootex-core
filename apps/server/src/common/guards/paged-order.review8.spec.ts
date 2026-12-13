@@ -22,7 +22,7 @@ const SRC = path.join(__dirname, '..', '..');
 
 /** file#line -> why an offset without an order is fine there */
 const EXEMPT: Record<string, string> = {
-  'api/v3/explore/explore.service.ts#939':
+  'api/v3/explore/explore.service.ts#947':
     '_unionFindAssets pages SQL built by createSql with its sort (tieBrokenSql: ends with ae.asset_id); the template only appends limit / offset',
 };
 

@@ -101,6 +101,7 @@ export const ASSET_IMPORT: RefreshPart = {
     'asset_extra',
     'asset_traits',
     'asset_as_eth_account',
+    'erc1155_balance_observation',
     'collections',
     'contract',
   ],

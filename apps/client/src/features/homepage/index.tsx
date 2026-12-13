@@ -1,46 +1,14 @@
-'use client';
-
-import { Button } from '@/components/ui/button';
-import {
-  ArrowRightIcon,
-} from 'lucide-react';
-import Link from 'next/link';
 import Collections from '../collections';
-import { CollectionCards, type HomepageCollection } from './collection-cards';
 import { Footer } from './footer';
 
-export default function Homepage({
-  collections,
-}: {
-  collections: HomepageCollection[];
-}) {
+export default function Homepage() {
   return (
-    <>
-      <main className="flex min-h-screen flex-col gap-[60px] md:gap-[120px]">
-        <section className="flex flex-col gap-4 md:gap-6 items-stretch max-w-screen-xl mx-auto px-4 md:px-6 mt-2 md:mt-4 w-full">
-          <div className="flex flex-col gap-2 items-stretch">
-            <h2 className="text-xl md:text-2xl font-brand">Collections</h2>
-            <CollectionCards collections={collections} />
-          </div>
-          <div className="flex flex-col gap-2 items-stretch">
-            <div className="flex justify-between items-center">
-              <h2 className="text-xl md:text-2xl font-brand">
-                Top Collections
-              </h2>
-              <Link
-                href="/collections"
-                className="text-sm text-muted-foreground"
-              >
-                <Button variant="secondary" className="font-brand">
-                  View All <ArrowRightIcon className="w-4 h-4" />
-                </Button>
-              </Link>
-            </div>
-            <Collections hasLimit={true} />
-          </div>
-        </section>
+    <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
+      <main className="pt-10 sm:pt-16 min-h-[75vh]">
+        <h1 className="sr-only">Collection rankings</h1>
+        <Collections />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

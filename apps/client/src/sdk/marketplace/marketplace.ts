@@ -299,6 +299,11 @@ export class Marketplace {
     maxOrdersPerTx,
     acceptIncompleteOpenOffers = false,
   }: FulfillOrdersParams): Promise<FulfillOrdersExecution> {
+    if (!orders.length) throw new Error('No orders to fulfill');
+    if (maxOrdersPerTx !== undefined &&
+        (!Number.isSafeInteger(maxOrdersPerTx) || maxOrdersPerTx < 1)) {
+      throw new Error('maxOrdersPerTx must be a positive safe integer');
+    }
     const seaportAddress = SEAPORT_ADDRESS;
     const publicClient = this.client.getPublicClient({ chainId });
 

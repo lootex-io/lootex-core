@@ -4,6 +4,7 @@
  * Postgres syntax error on every such call), never applied its sort or the
  * order joins the sort needs, and "counted" by selecting every matching id.
  */
+import * as directory from '@/common/utils/curated-projects';
 import { ExploreService } from './explore.service';
 
 const serviceWith = () => {
@@ -54,4 +55,23 @@ describe('GET explore/assets/simple SQL (review 3)', () => {
     const sorted = listing.sqls.find((s) => /l_so\.price/.test(s));
     expect(sorted).toMatch(/inner join seaport_order l_so/);
   });
+});
+
+it('prefers available images only inside a curated price tie and keeps the final id sort', async () => {
+  const projects = jest.spyOn(directory, 'curatedProjects').mockReturnValue([
+    { name: 'Test', address: '0x' + 'a'.repeat(40), slug: 'test', start: 0, end: 10, sample: 0 },
+  ]);
+  try {
+    const { service, sqls } = serviceWith();
+    Object.assign(service, { collectionRepository: { findAll: async () => [{ id: 'test' }] } });
+    const request = { ...base, collectionSlugs: ['test'], sortBy: ['bestListPrice'] };
+    await service.assets(request);
+    expect(sqls[0]).toContain('left join asset media on media.id = ae.asset_id');
+    expect(sqls[0]).toContain("order by ae.best_listing_per_price ASC NULLS LAST,(nullif(media.image_url, '') is not null) desc,ae.asset_created_at DESC,ae.asset_id asc");
+    projects.mockReturnValue([]);
+    await service.assets(request);
+    expect(sqls[1]).not.toContain('media.');
+  } finally {
+    projects.mockRestore();
+  }
 });

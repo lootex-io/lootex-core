@@ -233,12 +233,14 @@ export class GatewayService {
     contractAddress: string,
     tokenId: string,
     rpcEnd = RpcEnd.default,
+    hardRefresh = false,
   ) {
     this.logger.debug('getNftByTokenIdByContract');
     const nft = await this.getRpcService(rpcEnd).getNftByTokenIdByContract(
       this.getRpcChain(chainId),
       contractAddress,
       tokenId,
+      hardRefresh,
     );
     return nft;
   }

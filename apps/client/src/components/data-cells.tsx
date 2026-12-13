@@ -4,6 +4,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { CollectionInitials } from '@/components/collection-initials';
 import { cn } from '@/lib/utils';
 import type { LootexCollection } from '@/sdk/exports/collection';
 import { Fraction } from '@/sdk/exports/utils';
@@ -262,7 +263,10 @@ export const CollectionCell = ({
         className,
       )}
     >
-      {showLogo && (
+      {showLogo && !collection.logoImageUrl && (
+        <CollectionInitials name={collection.name} className="w-9 h-9 rounded flex-shrink-0 text-xs" />
+      )}
+      {showLogo && collection.logoImageUrl && (
         <Image
           src={collection.logoImageUrl ?? ''}
           alt={collection.name}
