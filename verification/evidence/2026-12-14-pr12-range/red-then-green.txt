@@ -1,0 +1,11 @@
+Before the change, on 8081362 with the two regression tests added
+FAIL src/microservice/event-poller-nft-transfer/range-sync.spec.ts
+  ● whitelist range sync (decision 14) › keeps the checkpoint behind a conflict until the node reaches the multicall block
+  ● whitelist range sync (decision 14) › does not checkpoint a conflict if the asset disappeared during reconciliation
+Tests:       2 failed, 12 skipped, 14 total
+
+After the change, complete range-sync.spec.ts suite
+PASS src/microservice/event-poller-nft-transfer/range-sync.spec.ts (14.873 s)
+    ✓ keeps the checkpoint behind a conflict until the node reaches the multicall block (202 ms)
+    ✓ does not checkpoint a conflict if the asset disappeared during reconciliation (4207 ms)
+Tests:       14 passed, 14 total

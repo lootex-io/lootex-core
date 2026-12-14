@@ -498,3 +498,7 @@ Curated imports always use RPC for wallet and contract enumeration, even
 when optional NFT API credentials are present. This keeps the existing
 Hard Refresh rule in effect. As in O5, a matching range observation must
 still advance an older or unknown ownership block.
+
+For decision 14, a conflicting range owner must be reconciled at or above
+the multicall block when available. A node behind that block cannot resolve
+the conflict or advance the range checkpoint.

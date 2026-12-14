@@ -123,6 +123,9 @@ existing metadata. The ownership write still uses the original read block.
 When the stored owner agrees, A1 still applies O5 so a newer read advances
 the block even if an earlier import recorded the same owner at unknown age.
 A different stored owner requires a fresh ownership and listing sync.
+A1 names the multicall block as the minimum for that sync when available.
+A lagging RPC read fails the batch before its checkpoint can advance.
+The stored owner block and observed progress still apply (ReadSession).
 
 Only transfer and Seaport checkpoints name observed chain blocks (S31).
 Both NFT_RangeSync and NFT_Scanned are excluded from observedBlock. Scan

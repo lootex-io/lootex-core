@@ -200,6 +200,33 @@ describe('whitelist range sync (decision 14)', () => {
     expect(resynced.sort()).toEqual(['0', '1', '2', '3', '4', '5', '6', '7']);
   }, 15_000);
 
+  it('keeps the checkpoint behind a conflict until the node reaches the multicall block', async () => {
+    const { service, checkpoints } = setup({ storedOwner: owner(999) });
+    let head = 122;
+    const reconcile = jest.spyOn(service.assetDao, 'syncOwnershipFromChain')
+      .mockImplementation(async (_token, options) => {
+        if (head < options?.atLeastBlock) throw new Error('node behind');
+        return true;
+      });
+    await service.runBatchSync(CONTRACT, 4, 4, 'range');
+    expect(checkpoints).toEqual([]);
+    expect(reconcile).toHaveBeenCalledWith(
+      expect.objectContaining({ tokenId: '4' }),
+      expect.objectContaining({ atLeastBlock: 123 }),
+    );
+    head = 123;
+    await service.runBatchSync(CONTRACT, 4, 4, 'range');
+    expect(checkpoints).toEqual([4]);
+  });
+
+  it('does not checkpoint a conflict if the asset disappeared during reconciliation', async () => {
+    const { service, checkpoints } = setup({ storedOwner: owner(999) });
+    const reconcile = jest.spyOn(service.assetDao, 'syncOwnershipFromChain').mockResolvedValue(false);
+    await service.runBatchSync(CONTRACT, 4, 4, 'range');
+    expect(checkpoints).toEqual([]);
+    expect(reconcile).toHaveBeenCalledTimes(3);
+  }, 15_000);
+
   // review 6 X23: the range sync runs under a job lock (runExclusive); once
   // the lock is lost (or the watchdog abandoned the run) it writes nothing
   // more - no owner row, no checkpoint - and stops reading

@@ -876,10 +876,11 @@ export class AssetDao {
    * asset row to keep in sync (and none could be imported).
    *
    * `atLeastBlock` (the NFT poller: the head it read the logs up to; the
-   * Seaport poller and PUT orders/sync: the log's block): owner and balances
+   * range conflicts: the multicall block when available; Seaport poller and
+   * PUT orders/sync: the log's block): owner and balances
    * are read from a node that has reached that block, never an older state
    * (G14); a node behind it is a transient error. Without it (an operator
-   * resync, the range sync) the reads are made at or past the latest block
+   * resync, a range without a block) reads are made at or past the latest block
    * the server has observed (review 6 X2: every read that decides an
    * order's state is pinned; core/order-state/read-at.ts), and so are the
    * re-derivations of the token's listings.

@@ -1158,14 +1158,19 @@ export class EventPollerNftTransferService {
                 where: { assetId: asset.id, contractId: asset.contractId },
               });
             if (assetEthAccount && assetEthAccount.ownerAddress?.toLowerCase() !== ownerAddress) {
-              // Re-read a conflicting owner together with its listings.
-              await this.assetDao.syncOwnershipFromChain({
-                contractAddress,
-                tokenId: tokenIds[k],
-                chainId: chainId.toString() as ChainId,
-                fromAddress: undefined,
-                toAddress: undefined,
-              });
+              // A lagging RPC node cannot resolve a newer range observation.
+              check('owner reconciliation');
+              const reconciled = await this.assetDao.syncOwnershipFromChain(
+                {
+                  contractAddress,
+                  tokenId: tokenIds[k],
+                  chainId: chainId.toString() as ChainId,
+                  fromAddress: undefined,
+                  toAddress: undefined,
+                },
+                readBlock === null ? undefined : { atLeastBlock: readBlock },
+              );
+              if (!reconciled) failed.push(k);
             } else if (!assetEthAccount || readBlock !== null) {
               // A matching owner can still have an older or unknown block.
               check('owner row');
