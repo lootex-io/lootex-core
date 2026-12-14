@@ -383,7 +383,7 @@ teardown() {
   if [[ $STACK_UP -eq 1 ]]; then
     # review 8, Z17: the stack's logs while it still exists (CI uploads them)
     if [[ -n "$FAILED" ]]; then
-      docker compose -p "${E2E_PROJECT:-lootex-e2e}" -f docker-compose.yml -f docker-compose.e2e.yml logs --no-color --tail 500 > "$OUT/e2e-stack.log" 2>&1
+      e2e/run.sh logs > "$OUT/e2e-stack.log" 2>&1
     fi
     e2e/run.sh down > "$OUT/e2e-down.log" 2>&1
   fi

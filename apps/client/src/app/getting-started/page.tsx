@@ -53,10 +53,9 @@ export default function GettingStartedPage() {
                     Configure Blockchain
                   </h2>
                   <p className="text-muted-foreground">
-                    The marketplace runs on one EVM-compatible chain, reached via RPC. Set
-                    CHAIN_ID and an RPC URL in the server environment file, and the matching
-                    NEXT_PUBLIC_CHAIN_ID, NEXT_PUBLIC_CHAIN_SHORT_NAME, NEXT_PUBLIC_RPC_URL and
-                    NEXT_PUBLIC_SEAPORT_ADDRESS for the client (see `apps/client/.env.example`).
+                    Use docker-compose.ethereum.yml for Ethereum mainnet or the base Compose file for Soneium.
+                    Give each network a separate database. Compose shares the public chain settings
+                    with the client. The snippet shows only part of the Ethereum configuration.
                   </p>
                 </div>
 
@@ -73,7 +72,7 @@ export default function GettingStartedPage() {
                 <Alert variant="destructive">
                   <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                   <AlertDescription>
-                    Restart the docker container after changing .env files for changes to take effect.
+                    Re-run your original Docker Compose up command after changing the configuration.
                   </AlertDescription>
                 </Alert>
               </div>
@@ -97,7 +96,7 @@ export default function GettingStartedPage() {
                   </p>
                   <p>
                     <span className="text-purple-400">CHAIN_NAME</span>=
-                    <span className="text-green-400">"Ethereum"</span>
+                    <span className="text-green-400">"eth"</span>
                   </p>
                   <p>
                     <span className="text-purple-400">CHAIN_CURRENCY_SYMBOL</span>=
@@ -192,7 +191,7 @@ export default function GettingStartedPage() {
                   </p>
                   <ul className="list-disc list-inside">
                     <li>Follow the format: `ADDRESS:START_ID:END_ID`</li>
-                    <li>Use 0 as start/end ID for infinite range</li>
+                    <li>Use a bare address for transfers only. 0:0 imports token zero.</li>
                     <li>Multiple collections can be separated by commas</li>
                   </ul>
                 </div>
@@ -208,7 +207,7 @@ export default function GettingStartedPage() {
                 <Alert variant="destructive">
                   <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                   <AlertDescription>
-                    Restart the docker container after changing .env files for changes to take effect.
+                    Re-run your original Docker Compose up command after changing the configuration.
                   </AlertDescription>
                 </Alert>
               </div>
@@ -228,7 +227,7 @@ export default function GettingStartedPage() {
                    <p><span className="text-slate-600"># Format: ADDRESS:START_ID:END_ID</span></p>
                   <div className="h-4" />
                   <p className="break-all leading-loose">
-                    <span className="text-purple-400">NFT_POLLER_WHITELIST_SONEIUM</span>=
+                    <span className="text-purple-400">NFT_POLLER_WHITELIST_ETH</span>=
                     <span className="text-green-400">
                       "0xfc8...01ab:0:6665, 0x123...:0:1000"
                     </span>

@@ -1,3 +1,4 @@
+import { defaultChain } from '@/lib/wagmi';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -16,16 +17,19 @@ type UiStore = {
   setDisplayMode: (mode: DisplayMode) => void;
 };
 
+// Keep filters and activity available but give artwork the initial width.
+const panelsOpen = defaultChain.name !== 'Ethereum';
+
 export const useUiStore = create<UiStore>()(
   persist(
     (set) => ({
-      isSidebarOpen: true,
+      isSidebarOpen: panelsOpen,
       setIsSidebarOpen: (isOpen) => set({ isSidebarOpen: isOpen }),
       isMobileSidebarOpen: false,
       setIsMobileSidebarOpen: (isOpen) => set({ isMobileSidebarOpen: isOpen }),
-      isActivityOpen: true,
+      isActivityOpen: panelsOpen,
       setIsActivityOpen: (isOpen) => set({ isActivityOpen: isOpen }),
-      isMyItemsOpen: true,
+      isMyItemsOpen: panelsOpen,
       setIsMyItemsOpen: (isOpen) => set({ isMyItemsOpen: isOpen }),
       displayMode: 'grid',
       setDisplayMode: (mode) => set({ displayMode: mode }),

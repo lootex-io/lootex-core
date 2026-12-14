@@ -23,6 +23,7 @@ export type ExternalLink = {
 };
 
 export type LootexCollection = {
+  collectionOffersAllowed?: boolean;
   bannerImageUrl: string | null;
   bestCollectionOffer: {
     bestSeaportOrder: LootexOrder;

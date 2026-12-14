@@ -3,6 +3,8 @@ import { env } from '@/configuration/env';
 
 export interface NftWhitelistEntry {
   address: string;
+  /** Hard project boundary on a shared ERC-721. Independent of startup seeds. */
+  scope?: { first: bigint; last: bigint };
   /** token id ranges to import on startup; empty = only transfers are tracked */
   ranges: { start: number; end: number }[];
 }
@@ -14,19 +16,40 @@ export interface NftWhitelistEntry {
 export const parseNftWhitelist = (value?: string): NftWhitelistEntry[] => {
   const entries = new Map<string, NftWhitelistEntry>();
   for (const item of (value || '').split(',')) {
-    const parts = item.trim().split(':');
+    const [seed, scope, ...extra] = item.trim().split('@');
+    const parts = seed.split(':');
     const address = parts[0].toLowerCase();
+    if (scope !== undefined) {
+      const match = /^(\d{1,78})-(\d{1,78})$/.exec(scope);
+      if (!match || extra.length || !/^0x[a-f0-9]{40}$/.test(address) ||
+          entries.has(address) || ![1, 3].includes(parts.length)) {
+        throw new Error('Invalid or duplicate scoped NFT whitelist entry');
+      }
+      const first = BigInt(match[1]);
+      const last = BigInt(match[2]);
+      if (first > last || last >= 2n ** 256n) throw new Error('Invalid NFT project bounds');
+      entries.set(address, { address, ranges: [], scope: { first, last } });
+    } else if (entries.get(address)?.scope) {
+      throw new Error('Cannot mix scoped and unrestricted NFT whitelist entries');
+    }
     if (!address) {
       continue;
     }
-    const entry = entries.get(address) ?? { address, ranges: [] };
+    const entry: NftWhitelistEntry = entries.get(address) ?? { address, ranges: [] };
     entries.set(address, entry);
     if (parts.length === 3) {
-      const start = parseInt(parts[1]);
-      const end = parseInt(parts[2]);
-      if (!isNaN(start) && !isNaN(end)) {
-        entry.ranges.push({ start, end });
+      const start = Number(parts[1]);
+      const end = Number(parts[2]);
+      // The range checkpoint lives in a PostgreSQL integer column.
+      if (!/^\d+$/.test(parts[1]) || !/^\d+$/.test(parts[2])) {
+        if (entry.scope) throw new Error('Invalid NFT project seed');
+        continue; // legacy malformed seeds tracked transfers only
       }
+      if (start > end || end > 2147483647 ||
+          (entry.scope && (BigInt(start) < entry.scope.first || BigInt(end) > entry.scope.last))) {
+        throw new Error('NFT seed outside the project or checkpoint range');
+      }
+      entry.ranges.push({ start, end });
     }
   }
   return [...entries.values()];
@@ -44,16 +67,17 @@ export const isWhitelistedNftContract = (contractAddress: string): boolean =>
     (entry) => entry.address === `${contractAddress}`.toLowerCase(),
   );
 
-/**
- * May an asset row be created for this contract? With a whitelist: only for
- * its collections. Without one (nothing is indexed by the poller): any.
- */
-export const isImportableNftContract = (contractAddress: string): boolean => {
+export const inProject = (scope: NftWhitelistEntry['scope'], tokenId?: string): boolean => {
+  if (!scope) return true;
+  if (!tokenId || !/^\d{1,78}$/.test(tokenId)) return false;
+  const id = BigInt(tokenId);
+  return id >= scope.first && id <= scope.last;
+};
+
+/** Without a token this checks whole-contract operations, including criteria offers. */
+export const isImportableNftContract = (contractAddress: string, tokenId?: string): boolean => {
   const whitelist = getNftWhitelist();
-  return (
-    whitelist.length === 0 ||
-    whitelist.some(
-      (entry) => entry.address === `${contractAddress}`.toLowerCase(),
-    )
-  );
+  if (!whitelist.length) return true;
+  const entry = whitelist.find((item) => item.address === contractAddress.toLowerCase());
+  return !!entry && inProject(entry.scope, tokenId);
 };

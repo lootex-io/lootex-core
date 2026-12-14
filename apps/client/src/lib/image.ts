@@ -50,6 +50,7 @@ export const ipfsLoader = (input: string) => {
   const url = input ?? '';
   const gateway = ipfsGateway.replace(/\/$/, '');
   return url
+    .replace(/^https:\/\/ipfs\.io\/ipfs\//, `${gateway}/`)
     .replace(/https:\/\/lootex\.mypinata\.cloud\/ipfs\//, `${gateway}/`)
     .replace(/^ipfs:\/\/ipfs\//, `${gateway}/`)
     .replace(/^ipfs:\/\//, `${gateway}/`)

@@ -1,3 +1,4 @@
+import { env } from '@/configuration/env';
 import { Injectable, Logger } from '@nestjs/common';
 import { RpcService } from '../rpc/rpc.service';
 import { Priority } from './constants';
@@ -233,12 +234,14 @@ export class GatewayService {
     contractAddress: string,
     tokenId: string,
     rpcEnd = RpcEnd.default,
+    hardRefresh = false,
   ) {
     this.logger.debug('getNftByTokenIdByContract');
     const nft = await this.getRpcService(rpcEnd).getNftByTokenIdByContract(
       this.getRpcChain(chainId),
       contractAddress,
       tokenId,
+      hardRefresh,
     );
     return nft;
   }
@@ -280,7 +283,7 @@ export class GatewayService {
   ): Promise<string | null> {
     this.logger.debug('getAssetTotalOwners');
 
-    if (!this.moralisNftApiService.supports(+chainId)) {
+    if (!this.canUseMoralis(+chainId)) {
       return null;
     }
     return await this.moralisNftApiService.getNftTotalOwnersNumber({
@@ -304,7 +307,7 @@ export class GatewayService {
   ) {
     this.logger.debug('getCollectionStats');
 
-    if (!this.moralisNftApiService.supports(+chainId)) {
+    if (!this.canUseMoralis(+chainId)) {
       return null;
     }
     return await this.moralisNftApiService.getCollectionStats({
@@ -343,7 +346,7 @@ export class GatewayService {
   async getContractTotalSupply(chainId: ChainId, contractAddress: string) {
     this.logger.debug('getContractTotalSupply');
 
-    if (this.moralisNftApiService.supports(+chainId)) {
+    if (this.canUseMoralis(+chainId)) {
       return this.moralisNftApiService.getSupplyByContract({
         chainId: +chainId,
         contractAddress: contractAddress,
@@ -370,7 +373,7 @@ export class GatewayService {
     chainId: ChainId,
     contractAddress: string,
   ): Promise<ContractMetadata | undefined> {
-    if (!this.moralisNftApiService.supports(+chainId)) {
+    if (!this.canUseMoralis(+chainId)) {
       return undefined;
     }
     return this.moralisNftApiService.getContractMetadata({
@@ -478,11 +481,18 @@ export class GatewayService {
     );
   }
 
+  private canUseMoralis(chainId: number) {
+    return !env.curatedProjects() && this.moralisNftApiService.supports(chainId);
+  }
+
   /**
    * All NFT API providers are optional. Returns the first one that has an
    * API key and serves the chain, or null (callers then use direct RPC).
    */
   getNftApiService(chainId: number): BaseNftApi | null {
+    // Provider enumeration includes metadata. Curated imports must always
+    // take the RPC path, which follows token URIs only on Hard Refresh.
+    if (env.curatedProjects()) return null;
     return (
       [
         this.nftscanNftApiService,

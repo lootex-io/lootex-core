@@ -168,6 +168,11 @@ run_db_tests() {
 case "${1:-all}" in
   up) up ;;
   down) down ;;
+  logs)
+    # Compose interpolates the anvil command even for logs. Restore the
+    # project's fork block, or a placeholder if startup failed before it.
+    E2E_FORK_BLOCK="$(cat "$BLOCK_FILE" 2>/dev/null || echo 0)" compose logs --no-color --tail 500
+    ;;
   rebuild) rebuild ;;
   test)
     shift

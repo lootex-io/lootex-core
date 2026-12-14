@@ -40,7 +40,7 @@ Status of the answers:
 | # | question | decision (confirmed by product owner 2026-12-07) | implemented | test |
 |---|---|---|---|---|
 | 13 | May the ERC-721 owner be written from an event argument? | No. The owner row is only written from an on-chain read (`ownerOf`); the addresses of a log only select which token / which ERC-1155 balances to refresh. No exception any more (review 11 U1): a burn log is applied by reading `ownerOf` too (a revert = the zero address at the block read); a contract may re-mint a burned id. | `AssetDao.syncOwnershipFromChain` (the three former copies of `transferAssetOwnershipOnchain` are gone) | e2e `12-findings` F2; e2e `15-operations` "ERC-721 burn" |
-| 14 | Should the range sync retry tokens that failed? | Yes. A token that could not be imported is tried twice more; if it still fails, the checkpoint stays in front of it (later tokens are still imported), so a restart resumes there. A token whose `ownerOf` / `tokenURI` call reverts is treated as non-existent and skipped, as before. | `EventPollerNftTransferService.runBatchSync` | `microservice/event-poller-nft-transfer/range-sync.spec.ts` |
+| 14 | Should the range sync retry tokens that failed? | Yes. A token that could not be imported is tried twice more; if it still fails, the checkpoint stays in front of it (later tokens are still imported), so a restart resumes there. A reverting `ownerOf` skips the token. A reverting `tokenURI` skips it only in the default profile. The curated profile imports a confirmed owner and ID even without a URI. | `EventPollerNftTransferService.runBatchSync` | `microservice/event-poller-nft-transfer/range-sync.spec.ts` |
 | 15 | What counts as a failure, and are whitelisted collections ever suspended? | Same as decision 12: whitelisted collections are never suspended and their failures are not counted. For other contracts nothing changed. | as 12 | as 12 |
 | 16 | On-demand import of any contract? | No, when a whitelist is configured: asset rows are only created for whitelisted contracts (`POST orders`, asset detail, `POST assets/…/sync`, transfer logs in a synced transaction). Without a whitelist nothing is indexed by the poller and any contract can still be imported on demand, bounded: one contract-wide import (`POST assets/…/sync`) at a time in the whole deployment (Redis lock, 429 otherwise), at most 20000 NFTs each; a token refresh at most once per token per 30 s. With or without one, one import per contract at a time, and a contract `isImportableNftContract` refuses is a 403 (R21). | `common/utils/nft-whitelist.ts` `isImportableNftContract`; `AssetDao.syncAssetOnChain`; `asset.controller.ts` `syncContractAssets` / `syncAsset`; `ContractService.updateAssetsByQueue` | `core/dao/asset-dao.spec.ts`; e2e `18-public-endpoints.test.ts` (R21) |
 | 17 | Is a complete ERC-1155 holder list required? | No. Balances are refreshed for the two addresses of every transfer the poller or a synced transaction sees; holders from before the poller's start block are not back-filled. Nothing that decides whether an order can be bought depends on that table: order state comes from chain reads (decisions 8, 9). | — (documented limitation) | — |
@@ -469,3 +469,36 @@ Not product questions, recorded so that they are not mistaken for accidents.
   per burn log, and one re-derivation per open listing (the former trusted
   path closed them without reads).
 
+
+### Ethereum collection preset
+
+The builder preset indexes Fidenza only within the shared Art Blocks contract.
+A contract-wide criteria offer could settle for an unrelated project, so a
+scoped address accepts only exact token orders. Whole-contract background
+imports are disabled there. Existing whitelist entries without a suffix
+still limit startup work only. Use a fresh database per preset.
+
+### ERC-1155 freshness (backlog 35)
+
+Apply the existing newer-read rule per holder. Zero is an observation too.
+Keep the last block outside the visible ownership rows so a late result cannot
+recreate a sold balance. Same-height reorg detection remains backlog 36.
+
+The Ethereum operator selected 14 contracts, full range backfill, local curated
+badges and OpenSea as the only external volume reference. A badge indicates
+directory membership only. Volume does not affect eligibility or execution.
+
+The operator wants per-token metadata fetched only after a Hard Refresh
+action in the NFT UI. In the curated preset the background imports, transfer
+poller and ordinary asset reads only collect the on-chain identity, URI and
+ownership. They preserve any previously stored metadata. OpenSea market
+statistics and directory artwork are separate from individual token metadata.
+
+Curated imports always use RPC for wallet and contract enumeration, even
+when optional NFT API credentials are present. This keeps the existing
+Hard Refresh rule in effect. As in O5, a matching range observation must
+still advance an older or unknown ownership block.
+
+For decision 14, a conflicting range owner must be reconciled at or above
+the multicall block when available. A node behind that block cannot resolve
+the conflict or advance the range checkpoint.

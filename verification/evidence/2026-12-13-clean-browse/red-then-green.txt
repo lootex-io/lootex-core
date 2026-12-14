@@ -1,0 +1,8 @@
+Red — the first test returned undefined without the public IPFS fallback.
+AssertionError: expected undefined to be 'https://gateway.pinata.cloud/ipfs/QmN…' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+Green — same tests after adding the image-only fallback.
+ ✓ src/lib/image-fallback.test.ts (2 tests) 1ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)

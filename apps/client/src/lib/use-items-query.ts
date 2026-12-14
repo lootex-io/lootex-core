@@ -15,12 +15,14 @@ export const useItemsQuery = <
   itemsKey,
   queryKey,
   enabled = true,
+  refetchInterval = false,
 }: {
   queryFn: F;
   params: P;
   itemsKey: K;
   queryKey: QueryKey;
   enabled?: boolean;
+  refetchInterval?: number | false;
 }) => {
   const query = useInfiniteQuery({
     queryKey,
@@ -38,6 +40,7 @@ export const useItemsQuery = <
     },
     initialPageParam: 1,
     enabled,
+    refetchInterval,
   });
 
   return {

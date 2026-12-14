@@ -221,3 +221,7 @@ described above. What is still open:
 * A poller or job run that was told to stop (lock lost, watchdog) writes
   nothing more: every handler write checks the run's signal
   (`assertRunActive`, review 5 V9; `JobLock!L5b`).
+
+The Ethereum preset adds a precondition before order creation. An exact NFT
+must be inside its configured project bounds. Contract-wide criteria are
+ineligible on scoped addresses (see `specs/CollectionScope.tla`).

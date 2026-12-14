@@ -89,7 +89,16 @@ const AssetViewer = ({
   return (
     <div className="flex items-center justify-center aspect-square overflow-hidden bg-secondary">
       {(viewerType === 'image' && (
-        <Image src={src} alt={assetName ?? 'asset'} className="w-full h-full" />
+        <Image
+          src={src}
+          alt={assetName ?? 'asset'}
+          className="w-full h-full"
+          fallback={
+            <span className="text-sm text-muted-foreground">
+              Image unavailable
+            </span>
+          }
+        />
       )) ||
         (viewerType === 'video' && (
           <ReactPlayer

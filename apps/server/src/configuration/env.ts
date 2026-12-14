@@ -112,6 +112,7 @@ export const env = {
   serviceFeeRate: (): string => (process.env.SERVICE_FEE_RATE ?? '').trim() || '0',
 
   /** NFT_POLLER_WHITELIST_<CHAIN> (the name depends on the chain): the indexed collections */
+  curatedProjects: (): string | undefined => process.env.NFT_CURATED_PROJECTS,
   nftWhitelist: (envName: string): string | undefined => process.env[envName],
 
   /**

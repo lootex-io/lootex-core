@@ -1,0 +1,7 @@
+Local development observations. Earlier console runs are summarized, not raw logs.
+- SDK batch-size.test.ts failed the seven new cases before the guard. After the change all seven passed.
+- project-scope.spec.ts failed the nine new cases before project boundaries were implemented. After the change all nine passed.
+- Fee drift was reproduced separately with a preview of 2% and a fresh quote of 10%. fee-complete.test.ts checks recipient and percentage equality. The browser scenario exercises Continue.
+- ERC-1155 stale and zero cases are exercised on Postgres by erc1155-balance.dbtest.ts. No before-patch DB run is claimed.
+- First integrated server run failed three T15 cases with an incomplete NFT stub plus a timing outlier. The repeat passed all 1670 tests with the corrected stub and unchanged time limits.
+See unit-client.log, unit-server.log and db-tests.log in this folder.

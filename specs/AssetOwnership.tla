@@ -360,6 +360,10 @@ RangeRead ==
   /\ UNCHANGED uVars /\ UNCHANGED <<pVars, sVars, vVars>>
 
 \* (a reverting ownerOf - a burned token - writes nothing)
+\* Curated identity is determined by ownerOf. A missing URI does not
+\* change rOwner or disable RangeUpsert.
+\* Upsert advances an older or unknown observation even when the owner
+\* agrees. Skipping equal owners would leave a provider write eligible.
 RangeUpsert ==
   /\ Fix("ownerOneRow") /\ rpc = "write"
   /\ rows' = IF rOwner = Z THEN rows ELSE Upsert(rOwner, rBlock)

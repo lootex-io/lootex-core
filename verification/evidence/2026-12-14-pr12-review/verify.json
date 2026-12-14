@@ -1,0 +1,96 @@
+{
+  "ok": true,
+  "startedAt": "2026-12-13T16:04:58Z",
+  "finishedAt": "2026-12-13T16:06:40Z",
+  "commit": "af192d0a2320b9c6196343cda4f6020cad10ee80",
+  "uncommittedFiles": 15,
+  "mode": {
+    "quick": true,
+    "tlc": false,
+    "e2e": false,
+    "browser": false,
+    "prodProfile": false,
+    "upgradeTest": false,
+    "proveRules": false,
+    "proveGates": false,
+    "fault": false
+  },
+  "totalSeconds": 102,
+  "stages": [
+    {
+      "stage": "lint-config",
+      "exitCode": 0,
+      "seconds": 1,
+      "counts": {},
+      "log": "lint-config.log"
+    },
+    {
+      "stage": "lint-server",
+      "exitCode": 0,
+      "seconds": 8,
+      "counts": {
+        "files": 529
+      },
+      "log": "lint-server.log"
+    },
+    {
+      "stage": "lint-client",
+      "exitCode": 0,
+      "seconds": 1,
+      "counts": {
+        "files": 334
+      },
+      "log": "lint-client.log"
+    },
+    {
+      "stage": "types-server",
+      "exitCode": 0,
+      "seconds": 3,
+      "counts": {},
+      "log": "types-server.log"
+    },
+    {
+      "stage": "types-client",
+      "exitCode": 0,
+      "seconds": 2,
+      "counts": {},
+      "log": "types-client.log"
+    },
+    {
+      "stage": "ci-workflow",
+      "exitCode": 0,
+      "seconds": 0,
+      "counts": {},
+      "log": "ci-workflow.log"
+    },
+    {
+      "stage": "prod-config",
+      "exitCode": 0,
+      "seconds": 2,
+      "counts": {
+        "passed": 4,
+        "failed": 0
+      },
+      "log": "prod-config.log"
+    },
+    {
+      "stage": "unit-server",
+      "exitCode": 0,
+      "seconds": 81,
+      "counts": {
+        "passed": 1683,
+        "total": 1683
+      },
+      "log": "unit-server.log"
+    },
+    {
+      "stage": "unit-client",
+      "exitCode": 0,
+      "seconds": 4,
+      "counts": {
+        "passed": 792
+      },
+      "log": "unit-client.log"
+    }
+  ]
+}

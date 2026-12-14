@@ -1,28 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Marketplace storefront
 
-## Configuration
+Start a [local stack](../../README.md#choose-a-network) from the repository root.
+Use the [Ethereum directory](../../docs/ethereum.md) for sample assets.
+The development frontend runs on port 3000. Compose forwards public chain
+settings and the app name from the server profile.
 
-- Chain, Seaport address, API URL and branding come from environment variables; see `.env.example`.
-- Logo, social links and navigation links are stored in `/src/lib/config.ts`.
-- Supported tokens are stored in `/src/lib/tokens.ts`.
-- Styling and theme follow Tailwind CSS configuration in `tailwind.config.ts` and `/src/app/globals.css`.
+| Task | Entry point |
+|---|---|
+| Change navigation, footer and logo | [Brand config](src/lib/config.ts) |
+| Connect a custom UI | [API and SDK initialization](src/lib/lootex.ts) |
+| Read collections | [Collection endpoints](src/sdk/api/endpoints/collection.ts) |
+| Review a seller payout | [Sell modal](src/features/sell/sell-modal.tsx) |
+| Build transactions | [Marketplace SDK](src/sdk/marketplace/marketplace.ts) |
 
-## Getting Started
-
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The SDK currently lives inside the client workspace. Start from
+`src/sdk/exports`. Use `buyListings` and `acceptOffers` with the displayed
+trade intent. Keep provider credentials out of browser configuration.
+Run `pnpm --filter @lootex-core/client test` from the repository root.

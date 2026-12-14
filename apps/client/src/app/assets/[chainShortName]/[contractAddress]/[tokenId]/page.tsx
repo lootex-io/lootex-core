@@ -42,7 +42,7 @@ export default async function AssetPage({
       tokenId: routeParam(tokenId) as string,
     });
     return (
-      <div className="container mx-auto max-w-screen-xl h-[calc(100dvh-56px)]">
+      <div className="container mx-auto max-w-screen-xl h-[calc(100dvh-64px)]">
         <AssetTemplate asset={asset} />
       </div>
     );

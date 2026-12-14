@@ -1,3 +1,5 @@
+import { curatedIdentity } from '@/common/utils/curated-projects';
+import { isImportableNftContract } from '@/common/utils/nft-whitelist';
 import {
   CallHandler,
   ExecutionContext,
@@ -41,9 +43,11 @@ export class CollectionListInterceptor implements NestInterceptor {
               description: collection.description,
               externalLinks: collection.externalLinks,
               isVerified: collection.isVerified,
+              ...curatedIdentity(collection.contractAddress),
               isSensitive: collection.isSensitive,
               serviceFee: collection.serviceFee,
               // U14: the full fee triple, as `GET collections/:slug`
+              collectionOffersAllowed: isImportableNftContract(collection.contractAddress),
               creatorFee: collection.creatorFee,
               creatorFeeAddress: collection.creatorFeeAddress,
               isCreatorFee: collection.isCreatorFee,

@@ -262,7 +262,10 @@ test('(b) ERC-1155 transfer: quantity 1 by default, at most what is held, moves 
       throw error;
     });
     await card.hover();
-    await card.getByRole('button').first().click();
+    // Missing artwork can put a refresh button before the selection control.
+    const select = card.getByRole('button', { name: `Select #${tokenId}`, exact: true });
+    await select.click();
+    await expect(select).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'Transfer', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Create Transfer')).toBeVisible();

@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
-import { lootex } from '@/lib/lootex';
+import { apiClient, lootex } from '@/lib/lootex';
 import { defaultChain } from '@/lib/wagmi';
 import { type EnhancedToken, tokens } from '@/lib/tokens';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -42,14 +42,13 @@ import { type Asset, isErc1155Asset } from '@/sdk/exports/asset';
 import { getChain } from '@/sdk/exports/chains';
 import type { LootexCollection } from '@/sdk/exports/collection';
 import {
-  fetchPlatformFees,
-  usePlatformFeePercentage,
+  platformFeeQuery,
   usePlatformFees,
 } from '@/hooks/use-platform-fee';
 import { feeChangedToast, isFeeChanged } from '@/utils/fee-changed';
 import { listingBreakdown } from './listing-breakdown';
-import { completeFeeAssets, useFeeCompleteAssets } from './fee-complete';
-import { type LootexOrder, getAssetCreatorFees, orderUnits } from '@/sdk/exports/order';
+import { assetApiId, completeFeeAssets, feeAssetKey, sameListingFees, useFeeCompleteAssets } from './fee-complete';
+import { type LootexOrder, getAssetCreatorFees, getPlatformFees, orderUnits } from '@/sdk/exports/order';
 import { NATIVE } from '@/sdk/exports/token';
 import { CurrencyAmount, Fraction } from '@/sdk/exports/utils';
 import { ChevronDownIcon } from 'lucide-react';
@@ -104,8 +103,8 @@ export const SellModal = ({
   const account = address ? { address } : undefined;
   const { mutateAsync: sendTransactionAsync } = useSendTransaction();
   const queryClient = useQueryClient();
-  const platformFeePercentage = usePlatformFeePercentage();
   const platformFees = usePlatformFees();
+  const platformFeePercentage = platformFees?.[0]?.percentage ?? 0;
   const chainId =
     assets?.[0]?.contractChainId || assets?.[0]?.collectionChainShortName
       ? getChain(assets?.[0]?.collectionChainShortName).id
@@ -192,12 +191,19 @@ export const SellModal = ({
       const marketplace = createMarketplace({
         client: lootex,
       });
-      const platformFees = await fetchPlatformFees(queryClient);
-      // the full creator-fee triple of each asset (U14), loaded now if the
-      // modal was opened from a list answer that lacked it
-      const withFees = await completeFeeAssets(assets);
-
-      const listings = form.getValues('listings');
+      if (!feeAssets || !platformFees) throw new Error('Wait for the fee preview');
+      const listings = form.getValues('listings').map((item) => ({ ...item }));
+      const duration = Number.parseInt(form.getValues('duration'));
+      // Use the preview for signing. A fresh read can veto it, never replace it.
+      const [current, fresh] = await Promise.all([
+        queryClient.fetchQuery({ ...platformFeeQuery, staleTime: 0 }),
+        Promise.all(assets.map((asset) => apiClient.assets.getAsset(assetApiId(asset))))
+          .then((items) => completeFeeAssets(items)),
+      ]);
+      if (!sameListingFees(feeAssets, fresh, platformFees, getPlatformFees(current))) {
+        queryClient.setQueryData(feeAssetKey(assets), fresh);
+        throw new Error('Fees changed. Review the updated proceeds before continuing.');
+      }
 
       const execution = await marketplace.createOrders({
         chainId,
@@ -213,11 +219,11 @@ export const SellModal = ({
               listings[index].price,
             ),
             duration: new Date(
-              Date.now() + Number.parseInt(form.getValues('duration')),
+              Date.now() + duration,
             ),
             tokenType: isErc1155Asset(asset) ? 'ERC1155' : 'ERC721',
             orderType: 'LISTING',
-            fees: [...platformFees, ...getAssetCreatorFees(withFees[index])],
+            fees: [...platformFees, ...getAssetCreatorFees(feeAssets[index])],
           };
         }),
         accountAddress: account.address as `0x${string}`,
@@ -386,7 +392,7 @@ export const SellModal = ({
         throw new Error('No chain id found');
       }
       // no breakdown (and no Continue) until the creator fees are known (U14)
-      if (!feeAssets) return undefined;
+      if (!feeAssets || !platformFees) return undefined;
 
       // Group listings by currency
       const listingsByCurrency = listings.reduce(
@@ -749,6 +755,11 @@ export const SellModal = ({
                   </div>
                 )}
 
+                {prepareCreateOrdersMutation.isError && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {prepareCreateOrdersMutation.error.message}
+                  </p>
+                )}
                 {feeAssetsError && (
                   <p className="text-sm text-destructive">
                     {feeAssetsError.message}
@@ -758,7 +769,7 @@ export const SellModal = ({
                   <Button
                     type="submit"
                     size="lg"
-                    disabled={!form.formState.isValid || !feeAssets}
+                    disabled={!form.formState.isValid || !priceBreakdown || prepareCreateOrdersMutation.isPending}
                     isLoading={prepareCreateOrdersMutation.isPending}
                     className="font-brand"
                   >

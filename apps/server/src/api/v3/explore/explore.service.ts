@@ -1,3 +1,4 @@
+import { curatedProjects } from '@/common/utils/curated-projects';
 import { ConfigService } from '@nestjs/config';
 import { HttpException, Inject, Injectable, Logger } from '@nestjs/common';
 import {
@@ -309,6 +310,10 @@ export class ExploreService {
 
       // 排序
       const orderBySql: string[] = [];
+      // Only the curated collection grid prefers existing artwork within
+      // a price tie. Keep price primary and the unique id last across pages.
+      const preferImages = collectionIds.length === 1 && !filter.walletAddress &&
+        filter.sortBy?.[0] === 'bestListPrice' && curatedProjects().length > 0;
       const defaultOrderSql = 'ae.asset_created_at desc';
       if (filter.sortBy && filter.sortBy.length > 0) {
         const sortBy = filter.sortBy[0];
@@ -319,6 +324,7 @@ export class ExploreService {
           orderBySql.push(
             `ae.best_listing_per_price ${isDesc ? 'DESC' : 'ASC'} NULLS LAST`,
           );
+          if (preferImages) orderBySql.push("(nullif(media.image_url, '') is not null) desc");
           orderBySql.push('ae.asset_created_at DESC');
           // 加入價格過濾條件（只對有 listing 的資產有效）
           if (filter.priceMin) {
@@ -361,8 +367,10 @@ export class ExploreService {
 
       joinSql += ` inner join collections c on c.id = ae.collection_id`; // 為了 collections.block
 
+      let mediaJoinSql = '';
+      if (preferImages) mediaJoinSql = 'left join asset media on media.id = ae.asset_id';
       const orderByListSql = pagedOrderSql(orderBySql);
-      const sql = `${cteSql}select ae.asset_id as id from asset_extra ae ${joinSql} where ${whereSql.join(' and ')} order by ${orderByListSql.join(',')} limit :limit offset :offset`;
+      const sql = `${cteSql}select ae.asset_id as id from asset_extra ae ${joinSql} ${mediaJoinSql} where ${whereSql.join(' and ')} order by ${orderByListSql.join(',')} limit :limit offset :offset`;
 
       const sqlOption = {
         replacements: replacements,

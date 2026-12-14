@@ -1,3 +1,5 @@
+import { curatedProjects } from '@/common/utils/curated-projects';
+import { curatedBoard } from './curated-board';
 import { CacheService } from '@/common/cache';
 import { uintOfTextSql } from '@/core/dao/castable';
 import { ActiveChainConfig } from '@/common/utils/chain.config';
@@ -1235,6 +1237,7 @@ export class CollectionService implements OnModuleDestroy {
         }
       }
 
+      const directory = curatedProjects();
       // --- keywords (T1: no SQL text; see collection-keyword-search.ts) ---
       const keywordSearch = collectionKeywordSearch(opts.keywords);
 
@@ -1251,6 +1254,7 @@ export class CollectionService implements OnModuleDestroy {
         where: {
           ...query,
           ...(keywordSearch ? keywordSearch.where : {}),
+          ...(directory.length ? { [Op.and]: [{ contractAddress: { [Op.in]: directory.map(p => p.address) } }] } : {}),
           block: { [Op.not]: BlockStatus.BLOCKED },
         },
         limit: opts.limit,
@@ -1744,6 +1748,9 @@ export class CollectionService implements OnModuleDestroy {
       whereCondition.chainId = chainId;
     }
 
+    const projects = curatedProjects();
+    const directory = projects.length && Number(chainId) === ActiveChainConfig.id
+      ? await curatedBoard(this.sequelizeInstance, projects, timeRange) : [];
     const tradingBoard = (await this.sequelizeInstance.query(
       `
       SELECT
@@ -1771,7 +1778,8 @@ export class CollectionService implements OnModuleDestroy {
           ON collections.contract_address = encode(contract.address, 'escape')
               AND collections.chain_id = contract.chain_id
       WHERE collections.chain_id = :chainId
-      ORDER BY trading_volume DESC NULLS LAST, collections.is_verified DESC
+        AND (:includeAll OR collections.contract_address IN (:contracts))
+      ORDER BY trading_volume DESC NULLS LAST, collections.is_verified DESC, collections.slug ASC
       LIMIT :limit
       OFFSET :offset
       `,
@@ -1779,8 +1787,10 @@ export class CollectionService implements OnModuleDestroy {
         type: sequelize.QueryTypes.SELECT,
         replacements: {
           chainId,
-          limit,
-          offset: (page - 1) * limit,
+          includeAll: !directory.length,
+          contracts: directory.length ? directory.map(p => p.contractAddress) : [''],
+          limit: directory.length || limit,
+          offset: directory.length ? 0 : (page - 1) * limit,
         },
       },
     )) as {
@@ -1803,7 +1813,17 @@ export class CollectionService implements OnModuleDestroy {
       totalOwners: number;
     }[];
 
-    const count =
+    let directoryCount: number | undefined;
+    if (directory.length) {
+      const records = new Map(tradingBoard.map(row => [row.contractAddress, row]));
+      const sorted = directory.flatMap(project => {
+        const record = records.get(project.contractAddress);
+        return record ? [{ ...record, ...project }] : [];
+      });
+      tradingBoard.splice(0, tradingBoard.length, ...sorted.slice((page - 1) * limit, page * limit));
+      directoryCount = sorted.length;
+    }
+    const count = directoryCount !== undefined ? directoryCount :
       +(
         (await this.sequelizeInstance.query(
           `

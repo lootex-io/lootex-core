@@ -8,6 +8,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
     "knip": "knip",
+    "check:ethereum": "node scripts/check-ethereum.mjs",
     "test:e2e": "e2e/run.sh",
     "test:browser": "playwright test -c e2e/browser/playwright.config.ts",
     "verify": "scripts/verify.sh",

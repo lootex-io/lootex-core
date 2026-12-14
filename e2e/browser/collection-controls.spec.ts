@@ -113,8 +113,8 @@ const gridTokenIds = async (page: Page) => {
 };
 
 const resultsCount = async (page: Page) => {
-  const text = await page.getByText(/^\d+ results$/).textContent();
-  return Number(text?.split(' ')[0]);
+  const text = await page.getByText(/^[\d,]+ results$/).textContent();
+  return Number(text?.split(' ')[0].replaceAll(',', ''));
 };
 
 const param = (url: URL, name: string) => url.searchParams.get(name);
@@ -292,6 +292,12 @@ test('V3 / GAP 1(b): collection page controls render rows and no request fails',
           cards(page).last().scrollIntoViewIfNeeded(),
         );
         await expect.poll(() => cards(page).count()).toBeGreaterThan((nextPage - 1) * 20 - 1);
+        // Moving down through the gallery must scroll the document itself.
+        // The former nested grid loaded more cards while window.scrollY stayed 0.
+        if (nextPage === 2) {
+          await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+          await expect(page.locator('nav').first()).toBeInViewport();
+        }
         if (pages > 10) throw new Error('more than 10 pages');
       }
       const ids = await gridTokenIds(page);

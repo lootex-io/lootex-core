@@ -1,3 +1,5 @@
+import { curatedIdentity } from '@/common/utils/curated-projects';
+import { isImportableNftContract } from '@/common/utils/nft-whitelist';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { CollectionService } from '@/api/v3/collection/collection.service';
 
@@ -115,8 +117,10 @@ export class CollectionDataService {
         description: collection.description,
         externalLinks: collection.externalLinks ? collection.externalLinks : [],
         isVerified: collection.isVerified,
+        ...curatedIdentity(collection.contractAddress),
         isSensitive: collection.isSensitive,
         serviceFee: collection.serviceFee,
+        collectionOffersAllowed: isImportableNftContract(collection.contractAddress),
         creatorFee: collection.creatorFee,
         isCreatorFee: collection.isCreatorFee,
         creatorFeeAddress: collection.creatorFeeAddress,

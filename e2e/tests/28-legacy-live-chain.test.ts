@@ -422,7 +422,8 @@ describe('28. legacy data on a live chain (GAP 1c, V1)', () => {
 
   it('no event of this scenario was dead-lettered or left retrying; pollers still advancing', async () => {
     const txs = eventTxs.map((tx) => lit(lower(tx))).join(', ');
-    expect(sql(`select event_key, status, attempts from poller_dead_letter where lower(tx_hash) in (${txs})`)).toEqual([]);
+    expect(sql(`select event_key, status, attempts, poller, transient_failures, block_number,
+      created_at, resolved_at, left(last_error, 300) from poller_dead_letter where lower(tx_hash) in (${txs})`)).toEqual([]);
     const head = await publicClient.getBlockNumber();
     await pollersPast(head, 'head at the end');
   });

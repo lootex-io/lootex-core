@@ -1,0 +1,8 @@
+
+> lootex-core@ check:ethereum /Users/dtsneg/orca/workspaces/lootex-core/conch
+> node scripts/check-ethereum.mjs "--local"
+
+25 unique projects, documented contracts and valid seed ranges
+No image URL for 0xd774557b647330c91bf44cfeab205095f7e6c367 1
+No image URL for 0x1cb1a5e65610aeff2551a50f76a87a7d3fb649c6 1
+25 Ethereum samples served, 23 with image URLs. Fidenza collection offers disabled.

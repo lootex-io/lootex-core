@@ -1,3 +1,4 @@
+import { env } from '@/configuration/env';
 import {
   Controller,
   Get,
@@ -418,19 +419,22 @@ export class AssetController {
       if (!+chainId || +chainId !== ActiveChainConfig.id) {
         throw new HttpException('chain not supported', 400);
       }
-      if (!isImportableNftContract(params.contractAddress)) {
+      if (!isImportableNftContract(params.contractAddress, params.tokenId)) {
         throw new HttpException('contract is not indexed by this marketplace', 403);
       }
       const lockKey = `asset-sync-lock:${chainId}:${params.contractAddress.toLowerCase()}:${params.tokenId}`;
       if (!(await this.cacheService.setIfAbsent(lockKey, TOKEN_SYNC_LOCK_SECONDS))) {
         throw new HttpException('this token was refreshed a moment ago', 429);
       }
-      // get new asset or update asset into db
-      await this.assetDao.syncAssetOnChain({
+      // The dedicated per-token endpoint is the only metadata fetch in curated mode.
+      const refreshed = await this.assetDao.syncAssetOnChain({
         contractAddress: params.contractAddress,
         chainId: chainId as any,
         tokenId: params.tokenId,
-      });
+      }, { hardRefresh: true });
+      if (!refreshed && env.curatedProjects()) {
+        throw new HttpException('Metadata unavailable. Existing data was kept.', 502);
+      }
       await this.assetService.updateAssetTotalOwners(
         params.contractAddress,
         params.tokenId,

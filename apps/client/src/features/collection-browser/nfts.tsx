@@ -29,11 +29,13 @@ const maxSelected = 20;
 export const NftList = ({
   collection,
   accountAddress,
+  pageScroll = false,
   className,
   isOwner,
 }: {
   collection?: LootexCollection;
   accountAddress?: string;
+  pageScroll?: boolean;
   className?: string;
   isOwner?: boolean;
 }) => {
@@ -67,7 +69,7 @@ export const NftList = ({
       return 'md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
     }
 
-    return 'md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-7';
+    return 'md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-6';
   };
 
   const { checkIsSelected, toggleItem, selectedItems, setSelectedItems } =
@@ -87,13 +89,15 @@ export const NftList = ({
         20,
       );
 
+  const showCart = isOwner || maxItems > 0 || selectedItems.length > 0;
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [isSweepOpen, setIsSweepOpen] = useState(false);
 
   return (
     <div
       className={cn(
-        'flex flex-col rounded-2xl bg-white relative overflow-hidden p-3',
+        'flex flex-col bg-white relative',
+        !pageScroll && 'overflow-hidden',
         className,
       )}
     >
@@ -104,9 +108,20 @@ export const NftList = ({
         collection={collection}
       />
 
-      <div className="flex gap-4 items-start relative flex-1 overflow-hidden mb-10">
+      <div
+        className={cn(
+          'flex gap-4 items-start relative',
+          !pageScroll && 'flex-1 overflow-hidden',
+          !pageScroll && showCart && 'mb-14',
+        )}
+      >
         {displayMode === 'grid' && (
-          <div className="w-full h-full pb-3 overflow-y-auto">
+          <div
+            className={cn(
+              'w-full pb-3',
+              !pageScroll && 'h-full overflow-y-auto',
+            )}
+          >
             <div
               className={cn(
                 'grid gap-2 md:gap-3 flex-1 grid-cols-2',
@@ -174,72 +189,79 @@ export const NftList = ({
           />
         )}
       </div>
-      <div className="flex bg-white border-t flex-col md:flex-row items-stretch md:items-center justify-between gap-2 py-2 px-3 absolute bottom-0 left-0 right-0 w-full">
+      {showCart && (
         <div
           className={cn(
-            'hidden md:flex items-center justify-start gap-2 flex-1',
-            isSweepOpen && 'flex',
+            'flex bg-white border-t flex-col md:flex-row items-stretch md:items-center justify-between gap-2 py-2 px-3 bottom-0 left-0 right-0 w-full',
+            pageScroll ? 'sticky z-10' : 'absolute',
           )}
         >
-          <Input
-            type="number"
-            value={selectedItems.length}
-            min={0}
-            max={maxItems}
-            className="w-16 text-sm text-center h-8 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-            onChange={(e) => {
-              const value = Math.min(
-                Math.max(0, Number.parseInt(e.target.value) || 0),
-                maxItems,
-              );
-              const assets = itemsQuery.items?.slice(0, value);
-              if (assets) {
-                setSelectedItems(assets);
-              }
-            }}
-          />
-          <Slider
-            defaultValue={[0]}
-            value={[selectedItems.length || 0]}
-            max={Math.min(maxItems, 20)}
-            step={1}
-            className="flex-1 md:max-w-[160px]"
-            onValueChange={onSliderChange}
-          />
-        </div>
-
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            variant="outline"
-            size="icon-sm"
-            className="md:hidden"
-            onClick={() => setIsSweepOpen(!isSweepOpen)}
+          <div
+            className={cn(
+              'hidden md:flex items-center justify-start gap-2 flex-1',
+              isSweepOpen && 'flex',
+            )}
           >
-            <PaintbrushIcon className="w-4 h-4" />
-          </Button>
-          {isOwner ? (
-            <>
-              <Button
-                disabled={!selectedItems.length}
-                onClick={() => onOpenTransferModal({ assets: selectedItems })}
-                variant="outline"
-              >
-                Transfer
-              </Button>
-              <Button
-                disabled={!selectedItems.length}
-                onClick={() => onOpenSellModal({ assets: selectedItems })}
-              >
-                {selectedItems.length
-                  ? `List ${selectedItems.length} items`
-                  : 'List'}
-              </Button>
-            </>
-          ) : (
-            <Cart />
-          )}
+            <Input
+              type="number"
+              value={selectedItems.length}
+              min={0}
+              max={maxItems}
+              className="w-16 text-sm text-center h-8 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              onChange={(e) => {
+                const value = Math.min(
+                  Math.max(0, Number.parseInt(e.target.value) || 0),
+                  maxItems,
+                );
+                const assets = itemsQuery.items?.slice(0, value);
+                if (assets) {
+                  setSelectedItems(assets);
+                }
+              }}
+            />
+            <Slider
+              defaultValue={[0]}
+              value={[selectedItems.length || 0]}
+              max={Math.min(maxItems, 20)}
+              step={1}
+              className="flex-1 md:max-w-[160px]"
+              onValueChange={onSliderChange}
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              variant="outline"
+              size="icon-sm"
+              className="md:hidden"
+              onClick={() => setIsSweepOpen(!isSweepOpen)}
+            >
+              <PaintbrushIcon className="w-4 h-4" />
+            </Button>
+            {isOwner ? (
+              <>
+                <Button
+                  disabled={!selectedItems.length}
+                  onClick={() => onOpenTransferModal({ assets: selectedItems })}
+                  variant="outline"
+                >
+                  Transfer
+                </Button>
+                <Button
+                  disabled={!selectedItems.length}
+                  onClick={() => onOpenSellModal({ assets: selectedItems })}
+                >
+                  {selectedItems.length
+                    ? `List ${selectedItems.length} items`
+                    : 'List'}
+                </Button>
+              </>
+            ) : (
+              <Cart />
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

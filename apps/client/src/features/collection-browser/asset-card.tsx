@@ -1,3 +1,4 @@
+import { HardRefresh } from '../asset/hard-refresh';
 import { PriceCell } from '@/components/data-cells';
 import { Image } from '@/components/image';
 import { useModal } from '@/components/modal-manager';
@@ -5,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { type Asset, isErc1155Asset } from '@/sdk/exports/asset';
-import { PlusIcon } from 'lucide-react';
-import { CheckIcon } from 'lucide-react';
+import { CheckIcon, PlusIcon, RefreshCw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { PurchaseButton } from '../purchase/purchase-button';
 
 export const AssetCard = ({
@@ -24,6 +25,21 @@ export const AssetCard = ({
   isLoading?: boolean;
   isToggleDisabled?: boolean;
 }) => {
+  const card = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [imageAttempt, setImageAttempt] = useState(0);
+
+  // Native lazy loading can download an entire page inside the scrolling
+  // grid. Start image requests only when a card actually enters the viewport.
+  useEffect(() => {
+    if (!card.current || !asset?.assetImageUrl || visible) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setVisible(true);
+    });
+    observer.observe(card.current);
+    return () => observer.disconnect();
+  }, [asset?.assetImageUrl, visible]);
+
   const { onOpen: onOpenAssetModal } = useModal('asset');
   const { onOpen: onOpenSellModal } = useModal('sell');
 
@@ -32,6 +48,7 @@ export const AssetCard = ({
       // the browser flows count and order the grid by these (e2e/browser)
       data-testid={asset ? 'asset-card' : 'asset-card-loading'}
       data-token-id={asset?.assetTokenId}
+      ref={card}
       className={cn(
         'flex flex-col overflow-hidden rounded-lg border cursor-pointer group relative',
         isSelected && 'border-[#FFC64A] border-2',
@@ -43,8 +60,9 @@ export const AssetCard = ({
           });
         }
       }}
+      tabIndex={asset ? 0 : undefined}
       onKeyDown={(e) => {
-        if (asset) {
+        if (asset && e.target === e.currentTarget && e.key === 'Enter') {
           onOpenAssetModal({
             asset,
           });
@@ -57,11 +75,44 @@ export const AssetCard = ({
         </div>
       ) : (
         <div className="aspect-square relative overflow-hidden">
-          <Image
-            src={asset.assetImageUrl}
-            alt={asset.assetName}
-            className="w-full h-full hoverable-bg-image"
-          />
+          {asset.assetImageUrl && !visible ? (
+            <div className="h-full bg-neutral-50" />
+          ) : (
+            <Image
+              key={imageAttempt}
+              src={asset.assetImageUrl}
+              alt={asset.assetName || `#${asset.assetTokenId}`}
+              fallback={
+                <div className="flex h-full flex-col items-center justify-center gap-2 bg-neutral-50 p-2 text-center">
+                  <span className="text-xs text-neutral-500">
+                    {asset.assetImageUrl
+                      ? 'Image unavailable'
+                      : 'No preview yet'}
+                  </span>
+                  {asset.assetImageUrl ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full bg-white"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setImageAttempt((value) => value + 1);
+                      }}
+                    >
+                      <RefreshCw />
+                      Retry image
+                    </Button>
+                  ) : (
+                    <HardRefresh
+                      compact
+                      assetId={`${asset.collectionChainShortName}/${asset.contractAddress}/${asset.assetTokenId}`}
+                    />
+                  )}
+                </div>
+              }
+              className="w-full h-full hoverable-bg-image"
+            />
+          )}
           <div
             className={cn(
               'absolute top-2 right-2 hidden',
@@ -70,6 +121,8 @@ export const AssetCard = ({
           >
             <Button
               size="icon-sm"
+              aria-label={`Select #${asset.assetTokenId}`}
+              aria-pressed={!!isSelected}
               variant="outline"
               onClick={(e) => {
                 e.stopPropagation();
@@ -89,7 +142,7 @@ export const AssetCard = ({
         </div>
       )}
 
-      <div className="flex flex-col gap-2 p-2">
+      <div className="flex flex-col gap-1 p-2">
         {isLoading ? (
           <Skeleton className="h-[14px] w-[60px]" />
         ) : (
@@ -142,7 +195,7 @@ export const AssetCard = ({
               List Now
             </Button>
           ) : (
-            <span className="text-sm text-muted-foreground opacity-[0.75] flex items-center h-9">
+            <span className="text-xs text-muted-foreground flex items-center h-5">
               Not for sale
             </span>
           ))}

@@ -122,6 +122,9 @@ HeadOf(be) == LET n == IF be = "a" THEN head ELSE head - Lag
 \* orders, GET / PUT orders/sync) keeps the full requirement (503)
 ClampEff   == clamped /\ ~(strict /\ Fix("strictNoClamp"))
 ObsEff     == IF ClampEff THEN Min(obs, maxSeen) ELSE obs
+\* floor represents the hard minimum, including any caller-named block.
+\* For an owner conflict during a range import it includes the multicall
+\* block. Lag can clamp ObsEff only, never this minimum.
 Required   == Max(floor, ObsEff)
 \* a read answered at block b: below what it had to be valid for?
 LowWith(b) == low \/ b < floor \/ (b < obsAt /\ ~ClampEff)

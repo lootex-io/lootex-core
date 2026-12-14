@@ -472,19 +472,6 @@ export class AssetService {
             )
             .filter((e) => e != null);
 
-          const filters = assetAsEthAccountsValues.map((e) => {
-            if (e.contractType === ContractType.ERC721) {
-              return { assetId: e.assetId };
-            } else if (e.contractType === ContractType.ERC1155) {
-              return { assetId: e.assetId, ownerAddress: options.ownerAddress };
-            }
-          });
-          const assetAsEthAccounts =
-            await this.assetAsEthAccountRepository.findAll({
-              attributes: ['id', 'assetId', 'quantity', 'ownerAddress'],
-              where: { [Op.or]: filters },
-            });
-          this.logger.debug(`assetAsEthAccounts ${assetAsEthAccounts.length}`);
           for (const item of assetAsEthAccountsValues) {
             if (item.contractType === ContractType.ERC721) {
               // review 9 S3: one statement, never a second owner row; a
@@ -503,26 +490,10 @@ export class AssetService {
               if (kept) newAssetEthAccountsIds.push(kept.id);
               continue;
             }
-            let assetEthAccount = assetAsEthAccounts.find(
-              (e) => e.assetId == item.assetId,
+            const id = await this.assetDao.replaceErc1155Balance(
+              item.assetId, options.ownerAddress, item.contractId, item.quantity, null,
             );
-            if (assetEthAccount) {
-              await assetEthAccount.update({
-                quantity: item.quantity,
-                ownerAddress: options.ownerAddress,
-                contractId: item.contractId,
-              });
-            } else {
-              assetEthAccount = await this.assetAsEthAccountRepository.create({
-                assetId: item.assetId,
-                quantity: item.quantity,
-                ownerAddress: options.ownerAddress,
-                contractId: item.contractId,
-              });
-            }
-            if (assetEthAccount) {
-              newAssetEthAccountsIds.push(assetEthAccount.id);
-            }
+            if (id) newAssetEthAccountsIds.push(id);
           }
         },
       );
@@ -1716,55 +1687,11 @@ export class AssetService {
 
     // ERC1155
     if (contractType == ContractType.ERC1155) {
-      const toAssetAsEthAccount =
-        await this.assetAsEthAccountRepository.findOne({
-          attributes: ['id', 'quantity'],
-          where: {
-            assetId,
-            ownerAddress,
-          },
-        });
-
-      //                  | 沒找到資料 | 有找到資料
-      // new quantity =0  |   無視    |    刪除
-      // new quantity >0  |   新增    |    更新
-      if (toAssetAsEthAccount) {
-        if (param.amount == '0') {
-          await this.assetAsEthAccountRepository.destroy({
-            where: {
-              id: toAssetAsEthAccount.id,
-            },
-          });
-        } else {
-          await this.assetAsEthAccountRepository.update(
-            {
-              ownerAddress,
-              quantity: param.amount,
-            },
-            {
-              where: {
-                id: toAssetAsEthAccount.id,
-              },
-            },
-          );
-        }
-      } else {
-        if (param.amount == '0') {
-          return false;
-        } else {
-          const asset = await this.assetRepository.findByPk(assetId, {
-            attributes: ['contractId'],
-          });
-          if (asset) {
-            await this.assetAsEthAccountRepository.create({
-              assetId,
-              ownerAddress,
-              quantity: param.amount,
-              contractId: asset.contractId,
-            });
-          }
-        }
-      }
+      const asset = await this.assetRepository.findByPk(assetId, { attributes: ['contractId'] });
+      if (!asset) return false;
+      await this.assetDao.replaceErc1155Balance(
+        assetId, ownerAddress, asset.contractId, param.amount, null,
+      );
 
       this.logger.debug(
         `[updateAssetOwnershipByAssetId] updateAssetOwnershipByAssetId success ${JSON.stringify(

@@ -20,6 +20,7 @@ import { getChain } from '@/sdk/exports/chains';
 import { safeUrl } from '@/utils/safe-url';
 import { useOrigin } from '@/utils/use-origin';
 import { useQuery } from '@tanstack/react-query';
+import { HardRefresh } from './hard-refresh';
 import { ExternalLinkIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useConnection } from 'wagmi';
@@ -115,7 +116,8 @@ export const AssetTemplate = ({
       >
         <div className="flex flex-col items-start">
           <h1 className="text-xl md:text-2xl font-brand">
-            {fullAsset?.assetName}
+            {fullAsset?.assetName ||
+              (fullAsset && `#${fullAsset.assetTokenId}`)}
           </h1>
           {isCollectionLoading ? (
             <Skeleton className="w-24 h-4" />
@@ -180,8 +182,22 @@ export const AssetTemplate = ({
         <TabsContent value="info" className="overflow-y-auto flex-1 pb-3">
           <div className="flex flex-col flex-1 gap-3 md:gap-4 ">
             <div className="flex flex-col md:flex-row items-stretch  md:items-start gap-4">
-              <div className="flex-1 aspect-square rounded-lg overflow-hidden min-h-0">
-                <AssetViewer asset={fullAsset} />
+              <div className="flex-1 min-w-0 space-y-2">
+                <div className="relative aspect-square rounded-lg overflow-hidden">
+                  <AssetViewer asset={fullAsset} />
+                  {!fullAsset?.assetImageUrl &&
+                    !fullAsset?.assetAnimationUrl && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-secondary text-muted-foreground">
+                        <span className="font-brand text-2xl">
+                          #{fullAsset?.assetTokenId}
+                        </span>
+                        <span className="text-sm">
+                          Use Hard Refresh to load metadata
+                        </span>
+                      </div>
+                    )}
+                </div>
+                <HardRefresh assetId={_assetId} />
               </div>
               <div className="flex flex-col flex-1 gap-3 md:gap-4">
                 <PriceBox

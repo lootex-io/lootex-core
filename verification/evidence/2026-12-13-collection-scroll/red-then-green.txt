@@ -1,0 +1,10 @@
+Chromium against the Ethereum preview, Azuki Elementals, 1531 x 750.
+The pointer was over an NFT card. The wheel delta was 680 CSS pixels.
+Before the change the window stayed at y=0 and the title stayed at y=250.
+A nested scroller moved the first card from y=520 to y=-160.
+The assertion that the document scrolled and the title moved offscreen failed.
+
+After the change window.scrollY reached 680 and the title moved from 250 to -430.
+The card moved from 520 to -160, the nav stayed at 0 and no card ancestor
+had a vertical scrollbar. The same test at 390 x 844 moved the title from
+179 to -501 and the card from 432 to -248. Both assertions passed.

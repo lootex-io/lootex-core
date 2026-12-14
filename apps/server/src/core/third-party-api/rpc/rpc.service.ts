@@ -1,3 +1,4 @@
+import { env } from '@/configuration/env';
 import { BigNumber } from 'bignumber.js';
 import { Injectable, Logger } from '@nestjs/common';
 import {
@@ -199,6 +200,7 @@ export class RpcService {
     chain: RpcQueryChain,
     contractAddress: string,
     tokenId: string,
+    hardRefresh = false,
   ): Promise<Nft> {
     this.logService.log(LOG_TYPE.RPC_SERVICE, 'getNftByTokenIdByContract', {
       contractAddress,
@@ -240,12 +242,16 @@ export class RpcService {
     };
 
     const nft = this.normalize(ret);
+    // The curated index records the URI but only a user action follows it.
+    if (env.curatedProjects() && !hardRefresh) return nft;
     if (nft.tokenUri == '') {
       nft.metadata = '';
     } else {
       // this.logger.debug(`ret ${JSON.stringify(ret)}`);
       try {
-        nft.metadata = (await this.getMetadata(nft.tokenUri)) as any;
+        nft.metadata = hardRefresh
+          ? await this.loadMetadata(nft.tokenUri)
+          : await this.getMetadata(nft.tokenUri);
       } catch (e) {
         nft.metadata = '';
       }
@@ -921,7 +927,7 @@ export class RpcService {
       finalResult.result.push(nft);
     }
 
-    await this.fetchMetadata(finalResult);
+    if (!env.curatedProjects()) await this.fetchMetadata(finalResult);
 
     return finalResult;
   }
@@ -1036,6 +1042,10 @@ export class RpcService {
   @Cacheable({ key: 'nft:tokenUri', seconds: 15, cacheUndefined: false })
   // @logRunDuration(new Logger(RpcService.name))
   async getMetadata(tokenUri: string) {
+    return this.loadMetadata(tokenUri);
+  }
+
+  private async loadMetadata(tokenUri: string) {
     this.logService.log(LOG_TYPE.RPC_SERVICE, 'getMetadata', {
       tokenUri: tokenUri?.replace(/\u0000/g, ''),
     });

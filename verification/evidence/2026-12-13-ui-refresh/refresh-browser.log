@@ -1,0 +1,5 @@
+Local Chromium, existing indexed token. The browser intercepted sync requests before network dispatch.
+Open: 0 sync requests
+Normal page reload: 0 sync requests
+Hard Refresh: 1 intercepted POST for that token, success feedback
+Second click: 1 intercepted POST, 429 feedback, no additional retry

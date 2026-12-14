@@ -279,16 +279,20 @@ export const ConnectButton = ({
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-label={isMounted && isConnected ? undefined : "Connect Wallet"}
         style={{
-          fontFamily: 'var(--font-poetsen-one)',
+          fontWeight: 900,
+          fontSize: '12px',
+          letterSpacing: '0.065em',
+          textTransform: isConnected ? 'none' : 'uppercase',
           borderRadius: '20px',
           height: '40px',
           minWidth: 'auto',
-          paddingLeft: '12px',
-          paddingRight: '12px',
+          paddingLeft: '16px',
+          paddingRight: '16px',
           paddingBlock: '0px',
           alignItems: 'center',
-          backgroundColor: '#2C2C2C',
+          backgroundColor: '#181818',
           color: 'white',
           border: 'none',
           cursor: 'pointer',

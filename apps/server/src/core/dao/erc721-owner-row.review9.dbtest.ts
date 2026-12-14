@@ -93,6 +93,16 @@ describe('review 9 S3: one owner row per ERC-721 token (Postgres)', () => {
     expect(rows).toEqual([{ owner: B }]);
   });
 
+  it('a matching range read protects an unversioned owner against stale imports', async () => {
+    await insertRow(A);
+    expect(await dao.erc721OwnerReadBlock(assetId)).toBeNull();
+    expect(await dao.replaceErc721Owner(assetId, A, contractId, 123)).toBe(true);
+    expect(await dao.erc721OwnerReadBlock(assetId)).toBe(123);
+    expect(await dao.replaceErc721Owner(assetId, B, contractId, null)).toBe(false);
+    expect(await dao.replaceErc721Owner(assetId, B, contractId, 122)).toBe(false);
+    expect(await ownerRows()).toEqual([{ owner: A }]);
+  });
+
   it('the one writer: the newer read wins whatever the order of the writes; never a second row', async () => {
     // the poller writes B read at 101, then the range sync its read of A at 100: kept B
     expect(await dao.replaceErc721Owner(assetId, B, contractId, 101)).toBe(true);

@@ -1,0 +1,6 @@
+before.log:FAIL src/core/order-state/scan-progress.dbtest.ts
+before.log:    Expected: 103
+before.log:    Received: 78000049
+before.log:Tests:       1 failed, 1 total
+after.log:PASS src/core/order-state/scan-progress.dbtest.ts
+after.log:Tests:       1 passed, 1 total

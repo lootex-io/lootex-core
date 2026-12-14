@@ -54,6 +54,7 @@ connection is a handoff request (W1 handoff, item 3).
 | api/v3/collection/collection.service.ts 1073, 1084-1089, 1134, 1145-1150 | `attributes: [[col('Asset.contract_id'), …]]`, `where(fn('LOWER', col('AssetAsEthAccount.owner_address')), walletAddress)` | const identifiers; value bound by `where` | safe |
 | api/v3/collection/collection.service.ts 1704-1730, 1765 (`getTradingBoard`) | table name `${TRADING_BOARD_TABLE[timeRange]}` | ident-map (timeRange checked by `@IsIn(TimeRange)`, G1) + bound | safe |
 | api/v3/collection/collection.service.ts 1901, 1930 | trading data / floor | const + bound | safe |
+| api/v3/explore/explore.service.ts 313–372 | `mediaJoinSql` and image presence tie-break | fixed left join on asset id and fixed ordering fragment for the curated ascending price grid, no URL enters SQL text | safe |
 | api/v3/explore/explore.service.ts 114 | `whereSql.push('(' + traitOptions.whereClauses.join(' AND ') + ')')` | fragments from `TraitService.getTraitsQueryOptions` (sqlParam names, bound values) | safe |
 | api/v3/explore/explore.service.ts 126, 454 | `SELECT id FROM contract WHERE address = :address::bytea` | bound | safe |
 | api/v3/explore/explore.service.ts 152-154, 468, 584-585 | `lower(name) like :keywordsLike` | bound (LIKE wildcards in the keyword act as wildcards: not injection) | safe |
@@ -151,3 +152,19 @@ Other constraints added by W4 this round: `collections_creator_fee_range`
 (0-10), `collections_creator_fee_two_decimals` (validated),
 `seaport_order_counter_canonical` / `seaport_order_salt_uint256` (validated,
 `legacy_quarantined` exempt).
+
+## 2026-12-13 addition
+
+`core/dao/asset-dao.ts` method `replaceErc1155Balance` uses three fixed SQL
+statements in one transaction. The observation upsert conditionally accepts a
+read block. A zero deletes the holding, otherwise the holding is upserted.
+All values use Sequelize named replacements. Table names, columns, ordering
+and predicates are fixed. The migration creates the observation primary key
+on asset and lowercase owner and cascades deletions from the asset.
+
+The curated board counts assets with a fixed `byteaTextSql('c.address')`
+expression and named replacements for chain and addresses. Progress reads
+are restricted by chain and the fixed NFT prefix. Neither OpenSea responses
+nor visitor-supplied identifiers enter SQL text. The trading board retains
+the existing allowlisted table lookup. The observed block excludes both
+range and scan progress by literal project prefix.
