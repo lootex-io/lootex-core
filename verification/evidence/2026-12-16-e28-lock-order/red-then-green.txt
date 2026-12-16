@@ -1,0 +1,34 @@
+# 1. fill-lock-order.dbtest.ts (e2e/run.sh db-test fill-lock-order)
+## before the fix
+  ✕ a re-derivation that starts between two writes of the fill: no deadlock, both end, the order is filled (1101 ms)
+    Array [
+  -   "ok",
+  +   "deadlock detected",
+      "ok",
+    ]
+Tests:       1 failed, 1 total
+## after the fix
+  ✓ a re-derivation that starts between two writes of the fill: no deadlock, both end, the order is filled (1351 ms)
+Tests:       1 passed, 1 total
+
+# 2. The live e2e stack, 12 sales. Temporary probe, not committed: both pollers
+# paused during each sale and resumed together, and a trigger that slows every
+# write of seaport_order_asset by 300 ms. Same probe before and after.
+## before the fix
+STRESS sales=12 dead-letter rows=12
+order-revalidate | 9f | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | 39 | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | 1d | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | 17 | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | 3d | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | c1 | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | 9b | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | 80 | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | 8f | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | c0 | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | 4e | resolved | 0 | 1 | [transient] deadlock detected
+order-revalidate | af | retrying | 0 | 1 | [transient] deadlock detected
+deadlocks in the Postgres log: 12
+## after the fix
+STRESS sales=12 dead-letter rows=0
+deadlocks in the Postgres log: 0
