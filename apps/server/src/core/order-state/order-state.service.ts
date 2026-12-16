@@ -596,6 +596,14 @@ export class OrderStateService {
     transaction?: Transaction,
   ) {
     assertRunActive('writeRemaining');
+    // The order row first, then its items: the lock order of `revalidate`.
+    // One sale reaches both pollers (applyFill here, revalidate after the
+    // transfer); items first, as found, deadlocked with it (40P01): a
+    // dead-letter row for a healthy sale. Test: fill-lock-order.dbtest.ts.
+    await this.sequelize.query(
+      `UPDATE seaport_order SET version = version + 1 WHERE id = :orderId`,
+      { replacements: { orderId }, transaction },
+    );
     const items = (await this.sequelize.query(
       `SELECT id, ${START_AMOUNT_TEXT_SQL} AS "startAmount"
          FROM seaport_order_asset WHERE seaport_order_id = :orderId`,
@@ -618,10 +626,6 @@ export class OrderStateService {
         },
       );
     }
-    await this.sequelize.query(
-      `UPDATE seaport_order SET version = version + 1 WHERE id = :orderId`,
-      { replacements: { orderId }, transaction },
-    );
   }
 
   /**

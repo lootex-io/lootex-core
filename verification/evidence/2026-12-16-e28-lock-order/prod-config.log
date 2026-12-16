@@ -1,0 +1,18 @@
+PASS production compose refuses to start without PUBLIC_API_BASE_URL (no localhost default)
+PASS production compose refuses to start without PUBLIC_APP_URL (no localhost default; X13)
+PASS production dependency install uses --frozen-lockfile
+    PASS env (compose config) backend-api: 68 variables as in the expected table
+    PASS env (compose config) backend-build: 1 variables as in the expected table
+    PASS env (compose config) deps: 0 variables as in the expected table
+    PASS env (compose config) event-poller: 68 variables as in the expected table
+    PASS env (compose config) event-poller-nft-transfer: 68 variables as in the expected table
+    PASS env (compose config) frontend: 8 variables as in the expected table
+    PASS env (compose config) frontend-build: 7 variables as in the expected table
+    PASS env (compose config) frontend-config: 62 variables as in the expected table
+    PASS env (compose config) migrate: 8 variables as in the expected table
+    PASS env (compose config) postgres: 3 variables as in the expected table
+    PASS env (compose config) prod-check: 5 variables as in the expected table
+    PASS env (compose config) redis: 2 variables as in the expected table
+    PASS env (compose config) redis-cache: 2 variables as in the expected table
+PASS every service's effective environment (compose config) is exactly the expected table
+prod-profile: 4 passed, 0 failed (configuration only, PRODCHECK_ONLY=config)
